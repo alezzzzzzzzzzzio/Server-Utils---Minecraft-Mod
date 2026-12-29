@@ -2,9 +2,9 @@
 
 Documentazione di progetto per **Server Utils** (mod id interno `serverwelcome`, nome storico poi rinominato), una **mod solo lato server** (i player non devono installare *questa* mod) pensata per un server ibrido **ArcLight** su **Minecraft 1.21.11**. Comando principale `/utils` (alias `/serverutils`, `/serverwelcome`).
 
-Sono disponibili due progetti con la stessa versione (**0.22.0**) e lo stesso comportamento di gioco, organizzati nello stesso repository GitHub:
+Sono disponibili due progetti con la stessa versione (**0.22.1**) e lo stesso comportamento di gioco, organizzati nello stesso repository GitHub:
 - radice del repository (ex `server-welcome-mod/`) — versione **NeoForge 21.11.42** (riferimento, per ArcLight), vedi `NEOFORGE.md`;
-- `fabric/` (ex `server-welcome-fabric/`) — versione **Fabric** (Loader 0.20.1, Fabric API 0.141.7+1.21.11), stesso mod id/versione/artefatto `serverutils-0.22.0.jar`; dettagli e differenze strutturali in `PORTING_FABRIC.md` e `fabric/README.md`.
+- `fabric/` (ex `server-welcome-fabric/`) — versione **Fabric** (Loader 0.20.1, Fabric API 0.141.7+1.21.11), stesso mod id/versione/artefatto `serverutils-0.22.1.jar`; dettagli e differenze strutturali in `PORTING_FABRIC.md` e `fabric/README.md`.
 
 > **Percorsi in questa documentazione**: i documenti storici citano `server-welcome-mod/` e `server-welcome-fabric/` come cartelle locali; nel repository GitHub il progetto NeoForge è nella **radice** e il progetto Fabric è in **`fabric/`** (i file di configurazione e i percorsi interni come `run/config/...` o `build/libs/...` restano invariati nelle rispettive cartelle). La documentazione è in `docs/`, il sito in `website/`.
 
@@ -53,7 +53,7 @@ Sono disponibili due progetti con la stessa versione (**0.22.0**) e lo stesso co
 - **Attenzione**: in 1.21.11 i letti sono 16 blocchi separati (`white_bed` … `black_bed`), non esiste `minecraft:bed`. In config si usa il tag `#minecraft:beds` (oppure wildcard `*_bed`).
 - Gli item frame sono **entità** (`minecraft:item_frame`, `minecraft:glow_item_frame`), non blocchi.
 
-## Struttura repository (stato 0.22.0 — Server Utils: Fase 6 + economia + kit con cooldown e formati durata + help/info + moduli + teleportazione + negozio + suoni + permessi multi-gruppo + player management + messaggi automatici per-broadcast con suono + ShortCommands + hardening sicurezza permessi)
+## Struttura repository (stato 0.22.1 — Server Utils: Fase 6 + economia + kit con cooldown e formati durata + help/info + moduli + teleportazione + negozio + suoni + permessi multi-gruppo + player management + messaggi automatici per-broadcast con suono + ShortCommands + hardening sicurezza permessi)
 
 ```
 server-welcome-mod/
@@ -128,14 +128,14 @@ server-welcome-mod/
 │     └─ BroadcastCommands.java             # /utils broadcast list|add|set|remove|interval|worlds|send
 ├─ run/                                     # server dev (ignorata da Git): eula, server.properties, config/
 ├─ run-client/                              # client dev (ignorata da Git), separata da run/
-├─ build/libs/serverutils-0.22.0.jar        # release candidata (Server Utils: ... + ShortCommands + formati durata + cooldown kit + broadcast per-voce + hardening sicurezza)
+├─ build/libs/serverutils-0.22.1.jar        # release candidata (Server Utils: ... + ShortCommands + formati durata + cooldown kit + broadcast per-voce + hardening sicurezza)
 ├─ CHANGELOG.md
 └─ README.md
 ```
 
 Pianificati: estensione opzionale `optional-bridge-plugin/` (plugin Bukkit bridge, Fase 9).
 
-### Progetto Fabric (`server-welcome-fabric/`, 0.22.0)
+### Progetto Fabric (`server-welcome-fabric/`, 0.22.1)
 
 ```
 server-welcome-fabric/
@@ -152,7 +152,7 @@ server-welcome-fabric/
 │  ├─ mixin/ServerGamePacketListenerImplChatMixin.java   # events: corpo messaggio di chat
 │  └─ … (stessi package/classi di server-welcome-mod: config, module, join, dialog, economy, interaction, kit, sound, shop, teleport, perms, player, prefix, text, broadcast, command)
 ├─ run/ e run-client/                                    # ambienti dev Fabric (ignorati da Git)
-├─ build/libs/serverutils-0.22.0.jar                     # 795.636 byte, include META-INF/jars/{core,toml,fabric-permissions-api}
+├─ build/libs/serverutils-0.22.1.jar                     # 796.852 byte, include META-INF/jars/{core,toml,fabric-permissions-api}
 ├─ CHANGELOG.md
 └─ README.md
 ```

@@ -330,6 +330,13 @@ Mod NeoForge **server-only** per ArcLight 1.21.11 che gestisce:
 
 **Deliverable**: modulo ShortCommands con `/day`, `/night`, `/creative`, `/survival`, `/adventure`, `/spectator [player]` su NeoForge e Fabric (`serverutils-0.22.0.jar`: NeoForge 383.700 byte / 61 sorgenti, Fabric 795.636 byte / 67 sorgenti), disattivabile da `/utils module disable shortcommands`.
 
+### Fase 27 — Packaging 0.22.1: README sul copyright dentro i jar (richiesta utente, NeoForge + Fabric)
+
+- [x] **Risorsa**: \src/main/resources/README.txt\ e \abric/src/main/resources/README.txt\ identici, inclusi nella radice dei jar; contenuto con copyright © 2026 alezzzzzzzzzzzio (Server Utils), All Rights Reserved, condizioni d'uso IT/EN, note terze parti (NeoForge MDK MIT, fabric-permissions-api MIT, NightConfig LGPL-3.0), marchio Minecraft e link al repository.
+- [x] **Build e verifica**: \gradle.properties\ a 0.22.1; NeoForge \serverutils-0.22.1.jar\ (384.900 byte) e Fabric \serverutils-0.22.1.jar\ (796.852 byte) con \README.txt\ (2492 byte) nella radice e metadati versione/licenza coerenti; nessuna modifica a codice, config o dati.
+- [x] **Docs, CI, release e sito**: CHANGELOG/README aggiornati, \VERIFICHE_TECNICHE.md\ §33, \RISCHI_E_TEST.md\ rischio 17 + checklist, sito 0.22.1, commit su \main\, CI verde, tag/release \0.22.1\ con i due jar, Pages aggiornato.
+
+**Deliverable**: jar pronti all'uso per NeoForge 21.11.42 e Fabric con \README.txt\ sul copyright all'interno (\serverutils-0.22.1-neoforge.jar\ 384.900 byte, \serverutils-0.22.1-fabric.jar\ 796.852 byte).
 ## Ordine di priorità (se il tempo è limitato)
 
 1. Gruppi/permessi interni (valore alto, rischio basso).

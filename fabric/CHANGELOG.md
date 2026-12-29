@@ -4,6 +4,14 @@ Mod Fabric server-only per Minecraft 1.21.11 (Fabric Loader 0.20.1, Fabric API 0
 Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverutils-<version>.jar`.
 Port della versione NeoForge (progetto nella radice del repository): stesso mod id `serverwelcome`, stessa versione, stessi comandi/messaggi/config/GUI/suoni/dati.
 
+## [0.22.1] — 2026-12-29 — Packaging: README sul copyright e librerie di terze parti dentro i jar
+
+### Aggiunto / Modificato
+- **Parità con NeoForge 0.22.1**: \src/main/resources/README.txt\ identico (copyright © 2026 alezzzzzzzzzzzio / Server Utils, All Rights Reserved; condizioni d'uso; note librerie di terze parti: NeoForge MDK MIT, fabric-permissions-api 0.6.1 MIT, NightConfig 3.8.3 LGPL-3.0; marchio Minecraft) incluso nella radice del jar Fabric.
+- **Build**: \serverutils-0.22.1.jar\ (796.852 byte; 67 sorgenti; \README.txt\ 2492 byte; jar-in-jar \core-3.8.3\, \	oml-3.8.3\, \abric-permissions-api-0.6.1\).
+
+### Test
+- Build Fabric con JDK 25 riuscita; ispezione del jar: 161 voci, \README.txt\ presente (2492 byte), prime righe corrette; \abric.mod.json\ con \"version":"0.22.1"\, \"license":"All-Rights-Reserved"\, \"environment":"server"\, 3 jar-in-jar. Nessuna modifica al codice: comportamento invariato rispetto alla 0.22.0.
 ## [0.22.0] — 2026-12-29 — Modulo ShortCommands: comandi abbreviati per i comandi più usati
 
 ### Aggiunto / Modificato

@@ -1,6 +1,6 @@
 # Server Utils — mod NeoForge server-side per ArcLight 1.21.11
 
-Progetto Gradle (ModDevGradle) per la mod **Server Utils** (mod id interno `serverwelcome`), versione **0.22.0** (release candidata, vedi `CHANGELOG.md`).
+Progetto Gradle (ModDevGradle) per la mod **Server Utils** (mod id interno `serverwelcome`), versione **0.22.1** (release candidata, vedi `CHANGELOG.md`).
 La documentazione di progetto è nella cartella `docs/` del repository: `README.md`, `ARCHITETTURA_TECNICA.md`, `CONFIGURAZIONE.md`, `PIANO_E_PIPELINE.md`, `RISCHI_E_TEST.md`, `VERIFICHE_TECNICHE.md`.
 
 ## Ambiente

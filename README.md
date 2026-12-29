@@ -5,10 +5,10 @@
 - **NeoForge 21.11.42** (pensato per server ibridi/ArcLight) — progetto nella radice del repository;
 - **Fabric** (Loader 0.20.1, Fabric API 0.141.7+1.21.11) — progetto nella cartella [`fabric/`](fabric/README.md).
 
-Versione corrente: **0.22.0** — changelog: [`CHANGELOG.md`](CHANGELOG.md) (NeoForge), [`fabric/CHANGELOG.md`](fabric/CHANGELOG.md) (Fabric).
+Versione corrente: **0.22.1** — changelog: [`CHANGELOG.md`](CHANGELOG.md) (NeoForge), [`fabric/CHANGELOG.md`](fabric/CHANGELOG.md) (Fabric).
 
 - Sito web (GitHub Pages): [alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod](https://alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod/)
-- Release: [v0.22.0](https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest)
+- Release: [v0.22.1](https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest)
 
 ## Funzionalità
 
@@ -34,7 +34,7 @@ La guida completa a configurazione e comandi è in [`docs/CONFIGURAZIONE.md`](do
 | Percorso | Contenuto |
 |---|---|
 | `src/`, `build.gradle`, `settings.gradle`, `gradle/`, `gradlew`, `gradlew.bat` | progetto **NeoForge 21.11.42** (radice) — dettagli in [`docs/NEOFORGE.md`](docs/NEOFORGE.md) |
-| `fabric/` | progetto **Fabric** (stessa versione 0.22.0, storia git preservata) — dettagli in [`fabric/README.md`](fabric/README.md) |
+| `fabric/` | progetto **Fabric** (stessa versione 0.22.1, storia git preservata) — dettagli in [`fabric/README.md`](fabric/README.md) |
 | `docs/` | documentazione di progetto: [`README.md`](docs/README.md) (indice e stato), [`CONFIGURAZIONE.md`](docs/CONFIGURAZIONE.md), [`ARCHITETTURA_TECNICA.md`](docs/ARCHITETTURA_TECNICA.md), [`VERIFICHE_TECNICHE.md`](docs/VERIFICHE_TECNICHE.md), [`RISCHI_E_TEST.md`](docs/RISCHI_E_TEST.md), [`PIANO_E_PIPELINE.md`](docs/PIANO_E_PIPELINE.md), [`PORTING_FABRIC.md`](docs/PORTING_FABRIC.md), [`NEOFORGE.md`](docs/NEOFORGE.md) |
 | `website/` | sito statico di documentazione (HTML/CSS/JS, nessuna build) |
 | `.github/workflows/build.yml` | CI: build Gradle di NeoForge e Fabric su ogni push/PR |
@@ -42,19 +42,19 @@ La guida completa a configurazione e comandi è in [`docs/CONFIGURAZIONE.md`](do
 
 ## Download e build
 
-Le release con i jar precompilati sono nella pagina **Releases** di GitHub: `serverutils-0.22.0-neoforge.jar` e `serverutils-0.22.0-fabric.jar` (il jar va in `mods/` sul server; **non** sul client).
+Le release con i jar precompilati sono nella pagina **Releases** di GitHub: `serverutils-0.22.1-neoforge.jar` e `serverutils-0.22.1-fabric.jar` (il jar va in `mods/` sul server; **non** sul client).
 
 Compilazione dal sorgente:
 
 ```powershell
 # NeoForge (radice) — richiede JDK 21
 .\gradlew.bat build
-# -> build/libs/serverutils-0.22.0.jar
+# -> build/libs/serverutils-0.22.1.jar
 
 # Fabric — Gradle gira con JDK 25, toolchain di compilazione Java 21
 cd fabric
 .\gradlew.bat build
-# -> fabric/build/libs/serverutils-0.22.0.jar
+# -> fabric/build/libs/serverutils-0.22.1.jar
 ```
 
 Ambienti di sviluppo: `.\gradlew.bat runServer` / `runClient` per NeoForge; `.\gradlew.bat runServer` / `runClient` dentro `fabric/` per Fabric (stessi file di config e formato dati compatibili tra i due loader).

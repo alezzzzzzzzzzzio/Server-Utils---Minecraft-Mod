@@ -1058,3 +1058,21 @@ Ambiente: NeoForge 21.11.42 (FML 10.0.36) / Minecraft 1.21.11 / Java 21.0.13.1. 
 - `/day` e `/night` agiscono sulla dimensione del command source (come `/time set`): per un'altra dimensione usare `execute in <dimensione> run day`; non cambiano il meteo.
 - I comandi di modalità senza `[player]` richiedono un player; da console/RCON serve `[player]`. Il destinatario di una modalità impostata da altri riceve un messaggio nella propria lingua.
 - I nomi `/day`, `/night`, `/creative`, `/survival`, `/adventure`, `/spectator` possono sovrapporsi a comandi di altri plugin/mod: in caso di conflitto disattivare il modulo `shortcommands` o usare i comandi vanilla.
+## 33. Packaging 0.22.1: README sul copyright dentro i jar (NeoForge + Fabric)
+
+### 33.1 Contenuto e implementazione
+
+- **File**: `src/main/resources/README.txt` (NeoForge) e `fabric/src/main/resources/README.txt` (Fabric), identici, inclusi nella **radice** del jar da `processResources` senza modifiche a `build.gradle`.
+- **Contenuto** (2492 byte, UTF-8): intestazione `Server Utils (mod id: serverwelcome)` / `Minecraft 1.21.11 - NeoForge 21.11.42 / Fabric`; copyright `Copyright (c) 2026 alezzzzzzzzzzzio (Server Utils). All rights reserved.` (IT/EN); condizioni d'uso (installazione su server personale/pubblico consentita senza modifiche; redistribuzione, vendita, modifica, decompilazione e pubblicazione non consentite senza autorizzazione scritta; software fornito "AS IS" senza garanzie); note sulle librerie di terze parti (NeoForge MDK template MIT © 2023 NeoForged project, `fabric-permissions-api 0.6.1` MIT, NightConfig 3.8.3 LGPL-3.0) e sul marchio Minecraft (non affiliato a Mojang/Microsoft/NeoForge/Fabric); link al repository.
+- **Metadati**: `gradle.properties` di entrambi i progetti a `mod_version=0.22.1`; `neoforge.mods.toml` generato con `version="0.22.1"` e `license="All Rights Reserved"`; `fabric.mod.json` con `"version":"0.22.1"` e `"license":"All-Rights-Reserved"`. Nessuna modifica a codice, config o dati.
+
+### 33.2 Verifica
+
+- Build NeoForge (JDK 21): `build/libs/serverutils-0.22.1.jar` (384.900 byte; 61 sorgenti); apertura con `System.IO.Compression.ZipFile`: 146 voci, `README.txt` presente (2492 byte), prime righe corrette; `META-INF/neoforge.mods.toml` con `version="0.22.1"`, `license="All Rights Reserved"`, `modId="serverwelcome"`.
+- Build Fabric (JDK 25): `fabric/build/libs/serverutils-0.22.1.jar` (796.852 byte; 67 sorgenti; `serverutils-0.22.1-sources.jar` 199.357 byte); 161 voci, `README.txt` presente (2492 byte), `fabric.mod.json` con `version=0.22.1`, `license=All-Rights-Reserved`, `environment=server`, 3 jar-in-jar (`core-3.8.3`, `toml-3.8.3`, `fabric-permissions-api-0.6.1`).
+- Runtime: nessuna modifica al comportamento (vedi §32); i jar 0.22.1 sono pronti all'uso in `mods/` sul server (non sul client) e allegati alla release GitHub `v0.22.1`.
+
+### 33.3 Limiti
+
+- Il copyright è una dichiarazione informativa nel jar e nei metadati (`All Rights Reserved`): non è una licenza open source; per usi diversi dall'installazione su server serve l'autorizzazione dell'autore.
+- Le licenze delle librerie di terze parti incluse (NightConfig LGPL-3.0, fabric-permissions-api MIT, file MDK NeoForge MIT) restano quelle dei rispettivi progetti; il file `TEMPLATE_LICENSE.txt` del repository copre i file del template MDK.

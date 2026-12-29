@@ -1,6 +1,6 @@
 # Server Utils — mod Fabric server-side per Minecraft 1.21.11
 
-Progetto Gradle (Fabric Loom) per la mod **Server Utils** (mod id interno `serverwelcome`), versione **0.22.0** — port della versione NeoForge 0.22.0 (progetto nella radice del repository, `../`), con lo stesso comportamento di gioco (stessi comandi, permessi, messaggi IT/EN, config, GUI, suoni, dialog, economia, kit con cooldown, teleportazione, negozio, Player Management, messaggi automatici con intervallo/suono per broadcast).
+Progetto Gradle (Fabric Loom) per la mod **Server Utils** (mod id interno `serverwelcome`), versione **0.22.1** — port della versione NeoForge 0.22.1 (progetto nella radice del repository, `../`), con lo stesso comportamento di gioco (stessi comandi, permessi, messaggi IT/EN, config, GUI, suoni, dialog, economia, kit con cooldown, teleportazione, negozio, Player Management, messaggi automatici con intervallo/suono per broadcast).
 La documentazione di progetto è nella cartella `docs/` del repository: `../docs/README.md`, `../docs/PORTING_FABRIC.md` (piano, mappa API ed esito del port), `../docs/ARCHITETTURA_TECNICA.md` (§20), `../docs/CONFIGURAZIONE.md`, `../docs/PIANO_E_PIPELINE.md` (Fase 19), `../docs/RISCHI_E_TEST.md`, `../docs/VERIFICHE_TECNICHE.md` (§25).
 
 ## Ambiente
@@ -27,7 +27,7 @@ $env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-25.0.4.101-hotspot"
 - La mod è solo server-side: `fabric.mod.json` (`"environment": "server"`, entrypoint `main` `com.serverwelcome.ServerWelcomeMod`, mixin `serverwelcome.mixins.json`), nessuna registrazione lato client e nessun payload di rete: un client Fabric senza questa mod può connettersi.
 - **Dipendenze runtime**: Fabric Loader ≥ 0.20.1, Fabric API per 1.21.11, Java 21. NightConfig e `fabric-permissions-api` sono già dentro il jar.
 
-## Funzionalità (parità con NeoForge 0.22.0)
+## Funzionalità (parità con NeoForge 0.22.1)
 
 - **Comando principale `/utils`** (alias `/serverutils`, `/serverwelcome`), prefisso messaggi `[Server Utils]`; `help` e `info` pubblici (`/utils info` mostra `Fabric <loader>`); comandi admin sotto `serverwelcome.admin` (gruppo interno → OP level 2 → LuckPerms via fabric-permissions-api).
 - **Moduli** (13, in `serverwelcome-modules.toml`, tutti attivi): `welcome`, `prefix`, `perms`, `interaction`, `economy`, `kits`, `teleportation` (`homes`, `warps`, `tpa`), `player`, `broadcast`, `shortcommands`; `/utils module list|enable|disable`, `/utils player enable|disable`.
@@ -66,8 +66,8 @@ $env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-25.0.4.101-hotspot"
 ## Stato
 
 - **P0–P5 completate** (dettagli ed esito in `../docs/PORTING_FABRIC.md` e `../docs/VERIFICHE_TECNICHE.md` §25).
-- Build: `build/libs/serverutils-0.22.0.jar` (795.636 byte; 67 sorgenti `.java`; `META-INF/jars/core-3.8.3.jar`, `toml-3.8.3.jar`, `fabric-permissions-api-0.6.1.jar`).
-- Verificato su server Fabric 0.22.0 + client Fabric reale: avvio, `/utils info` (`Fabric 0.20.1`, 13/13 moduli), join/dialog, prefisso `scoreboard` ed `events` (mixin, override, refresh), gruppi/permessi (deop + `member` → comandi nascosti, `PermissionAPI -> false`), economia/shop/kit, case/warp, TPA (messaggi), suoni, hot reload e `/utils reload`, Player Management completo, persistenza `fabric:attachments` dopo restart e morte, messaggi automatici per-broadcast, cooldown kit, formati durata e **ShortCommands 0.22.0** (migrazione 13/13, `/day`/`/night`, `/creative`/`/survival`/`/adventure`/`/spectator [player]`, modulo off/on, `debug=false`).
+- Build: `build/libs/serverutils-0.22.1.jar` (796.852 byte; 67 sorgenti `.java`; `META-INF/jars/core-3.8.3.jar`, `toml-3.8.3.jar`, `fabric-permissions-api-0.6.1.jar`).
+- Verificato su server Fabric 0.22.1 + client Fabric reale: avvio, `/utils info` (`Fabric 0.20.1`, 13/13 moduli), join/dialog, prefisso `scoreboard` ed `events` (mixin, override, refresh), gruppi/permessi (deop + `member` → comandi nascosti, `PermissionAPI -> false`), economia/shop/kit, case/warp, TPA (messaggi), suoni, hot reload e `/utils reload`, Player Management completo, persistenza `fabric:attachments` dopo restart e morte, messaggi automatici per-broadcast, cooldown kit, formati durata e **ShortCommands 0.22.0** (migrazione 13/13, `/day`/`/night`, `/creative`/`/survival`/`/adventure`/`/spectator [player]`, modulo off/on, `debug=false`).
 - Da provare: restrizioni interazione live (barili/letti/item frame), TPA completo con due giocatori, LuckPerms installato, `/invsee` modificabile e su altri giocatori.
 - Sicurezza permessi (0.18.0): `PermissionManager.callerPlayer` con Mixin `CommandSourceStackAccessor` (`@Accessor("source")` rimappato a `field_9819`); i comandi valutano i permessi sul vero chiamante, non sull'entity di `execute as`; fail-closed.
 - Vedi `CHANGELOG.md` [0.22.0] (ShortCommands), [0.21.0] (formati durata), [0.20.0] (cooldown kit), [0.19.0] (broadcast per-voce), [0.18.0] (hardening sicurezza), [0.17.0] (suono di notifica), [0.16.0] (messaggi automatici) e [0.15.0] (port Fabric).
