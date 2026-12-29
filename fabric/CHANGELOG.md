@@ -7,11 +7,14 @@ Port della versione NeoForge (progetto nella radice del repository): stesso mod 
 ## [0.22.1] — 2026-12-29 — Packaging: README sul copyright e librerie di terze parti dentro i jar
 
 ### Aggiunto / Modificato
-- **Parità con NeoForge 0.22.1**: \src/main/resources/README.txt\ identico (copyright © 2026 alezzzzzzzzzzzio / Server Utils, All Rights Reserved; condizioni d'uso; note librerie di terze parti: NeoForge MDK MIT, fabric-permissions-api 0.6.1 MIT, NightConfig 3.8.3 LGPL-3.0; marchio Minecraft) incluso nella radice del jar Fabric.
-- **Build**: \serverutils-0.22.1.jar\ (796.852 byte; 67 sorgenti; \README.txt\ 2492 byte; jar-in-jar \core-3.8.3\, \	oml-3.8.3\, \abric-permissions-api-0.6.1\).
+- **Parità con NeoForge 0.22.1**: `src/main/resources/README.txt` identico (copyright © 2026 alezzzzzzzzzzzio / Server Utils, All Rights Reserved; condizioni d'uso; note librerie di terze parti: NeoForge MDK MIT, fabric-permissions-api 0.6.1 MIT, NightConfig 3.8.3 LGPL-3.0; marchio Minecraft) incluso nella radice del jar Fabric.
+- **Build**: `serverutils-0.22.1.jar` (796.852 byte; 67 sorgenti; `README.txt` 2492 byte; jar-in-jar `core-3.8.3`, `toml-3.8.3`, `fabric-permissions-api-0.6.1`).
+- **Variante Fabric Loader 0.19.2**: `fabric.mod.json` usa `fabricloader >=${loader_version_min}`; `gradle.properties` aggiunge `loader_version_min=0.20.1`; `build.gradle` supporta `-Partifact_suffix`. Build con `-Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2` → `build/libs/serverutils-fabric-loader0.19.2-0.22.1.jar` (796.852 byte; `fabric.mod.json` con `fabricloader >=0.19.2`, `version 0.22.1`, `README.txt` 2492 byte). Testata con server + client reali su **Fabric Loader 0.19.2** + Fabric API 0.141.7+1.21.11: log `Loading Minecraft 1.21.11 with Fabric Loader 0.19.2`, `/utils info` → `Server Utils v0.22.1 ... (Fabric 0.19.2)`, 13/13 moduli, `/day`, `/creative Dev`/`/survival Dev`, kit (4) e broadcast (1) caricati, nessun errore mixin/mod. Il jar standard `serverutils-0.22.1.jar` resta per Loader ≥ 0.20.1.
 
 ### Test
-- Build Fabric con JDK 25 riuscita; ispezione del jar: 161 voci, \README.txt\ presente (2492 byte), prime righe corrette; \abric.mod.json\ con \"version":"0.22.1"\, \"license":"All-Rights-Reserved"\, \"environment":"server"\, 3 jar-in-jar. Nessuna modifica al codice: comportamento invariato rispetto alla 0.22.0.
+- Build Fabric con JDK 25 riuscita; ispezione del jar: 161 voci, `README.txt` presente (2492 byte), prime righe corrette; `fabric.mod.json` con `"version":"0.22.1"`, `"license":"All-Rights-Reserved"`, `"environment":"server"`, 3 jar-in-jar. Nessuna modifica al codice: comportamento invariato rispetto alla 0.22.0.
+- Variante Loader 0.19.2: build riuscita, `fabric.mod.json` con `fabricloader >=0.19.2`; test runtime su server + client Fabric Loader 0.19.2 superato (vedi sopra).
+
 ## [0.22.0] — 2026-12-29 — Modulo ShortCommands: comandi abbreviati per i comandi più usati
 
 ### Aggiunto / Modificato

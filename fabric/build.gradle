@@ -5,8 +5,10 @@ plugins {
 version = project.mod_version
 group = project.maven_group
 
+// Varianti di build (es. -Partifact_suffix=-fabric-loader0.19.2 per un jar con nome distinto).
+def artifactSuffix = project.findProperty("artifact_suffix") ?: ""
 base {
-    archivesName = project.archives_base_name
+    archivesName = "${project.archives_base_name}${artifactSuffix}"
 }
 
 repositories {
@@ -53,9 +55,11 @@ dependencies {
 
 processResources {
     def version = project.version
+    def loaderVersionMin = project.loader_version_min
     inputs.property "version", version
+    inputs.property "loader_version_min", loaderVersionMin
     filesMatching("fabric.mod.json") {
-        expand "version": version
+        expand "version": version, "loader_version_min": loaderVersionMin
     }
 }
 

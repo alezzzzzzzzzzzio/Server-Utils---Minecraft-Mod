@@ -111,10 +111,10 @@
 
 ### 17. Copyright, licenze e distribuzione dei jar (0.22.1)
 
-- **Licenza del progetto**: i sorgenti e i jar di Server Utils sono distribuiti con \All Rights Reserved\ (nessuna licenza open source); il file \README.txt\ dentro i jar dichiara copyright, condizioni d'uso e licenze delle librerie di terze parti incluse (NeoForge MDK MIT, fabric-permissions-api MIT, NightConfig LGPL-3.0). **Mitigazione**: il file è incluso nella radice di entrambi i jar e i metadati (\license\ in \
-eoforge.mods.toml\ / \abric.mod.json\) restano coerenti; per ridistribuzioni o modifiche pubbliche serve l'autorizzazione dell'autore.
-- **Librerie di terze parti incluse**: il jar Fabric contiene NightConfig (LGPL-3.0) e fabric-permissions-api (MIT) come jar-in-jar; il jar NeoForge non include librerie di terze parti (usa NightConfig fornito da NeoForge). **Mitigazione**: attribuzione e licenze sono elencate nel \README.txt\ interno; non sono stati modificati i jar inclusi.
-- **Download da fonti non ufficiali**: chi scarica jar rinominati o modificati potrebbe non avere il codice originale. **Mitigazione**: usare la release GitHub \0.22.1\ (asset \serverutils-0.22.1-neoforge.jar\ e \serverutils-0.22.1-fabric.jar\) e verificare il \README.txt\ interno e \/utils info\.
+- **Licenza del progetto**: i sorgenti e i jar di Server Utils sono distribuiti con `All Rights Reserved` (nessuna licenza open source); il file `README.txt` dentro i jar dichiara copyright, condizioni d'uso e licenze delle librerie di terze parti incluse (NeoForge MDK MIT, fabric-permissions-api MIT, NightConfig LGPL-3.0). **Mitigazione**: il file è incluso nella radice di entrambi i jar e i metadati (`license` in `neoforge.mods.toml` / `fabric.mod.json`) restano coerenti; per ridistribuzioni o modifiche pubbliche serve l'autorizzazione dell'autore.
+- **Librerie di terze parti incluse**: il jar Fabric contiene NightConfig (LGPL-3.0) e fabric-permissions-api (MIT) come jar-in-jar; il jar NeoForge non include librerie di terze parti (usa NightConfig fornito da NeoForge). **Mitigazione**: attribuzione e licenze sono elencate nel `README.txt` interno; non sono stati modificati i jar inclusi.
+- **Download da fonti non ufficiali**: chi scarica jar rinominati o modificati potrebbe non avere il codice originale. **Mitigazione**: usare la release GitHub `v0.22.1` (asset `serverutils-0.22.1-neoforge.jar`, `serverutils-0.22.1-fabric.jar` e, per Fabric Loader 0.19.2, `serverutils-0.22.1-fabric-loader0.19.2.jar`) e verificare il `README.txt` interno e `/utils info`.
+- **Variante Fabric Loader 0.19.2**: il jar standard richiede `fabricloader >=0.20.1`; chi usa Fabric Loader 0.19.2 deve usare la variante compilata con `loader_version=0.19.2` (`fabricloader >=0.19.2`). **Mitigazione**: variante pubblicata come asset separato, testata con server + client reali su Loader 0.19.2; il build di default resta su 0.20.1.
 ## Piano di test
 
 ### Test unitari (logica pura)

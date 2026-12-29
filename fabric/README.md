@@ -10,6 +10,7 @@ La documentazione di progetto è nella cartella `docs/` del repository: `../docs
 - Fabric Loom `net.fabricmc.fabric-loom-remap` 1.19.7, mappings `loom.officialMojangMappings()`
 - Minecraft 1.21.11
 - Fabric Loader 0.20.1 (dipendenza `fabricloader >=0.20.1`, `minecraft ~1.21.11`, `java >=21`, `fabric-api *`)
+- Variante compatibile con **Fabric Loader 0.19.2** (dipendenza `fabricloader >=0.19.2`): si compila con `-Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2` (vedi sotto); testata con Loader 0.19.2 e Fabric API 0.141.7+1.21.11
 - Fabric API 0.141.7+1.21.11
 - Librerie incluse nel jar (jar-in-jar): NightConfig `core`/`toml` 3.8.3, `me.lucko:fabric-permissions-api:0.6.1` (LuckPerms; 0.7.x richiede Java 25)
 
@@ -17,10 +18,14 @@ La documentazione di progetto è nella cartella `docs/` del repository: `../docs
 
 ```powershell
 $env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-25.0.4.101-hotspot"
-.\gradlew.bat build        # compila e crea build/libs/serverutils-<version>.jar
+.\gradlew.bat build        # compila e crea build/libs/serverutils-<version>.jar (Loader >=0.20.1)
+.\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2
+                           # variante Fabric Loader 0.19.2: build/libs/serverutils-fabric-loader0.19.2-<version>.jar
 .\gradlew.bat runServer    # server di sviluppo Fabric in run/ (richiede run/eula.txt)
 .\gradlew.bat runClient    # client di sviluppo in run-client/, si connette da solo a 127.0.0.1:25565 come Dev
 ```
+
+- **Variante Fabric Loader 0.19.2**: `loader_version` in `gradle.properties` è la versione del Loader usata per compilare/eseguire (default `0.20.1`), `loader_version_min` è il requisito minimo scritto in `fabric.mod.json` (`fabricloader >=<loader_version_min>`); `artifact_suffix` aggiunge un suffisso al nome dell'artefatto. La variante 0.19.2 è stata testata con server + client reali su Fabric Loader 0.19.2 (Fabric API 0.141.7+1.21.11): `/utils info` mostra `Fabric 0.19.2`, 13/13 moduli attivi, comandi e mixin funzionanti. Il jar standard resta per Loader ≥ 0.20.1.
 
 - `runServer` usa la cartella `run/` (`eula.txt`, `server.properties` con porta `25565`, `online-mode=false`, `enable-rcon=true`, `rcon.port=25576`). I config generati sono in `run/config/serverwelcome-common.toml`, `run/config/serverwelcome-groups.toml`, `run/config/serverwelcome-kits.toml`, `run/config/serverwelcome-modules.toml`, `run/config/serverwelcome-warps.toml` e `run/config/serverwelcome-broadcasts.toml` (stessi file e chiavi di NeoForge).
 - `runClient` usa la cartella separata `run-client/` e passa `--username Dev --quickPlayMultiplayer 127.0.0.1:25565`.

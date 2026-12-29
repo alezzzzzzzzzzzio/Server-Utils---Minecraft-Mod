@@ -332,11 +332,13 @@ Mod NeoForge **server-only** per ArcLight 1.21.11 che gestisce:
 
 ### Fase 27 — Packaging 0.22.1: README sul copyright dentro i jar (richiesta utente, NeoForge + Fabric)
 
-- [x] **Risorsa**: \src/main/resources/README.txt\ e \abric/src/main/resources/README.txt\ identici, inclusi nella radice dei jar; contenuto con copyright © 2026 alezzzzzzzzzzzio (Server Utils), All Rights Reserved, condizioni d'uso IT/EN, note terze parti (NeoForge MDK MIT, fabric-permissions-api MIT, NightConfig LGPL-3.0), marchio Minecraft e link al repository.
-- [x] **Build e verifica**: \gradle.properties\ a 0.22.1; NeoForge \serverutils-0.22.1.jar\ (384.900 byte) e Fabric \serverutils-0.22.1.jar\ (796.852 byte) con \README.txt\ (2492 byte) nella radice e metadati versione/licenza coerenti; nessuna modifica a codice, config o dati.
-- [x] **Docs, CI, release e sito**: CHANGELOG/README aggiornati, \VERIFICHE_TECNICHE.md\ §33, \RISCHI_E_TEST.md\ rischio 17 + checklist, sito 0.22.1, commit su \main\, CI verde, tag/release \0.22.1\ con i due jar, Pages aggiornato.
+- [x] **Risorsa**: `src/main/resources/README.txt` e `fabric/src/main/resources/README.txt` identici, inclusi nella radice dei jar; contenuto con copyright © 2026 alezzzzzzzzzzzio (Server Utils), All Rights Reserved, condizioni d'uso IT/EN, note terze parti (NeoForge MDK MIT, fabric-permissions-api MIT, NightConfig LGPL-3.0), marchio Minecraft e link al repository.
+- [x] **Build e verifica**: `gradle.properties` a 0.22.1; NeoForge `serverutils-0.22.1.jar` (384.900 byte) e Fabric `serverutils-0.22.1.jar` (796.852 byte) con `README.txt` (2492 byte) nella radice e metadati versione/licenza coerenti; nessuna modifica a codice, config o dati.
+- [x] **Docs, CI, release e sito**: CHANGELOG/README aggiornati, `VERIFICHE_TECNICHE.md` §33, `RISCHI_E_TEST.md` rischio 17 + checklist, sito 0.22.1, commit su `main`, CI verde, tag/release `v0.22.1` con i due jar, Pages aggiornato.
+- [x] **Variante Fabric Loader 0.19.2**: build con `-Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2` → `serverutils-fabric-loader0.19.2-0.22.1.jar` (`fabricloader >=0.19.2`), testata con server + client reali su Fabric Loader 0.19.2; job CI dedicato `fabric-loader-0192`; asset aggiunto alla release `v0.22.1` e a `dist/`.
 
-**Deliverable**: jar pronti all'uso per NeoForge 21.11.42 e Fabric con \README.txt\ sul copyright all'interno (\serverutils-0.22.1-neoforge.jar\ 384.900 byte, \serverutils-0.22.1-fabric.jar\ 796.852 byte).
+**Deliverable**: jar pronti all'uso per NeoForge 21.11.42 e Fabric con `README.txt` sul copyright all'interno (`serverutils-0.22.1-neoforge.jar` 384.900 byte, `serverutils-0.22.1-fabric.jar` 796.852 byte, variante `serverutils-0.22.1-fabric-loader0.19.2.jar` 796.852 byte per Fabric Loader 0.19.2).
+
 ## Ordine di priorità (se il tempo è limitato)
 
 1. Gruppi/permessi interni (valore alto, rischio basso).

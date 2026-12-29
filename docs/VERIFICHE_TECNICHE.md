@@ -1076,3 +1076,27 @@ Ambiente: NeoForge 21.11.42 (FML 10.0.36) / Minecraft 1.21.11 / Java 21.0.13.1. 
 
 - Il copyright è una dichiarazione informativa nel jar e nei metadati (`All Rights Reserved`): non è una licenza open source; per usi diversi dall'installazione su server serve l'autorizzazione dell'autore.
 - Le licenze delle librerie di terze parti incluse (NightConfig LGPL-3.0, fabric-permissions-api MIT, file MDK NeoForge MIT) restano quelle dei rispettivi progetti; il file `TEMPLATE_LICENSE.txt` del repository copre i file del template MDK.
+## 34. Variante Fabric Loader 0.19.2 (0.22.1, Fabric)
+
+### 34.1 Implementazione
+
+- `fabric/src/main/resources/fabric.mod.json`: dipendenza `"fabricloader": ">=${loader_version_min}"` (prima era hardcoded `>=0.20.1`); `processResources` espande `version` e `loader_version_min`.
+- `fabric/gradle.properties`: `loader_version=0.20.1` (Loader usato da build e run dev di default) e `loader_version_min=0.20.1` (requisito minimo nel jar di default).
+- `fabric/build.gradle`: `artifact_suffix` opzionale (`-Partifact_suffix=...`) per non sovrascrivere il jar principale; il resto invariato.
+- **Comando variante** (JDK 25 per Gradle, toolchain Java 21):
+  `.\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2`
+  → `fabric/build/libs/serverutils-fabric-loader0.19.2-0.22.1.jar` (796.852 byte; `fabric.mod.json` con `fabricloader >=0.19.2`, `version 0.22.1`, `README.txt` 2492 byte). Il jar principale `serverutils-0.22.1.jar` resta con `fabricloader >=0.20.1`.
+- **CI**: nuovo job `fabric-loader-0192` in `.github/workflows/build.yml` (JDK 25, build con gli stessi `-P`, upload artefatto `serverutils-fabric-loader0192`).
+
+### 34.2 Test runtime Fabric Loader 0.19.2 + client Fabric (server e client reali)
+
+- `gradle.properties` impostato temporaneamente a `loader_version=0.19.2`, `loader_version_min=0.19.2`; build e avvio con Fabric Loader 0.19.2 + Fabric API 0.141.7+1.21.11 (la Fabric API richiede `fabricloader >=0.17.3`).
+- Log server: `Loading Minecraft 1.21.11 with Fabric Loader 0.19.2`; `Moduli caricati (13/13 attivi): ..., shortcommands`; `Configurazione caricata: ..., debug=false, moduli=13/13`; `Kit caricati (4)`, `Messaggi automatici caricati (1 messaggi, intervalli: 5s, mondi: *)`; nessun errore mixin/mod.
+- Client Fabric (Loader 0.19.2) connesso come Dev `[Admin] [VIP]`; `/utils info` → `Server Utils v0.22.1 - mod server-side per Minecraft 1.21.11 (Fabric 0.19.2)`, `Funzioni: ... broadcast=on (1 messaggi)`, `Moduli: ..., shortcommands=on (13/13 attivi)`.
+- Comandi: `/day` → `Orario impostato a giorno.`, `time query daytime` → 1006; `/creative Dev` → `Modalità di gioco di Dev impostata su Creativa.`, `playerGameType` 1; `/survival Dev` → 0. Nessun ERROR/Exception.
+- Al termine: fermati server e client di test; `gradle.properties` ripristinato (`loader_version=0.20.1`, `loader_version_min=0.20.1`); ricostruiti sia il jar principale (`fabricloader >=0.20.1`) sia la variante con suffisso (`fabricloader >=0.19.2`), copiata in `dist/serverutils-0.22.1-fabric-loader0.19.2.jar` e allegata alla release `v0.22.1`.
+
+### 34.3 Limiti
+
+- La variante è compilata e testata con Fabric Loader 0.19.2 + Fabric API 0.141.7+1.21.11 su Minecraft 1.21.11; non è stata testata con versioni di Loader precedenti alla 0.19.2 (il minimo dichiarato è `>=0.19.2`). Il jar standard resta quello consigliato con Loader ≥ 0.20.1 (`/utils info` mostra la versione del Loader in uso).
+- La build con `-Ploader_version=...` può richiedere un secondo tentativo se Loom deve ricostruire la cache dopo il cambio di versione del Loader (avviso `rebuilding loom cache`); in CI il job dedicato parte con cache pulita.

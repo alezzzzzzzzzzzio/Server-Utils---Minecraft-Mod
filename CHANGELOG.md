@@ -6,11 +6,12 @@ Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/server
 ## [0.22.1] — 2026-12-29 — Packaging: README sul copyright e librerie di terze parti dentro i jar
 
 ### Aggiunto / Modificato
-- **File \README.txt\ incluso nella radice di entrambi i jar** (\src/main/resources/README.txt\ per NeoForge e \abric/src/main/resources/README.txt\ per Fabric): contiene il copyright (© 2026 alezzzzzzzzzzzio / Server Utils, All Rights Reserved), le condizioni d'uso (installazione su server personale/pubblico consentita; redistribuzione, vendita, modifica, decompilazione e pubblicazione non consentite senza autorizzazione scritta; software fornito "AS IS"), le note sulle librerie di terze parti incluse (NeoForge MDK template MIT, fabric-permissions-api 0.6.1 MIT, NightConfig 3.8.3 LGPL-3.0) e il marchio Minecraft (non affiliato a Mojang/Microsoft/NeoForge/Fabric).
-- **Build**: \serverutils-0.22.1.jar\ (384.900 byte; 61 sorgenti; \README.txt\ 2492 byte nella radice del jar); verificato nel jar: \README.txt\ presente, metadati \ersion="0.22.1"\, \license="All Rights Reserved"\, \modId="serverwelcome"\.
+- **File `README.txt` incluso nella radice di entrambi i jar** (`src/main/resources/README.txt` per NeoForge e `fabric/src/main/resources/README.txt` per Fabric): contiene il copyright (© 2026 alezzzzzzzzzzzio / Server Utils, All Rights Reserved), le condizioni d'uso (installazione su server personale/pubblico consentita; redistribuzione, vendita, modifica, decompilazione e pubblicazione non consentite senza autorizzazione scritta; software fornito "AS IS"), le note sulle librerie di terze parti incluse (NeoForge MDK template MIT, fabric-permissions-api 0.6.1 MIT, NightConfig 3.8.3 LGPL-3.0) e il marchio Minecraft (non affiliato a Mojang/Microsoft/NeoForge/Fabric).
+- **Build**: `serverutils-0.22.1.jar` (384.900 byte; 61 sorgenti; `README.txt` 2492 byte nella radice del jar); verificato nel jar: `README.txt` presente, metadati `version="0.22.1"`, `license="All Rights Reserved"`, `modId="serverwelcome"`.
 
 ### Test
-- Build NeoForge con JDK 21 riuscita; ispezione del jar (\ZipFile\): 146 voci, \README.txt\ presente (2492 byte), prime righe corrette (copyright, All Rights Reserved); \META-INF/neoforge.mods.toml\ con \ersion="0.22.1"\ e \license="All Rights Reserved"\. Nessuna modifica al codice: comportamento invariato rispetto alla 0.22.0.
+- Build NeoForge con JDK 21 riuscita; ispezione del jar (`ZipFile`): 146 voci, `README.txt` presente (2492 byte), prime righe corrette (copyright, All Rights Reserved); `META-INF/neoforge.mods.toml` con `version="0.22.1"` e `license="All Rights Reserved"`. Nessuna modifica al codice: comportamento invariato rispetto alla 0.22.0.
+
 ## [0.22.0] — 2026-12-29 — Modulo ShortCommands: comandi abbreviati per i comandi più usati
 
 ### Aggiunto / Modificato

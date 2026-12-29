@@ -42,7 +42,7 @@ La guida completa a configurazione e comandi è in [`docs/CONFIGURAZIONE.md`](do
 
 ## Download e build
 
-Le release con i jar precompilati sono nella pagina **Releases** di GitHub: `serverutils-0.22.1-neoforge.jar` e `serverutils-0.22.1-fabric.jar` (il jar va in `mods/` sul server; **non** sul client).
+Le release con i jar precompilati sono nella pagina **Releases** di GitHub: `serverutils-0.22.1-neoforge.jar`, `serverutils-0.22.1-fabric.jar` (Fabric Loader ≥ 0.20.1) e `serverutils-0.22.1-fabric-loader0.19.2.jar` (variante per Fabric Loader 0.19.2); il jar va in `mods/` sul server; **non** sul client.
 
 Compilazione dal sorgente:
 
@@ -54,7 +54,11 @@ Compilazione dal sorgente:
 # Fabric — Gradle gira con JDK 25, toolchain di compilazione Java 21
 cd fabric
 .\gradlew.bat build
-# -> fabric/build/libs/serverutils-0.22.1.jar
+# -> fabric/build/libs/serverutils-0.22.1.jar (Fabric Loader >= 0.20.1)
+
+# Variante Fabric Loader 0.19.2
+.\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2
+# -> fabric/build/libs/serverutils-fabric-loader0.19.2-0.22.1.jar
 ```
 
 Ambienti di sviluppo: `.\gradlew.bat runServer` / `runClient` per NeoForge; `.\gradlew.bat runServer` / `runClient` dentro `fabric/` per Fabric (stessi file di config e formato dati compatibili tra i due loader).
