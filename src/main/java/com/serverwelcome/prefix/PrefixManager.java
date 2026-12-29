@@ -35,7 +35,10 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
  *
  * <p>Testo del prefisso: override per player ({@code serverwelcome:prefix}, se
  * {@code prefix.customOverridesEnabled}) oppure {@code prefix.format}; placeholder
- * {@code {player}} e {@code {rank}}; colori legacy {@code §} o {@code &}.</p>
+ * {@code {player}} e {@code {rank}} (displayName del gruppo principale); colori
+ * legacy {@code §} o {@code &}. Dopo il prefisso principale vengono accodate le
+ * etichette dei gruppi aggiuntivi (secondari) del player risolte con
+ * {@code prefix.addonFormat} ({@code {addon}} = displayName del gruppo secondario).</p>
  */
 public final class PrefixManager {
     /** Chiave nel persistent data del player (dentro PlayerPersisted): override del prefisso. */
@@ -280,7 +283,34 @@ public final class PrefixManager {
 
     /** Testo del prefisso con placeholder risolti (codici colore non ancora interpretati). */
     public static String buildPrefixText(ServerPlayer player) {
-        return TextParser.applyPlaceholders(effectiveTemplate(player), player.getGameProfile().name(), resolveRank(player));
+        String main = TextParser.applyPlaceholders(effectiveTemplate(player), player.getGameProfile().name(),
+                resolveRank(player));
+        return main + buildAddonPrefixText(player);
+    }
+
+    /**
+     * Etichette dei gruppi aggiuntivi (secondari) del player, accodate al prefisso
+     * principale: per ogni gruppo aggiuntivo risolve {@code prefix.addonFormat}
+     * ({@code {addon}} = displayName del gruppo, {@code {player}}). Vuoto se il modulo
+     * {@code perms} non è attivo, se il formato è vuoto o se il player non ha gruppi
+     * aggiuntivi. I gruppi aggiuntivi sono in ordine di config.
+     */
+    public static String buildAddonPrefixText(ServerPlayer player) {
+        if (!ModuleManager.isActive(ModuleId.PERMS)) {
+            return "";
+        }
+        String format = ServerWelcomeConfig.PREFIX_ADDON_FORMAT.get();
+        if (format == null || format.isBlank()) {
+            return "";
+        }
+        String playerName = player.getGameProfile().name();
+        String rank = resolveRank(player);
+        StringBuilder out = new StringBuilder();
+        for (Group group : InternalGroups.storedAddonGroups(player)) {
+            String template = format.replace("{addon}", group.displayName());
+            out.append(TextParser.applyPlaceholders(template, playerName, rank));
+        }
+        return out.toString();
     }
 
     /** Template attivo per il player: override (se abilitato e presente) oppure {@code prefix.format}. */

@@ -13,6 +13,7 @@ import com.serverwelcome.ServerWelcomeMod;
 import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.config.GroupsConfig;
 import com.serverwelcome.config.GroupsConfig.Group;
+import com.serverwelcome.config.GroupsConfig.GroupType;
 import com.serverwelcome.config.ServerWelcomeConfig;
 import com.serverwelcome.dialog.WelcomeDialog;
 import com.serverwelcome.economy.EconomyManager;
@@ -32,7 +33,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -64,8 +67,27 @@ public final class ServerWelcomeCommands {
     private static final int MAX_DISPLAY_NAME_LENGTH = 64;
     private static final Component PREFIX = Component.literal("[Server Utils] ").withStyle(ChatFormatting.AQUA);
 
+    private static final Pattern PERMISSION_PATTERN = Pattern.compile("^[A-Za-z0-9_.:-]{1,128}$");
+    private static final List<String> PERMISSION_CANDIDATES = List.of(
+            "serverwelcome.admin", "serverwelcome.bypass.interaction",
+            "serverwelcome.warps.admin", "serverwelcome.warps.use");
+
     private static final SuggestionProvider<CommandSourceStack> GROUP_SUGGESTIONS =
             (context, builder) -> SharedSuggestionProvider.suggest(ConfigManager.groups().ids(), builder);
+    private static final SuggestionProvider<CommandSourceStack> PRIMARY_GROUP_SUGGESTIONS =
+            (context, builder) -> SharedSuggestionProvider.suggest(primaryGroupIds(), builder);
+    private static final SuggestionProvider<CommandSourceStack> SECONDARY_GROUP_SUGGESTIONS =
+            (context, builder) -> SharedSuggestionProvider.suggest(secondaryGroupIds(), builder);
+    private static final SuggestionProvider<CommandSourceStack> PERMISSION_SUGGESTIONS =
+            (context, builder) -> SharedSuggestionProvider.suggest(PERMISSION_CANDIDATES, builder);
+
+    private static List<String> primaryGroupIds() {
+        return ConfigManager.groups().groups().stream().filter(Group::isPrimary).map(Group::id).toList();
+    }
+
+    private static List<String> secondaryGroupIds() {
+        return ConfigManager.groups().groups().stream().filter(Group::isSecondary).map(Group::id).toList();
+    }
 
     private static final List<String> BLOCK_ADD_CANDIDATES = List.of(
             "minecraft:barrel", "minecraft:chest", "minecraft:trapped_chest", "minecraft:ender_chest",
@@ -149,14 +171,62 @@ public final class ServerWelcomeCommands {
                                         .executes(ServerWelcomeCommands::prefixClear))))
                 .then(Commands.literal("group")
                         .requires(adminGate(ModuleId.PERMS))
+                        .then(Commands.literal("list")
+                                .executes(ServerWelcomeCommands::groupList))
                         .then(Commands.literal("get")
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .executes(ServerWelcomeCommands::groupGet)))
+                        .then(Commands.literal("create")
+                                .then(Commands.argument("id", StringArgumentType.word())
+                                        .then(Commands.literal("primary")
+                                                .executes(context -> groupCreate(context, GroupType.PRIMARY, null))
+                                                .then(Commands.argument("displayName", StringArgumentType.greedyString())
+                                                        .executes(context -> groupCreate(context, GroupType.PRIMARY,
+                                                                StringArgumentType.getString(context, "displayName")))))
+                                        .then(Commands.literal("secondary")
+                                                .executes(context -> groupCreate(context, GroupType.SECONDARY, null))
+                                                .then(Commands.argument("displayName", StringArgumentType.greedyString())
+                                                        .executes(context -> groupCreate(context, GroupType.SECONDARY,
+                                                                StringArgumentType.getString(context, "displayName")))))))
+                        .then(Commands.literal("delete")
+                                .then(Commands.argument("group", StringArgumentType.word())
+                                        .suggests(GROUP_SUGGESTIONS)
+                                        .executes(ServerWelcomeCommands::groupDelete)))
                         .then(Commands.literal("set")
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .then(Commands.argument("group", StringArgumentType.word())
-                                                .suggests(GROUP_SUGGESTIONS)
+                                                .suggests(PRIMARY_GROUP_SUGGESTIONS)
                                                 .executes(ServerWelcomeCommands::groupSet))))
+                        .then(Commands.literal("add")
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .then(Commands.argument("group", StringArgumentType.word())
+                                                .suggests(SECONDARY_GROUP_SUGGESTIONS)
+                                                .executes(ServerWelcomeCommands::groupAdd))))
+                        .then(Commands.literal("remove")
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .then(Commands.argument("group", StringArgumentType.word())
+                                                .suggests(SECONDARY_GROUP_SUGGESTIONS)
+                                                .executes(ServerWelcomeCommands::groupRemove))))
+                        .then(Commands.literal("type")
+                                .then(Commands.argument("group", StringArgumentType.word())
+                                        .suggests(GROUP_SUGGESTIONS)
+                                        .then(Commands.literal("primary")
+                                                .executes(context -> groupType(context, GroupType.PRIMARY)))
+                                        .then(Commands.literal("secondary")
+                                                .executes(context -> groupType(context, GroupType.SECONDARY)))))
+                        .then(Commands.literal("perm")
+                                .then(Commands.literal("add")
+                                        .then(Commands.argument("group", StringArgumentType.word())
+                                                .suggests(GROUP_SUGGESTIONS)
+                                                .then(Commands.argument("permesso", StringArgumentType.greedyString())
+                                                        .suggests(PERMISSION_SUGGESTIONS)
+                                                        .executes(context -> groupPerm(context, true)))))
+                                .then(Commands.literal("remove")
+                                        .then(Commands.argument("group", StringArgumentType.word())
+                                                .suggests(GROUP_SUGGESTIONS)
+                                                .then(Commands.argument("permesso", StringArgumentType.greedyString())
+                                                        .suggests(PERMISSION_SUGGESTIONS)
+                                                        .executes(context -> groupPerm(context, false))))))
                         .then(Commands.literal("displayname")
                                 .then(Commands.argument("group", StringArgumentType.word())
                                         .suggests(GROUP_SUGGESTIONS)
@@ -307,29 +377,32 @@ public final class ServerWelcomeCommands {
         if (storedId.isEmpty()) {
             send(source, Component.literal(tr(source, "group.get.none", targetName, initialized))
                     .withStyle(ChatFormatting.YELLOW));
-            ConfigManager.debug("Comando group get di {} per {}: nessun gruppo (inizializzato={})",
-                    source.getTextName(), targetName, initializedFlag);
-            return Command.SINGLE_SUCCESS;
+        } else {
+            String groupId = storedId.get();
+            Optional<Group> group = ConfigManager.groups().find(groupId);
+            if (group.isEmpty()) {
+                send(source, Component.literal(tr(source, "group.get.unknown", targetName, groupId, initialized))
+                        .withStyle(ChatFormatting.YELLOW));
+            } else {
+                Group found = group.get();
+                send(source, Component.literal(tr(source, "group.get.found", targetName, found.id(),
+                        found.displayName(), initialized)).withStyle(ChatFormatting.GREEN));
+            }
         }
 
-        String groupId = storedId.get();
-        Optional<Group> group = ConfigManager.groups().find(groupId);
-        if (group.isEmpty()) {
-            send(source, Component.literal(tr(source, "group.get.unknown", targetName, groupId, initialized))
-                    .withStyle(ChatFormatting.YELLOW));
-            ConfigManager.debug("Comando group get di {} per {}: gruppo '{}' non definito in {}",
-                    source.getTextName(), targetName, groupId, GroupsConfig.FILE_NAME);
-            return Command.SINGLE_SUCCESS;
-        }
-
-        Group found = group.get();
-        send(source, Component.literal(tr(source, "group.get.found", targetName, found.id(), found.displayName(), initialized))
-                .withStyle(ChatFormatting.GREEN));
-        String permissions = found.permissions().isEmpty() ? noneWord(source) : String.join(", ", found.permissions());
-        send(source, Component.literal(tr(source, "group.get.perms", String.valueOf(found.permissions().size()), permissions))
+        List<Group> addons = InternalGroups.storedAddonGroups(target);
+        String addonList = addons.isEmpty() ? noneWord(source)
+                : String.join(", ", addons.stream().map(g -> g.id() + " (" + g.displayName() + ")").toList());
+        send(source, Component.literal(tr(source, "group.get.addons", String.valueOf(addons.size()), addonList))
                 .withStyle(ChatFormatting.GRAY));
-        ConfigManager.debug("Comando group get di {} per {}: gruppo={}, permessi={}",
-                source.getTextName(), targetName, found.id(), found.permissions());
+
+        Set<String> effective = InternalGroups.effectivePermissions(target);
+        String permissions = effective.isEmpty() ? noneWord(source) : String.join(", ", effective);
+        send(source, Component.literal(tr(source, "group.get.perms", String.valueOf(effective.size()), permissions))
+                .withStyle(ChatFormatting.GRAY));
+        ConfigManager.debug("Comando group get di {} per {}: principale={}, aggiuntivi={}, permessi={}",
+                source.getTextName(), targetName, storedId.orElse("nessuno"),
+                addons.stream().map(Group::id).toList(), effective);
         return Command.SINGLE_SUCCESS;
     }
 
@@ -353,10 +426,19 @@ public final class ServerWelcomeCommands {
         }
 
         Group newGroup = group.get();
+        if (newGroup.type() != GroupType.PRIMARY) {
+            send(source, Component.literal(tr(source, "group.set.secondary", newGroup.id(), newGroup.id()))
+                    .withStyle(ChatFormatting.RED));
+            ConfigManager.debug("Comando group set di {} per {}: gruppo '{}' rifiutato (tipo secondario)",
+                    caller, targetName, newGroup.id());
+            return 0;
+        }
         String previous = InternalGroups.storedGroupId(target).orElse(null);
         PermissionManager.setGroup(target, newGroup);
-        // Refresh immediato del prefisso del player (il {rank} dipende dal gruppo).
+        // Refresh immediato del prefisso del player (il {rank} dipende dal gruppo principale).
         PrefixManager.refresh(target);
+        // Il gruppo principale può cambiare i permessi (es. serverwelcome.admin): aggiorna l'albero comandi.
+        ModuleCommands.refreshCommandTrees(source.getServer());
 
         if (newGroup.id().equals(previous)) {
             send(source, Component.literal(tr(source, "group.set.same", targetName, newGroup.id(), newGroup.displayName()))
@@ -371,6 +453,254 @@ public final class ServerWelcomeCommands {
                     caller, targetName, previous == null ? "nessuno" : previous, newGroup.id(), newGroup.displayName());
         }
         return Command.SINGLE_SUCCESS;
+    }
+
+    // ------------------------------------------------------------------
+    // /utils group list|create|delete|add|remove|type|perm (dalla 0.13.0)
+    // ------------------------------------------------------------------
+
+    private static int groupList(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        List<Group> groups = ConfigManager.groups().groups();
+        send(source, tr(source, "group.list.header", String.valueOf(groups.size())), ChatFormatting.AQUA);
+        for (Group group : groups) {
+            String typeLabel = tr(source, "group.type." + group.type().id());
+            String permissions = group.permissions().isEmpty() ? noneWord(source)
+                    : String.join(", ", group.permissions());
+            send(source, tr(source, "group.list.entry", group.id(), group.displayName(), typeLabel, permissions),
+                    ChatFormatting.GRAY);
+        }
+        ConfigManager.debug("Comando group list di {}: {} gruppi", source.getTextName(), groups.size());
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int groupCreate(CommandContext<CommandSourceStack> context, GroupType type, String rawDisplayName) {
+        CommandSourceStack source = context.getSource();
+        String id = StringArgumentType.getString(context, "id").trim().toLowerCase(Locale.ROOT);
+        if (!GroupsConfig.ID_PATTERN.matcher(id).matches()) {
+            send(source, tr(source, "group.create.invalidId"), ChatFormatting.RED);
+            return 0;
+        }
+        if (ConfigManager.groups().contains(id)) {
+            send(source, tr(source, "group.create.exists", id), ChatFormatting.RED);
+            return 0;
+        }
+        String displayName = rawDisplayName == null ? id : rawDisplayName.trim();
+        if (displayName.isEmpty()) {
+            displayName = id;
+        }
+        if (displayName.length() > MAX_DISPLAY_NAME_LENGTH) {
+            send(source, tr(source, "group.displayname.toolong", String.valueOf(MAX_DISPLAY_NAME_LENGTH)),
+                    ChatFormatting.RED);
+            return 0;
+        }
+        ConfigManager.GroupOutcome outcome = ConfigManager.createGroup(id, displayName, type);
+        if (!outcome.success()) {
+            send(source, tr(source, "group.op.failed", outcome.error()), ChatFormatting.RED);
+            return 0;
+        }
+        String typeLabel = tr(source, "group.type." + type.id());
+        send(source, tr(source, "group.create.ok", id, displayName, typeLabel), ChatFormatting.GREEN);
+        ServerWelcomeMod.LOGGER.info("Comando group create di {}: gruppo '{}' creato (tipo={}, displayName='{}')",
+                source.getTextName(), id, type.id(), displayName);
+        sendGroupWarnings(source, outcome.warnings());
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int groupDelete(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        String groupId = StringArgumentType.getString(context, "group");
+        if (!ConfigManager.groups().contains(groupId)) {
+            send(source, tr(source, "group.delete.notFound", groupId), ChatFormatting.RED);
+            return 0;
+        }
+        if (groupId.equals(ServerWelcomeConfig.PERMS_DEFAULT_GROUP.get())) {
+            send(source, tr(source, "group.delete.default", groupId), ChatFormatting.RED);
+            return 0;
+        }
+        var server = source.getServer();
+        List<String> primaryUsers = new ArrayList<>();
+        if (server != null && server.getPlayerList() != null) {
+            for (ServerPlayer online : server.getPlayerList().getPlayers()) {
+                if (InternalGroups.storedGroupId(online).map(groupId::equals).orElse(false)) {
+                    primaryUsers.add(online.getGameProfile().name());
+                }
+            }
+        }
+        if (!primaryUsers.isEmpty()) {
+            send(source, tr(source, "group.delete.inUse", groupId, String.join(", ", primaryUsers)),
+                    ChatFormatting.RED);
+            return 0;
+        }
+        ConfigManager.GroupOutcome outcome = ConfigManager.deleteGroup(groupId);
+        if (!outcome.success()) {
+            send(source, tr(source, "group.op.failed", outcome.error()), ChatFormatting.RED);
+            return 0;
+        }
+        if (server != null && server.getPlayerList() != null) {
+            for (ServerPlayer online : server.getPlayerList().getPlayers()) {
+                if (InternalGroups.removeAddon(online, groupId)) {
+                    PrefixManager.refresh(online);
+                    ConfigManager.debug("Comando group delete: gruppo aggiuntivo '{}' rimosso da {}",
+                            groupId, online.getGameProfile().name());
+                }
+            }
+        }
+        ModuleCommands.refreshCommandTrees(server);
+        send(source, tr(source, "group.delete.ok", groupId), ChatFormatting.GREEN);
+        ServerWelcomeMod.LOGGER.info("Comando group delete di {}: gruppo '{}' eliminato",
+                source.getTextName(), groupId);
+        sendGroupWarnings(source, outcome.warnings());
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int groupAdd(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer target = EntityArgument.getPlayer(context, "player");
+        String targetName = target.getGameProfile().name();
+        String groupId = StringArgumentType.getString(context, "group");
+        String caller = source.getTextName();
+        Optional<Group> group = ConfigManager.groups().find(groupId);
+        if (group.isEmpty()) {
+            send(source, tr(source, "group.set.unknown", groupId, availableGroupIds(source)), ChatFormatting.RED);
+            return 0;
+        }
+        Group addon = group.get();
+        if (addon.type() != GroupType.SECONDARY) {
+            send(source, tr(source, "group.add.primary", addon.id(), addon.id()), ChatFormatting.RED);
+            return 0;
+        }
+        if (!PermissionManager.addAddonGroup(target, addon)) {
+            send(source, tr(source, "group.add.already", targetName, addon.id()), ChatFormatting.GRAY);
+            return Command.SINGLE_SUCCESS;
+        }
+        PrefixManager.refresh(target);
+        ModuleCommands.refreshCommandTrees(source.getServer());
+        send(source, tr(source, "group.add.ok", addon.id(), addon.displayName(), targetName), ChatFormatting.GREEN);
+        ServerWelcomeMod.LOGGER.info("Comando group add di {}: gruppo aggiuntivo '{}' ({}) aggiunto a {}",
+                caller, addon.id(), addon.displayName(), targetName);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int groupRemove(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer target = EntityArgument.getPlayer(context, "player");
+        String targetName = target.getGameProfile().name();
+        String groupId = StringArgumentType.getString(context, "group");
+        String caller = source.getTextName();
+        Optional<Group> group = ConfigManager.groups().find(groupId);
+        if (group.isEmpty()) {
+            send(source, tr(source, "group.set.unknown", groupId, availableGroupIds(source)), ChatFormatting.RED);
+            return 0;
+        }
+        Group addon = group.get();
+        if (!PermissionManager.removeAddonGroup(target, addon.id())) {
+            send(source, tr(source, "group.remove.missing", targetName, addon.id()), ChatFormatting.GRAY);
+            return Command.SINGLE_SUCCESS;
+        }
+        PrefixManager.refresh(target);
+        ModuleCommands.refreshCommandTrees(source.getServer());
+        send(source, tr(source, "group.remove.ok", addon.id(), targetName), ChatFormatting.GREEN);
+        ServerWelcomeMod.LOGGER.info("Comando group remove di {}: gruppo aggiuntivo '{}' rimosso da {}",
+                caller, addon.id(), targetName);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int groupType(CommandContext<CommandSourceStack> context, GroupType type) {
+        CommandSourceStack source = context.getSource();
+        String groupId = StringArgumentType.getString(context, "group");
+        Optional<Group> existing = ConfigManager.groups().find(groupId);
+        if (existing.isEmpty()) {
+            send(source, tr(source, "group.delete.notFound", groupId), ChatFormatting.RED);
+            return 0;
+        }
+        Group group = existing.get();
+        String typeLabel = tr(source, "group.type." + type.id());
+        if (group.type() == type) {
+            send(source, tr(source, "group.type.same", groupId, typeLabel), ChatFormatting.GRAY);
+            return Command.SINGLE_SUCCESS;
+        }
+        if (type == GroupType.SECONDARY) {
+            if (groupId.equals(ServerWelcomeConfig.PERMS_DEFAULT_GROUP.get())) {
+                send(source, tr(source, "group.type.default", groupId), ChatFormatting.RED);
+                return 0;
+            }
+            var server = source.getServer();
+            List<String> primaryUsers = new ArrayList<>();
+            if (server != null && server.getPlayerList() != null) {
+                for (ServerPlayer online : server.getPlayerList().getPlayers()) {
+                    if (InternalGroups.storedGroupId(online).map(groupId::equals).orElse(false)) {
+                        primaryUsers.add(online.getGameProfile().name());
+                    }
+                }
+            }
+            if (!primaryUsers.isEmpty()) {
+                send(source, tr(source, "group.type.inUse", groupId, String.join(", ", primaryUsers)),
+                        ChatFormatting.RED);
+                return 0;
+            }
+        }
+        ConfigManager.GroupOutcome outcome = ConfigManager.setGroupType(groupId, type);
+        if (!outcome.success()) {
+            send(source, tr(source, "group.op.failed", outcome.error()), ChatFormatting.RED);
+            return 0;
+        }
+        send(source, tr(source, "group.type.ok", groupId, typeLabel), ChatFormatting.GREEN);
+        ServerWelcomeMod.LOGGER.info("Comando group type di {}: gruppo '{}' impostato come {}",
+                source.getTextName(), groupId, type.id());
+        sendGroupWarnings(source, outcome.warnings());
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int groupPerm(CommandContext<CommandSourceStack> context, boolean add) {
+        CommandSourceStack source = context.getSource();
+        String groupId = StringArgumentType.getString(context, "group");
+        String permission = StringArgumentType.getString(context, "permesso").trim();
+        Optional<Group> existing = ConfigManager.groups().find(groupId);
+        if (existing.isEmpty()) {
+            send(source, tr(source, "group.set.unknown", groupId, availableGroupIds(source)), ChatFormatting.RED);
+            return 0;
+        }
+        if (!PERMISSION_PATTERN.matcher(permission).matches()) {
+            send(source, tr(source, "group.perm.invalid"), ChatFormatting.RED);
+            return 0;
+        }
+        Group group = existing.get();
+        boolean has = group.permissions().contains(permission);
+        if (add && has) {
+            send(source, tr(source, "group.perm.add.already", groupId, permission), ChatFormatting.GRAY);
+            return Command.SINGLE_SUCCESS;
+        }
+        if (!add && !has) {
+            send(source, tr(source, "group.perm.remove.missing", groupId, permission), ChatFormatting.GRAY);
+            return Command.SINGLE_SUCCESS;
+        }
+        ConfigManager.GroupOutcome outcome = add
+                ? ConfigManager.addGroupPermission(groupId, permission)
+                : ConfigManager.removeGroupPermission(groupId, permission);
+        if (!outcome.success()) {
+            send(source, tr(source, "group.op.failed", outcome.error()), ChatFormatting.RED);
+            return 0;
+        }
+        send(source, tr(source, add ? "group.perm.add.ok" : "group.perm.remove.ok", permission, groupId),
+                ChatFormatting.GREEN);
+        ModuleCommands.refreshCommandTrees(source.getServer());
+        ServerWelcomeMod.LOGGER.info("Comando group perm {} di {}: permesso '{}' {} al gruppo '{}'",
+                add ? "add" : "remove", source.getTextName(), permission,
+                add ? "aggiunto" : "rimosso", groupId);
+        sendGroupWarnings(source, outcome.warnings());
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static String availableGroupIds(CommandSourceStack source) {
+        List<String> ids = ConfigManager.groups().ids();
+        return ids.isEmpty() ? noneWord(source) : String.join(", ", ids);
+    }
+
+    private static void sendGroupWarnings(CommandSourceStack source, List<String> warnings) {
+        if (!warnings.isEmpty()) {
+            send(source, tr(source, "warnings.inConsole", String.valueOf(warnings.size())), ChatFormatting.YELLOW);
+        }
     }
 
     private static int groupDisplayName(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

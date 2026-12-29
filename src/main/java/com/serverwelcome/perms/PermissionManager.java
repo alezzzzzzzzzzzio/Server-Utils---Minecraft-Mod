@@ -4,6 +4,7 @@ import com.serverwelcome.ServerWelcomeMod;
 import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.config.GroupsConfig;
 import com.serverwelcome.config.GroupsConfig.Group;
+import com.serverwelcome.config.GroupsConfig.GroupType;
 import com.serverwelcome.config.ServerWelcomeConfig;
 import java.util.Optional;
 import net.minecraft.nbt.CompoundTag;
@@ -57,7 +58,7 @@ public final class PermissionManager {
 
         if (InternalGroups.has(player, nodeName)) {
             ConfigManager.debug("Permesso {} per {}: concesso dal gruppo interno '{}'",
-                    nodeName, playerName, InternalGroups.storedGroupId(player).orElse("?"));
+                    nodeName, playerName, InternalGroups.grantingGroupId(player, nodeName).orElse("?"));
             return true;
         }
         if (isOpLevel2(player)) {
@@ -130,9 +131,9 @@ public final class PermissionManager {
         }
 
         Optional<Group> defaultGroup = groups.find(defaultGroupId);
-        if (defaultGroup.isEmpty()) {
+        if (defaultGroup.isEmpty() || defaultGroup.get().type() != GroupType.PRIMARY) {
             ServerWelcomeMod.LOGGER.warn(
-                    "Join di {}: gruppo mancante ma perms.defaultGroup='{}' non esiste in {}: nessun gruppo assegnato",
+                    "Join di {}: gruppo mancante ma perms.defaultGroup='{}' non esiste o non è un gruppo principale (type=primary) in {}: nessun gruppo assegnato",
                     playerName, defaultGroupId, GroupsConfig.FILE_NAME);
             return;
         }
@@ -147,11 +148,21 @@ public final class PermissionManager {
                 playerName, InternalGroups.KEY_GROUP, group.id(), InternalGroups.KEY_INITIALIZED);
     }
 
-    /** Imposta il gruppo interno del player (gruppo già validato dal chiamante) e marca {@code initialized}. */
+    /** Imposta il gruppo principale del player (gruppo già validato dal chiamante) e marca {@code initialized}. */
     public static void setGroup(ServerPlayer player, Group group) {
         CompoundTag data = InternalGroups.persistedDataOrCreate(player);
         data.putString(InternalGroups.KEY_GROUP, group.id());
         data.putBoolean(InternalGroups.KEY_INITIALIZED, true);
+    }
+
+    /** Aggiunge un gruppo aggiuntivo (secondario) al player; {@code false} se era già presente. */
+    public static boolean addAddonGroup(ServerPlayer player, Group group) {
+        return group != null && InternalGroups.addAddon(player, group.id());
+    }
+
+    /** Rimuove un gruppo aggiuntivo dal player; {@code false} se non era presente. */
+    public static boolean removeAddonGroup(ServerPlayer player, String groupId) {
+        return InternalGroups.removeAddon(player, groupId);
     }
 
     private static void logKeptGroup(String playerName, Optional<String> storedId, GroupsConfig groups, String reason) {

@@ -23,9 +23,10 @@ authors=""
 # The description text for the mod (multi line!)
 description='''
 Server Utils — mod server-side per ArcLight 1.21.11: moduli attivabili/disattivabili da comando
-(benvenuto, prefisso, gruppi, restrizioni interazione, economia, kit, teleportazione con
-sottomoduli case, warp e TPA), dialog di benvenuto, prefisso personalizzabile, gruppo interno
-per i nuovi player, restrizioni di interazione in survival, economia (saldo, guadagni per tempo
+(benvenuto, prefisso, gruppi principali/aggiuntivi, restrizioni interazione, economia, kit,
+teleportazione con sottomoduli case, warp e TPA), dialog di benvenuto, prefisso personalizzabile,
+gruppi interni multipli per player (principale + aggiuntivi) gestibili da comando, restrizioni di
+interazione in survival, economia (saldo, guadagni per tempo
 giocato e kill), kit (creazione da inventario, riscatto, negozio GUI con kit gratuiti, sblocco
 permanente e acquisto singolo) e negozio generico (kit, sblocco case/TPA, potenziamenti),
 configurabili anche da comando. Feedback sonoro con suoni vanilla di Minecraft (teletrasporti,

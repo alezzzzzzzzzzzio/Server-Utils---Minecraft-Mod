@@ -238,6 +238,172 @@ public final class ConfigManager {
     }
 
     // ------------------------------------------------------------------
+    // Gestione gruppi da comando (/utils group create|delete|type|perm ...)
+    // ------------------------------------------------------------------
+
+    public record GroupOutcome(boolean success, String error, GroupsConfig.Group group, List<String> warnings) {
+        static GroupOutcome ok(GroupsConfig.Group group, List<String> warnings) {
+            return new GroupOutcome(true, null, group, List.copyOf(warnings));
+        }
+
+        static GroupOutcome error(String error) {
+            return new GroupOutcome(false, error, null, List.of());
+        }
+    }
+
+    /**
+     * Riscrive il file dei gruppi con la lista indicata, lo rilegge e lo valida.
+     * In caso di errore ripristina il contenuto precedente e mantiene i gruppi attuali.
+     */
+    private static GroupOutcome writeGroupsAndReload(List<GroupsConfig.Group> next, String action) {
+        if (groupsPath == null) {
+            groupsPath = FMLPaths.CONFIGDIR.get().resolve(GroupsConfig.FILE_NAME);
+        }
+        byte[] backup;
+        try {
+            backup = Files.readAllBytes(groupsPath);
+        } catch (IOException e) {
+            return GroupOutcome.error("impossibile leggere " + GroupsConfig.FILE_NAME + ": " + compactMessage(e));
+        }
+        try {
+            GroupsConfig.save(groupsPath, next);
+        } catch (Exception e) {
+            String message = compactMessage(e);
+            ServerWelcomeMod.LOGGER.error("{}: scrittura {} fallita: {}", action, GroupsConfig.FILE_NAME, message);
+            return GroupOutcome.error(message);
+        }
+        GroupsLoad load = loadGroupsFromDisk();
+        if (!load.ok()) {
+            try {
+                Files.write(groupsPath, backup);
+            } catch (IOException restoreError) {
+                ServerWelcomeMod.LOGGER.error("Ripristino di {} fallito dopo modifica non valida: {}",
+                        groupsPath, restoreError.toString());
+            }
+            ServerWelcomeMod.LOGGER.error("{}: file gruppi non valido dopo la modifica (ripristinato): {}",
+                    action, load.error());
+            return GroupOutcome.error("file gruppi non valido dopo la modifica, ripristinato: " + load.error());
+        }
+        groups = load.config();
+        List<String> warnings = new ArrayList<>(load.warnings());
+        if (ServerWelcomeConfig.SPEC.isLoaded()) {
+            refreshFromMainConfig();
+            warnings.addAll(ServerWelcomeConfig.validate(groups));
+        }
+        for (String warning : warnings) {
+            ServerWelcomeMod.LOGGER.warn("{}: {}", action, warning);
+        }
+        return GroupOutcome.ok(null, warnings);
+    }
+
+    /** Crea un nuovo gruppo vuoto (nessun permesso). */
+    public static synchronized GroupOutcome createGroup(String groupId, String displayName,
+            GroupsConfig.GroupType type) {
+        if (groups.find(groupId).isPresent()) {
+            return GroupOutcome.error("gruppo '" + groupId + "' già esistente");
+        }
+        GroupsConfig.Group created = new GroupsConfig.Group(groupId, displayName,
+                List.of(), type == null ? GroupsConfig.GroupType.PRIMARY : type);
+        List<GroupsConfig.Group> next = new ArrayList<>(groups.groups());
+        next.add(created);
+        GroupOutcome outcome = writeGroupsAndReload(next, "Creazione gruppo '" + groupId + "'");
+        if (!outcome.success()) {
+            return outcome;
+        }
+        ServerWelcomeMod.LOGGER.info("Gruppo '{}' creato (tipo={}, displayName='{}')",
+                created.id(), created.type().id(), created.displayName());
+        return GroupOutcome.ok(created, outcome.warnings());
+    }
+
+    /** Elimina un gruppo (il chiamante verifica che non sia il gruppo predefinito o usato come principale). */
+    public static synchronized GroupOutcome deleteGroup(String groupId) {
+        Optional<GroupsConfig.Group> existing = groups.find(groupId);
+        if (existing.isEmpty()) {
+            return GroupOutcome.error("gruppo '" + groupId + "' inesistente");
+        }
+        List<GroupsConfig.Group> next = new ArrayList<>(groups.groups());
+        next.remove(existing.get());
+        GroupOutcome outcome = writeGroupsAndReload(next, "Eliminazione gruppo '" + groupId + "'");
+        if (!outcome.success()) {
+            return outcome;
+        }
+        ServerWelcomeMod.LOGGER.info("Gruppo '{}' eliminato", groupId);
+        return GroupOutcome.ok(existing.get(), outcome.warnings());
+    }
+
+    /** Aggiunge un permesso a un gruppo (nessun duplicato). */
+    public static synchronized GroupOutcome addGroupPermission(String groupId, String permission) {
+        Optional<GroupsConfig.Group> existing = groups.find(groupId);
+        if (existing.isEmpty()) {
+            return GroupOutcome.error("gruppo '" + groupId + "' inesistente");
+        }
+        GroupsConfig.Group group = existing.get();
+        if (group.permissions().contains(permission)) {
+            return GroupOutcome.error("il gruppo '" + groupId + "' ha già il permesso '" + permission + "'");
+        }
+        List<String> permissions = new ArrayList<>(group.permissions());
+        permissions.add(permission);
+        GroupsConfig.Group updated = new GroupsConfig.Group(group.id(), group.displayName(), permissions, group.type());
+        List<GroupsConfig.Group> next = new ArrayList<>(groups.groups());
+        next.set(next.indexOf(group), updated);
+        GroupOutcome outcome = writeGroupsAndReload(next, "Aggiunta permesso al gruppo '" + groupId + "'");
+        if (!outcome.success()) {
+            return outcome;
+        }
+        ServerWelcomeMod.LOGGER.info("Gruppo '{}': aggiunto permesso '{}' (permessi: {})",
+                groupId, permission, String.join(", ", updated.permissions()));
+        return GroupOutcome.ok(updated, outcome.warnings());
+    }
+
+    /** Rimuove un permesso da un gruppo. */
+    public static synchronized GroupOutcome removeGroupPermission(String groupId, String permission) {
+        Optional<GroupsConfig.Group> existing = groups.find(groupId);
+        if (existing.isEmpty()) {
+            return GroupOutcome.error("gruppo '" + groupId + "' inesistente");
+        }
+        GroupsConfig.Group group = existing.get();
+        if (!group.permissions().contains(permission)) {
+            return GroupOutcome.error("il gruppo '" + groupId + "' non ha il permesso '" + permission + "'");
+        }
+        List<String> permissions = new ArrayList<>(group.permissions());
+        permissions.removeIf(permission::equals);
+        GroupsConfig.Group updated = new GroupsConfig.Group(group.id(), group.displayName(), permissions, group.type());
+        List<GroupsConfig.Group> next = new ArrayList<>(groups.groups());
+        next.set(next.indexOf(group), updated);
+        GroupOutcome outcome = writeGroupsAndReload(next, "Rimozione permesso dal gruppo '" + groupId + "'");
+        if (!outcome.success()) {
+            return outcome;
+        }
+        ServerWelcomeMod.LOGGER.info("Gruppo '{}': rimosso permesso '{}' (permessi: {})",
+                groupId, permission, updated.permissions().isEmpty() ? "nessuno" : String.join(", ", updated.permissions()));
+        return GroupOutcome.ok(updated, outcome.warnings());
+    }
+
+    /** Cambia il tipo di un gruppo (primary/secondary); il chiamante verifica i vincoli. */
+    public static synchronized GroupOutcome setGroupType(String groupId, GroupsConfig.GroupType type) {
+        Optional<GroupsConfig.Group> existing = groups.find(groupId);
+        if (existing.isEmpty()) {
+            return GroupOutcome.error("gruppo '" + groupId + "' inesistente");
+        }
+        GroupsConfig.Group group = existing.get();
+        GroupsConfig.GroupType newType = type == null ? GroupsConfig.GroupType.PRIMARY : type;
+        if (group.type() == newType) {
+            return GroupOutcome.ok(group, List.of());
+        }
+        GroupsConfig.Group updated = new GroupsConfig.Group(group.id(), group.displayName(),
+                group.permissions(), newType);
+        List<GroupsConfig.Group> next = new ArrayList<>(groups.groups());
+        next.set(next.indexOf(group), updated);
+        GroupOutcome outcome = writeGroupsAndReload(next, "Cambio tipo gruppo '" + groupId + "'");
+        if (!outcome.success()) {
+            return outcome;
+        }
+        ServerWelcomeMod.LOGGER.info("Gruppo '{}': tipo cambiato da {} a {}", groupId,
+                group.type().id(), newType.id());
+        return GroupOutcome.ok(updated, outcome.warnings());
+    }
+
+    // ------------------------------------------------------------------
     // Accessori runtime
     // ------------------------------------------------------------------
 

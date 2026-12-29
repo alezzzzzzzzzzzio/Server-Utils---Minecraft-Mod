@@ -45,22 +45,72 @@ public final class Messages {
                 "Configuration reloaded: %s groups (%s); debug=%s.");
 
         // group get
-        put("group.get.none", "Gruppo interno di %s: nessuno (inizializzato: %s).",
-                "Internal group of %s: none (initialized: %s).");
+        put("group.get.none", "Gruppo principale di %s: nessuno (inizializzato: %s).",
+                "Primary group of %s: none (initialized: %s).");
         put("group.get.unknown",
-                "Gruppo interno di %s: %s (non definito in serverwelcome-groups.toml; nessun permesso) [inizializzato: %s].",
-                "Internal group of %s: %s (not defined in serverwelcome-groups.toml; no permissions) [initialized: %s].");
-        put("group.get.found", "Gruppo interno di %s: %s (%s) [inizializzato: %s].",
-                "Internal group of %s: %s (%s) [initialized: %s].");
-        put("group.get.perms", "Permessi (%s): %s", "Permissions (%s): %s");
+                "Gruppo principale di %s: %s (non definito in serverwelcome-groups.toml; nessun permesso) [inizializzato: %s].",
+                "Primary group of %s: %s (not defined in serverwelcome-groups.toml; no permissions) [initialized: %s].");
+        put("group.get.found", "Gruppo principale di %s: %s (%s) [inizializzato: %s].",
+                "Primary group of %s: %s (%s) [initialized: %s].");
+        put("group.get.addons", "Gruppi aggiuntivi (%s): %s", "Add-on groups (%s): %s");
+        put("group.get.perms", "Permessi effettivi (%s): %s", "Effective permissions (%s): %s");
 
         // group set
         put("group.set.unknown", "Gruppo '%s' inesistente. Gruppi disponibili: %s.",
                 "Group '%s' does not exist. Available groups: %s.");
-        put("group.set.same", "Gruppo interno di %s era già '%s' (%s).",
-                "Internal group of %s was already '%s' (%s).");
-        put("group.set.changed", "Gruppo interno di %s cambiato: %s -> %s (%s).",
-                "Internal group of %s changed: %s -> %s (%s).");
+        put("group.set.same", "Gruppo principale di %s era già '%s' (%s).",
+                "Primary group of %s was already '%s' (%s).");
+        put("group.set.changed", "Gruppo principale di %s cambiato: %s -> %s (%s).",
+                "Primary group of %s changed: %s -> %s (%s).");
+        put("group.set.secondary",
+                "Il gruppo '%s' è secondario e non può essere impostato come principale: usa /utils group add <player> %s.",
+                "Group '%s' is secondary and cannot be set as primary: use /utils group add <player> %s.");
+
+        // group list / create / delete / add / remove / type / perm (0.13.0)
+        put("group.type.primary", "principale", "primary");
+        put("group.type.secondary", "secondario", "secondary");
+        put("group.list.header", "Gruppi configurati (%s):", "Configured groups (%s):");
+        put("group.list.entry", "- %s (%s) [%s]: %s", "- %s (%s) [%s]: %s");
+        put("group.create.ok", "Gruppo '%s' (%s) creato come %s.", "Group '%s' (%s) created as %s.");
+        put("group.create.exists", "Esiste già un gruppo con id '%s'.", "A group with ID '%s' already exists.");
+        put("group.create.invalidId",
+                "ID gruppo non valido: usa solo lettere minuscole, numeri, '_' e '-' (max 32 caratteri).",
+                "Invalid group ID: use only lowercase letters, digits, '_' and '-' (max 32 characters).");
+        put("group.delete.ok", "Gruppo '%s' eliminato.", "Group '%s' deleted.");
+        put("group.delete.notFound", "Gruppo '%s' inesistente.", "Group '%s' does not exist.");
+        put("group.delete.default", "Impossibile eliminare '%s': è il gruppo predefinito (perms.defaultGroup).",
+                "Cannot delete '%s': it is the default group (perms.defaultGroup).");
+        put("group.delete.inUse", "Impossibile eliminare '%s': è il gruppo principale di: %s.",
+                "Cannot delete '%s': it is the primary group of: %s.");
+        put("group.add.ok", "Gruppo aggiuntivo '%s' (%s) aggiunto a %s.",
+                "Add-on group '%s' (%s) added to %s.");
+        put("group.add.already", "%s ha già il gruppo aggiuntivo '%s'.",
+                "%s already has the add-on group '%s'.");
+        put("group.add.primary",
+                "Il gruppo '%s' è principale e non può essere aggiunto come aggiuntivo: usa /utils group set <player> %s.",
+                "Group '%s' is primary and cannot be added as an add-on: use /utils group set <player> %s.");
+        put("group.remove.ok", "Gruppo aggiuntivo '%s' rimosso da %s.",
+                "Add-on group '%s' removed from %s.");
+        put("group.remove.missing", "%s non ha il gruppo aggiuntivo '%s'.",
+                "%s does not have the add-on group '%s'.");
+        put("group.type.same", "Il gruppo '%s' è già di tipo %s.", "Group '%s' is already of type %s.");
+        put("group.type.ok", "Tipo del gruppo '%s' impostato: %s.", "Group '%s' type set: %s.");
+        put("group.type.default", "Impossibile rendere '%s' secondario: è il gruppo predefinito.",
+                "Cannot make '%s' secondary: it is the default group.");
+        put("group.type.inUse", "Impossibile rendere '%s' secondario: è il gruppo principale di: %s.",
+                "Cannot make '%s' secondary: it is the primary group of: %s.");
+        put("group.perm.add.ok", "Permesso '%s' aggiunto al gruppo '%s'.",
+                "Permission '%s' added to group '%s'.");
+        put("group.perm.add.already", "Il gruppo '%s' ha già il permesso '%s'.",
+                "Group '%s' already has permission '%s'.");
+        put("group.perm.remove.ok", "Permesso '%s' rimosso dal gruppo '%s'.",
+                "Permission '%s' removed from group '%s'.");
+        put("group.perm.remove.missing", "Il gruppo '%s' non ha il permesso '%s'.",
+                "Group '%s' does not have permission '%s'.");
+        put("group.perm.invalid",
+                "Permesso non valido: usa solo lettere, numeri, '_', '-', '.', ':' (max 128 caratteri, senza spazi).",
+                "Invalid permission: use only letters, digits, '_', '-', '.', ':' (max 128 characters, no spaces).");
+        put("group.op.failed", "Operazione sui gruppi fallita: %s.", "Group operation failed: %s.");
 
         // group displayname
         put("group.displayname.empty", "Il nome visualizzato non può essere vuoto.",
@@ -291,8 +341,8 @@ public final class Messages {
         put("utils.help.admin.prefix", "/utils prefix set <player> <testo...> | clear <player> — prefisso personalizzato",
                 "/utils prefix set <player> <text...> | clear <player> — custom prefix");
         put("utils.help.admin.group",
-                "/utils group get|set <player> ... | displayname <gruppo> <nome...> — gruppi e parola del prefisso",
-                "/utils group get|set <player> ... | displayname <group> <name...> — groups and prefix word");
+                "/utils group list|get|set|add|remove|create|delete|type|displayname|perm add|remove ... — gruppi principali/aggiuntivi e permessi",
+                "/utils group list|get|set|add|remove|create|delete|type|displayname|perm add|remove ... — primary/add-on groups and permissions");
         put("utils.help.admin.interaction",
                 "/utils interaction list | block|entity add|remove <valore> — blocchi/entità bloccati",
                 "/utils interaction list | block|entity add|remove <value> — blocked blocks/entities");

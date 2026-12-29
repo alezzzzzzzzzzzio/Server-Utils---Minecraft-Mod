@@ -2,7 +2,11 @@ package com.serverwelcome.perms;
 
 import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.config.GroupsConfig.Group;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -15,8 +19,16 @@ import net.minecraft.world.entity.player.Player;
  * {@code PlayerPersisted} ({@link Player#PERSISTED_NBT_TAG}): in 1.21.11
  * {@code ServerPlayer.restoreFrom} copia solo questo sotto-compound al respawn
  * (morte / uscita dall'End), quindi le chiavi salvate direttamente alla radice
- * andrebbero perse. I permessi del gruppo sono quelli caricati da
+ * andrebbero perse. I permessi dei gruppi sono quelli caricati da
  * {@code config/serverwelcome-groups.toml} (vedi {@link ConfigManager#groups()}).</p>
+ *
+ * <p><b>Gruppo principale e gruppi aggiuntivi</b> (dalla 0.13.0): il gruppo
+ * principale è salvato in {@code serverwelcome:group}; i gruppi aggiuntivi
+ * (secondari, {@code type = "secondary"}) sono salvati come chiavi booleane in
+ * {@code serverwelcome:addon_groups} (id gruppo → 1b). I permessi effettivi di un
+ * player sono l'unione dei permessi del gruppo principale e di tutti i gruppi
+ * aggiuntivi; il prefisso mostra la parola del gruppo principale ({@code {rank}})
+ * seguita dalle etichette dei gruppi aggiuntivi (vedi {@code PrefixManager}).</p>
  */
 public final class InternalGroups {
     /** Permesso interno / nodo NeoForge per i comandi admin. */
@@ -24,8 +36,10 @@ public final class InternalGroups {
     /** Permesso interno / nodo NeoForge per saltare le restrizioni di interazione. */
     public static final String BYPASS_INTERACTION_PERMISSION = "serverwelcome.bypass.interaction";
 
-    /** Chiave nel persistent data del player: id del gruppo interno corrente. */
+    /** Chiave nel persistent data del player: id del gruppo interno principale. */
     public static final String KEY_GROUP = "serverwelcome:group";
+    /** Chiave nel persistent data del player: compound id gruppo aggiuntivo → 1b. */
+    public static final String KEY_ADDON_GROUPS = "serverwelcome:addon_groups";
     /** Chiave nel persistent data del player: prima inizializzazione eseguita. */
     public static final String KEY_INITIALIZED = "serverwelcome:initialized";
 
@@ -49,7 +63,11 @@ public final class InternalGroups {
         });
     }
 
-    /** Id del gruppo salvato sul player, se presente e non vuoto. */
+    // ------------------------------------------------------------------
+    // Gruppo principale
+    // ------------------------------------------------------------------
+
+    /** Id del gruppo principale salvato sul player, se presente e non vuoto. */
     public static Optional<String> storedGroupId(ServerPlayer player) {
         return persistedData(player)
                 .flatMap(tag -> tag.getString(KEY_GROUP))
@@ -64,17 +82,145 @@ public final class InternalGroups {
                 .orElse(false);
     }
 
-    /** Gruppo salvato sul player, risolto contro i gruppi caricati (vuoto se assente o non definito). */
+    /** Gruppo principale salvato sul player, risolto contro i gruppi caricati (vuoto se assente o non definito). */
     public static Optional<Group> storedGroup(ServerPlayer player) {
         return storedGroupId(player).flatMap(id -> ConfigManager.groups().find(id));
     }
 
-    /** {@code true} se il gruppo salvato sul player contiene il permesso indicato. */
+    // ------------------------------------------------------------------
+    // Gruppi aggiuntivi (secondari)
+    // ------------------------------------------------------------------
+
+    /** Id dei gruppi aggiuntivi salvati sul player (ordine di inserimento nel compound, senza garanzia). */
+    public static Set<String> storedAddonIds(ServerPlayer player) {
+        Set<String> ids = new LinkedHashSet<>();
+        Optional<CompoundTag> addons = persistedData(player).flatMap(tag -> tag.getCompound(KEY_ADDON_GROUPS));
+        if (addons.isEmpty()) {
+            return ids;
+        }
+        for (String key : addons.get().keySet()) {
+            if (addons.get().getBooleanOr(key, false)) {
+                ids.add(key);
+            }
+        }
+        return ids;
+    }
+
+    /** {@code true} se il player ha il gruppo aggiuntivo indicato. */
+    public static boolean hasAddon(ServerPlayer player, String groupId) {
+        if (groupId == null) {
+            return false;
+        }
+        return persistedData(player)
+                .flatMap(tag -> tag.getCompound(KEY_ADDON_GROUPS))
+                .map(addons -> addons.getBooleanOr(groupId, false))
+                .orElse(false);
+    }
+
+    /**
+     * Gruppi aggiuntivi del player risolti contro la config, nell'ordine in cui
+     * compaiono in {@code serverwelcome-groups.toml} (ordine deterministico per il
+     * prefisso). Gli id salvati ma non più definiti in config vengono ignorati.
+     */
+    public static List<Group> storedAddonGroups(ServerPlayer player) {
+        Set<String> ids = storedAddonIds(player);
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        List<Group> resolved = new ArrayList<>();
+        for (Group group : ConfigManager.groups().groups()) {
+            if (ids.contains(group.id())) {
+                resolved.add(group);
+            }
+        }
+        return List.copyOf(resolved);
+    }
+
+    /** Aggiunge un gruppo aggiuntivo al player; {@code false} se era già presente. */
+    public static boolean addAddon(ServerPlayer player, String groupId) {
+        if (groupId == null || groupId.isBlank() || hasAddon(player, groupId)) {
+            return false;
+        }
+        CompoundTag root = persistedDataOrCreate(player);
+        CompoundTag addons = root.getCompound(KEY_ADDON_GROUPS).orElseGet(() -> {
+            CompoundTag created = new CompoundTag();
+            root.put(KEY_ADDON_GROUPS, created);
+            return created;
+        });
+        addons.putBoolean(groupId, true);
+        return true;
+    }
+
+    /** Rimuove un gruppo aggiuntivo dal player; {@code false} se non era presente. */
+    public static boolean removeAddon(ServerPlayer player, String groupId) {
+        if (groupId == null) {
+            return false;
+        }
+        Optional<CompoundTag> rootOpt = persistedData(player);
+        if (rootOpt.isEmpty()) {
+            return false;
+        }
+        CompoundTag root = rootOpt.get();
+        Optional<CompoundTag> addonsOpt = root.getCompound(KEY_ADDON_GROUPS);
+        if (addonsOpt.isEmpty() || !addonsOpt.get().getBooleanOr(groupId, false)) {
+            return false;
+        }
+        CompoundTag addons = addonsOpt.get();
+        addons.remove(groupId);
+        if (addons.keySet().isEmpty()) {
+            root.remove(KEY_ADDON_GROUPS);
+        }
+        return true;
+    }
+
+    // ------------------------------------------------------------------
+    // Permessi effettivi (principale + aggiuntivi)
+    // ------------------------------------------------------------------
+
+    /** {@code true} se il gruppo principale o uno dei gruppi aggiuntivi contiene il permesso. */
     public static boolean has(ServerPlayer player, String permission) {
-        return storedGroup(player).map(group -> has(group, permission)).orElse(false);
+        if (permission == null) {
+            return false;
+        }
+        if (storedGroup(player).map(group -> has(group, permission)).orElse(false)) {
+            return true;
+        }
+        for (Group addon : storedAddonGroups(player)) {
+            if (has(addon, permission)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static boolean has(Group group, String permission) {
         return group != null && permission != null && group.permissions().contains(permission);
+    }
+
+    /** Id del gruppo (principale o aggiuntivo) che concede il permesso, per i log di debug. */
+    public static Optional<String> grantingGroupId(ServerPlayer player, String permission) {
+        if (permission == null) {
+            return Optional.empty();
+        }
+        Optional<Group> primary = storedGroup(player);
+        if (primary.isPresent() && has(primary.get(), permission)) {
+            return Optional.of(primary.get().id());
+        }
+        for (Group addon : storedAddonGroups(player)) {
+            if (has(addon, permission)) {
+                return Optional.of(addon.id());
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** Unione ordinata (senza duplicati) dei permessi di gruppo principale e aggiuntivi. */
+    public static Set<String> effectivePermissions(ServerPlayer player) {
+        Set<String> permissions = new LinkedHashSet<>();
+        storedGroup(player).ifPresent(group -> permissions.addAll(group.permissions()));
+        for (Group addon : storedAddonGroups(player)) {
+            permissions.addAll(addon.permissions());
+        }
+        return permissions;
     }
 }

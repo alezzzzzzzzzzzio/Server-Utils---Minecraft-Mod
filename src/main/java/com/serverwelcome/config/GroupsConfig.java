@@ -23,35 +23,67 @@ import java.util.regex.Pattern;
  * Gruppi interni letti da {@code config/serverwelcome-groups.toml}.
  *
  * <p>Schema TOML: array di tabelle {@code [[perms.groups]]} con i campi
- * {@code id} (obbligatorio), {@code displayName} (opzionale, default = id) e
- * {@code permissions} (lista di stringhe, opzionale).</p>
+ * {@code id} (obbligatorio), {@code displayName} (opzionale, default = id),
+ * {@code type} ({@code "primary"} | {@code "secondary"}, opzionale: default
+ * {@code "primary"} per compatibilità con i file esistenti) e {@code permissions}
+ * (lista di stringhe, opzionale).</p>
  *
- * <p>Il file viene creato con i gruppi predefiniti se assente. Un file con
- * errori di sintassi non viene mai sovrascritto: il chiamante decide se
- * mantenere i gruppi precedenti.</p>
+ * <p><b>Tipi di gruppo</b> (dalla 0.13.0): ogni player ha un solo gruppo
+ * <b>principale</b> ({@code primary}), che dà i comandi/permessi base e la parola
+ * {@code {rank}} del prefisso, più un insieme di gruppi <b>aggiuntivi</b>
+ * ({@code secondary}) che si sommano al principale: i loro permessi vengono uniti a
+ * quelli del principale e il loro {@code displayName} compare come etichetta
+ * aggiuntiva nel prefisso (formato {@code prefix.addonFormat}). Un player può quindi
+ * essere ad esempio principale {@code admin} e aggiuntivo {@code vip}.</p>
+ *
+ * <p>Il file viene creato con i gruppi predefiniti se assente. Un file con errori di
+ * sintassi non viene mai sovrascritto: il chiamante decide se mantenere i gruppi
+ * precedenti. I comandi {@code /utils group ...} riscrivono il file con
+ * {@link #save(Path, List)}.</p>
  */
 public final class GroupsConfig {
     public static final String FILE_NAME = "serverwelcome-groups.toml";
+    /** Pattern per gli id dei nuovi gruppi creati da comando. */
+    public static final Pattern ID_PATTERN = Pattern.compile("^[a-z0-9_-]{1,32}$");
 
-    private static final String DEFAULT_FILE = """
-            # Gruppi interni di ServerWelcome (nessuna dipendenza da LuckPerms).
+    private static final String HEADER = """
+            # Gruppi interni di Server Utils (nessuna dipendenza da LuckPerms).
+            #
+            # Ogni player ha un gruppo principale (primary) e può avere più gruppi
+            # aggiuntivi (secondary) che si sommano ad esso.
             #
             # Ogni gruppo:
-            #   id          = identificativo usato in perms.defaultGroup e /utils group set
-            #   displayName = nome mostrato nel prefisso al posto di {rank}
+            #   id          = identificativo usato in perms.defaultGroup e /utils group ...
+            #   displayName = gruppo principale: parola mostrata al posto di {rank};
+            #                 gruppo secondario: etichetta del prefisso aggiuntivo
+            #   type        = "primary" | "secondary"
+            #                 primary   = gruppo principale (comandi/permessi base)
+            #                 secondary = gruppo aggiuntivo (aggiunge permessi e prefisso)
             #   permissions = lista di permessi interni / nodi NeoForge
             #
-            # Dopo una modifica eseguire /utils reload.
+            # I gruppi si gestiscono da comando (/utils group list|create|delete|set|add|remove|
+            # type|displayname|perm add|remove). Dopo una modifica manuale eseguire /utils reload.
+            """;
 
+    private static final String DEFAULT_FILE = HEADER + """
+            
             [[perms.groups]]
             id = "member"
             displayName = "Novizio"
+            type = "primary"
             permissions = []
 
             [[perms.groups]]
             id = "vip"
             displayName = "VIP"
+            type = "secondary"
             permissions = ["serverwelcome.bypass.interaction"]
+
+            [[perms.groups]]
+            id = "admin"
+            displayName = "Admin"
+            type = "primary"
+            permissions = ["serverwelcome.admin"]
             """;
 
     private final List<Group> groups;
@@ -66,11 +98,50 @@ public final class GroupsConfig {
         this.byId = Collections.unmodifiableMap(map);
     }
 
-    public record Group(String id, String displayName, List<String> permissions) {
+    /** Tipo di gruppo: principale (base) o secondario (aggiuntivo). */
+    public enum GroupType {
+        PRIMARY("primary"),
+        SECONDARY("secondary");
+
+        private final String id;
+
+        GroupType(String id) {
+            this.id = id;
+        }
+
+        public String id() {
+            return id;
+        }
+
+        /** Converte {@code "primary"}/{@code "secondary"} (case-insensitive); vuoto se non valido. */
+        public static Optional<GroupType> fromId(String raw) {
+            if (raw == null) {
+                return Optional.empty();
+            }
+            String normalized = raw.trim().toLowerCase(java.util.Locale.ROOT);
+            for (GroupType type : values()) {
+                if (type.id.equals(normalized)) {
+                    return Optional.of(type);
+                }
+            }
+            return Optional.empty();
+        }
+    }
+
+    public record Group(String id, String displayName, List<String> permissions, GroupType type) {
         public Group {
             Objects.requireNonNull(id, "id");
             Objects.requireNonNull(displayName, "displayName");
             permissions = List.copyOf(permissions);
+            type = type == null ? GroupType.PRIMARY : type;
+        }
+
+        public boolean isPrimary() {
+            return type == GroupType.PRIMARY;
+        }
+
+        public boolean isSecondary() {
+            return type == GroupType.SECONDARY;
         }
     }
 
@@ -79,8 +150,9 @@ public final class GroupsConfig {
     /** Gruppi predefiniti in memoria (usati come fallback se il file non è leggibile). */
     public static GroupsConfig builtinDefaults() {
         return new GroupsConfig(List.of(
-                new Group("member", "Novizio", List.of()),
-                new Group("vip", "VIP", List.of("serverwelcome.bypass.interaction"))));
+                new Group("member", "Novizio", List.of(), GroupType.PRIMARY),
+                new Group("vip", "VIP", List.of("serverwelcome.bypass.interaction"), GroupType.SECONDARY),
+                new Group("admin", "Admin", List.of("serverwelcome.admin"), GroupType.PRIMARY)));
     }
 
     public List<Group> groups() {
@@ -185,11 +257,60 @@ public final class GroupsConfig {
                 }
             }
 
-            parsed.add(new Group(id, displayName, permissions));
+            GroupType type = GroupType.PRIMARY;
+            Object rawType = table.get("type");
+            if (rawType != null) {
+                if (rawType instanceof String s) {
+                    Optional<GroupType> parsedType = GroupType.fromId(s);
+                    if (parsedType.isPresent()) {
+                        type = parsedType.get();
+                    } else {
+                        warnings.add("perms.groups['" + id + "']: type non valido '" + s
+                                + "' (primary|secondary), uso primary");
+                    }
+                } else {
+                    warnings.add("perms.groups['" + id + "']: type non valido, uso primary");
+                }
+            }
+
+            parsed.add(new Group(id, displayName, permissions, type));
             index++;
         }
 
         return new LoadResult(new GroupsConfig(parsed), false, List.copyOf(warnings));
+    }
+
+    /**
+     * Riscrive il file dei gruppi con l'elenco indicato (header commentato + una
+     * tabella {@code [[perms.groups]]} per gruppo con {@code id}, {@code displayName},
+     * {@code type}, {@code permissions}). Il chiamante gestisce backup/ripristino in
+     * caso di errore.
+     */
+    public static void save(Path file, List<Group> groups) throws IOException {
+        StringBuilder sb = new StringBuilder(HEADER);
+        for (Group group : groups) {
+            sb.append('\n');
+            sb.append("[[perms.groups]]\n");
+            sb.append("id = \"").append(escapeBasic(group.id())).append("\"\n");
+            sb.append("displayName = \"").append(escapeBasic(group.displayName())).append("\"\n");
+            sb.append("type = \"").append(group.type().id()).append("\"\n");
+            if (group.permissions().isEmpty()) {
+                sb.append("permissions = []\n");
+            } else {
+                sb.append("permissions = [");
+                for (int i = 0; i < group.permissions().size(); i++) {
+                    if (i > 0) {
+                        sb.append(", ");
+                    }
+                    sb.append('"').append(escapeBasic(group.permissions().get(i))).append('"');
+                }
+                sb.append("]\n");
+            }
+        }
+        if (file.getParent() != null) {
+            Files.createDirectories(file.getParent());
+        }
+        Files.writeString(file, sb.toString(), StandardCharsets.UTF_8);
     }
 
     private static final Pattern TABLE_HEADER = Pattern.compile("^\\[\\[?[^\\[\\]]+\\]\\]?$");

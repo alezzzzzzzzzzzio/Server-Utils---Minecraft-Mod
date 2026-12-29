@@ -3,6 +3,31 @@
 Mod NeoForge server-only per ArcLight 1.21.11 (Minecraft 1.21.11, NeoForge 21.11.42, Java 21).
 Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverutils-<version>.jar`.
 
+## [0.13.0] — 2026-12-29 — Permessi multi-gruppo: gruppi principali e aggiuntivi gestibili da comando
+
+### Aggiunto
+- **Gruppi principali e gruppi aggiuntivi** (`GroupsConfig.GroupType`: `primary` | `secondary`; `type` opzionale in `serverwelcome-groups.toml`, default `primary` per compatibilità con i file esistenti):
+  - ogni player ha **un gruppo principale** (`serverwelcome:group`, come prima: dà i comandi/permessi base e la parola `{rank}` del prefisso) e **più gruppi aggiuntivi** (`serverwelcome:addon_groups`, compound `id → 1b` dentro `PlayerPersisted`), che si sommano al principale: i permessi effettivi sono l'unione di principale + aggiuntivi (`InternalGroups.has`, `effectivePermissions`, `grantingGroupId`) e le etichette dei gruppi aggiuntivi vengono accodate al prefisso.
+  - Un player può quindi essere ad esempio principale `admin` e aggiuntivo `vip`: mantiene tutti i comandi admin e ottiene i permessi/etichetta del gruppo `vip`.
+- **Prefisso aggiuntivo**: nuova chiave `prefix.addonFormat` in `serverwelcome-common.toml` (default `§b[{addon}] §f`, placeholder `{addon}` = displayName del gruppo secondario, `{player}`; vuoto = nessuna etichetta). `PrefixManager.buildPrefixText` = prefisso principale + etichette dei gruppi aggiuntivi in ordine di config; funziona con override, modalità `scoreboard`/`events`; disattivando il modulo `perms` le etichette aggiuntive non vengono mostrate (come già per `{rank}`).
+- **Nuovi comandi admin** (sotto `/utils group ...`, modulo `perms` attivo, `canAdmin`):
+  - `/utils group list` — elenco gruppi con tipo (principale/secondario), displayName e permessi;
+  - `/utils group create <id> <primary|secondary> [displayName...]` — crea un gruppo vuoto (id `[a-z0-9_-]`, max 32; displayName default = id);
+  - `/utils group delete <gruppo>` — elimina un gruppo (rifiuta gruppo predefinito o usato come principale da player online; rimuove il gruppo dagli aggiuntivi dei player online e aggiorna il prefisso);
+  - `/utils group add <player> <gruppo>` / `/utils group remove <player> <gruppo>` — aggiunge/rimuove un gruppo secondario (rifiuta gruppi principali con `add`; messaggi per già presente/assente);
+  - `/utils group type <gruppo> <primary|secondary>` — cambia tipo (non rende secondario il gruppo predefinito o il principale di player online);
+  - `/utils group perm add|remove <gruppo> <permesso>` — aggiunge/rimuove un permesso (validazione `[A-Za-z0-9_.:-]{1,128}`; suggerimenti `serverwelcome.admin`, `serverwelcome.bypass.interaction`, `serverwelcome.warps.admin`, `serverwelcome.warps.use`; refresh dell'albero comandi dei player online per i nodi che sbloccano comandi);
+  - `/utils group set <player> <gruppo>` ora accetta solo gruppi principali; `/utils group get <player>` mostra gruppo principale, gruppi aggiuntivi ed elenco dei permessi effettivi.
+- **Persistenza e file**: `GroupsConfig.save` riscrive `serverwelcome-groups.toml` in formato standard (header + `[[perms.groups]]` con `id`, `displayName`, `type`, `permissions`), con backup/ripristino automatico in caso di errore in `ConfigManager.writeGroupsAndReload`; i comandi di modifica gruppi aggiornano la memoria e l'albero comandi; default file aggiornato con `member` primary, `vip` secondary, `admin` primary.
+- **Validazioni**: `perms.defaultGroup` deve essere un gruppo principale (avviso in `ServerWelcomeConfig.validate` e nessuna assegnazione al join se secondario/inesistente); `PermissionManager.hasPermission` logga il gruppo (principale o aggiuntivo) che concede il permesso; `PermissionNodes` e tutti i controlli esistenti (`canAdmin`, `canBypassInteraction`, warps) usano automaticamente l'unione dei gruppi.
+- **Backup**: creato `backup-pre-permessi-20261229-1612/` nella root del progetto (sorgenti, config, jar 0.12.0, snapshot playerdata, `RESTORE.md`) e tag git `backup/pre-permessi-0.12.0` sul commit `830b6a6`.
+
+### Test (server 0.13.0 + client reale)
+- Migrazione live: `group set Dev admin`, `group type vip secondary`, `group add Dev vip` → Dev principale `admin` + aggiuntivo `vip`, prefisso `[Admin] [VIP]`; con `deop Dev` e riconnessione: `admin=true` concesso dal gruppo `admin`, `bypassInteraction=true` concesso dal gruppo aggiuntivo `vip`, comandi admin presenti; rimosso `vip` → `bypassInteraction=false`; ripristinato `vip` e `op Dev`.
+- Gruppi temporanei: `create` primary/secondary (con displayName e colori), `perm add/remove` (duplicati/mancanti/invalidi), `type` primary/secondary, `displayname` su secondario (aggiorna prefisso), `add/remove`, `delete` con cleanup automatico dell'aggiuntivo online; errori: id esistente/invalido (`bad.id`), `set` su secondario, `add` su principale, `remove` mancante, `delete` su predefinito o principale in uso, `type secondary` su predefinito o principale in uso; `group list`/`group get` verificati.
+- Bug trovato e corretto durante i test: `group.set.secondary` e `group.add.primary` avevano 2 segnaposto `%s` ma 1 argomento (`Format specifier '%s'`), corretti e ritestati.
+- Persistenza dopo restart: aggiuntivo `tests` (`serverwelcome:addon_groups: {tests: 1b}`) e prefisso con etichetta mantenuti; `group delete tests` rimuove l'aggiuntivo da Dev e la chiave `addon_groups`; configurazione finale ripristinata: Dev principale `admin` + aggiuntivo `vip`, prefisso `[Admin] [VIP]`, OP livello 4, `debug=false`.
+
 ## [0.12.0] — 2026-12-29 — Suoni vanilla di feedback
 
 ### Aggiunto

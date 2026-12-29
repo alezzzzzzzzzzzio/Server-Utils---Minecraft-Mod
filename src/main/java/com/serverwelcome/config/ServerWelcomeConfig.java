@@ -50,6 +50,7 @@ public final class ServerWelcomeConfig {
     public static final ModConfigSpec.BooleanValue PREFIX_APPLY_TO_DISPLAY_NAME;
     public static final ModConfigSpec.BooleanValue PREFIX_APPLY_TO_CHAT;
     public static final ModConfigSpec.BooleanValue PREFIX_CUSTOM_OVERRIDES_ENABLED;
+    public static final ModConfigSpec.ConfigValue<String> PREFIX_ADDON_FORMAT;
 
     // [perms]
     public static final ModConfigSpec.BooleanValue PERMS_ENABLED;
@@ -203,8 +204,13 @@ public final class ServerWelcomeConfig {
                         "Non attivare insieme a applyToDisplayName: il prefisso comparirebbe due volte in chat.")
                 .define("applyToChat", false);
         PREFIX_CUSTOM_OVERRIDES_ENABLED = builder
-                .comment("Abilita gli override per player tramite /serverwelcome prefix set|clear.")
+                .comment("Abilita gli override per player tramite /utils prefix set|clear.")
                 .define("customOverridesEnabled", true);
+        PREFIX_ADDON_FORMAT = builder
+                .comment("Formato delle etichette dei gruppi aggiuntivi (secondari) del player, accodate dopo il prefisso principale.",
+                        "Placeholder: {addon} = displayName del gruppo secondario, {player}. Vuoto = nessuna etichetta aggiuntiva.",
+                        "Colori legacy con codice sezione o &. Esempio: \"§b[{addon}] §f\".")
+                .define("addonFormat", "\u00A7b[{addon}] \u00A7f");
         builder.pop();
 
         // ------------------------------------------------------------------
@@ -465,9 +471,15 @@ public final class ServerWelcomeConfig {
         List<String> warnings = new ArrayList<>();
 
         String defaultGroup = PERMS_DEFAULT_GROUP.get();
-        if (PERMS_ENABLED.get() && groups.find(defaultGroup).isEmpty()) {
-            warnings.add("perms.defaultGroup='" + defaultGroup + "' non esiste in " + GroupsConfig.FILE_NAME
-                    + " (gruppi definiti: " + (groups.ids().isEmpty() ? "nessuno" : String.join(", ", groups.ids())) + ")");
+        if (PERMS_ENABLED.get()) {
+            var defaultEntry = groups.find(defaultGroup);
+            if (defaultEntry.isEmpty()) {
+                warnings.add("perms.defaultGroup='" + defaultGroup + "' non esiste in " + GroupsConfig.FILE_NAME
+                        + " (gruppi definiti: " + (groups.ids().isEmpty() ? "nessuno" : String.join(", ", groups.ids())) + ")");
+            } else if (!defaultEntry.get().isPrimary()) {
+                warnings.add("perms.defaultGroup='" + defaultGroup + "' è un gruppo secondario (type=secondary) in "
+                        + GroupsConfig.FILE_NAME + ": deve essere un gruppo principale (type=primary)");
+            }
         }
 
         if (PREFIX_ENABLED.get()) {
