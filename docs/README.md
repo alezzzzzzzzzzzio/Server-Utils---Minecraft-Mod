@@ -152,7 +152,7 @@ server-welcome-fabric/
 │  ├─ mixin/ServerGamePacketListenerImplChatMixin.java   # events: corpo messaggio di chat
 │  └─ … (stessi package/classi di server-welcome-mod: config, module, join, dialog, economy, interaction, kit, sound, shop, teleport, perms, player, prefix, text, broadcast, command)
 ├─ run/ e run-client/                                    # ambienti dev Fabric (ignorati da Git)
-├─ build/libs/serverutils-0.20.0.jar                     # 785.690 byte, include META-INF/jars/{core,toml,fabric-permissions-api}
+├─ build/libs/serverutils-0.20.0.jar                     # 785.685 byte, include META-INF/jars/{core,toml,fabric-permissions-api}
 ├─ CHANGELOG.md
 └─ README.md
 ```

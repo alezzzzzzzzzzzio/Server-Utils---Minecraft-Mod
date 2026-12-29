@@ -950,7 +950,7 @@ Ambiente: NeoForge 21.11.42 (FML 10.0.36) / Minecraft 1.21.11 / Java 21.0.13.1. 
 
 ### 30.4 Test runtime Fabric 0.20.0 + client Fabric reale (`debug=true` durante i test poi `debug=false`)
 
-- Build: `build/libs/serverutils-0.20.0.jar` (785.690 byte; 65 sorgenti).
+- Build: `build/libs/serverutils-0.20.0.jar` (785.685 byte; 65 sorgenti).
 - File 0.19 senza `cooldownSeconds` (stesso contenuto del backup NeoForge): `Kit caricati (4)` senza avvisi; `serverkits list`/`utils kit list` → `cooldown: nessuno` per tutti; `utils kit cooldown starter 8` → file riscritto con `cooldownSeconds` (starter=8, altri 0).
 - Errori/range: `utils kit cooldown nope 5` → `Kit 'nope' inesistente.`; `-1` e `604801` rifiutati da Brigadier.
 - Kit gratuito `starter`: `claim` riuscito, secondo `claim` e `buy` immediati → `Wait 8 more seconds...` / `Wait 7 more seconds...` con log `Dev in cooldown per 'starter' (8s/7s rimanenti)`; list `cooldown: 8 s (available in 7 s)`; `utils kit give Dev starter` durante il cooldown riuscito; `utils kit set starter free` e `utils kit displayname starter Capppella` mantengono `cooldown: 8 s`; dopo 8 s `claim` riuscito. Screenshot GUI del negozio ottenuto (menu Kit con offerte e lore); la lore con `Cooldown`/`Disponibile tra` è verificata su NeoForge con lo stesso codice (`ShopCatalog`/`Messages` identici).

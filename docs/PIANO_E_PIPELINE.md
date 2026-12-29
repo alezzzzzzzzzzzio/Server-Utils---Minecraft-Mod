@@ -305,7 +305,7 @@ Mod NeoForge **server-only** per ArcLight 1.21.11 che gestisce:
 - [x] **Test Fabric 0.20.0** (server + client reali): stessi controlli (file kit 0.19 senza campo → cooldown nessuno, impostazione cooldown, claim/buy bloccati e poi riusciti, visualizzazione list e lore GUI, file invalido con avvisi, persistenza dopo riavvio/relog, ripristino configurazione e `debug=false`).
 - [x] **Docs e git**: CHANGELOG/README dei due progetti, `README.md`, `CONFIGURAZIONE.md`, `ARCHITETTURA_TECNICA.md` §12.1, `VERIFICHE_TECNICHE.md` §30, `RISCHI_E_TEST.md` rischio 14 + checklist, `PORTING_FABRIC.md` §5.4; commit su branch `feat/kit-cooldowns` e merge fast-forward su `main` in entrambi i repo.
 
-**Deliverable**: cooldown configurabile per ogni kit su NeoForge e Fabric (`serverutils-0.20.0.jar`: NeoForge 373.761 byte / 59 sorgenti, Fabric 785.690 byte / 65 sorgenti), comando `/utils kit cooldown <id> <secondi>`, persistenza in `PlayerPersisted` e visualizzazione in liste/negozio.
+**Deliverable**: cooldown configurabile per ogni kit su NeoForge e Fabric (`serverutils-0.20.0.jar`: NeoForge 373.761 byte / 59 sorgenti, Fabric 785.685 byte / 65 sorgenti), comando `/utils kit cooldown <id> <secondi>`, persistenza in `PlayerPersisted` e visualizzazione in liste/negozio.
 
 ## Ordine di priorità (se il tempo è limitato)
 

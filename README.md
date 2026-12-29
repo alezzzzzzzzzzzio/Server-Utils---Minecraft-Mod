@@ -7,6 +7,9 @@
 
 Versione corrente: **0.20.0** — changelog: [`CHANGELOG.md`](CHANGELOG.md) (NeoForge), [`fabric/CHANGELOG.md`](fabric/CHANGELOG.md) (Fabric).
 
+- Sito web (GitHub Pages): [alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod](https://alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod/)
+- Release: [v0.20.0](https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest)
+
 ## Funzionalità
 
 - **Moduli attivabili/disattivabili** (`serverwelcome-modules.toml`, `/utils module list|enable|disable`): `welcome`, `prefix`, `perms`, `interaction`, `economy`, `kits`, `teleportation` (`homes`, `warps`, `tpa`), `player`, `broadcast`. Disattivare un modulo non perde configurazione né dati.
