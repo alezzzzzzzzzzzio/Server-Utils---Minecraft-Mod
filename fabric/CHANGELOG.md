@@ -2,7 +2,7 @@
 
 Mod Fabric server-only per Minecraft 1.21.11 (Fabric Loader 0.20.1, Fabric API 0.141.7+1.21.11, Java 21).
 Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverutils-<version>.jar`.
-Port della versione NeoForge (`../server-welcome-mod/`): stesso mod id `serverwelcome`, stessa versione, stessi comandi/messaggi/config/GUI/suoni/dati.
+Port della versione NeoForge (progetto nella radice del repository): stesso mod id `serverwelcome`, stessa versione, stessi comandi/messaggi/config/GUI/suoni/dati.
 
 ## [0.20.0] — 2026-12-29 — Cooldown dei kit: attesa configurabile per ogni kit
 
@@ -103,7 +103,7 @@ Port della versione NeoForge (`../server-welcome-mod/`): stesso mod id `serverwe
   - **Mixin prefisso `events`**: `PlayerDisplayNameMixin` (`Player.getDisplayName` RETURN), `ServerPlayerTabListMixin` (`ServerPlayer.getTabListDisplayName` RETURN), `ServerGamePacketListenerImplChatMixin` (`@ModifyVariable` HEAD argsOnly su `broadcastChatMessage(PlayerChatMessage)` → `withUnsignedContent`); refresh tab list con `ClientboundPlayerInfoUpdatePacket(Action.UPDATE_DISPLAY_NAME, player)`.
   - **Adattamenti API**: `Lang` → `clientInformation().language()`; `InvseeMenu` → `owner.isEquippableInSlot(stack, slot)`; `InteractionManager` → `UseBlockCallback`, `UseEntityCallback`, `PlayerBlockBreakEvents.BEFORE`, `AttackEntityCallback`; `ServerWelcomeCommands` → callback Fabric e `ServerContext`; `/fly` → `abilities.mayfly/flying` + `onUpdateAbilities()` + `ensureFlyAbilities` + annullamento `DamageTypeTags.IS_FALL`; `/god` → `ALLOW_DAMAGE`.
 - **Parità di gioco con NeoForge 0.15.0**: tutti i moduli (welcome, prefix, perms, interaction, economy, kits, teleportation con homes/warps/tpa, player), `/utils` e alias, comandi giocatore, config `[player]` e 5 file in `config/`, messaggi IT/EN, GUI, suoni, dialog, dati player.
-- **Documentazione**: `server-welcome-fabric/README.md`, aggiornati `../README.md`, `../PORTING_FABRIC.md`, `../PIANO_E_PIPELINE.md` (Fase 19), `../ARCHITETTURA_TECNICA.md` (§20), `../CONFIGURAZIONE.md`, `../VERIFICHE_TECNICHE.md` (§25), `../RISCHI_E_TEST.md`.
+- **Documentazione**: `fabric/README.md`, aggiornati `../docs/README.md`, `../docs/PORTING_FABRIC.md`, `../docs/PIANO_E_PIPELINE.md` (Fase 19), `../docs/ARCHITETTURA_TECNICA.md` (§20), `../docs/CONFIGURAZIONE.md`, `../docs/VERIFICHE_TECNICHE.md` (§25), `../docs/RISCHI_E_TEST.md`.
 
 ### Corretto
 - **Data Attachment scartato al relog**: Fabric loggava `Skipping invalid attachments: Found unknown attachment type serverwelcome:persisted` e azzerava i dati (gruppo riassegnato a `member`) perché l'allegato veniva registrato solo al primo accesso, dopo il caricamento del playerdata. Aggiunto `InternalGroups.register()` in testa a `onInitialize()`; verificato che saldo, playtime, gruppo, gruppi aggiuntivi e slot case sopravvivono a relog/restart senza warning.

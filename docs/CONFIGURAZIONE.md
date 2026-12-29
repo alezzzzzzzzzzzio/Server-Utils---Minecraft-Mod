@@ -1,0 +1,735 @@
+# Configurazione e Comandi
+
+## File di configurazione
+
+Le opzioni sono divise in sei file nella cartella `config/` (nome storico `serverwelcome-*`, invariato anche dopo il rebranding in Server Utils):
+
+- **`config/serverwelcome-common.toml`** (file principale, gestito da NeoForge `ModConfigSpec` di tipo `COMMON`; su Fabric da `TomlConfigSpec`). Contiene `[welcome]`, `[prefix]`, `[perms]` (solo `enabled`, `defaultGroup`, `firstJoinOnly`), `[interaction]`, `[economy]`, `[teleportation]` (con `[teleportation.homes]`, `[teleportation.warps]`, `[teleportation.tpa]`), `[player]`, `[broadcast]`, `[sounds]`, `[integration]`. Viene creato con i valori predefiniti al primo avvio e ricaricato automaticamente quando il file cambia.
+- **`config/serverwelcome-groups.toml`** (gruppi interni, letto/scritto con NightConfig). Contiene gli array di tabelle `[[perms.groups]]`. File separato perché `ModConfigSpec` non supporta gli array di tabelle: il file viene creato con i gruppi predefiniti (`member`, `vip`) al primo avvio.
+- **`config/serverwelcome-kits.toml`** (kit, letto/scritto con NightConfig). Contiene gli array di tabelle `[[kits]]` con `id`, `displayName`, `type`, `price`, `cooldownSeconds` (0.20.0; 0 = nessun cooldown) e gli oggetti in SNBT; viene creato vuoto (`kits = []`) al primo avvio e si gestisce da comando (vedi sezione Kit). I file senza `cooldownSeconds` restano validi (vale 0).
+- **`config/serverwelcome-modules.toml`** (stati on/off dei moduli, letto/scritto con NightConfig). Contiene la tabella `[modules]` con una chiave booleana per ogni modulo (`welcome`, `prefix`, `perms`, `interaction`, `economy`, `kits`, `teleportation`, `homes`, `warps`, `tpa`, `player`, `broadcast`); viene creato con tutti i moduli attivi al primo avvio e si gestisce da comando (vedi sezione Moduli).
+- **`config/serverwelcome-warps.toml`** (warp globali, letto/scritto con NightConfig). Contiene gli array di tabelle `[[warps]]` (`name`, `world`, `x`, `y`, `z`, `yaw`, `pitch`, `price`); viene creato vuoto (`warps = []`) al primo avvio e si gestisce da comando (vedi sezione Warp).
+- **`config/serverwelcome-broadcasts.toml`** (messaggi automatici, 0.16.0; per-broadcast 0.19.0; letto/scritto con NightConfig, stesso formato su NeoForge e Fabric). Contiene `worlds` (globale) e le tabelle `[[broadcasts]]` con `text`, `intervalSeconds`, `soundEnabled`, `soundId`, `soundVolume`, `soundPitch` per ogni broadcast; viene creato con 2 broadcast predefiniti (300 s, suono ding attivo) e `["*"]` al primo avvio, si gestisce da comando (vedi sezione Messaggi automatici) e migra automaticamente i file 0.16-0.18.
+
+Tutti i file sono creati automaticamente al primo avvio.
+
+### `config/serverwelcome-common.toml` — esempio completo
+
+```toml
+[welcome]
+enabled = true
+serverName = "Server ArcLight"
+title = "Benvenuto su {server}!"
+body = "Ciao {player}, buona avventura!"
+button = "Continua"
+delayTicks = 20
+firstJoinOnly = true
+fallbackToChat = true
+
+[prefix]
+enabled = true
+mode = "scoreboard"             # scoreboard | events
+format = "§6[{rank}] §f"        # colori legacy § (MiniMessage non nativo)
+applyToTabList = true           # solo mode = "events": PlayerEvent.TabListNameFormat
+applyToDisplayName = true       # solo mode = "events": PlayerEvent.NameFormat (nome in chat, join, morti)
+applyToChat = false             # solo mode = "events": ServerChatEvent (decora il corpo del messaggio, non il nome)
+customOverridesEnabled = true
+
+[perms]
+enabled = true
+defaultGroup = "member"
+firstJoinOnly = true
+
+[interaction]
+enabled = true
+survivalOnly = true
+blockAdventure = false
+blockedBlocks = ["minecraft:barrel", "#minecraft:beds"]
+blockedEntities = ["minecraft:item_frame", "minecraft:glow_item_frame"]
+preventBreakingBlockedBlocks = false
+preventAttackingBlockedEntities = false
+message = "Non puoi interagire con questo."
+messageEnglish = "You can't interact with this."
+actionBar = true
+
+[economy]
+enabled = true
+currencySymbol = "$"
+startingBalance = 0.0
+playtimeRewardIntervalSeconds = 300
+playtimeRewardAmount = 10.0
+mobKillReward = 2.0
+playerKillReward = 25.0
+notifyEarnings = true
+
+[integration]
+debug = false
+```
+
+### `config/serverwelcome-groups.toml` — esempio completo
+
+```toml
+[[perms.groups]]
+id = "member"
+displayName = "Novizio"
+type = "primary"
+permissions = []
+
+[[perms.groups]]
+id = "vip"
+displayName = "VIP"
+type = "secondary"
+permissions = ["serverwelcome.bypass.interaction"]
+
+[[perms.groups]]
+id = "admin"
+displayName = "Admin"
+type = "primary"
+permissions = ["serverwelcome.admin"]
+```
+
+Dopo una modifica manuale a `serverwelcome-groups.toml` eseguire `/utils reload` (o riavviare il server). I comandi `/utils group ...` riscrivono il file in questo formato standard (header + una tabella `[[perms.groups]]` per gruppo) con backup/ripristino automatico in caso di errore. I file esistenti senza `type` vengono letti come `type = "primary"` (compatibilità).
+
+## Significato delle opzioni
+
+### `[welcome]`
+
+| Chiave | Descrizione |
+|---|---|
+| `enabled` | Attiva il dialog di benvenuto |
+| `serverName` | Valore per `{server}` |
+| `title`, `body`, `button` | Testi del dialog (`{player}`, `{server}`); colori legacy `§` oppure `&` |
+| `titleEnglish`, `bodyEnglish`, `buttonEnglish` | Varianti in inglese usate se la lingua del client del player è inglese (`en`, `en_us`, ...); vuote = usano `title`/`body`/`button`. Stessi placeholder e colori |
+| `delayTicks` | Tick di attesa dopo il join prima di eseguire la sequenza gruppo → prefisso → dialog (`0` = prossimo tick utile) |
+| `firstJoinOnly` | `true` = dialog solo al primo ingresso (flag `serverwelcome:welcomed` non `true`); `false` = a ogni join |
+| `fallbackToChat` | Se l'apertura del dialog fallisce, invia titolo, corpo e `[pulsante]` in chat (stessi testi/colori) |
+
+Comportamento del dialog (Fase 4):
+
+- Il dialog è un `NoticeDialog` vanilla: titolo, corpo, pulsante di chiusura (`button`), non mette in pausa il gioco e si chiude con ESC o con il pulsante.
+- Al join viene inviato dopo `delayTicks` (ultimo passo della pipeline, dopo gruppo e prefisso). Se `firstJoinOnly=true` e il player ha già `serverwelcome:welcomed=true`, non viene inviato; se `firstJoinOnly=false` viene inviato a ogni join. Il flag `serverwelcome:welcomed` viene salvato quando il dialog è consegnato.
+- `/utils welcome <player>` invia il dialog manualmente (ignora `welcome.enabled` e `firstJoinOnly`) e marca il flag; è utile per provare i testi senza rientrare.
+- Se l'apertura fallisce, l'errore va in console e (con `fallbackToChat=true`) i testi vengono inviati in chat.
+
+### `[prefix]`
+
+| Chiave | Descrizione |
+|---|---|
+| `enabled` | Attiva il prefisso |
+| `mode` | `scoreboard` = team prefix vanilla (tab list + nametag + chat vanilla); `events` = eventi NeoForge granulari (senza nametag) |
+| `format` | Formato con `{rank}` (displayName del gruppo) e `{player}`. Colori legacy con `§` (file config) oppure `&` (comodo in chat/comandi) |
+| `applyToTabList` | Solo `mode = "events"`: prefisso in tab list (`PlayerEvent.TabListNameFormat`) |
+| `applyToDisplayName` | Solo `mode = "events"`: display name lato server (`PlayerEvent.NameFormat`) → nome mittente in chat (`<[Novizio] Steve> ciao`), join, messaggi di morte, comandi; **non** copre il nametag sopra la testa |
+| `applyToChat` | Solo `mode = "events"`: `ServerChatEvent` decora il **corpo** del messaggio (`<Steve> [Novizio] ciao`), non il nome. Non attivare insieme a `applyToDisplayName`: il prefisso comparirebbe due volte nella riga di chat |
+| `customOverridesEnabled` | Abilita gli override per player via comando: se `false` gli override salvati vengono ignorati (si usa `prefix.format`) e `/utils prefix set` viene rifiutato |
+| `addonFormat` | Formato delle etichette dei **gruppi aggiuntivi** (secondari) accodate dopo il prefisso principale (default `"§b[{addon}] §f"`). Placeholder: `{addon}` = `displayName` del gruppo secondario, `{player}`; vuoto = nessuna etichetta aggiuntiva. Colori legacy `§`/`&`. Esempio: Admin principale + VIP secondario → `§6[Admin] §f§b[VIP] §f` |
+
+### `[perms]` (in `serverwelcome-common.toml`) e `[[perms.groups]]` (in `serverwelcome-groups.toml`)
+
+| Chiave | Descrizione |
+|---|---|
+| `enabled` | Attiva l'assegnazione del gruppo al join |
+| `defaultGroup` | Gruppo **principale** assegnato ai nuovi player; deve esistere in `serverwelcome-groups.toml` ed essere `type = "primary"` (altrimenti avviso nel log/reload e nessuna assegnazione) |
+| `firstJoinOnly` | `true` = assegna il default solo se `serverwelcome:initialized` non è `true` (vero primo ingresso); `false` = assegna il default a ogni join in cui manca `serverwelcome:group` |
+| `groups[].id` | Identificativo gruppo (obbligatorio; gruppi con `id` mancante o duplicato vengono ignorati con avviso) |
+| `groups[].displayName` | Gruppo principale: parola mostrata in `{rank}`; gruppo secondario: etichetta inserita in `prefix.addonFormat` (opzionale; se assente o vuoto si usa l'`id`) |
+| `groups[].type` | `"primary"` (gruppo principale: dà i comandi/permessi base e `{rank}`) oppure `"secondary"` (gruppo aggiuntivo: si somma al principale aggiungendo permessi ed etichetta di prefisso). Opzionale, default `"primary"` per compatibilità con i file esistenti |
+| `groups[].permissions` | Permessi interni / nodi NeoForge del gruppo; voci non stringa vengono ignorate con avviso. Nodi usati dalla mod: `serverwelcome.admin` (comandi `/utils ...`), `serverwelcome.bypass.interaction` (bypass restrizioni interazione), `serverwelcome.warps.admin` (gestione warp), `serverwelcome.warps.use` (uso warp se `defaultAvailable=false`); sono ammessi anche altri nodi personalizzati |
+
+**Gruppi principali e gruppi aggiuntivi (dalla 0.13.0)**
+
+- Ogni player ha **un solo gruppo principale** (`serverwelcome:group`): fornisce i permessi base e la parola `{rank}` del prefisso. È impostato al primo join (`perms.defaultGroup`) o con `/utils group set <player> <gruppo>` (accetta solo gruppi `primary`).
+- Un player può avere **più gruppi aggiuntivi** (`serverwelcome:addon_groups`, compound `id → 1b`): si aggiungono con `/utils group add <player> <gruppo>` e si tolgono con `/utils group remove <player> <gruppo>` (solo gruppi `secondary`).
+- **Permessi effettivi** = unione dei permessi del gruppo principale e di tutti i gruppi aggiuntivi (`InternalGroups.has` / `effectivePermissions`). Un player con principale `admin` e aggiuntivo `vip` ha quindi sia `serverwelcome.admin` sia `serverwelcome.bypass.interaction` (e i comandi admin restano disponibili).
+- **Prefisso**: dopo il prefisso principale (formato `prefix.format`, `{rank}` = displayName del gruppo principale) vengono accodate le etichette dei gruppi aggiuntivi in ordine di config, ciascuna formattata con `prefix.addonFormat` (`{addon}` = displayName del gruppo secondario). Esempio con i default: `[Admin] [VIP] Dev`. Disattivando il modulo `perms` le etichette aggiuntive non vengono mostrate (come già per `{rank}`), mentre i permessi via gruppo restano validi.
+- Per i gruppi secondari conviene usare un `displayName` semplice (es. `VIP`, eventualmente con colori) senza parentesi, perché parentesi e colori sono già in `prefix.addonFormat`.
+- **Gestione da comando** (sotto `/utils group ...`, modulo `perms` attivo, permesso admin):
+  - `list` — elenco gruppi con tipo, displayName e permessi;
+  - `create <id> <primary|secondary> [displayName...]` — crea un gruppo vuoto (id `[a-z0-9_-]{1,32}`, normalizzato minuscolo; displayName default = id);
+  - `delete <gruppo>` — elimina un gruppo (rifiuta il gruppo predefinito o un gruppo usato come principale da player online; rimuove il gruppo dagli aggiuntivi dei player online aggiornando il prefisso);
+  - `set <player> <gruppo>` — imposta il gruppo principale (solo `primary`);
+  - `add <player> <gruppo>` / `remove <player> <gruppo>` — aggiunge/rimuove un gruppo aggiuntivo (solo `secondary`);
+  - `type <gruppo> <primary|secondary>` — cambia tipo (non rende secondario il gruppo predefinito né il principale di un player online);
+  - `perm add <gruppo> <permesso>` / `perm remove <gruppo> <permesso>` — aggiunge/rimuove un permesso (validazione `[A-Za-z0-9_.:-]{1,128}`, suggerimenti per i nodi noti; aggiorna l'albero comandi dei player online);
+  - `displayname <gruppo> <nome...>` — cambia displayName (per un secondario aggiorna l'etichetta del prefisso);
+  - `get <player>` — mostra gruppo principale, gruppi aggiuntivi ed elenco dei permessi effettivi.
+- I comandi che cambiano permessi o gruppi di un player online reinviano l'albero comandi (`Commands.sendCommands`) così i comandi admin/warp si aggiornano subito.
+
+Permessi: ogni controllo della mod usa il fallback **gruppi interni (principale + aggiuntivi) → OP level 2 → `PermissionAPI`** (con ArcLight può inoltrare a Bukkit). Quindi un player con `serverwelcome.admin` nel proprio gruppo (o in un gruppo aggiuntivo) può usare i comandi anche senza OP; un OP level 2 passa comunque. I permessi dei gruppi sono visibili solo alla mod (per i plugin Bukkit serve il bridge opzionale, Fase 9). Dopo una modifica manuale a `permissions` in `serverwelcome-groups.toml` eseguire `/utils reload`.
+
+Regole di caricamento di `serverwelcome-groups.toml`:
+
+- File assente → creato con i gruppi predefiniti `member` (primary), `vip` (secondary, bypass interazione), `admin` (primary, `serverwelcome.admin`).
+- TOML non valido → il file **non** viene sovrascritto; restano attivi i gruppi precedenti (in memoria, o i predefiniti al primo avvio) e l'errore viene mostrato nel log e nella risposta di `/utils reload`.
+- Voci non valide (id mancante/duplicato, displayName non stringa, permessi non validi) → la voce viene ignorata e viene registrato un avviso; `type` mancante → `primary`; `type` non valido → avviso e `primary`.
+- Lista gruppi vuota → avviso; il prefisso userà il fallback del placeholder `{rank}` descritto sotto.
+
+### Ricarica e validazione
+
+- `serverwelcome-common.toml` è gestito da FML: le modifiche al file vengono rilevate automaticamente (eventi `ModConfigEvent.Loading`/`Reloading`) e i valori sono subito attivi; alla ricarica il prefisso viene riapplicato a tutti i player online (il lavoro viene schedulato sul thread server). Eventuali incoerenze (es. `perms.defaultGroup` inesistente, `prefix.format` vuoto, `prefix.applyToDisplayName` e `applyToChat` entrambi `true` con `mode = "events"`) vengono segnalate come avvisi nel log.
+- `serverwelcome-groups.toml` viene riletto da `/utils reload` (che rivalida anche la config principale, aggiorna il flag `integration.debug` e riapplica il prefisso ai player online), oltre che all'avvio del server.
+
+### `[interaction]`
+
+| Chiave | Descrizione |
+|---|---|
+| `enabled` | Attiva il blocco interazioni |
+| `survivalOnly` | `true` (default) = blocca solo i player in survival; creative/spectator esclusi; con `false` blocca tutte le modalità |
+| `blockAdventure` | Con `survivalOnly=true`, se `true` include anche la modalità adventure tra quelle bloccate |
+| `blockedBlocks` | Blocchi bloccati: ID (`minecraft:barrel`), tag (`#minecraft:beds`) o wildcard (`*_bed` sul path, `minecraft:*_bed` sull'ID completo). Modificabili anche da comando (vedi sotto) |
+| `blockedEntities` | Entità bloccate: ID (`minecraft:item_frame`, `minecraft:glow_item_frame`) o wildcard (`*_frame`). Modificabili anche da comando |
+| `preventBreakingBlockedBlocks` | Opzionale: impedisce anche di rompere i blocchi bloccati (`BlockEvent.BreakEvent`) |
+| `preventAttackingBlockedEntities` | Opzionale: impedisce anche di colpire/rompere gli item frame (`AttackEntityEvent`) |
+| `message` | Messaggio mostrato quando l'interazione è negata (colori `§`/`&`; vuoto = nessun messaggio) |
+| `messageEnglish` | Variante in inglese del messaggio, usata se la lingua del client del player è inglese (vuoto = usa `message`) |
+| `actionBar` | `true` = action bar; `false` = chat |
+
+**Letti**: in 1.21.11 non esiste `minecraft:bed`; usare `#minecraft:beds` (tutti i 16 letti colorati) oppure `*_bed`. Elencare `white_bed`, `red_bed`, … funziona ma è fragile. Il comando `interaction block add minecraft:bed` viene rifiutato (blocco/tag inesistente) e suggerisce di usare `#minecraft:beds`.
+
+**Bypass**: chi ha `serverwelcome.bypass.interaction` (gruppo interno, oppure OP level 2, oppure via `PermissionAPI`) non viene bloccato. Un player OP quindi non subisce le restrizioni: per testarle serve un player non OP e senza il permesso di bypass (es. gruppo `member` o un gruppo `admin` con solo `serverwelcome.admin`).
+
+### Modificare blocchi ed entità bloccati da comando (Fase 5)
+
+Senza aprire i file:
+
+- `/utils interaction list` — mostra flag, blocchi bloccati, entità bloccate e messaggio.
+- `/utils interaction block add <valore>` — aggiunge un blocco/tag/wildcard: `minecraft:chest`, `chest` (namespace `minecraft` implicito), `#minecraft:shulker_boxes`, `#minecraft:doors`, `*_bed`. Per ID e tag verifica che esistano davvero nei registri del server (errore per `minecraft:bed`, `#minecraft:tag_inesistente`, ecc.); le wildcard (`*_door`) sono accettate se la sintassi è valida. I duplicati (anche scritti in modo diverso, es. `chest` dopo `minecraft:chest`) vengono segnalati come già presenti.
+- `/utils interaction block remove <valore>` — rimuove una voce (confronto normalizzato: `chest` rimuove `minecraft:chest`; errore con la lista attuale se non presente).
+- `/utils interaction entity add <valore>` / `entity remove <valore>` — come sopra per le entità (`minecraft:armor_stand`, `minecraft:painting`, `*_frame`, …; i tag `#...` non sono supportati per le entità).
+- Ogni modifica viene salvata subito in `config/serverwelcome-common.toml` (il file viene riscritto da FML mantenendo commenti e altre chiavi), attiva immediatamente le nuove regole e viene registrata nel log. Le voci non valide eventualmente presenti nel file vengono ignorate con avviso.
+- Esempi: bloccare anche casse e shulker box → `/utils interaction block add minecraft:chest` e `/utils interaction block add #minecraft:shulker_boxes`; togliere i letti → `/utils interaction block remove #minecraft:beds`; bloccare gli armor stand → `/utils interaction entity add minecraft:armor_stand`.
+
+### `[economy]` — soldi (simile a EssentialsX)
+
+| Chiave | Descrizione |
+|---|---|
+| `enabled` | Attiva l'economia (guadagni automatici e saldo iniziale). Con `false` non si guadagna nulla; il saldo salvato resta visibile con `/balance` |
+| `currencySymbol` | Simbolo mostrato prima degli importi (default `$`) |
+| `startingBalance` | Saldo iniziale assegnato al primo join (default `0.0`) |
+| `playtimeRewardIntervalSeconds` | Ogni quanti secondi accreditare la ricompensa per il tempo giocato (default `300`; `0` = disattivata) |
+| `playtimeRewardAmount` | Quanto accreditare a ogni player online per ogni intervallo (default `10.0`) |
+| `mobKillReward` | Ricompensa per ogni mob ucciso da un player — qualsiasi mob, vanilla o moddato (default `2.0`) |
+| `playerKillReward` | Ricompensa per ogni player ucciso da un altro player (default `25.0`) |
+| `notifyEarnings` | `true` (default) = al player che guadagna arriva un messaggio privato (solo a lui, nella sua lingua) con il guadagno e il nuovo saldo; `false` = nessun messaggio |
+
+Come funziona:
+
+- Il saldo di ogni player è salvato in `serverwelcome:balance` (dentro `PlayerPersisted`, come gruppo e flag): sopravvive a restart e respawn; arrotondato a 2 decimali, mai sotto 0.
+- **Tempo giocato**: ogni `playtimeRewardIntervalSeconds` secondi tutti i player online ricevono `playtimeRewardAmount` (log `Economia: ricompensa gioco di $X accreditata a N player`). Se non c'è nessuno online l'intervallo passa senza accrediti.
+- **Kill di mob**: qualsiasi mob ucciso da un player (mischia o proiettili/frecce) dà `mobKillReward`; vale per tutti i mob, anche quelli di mod esterni (il controllo è sulla classe `Mob`). Le entità viventi non-mob (es. armor stand) non danno nulla.
+- **Kill di player**: un player ucciso da un altro player dà `playerKillReward` (l'auto-kill no). Le kill senza un player come causa (comandi `/kill`, cadute, fuoco, mob contro mob) non danno nulla.
+- **Messaggio privato al giocatore**: quando un player guadagna (tempo giocato, kill di un mob/player, oppure accredito di un admin con `economy give`) riceve un messaggio di chat **solo lui** (nessun broadcast) con importo, motivo e nuovo saldo, nella lingua del suo client: es. `Hai guadagnato +$2.00 per aver ucciso Zombie. Saldo: $12.00.` / `You earned +$2.00 for killing Zombie. Balance: $12.00.`, `Hai guadagnato +$10.00 per il tempo giocato. Saldo: $10.00.` / `You earned +$10.00 for playtime. Balance: $10.00.`, `Hai ricevuto $50.00. Saldo: $50.00.` / `You received $50.00. Balance: $50.00.`. Disattivabile con `economy.notifyEarnings = false`.
+- Importi a 0 = ricompensa disattivata per quella voce.
+
+#### Modificare l'economia da comando
+
+- `/balance` (alias `/bal`, `/money`) — mostra il proprio saldo (`Il tuo saldo: $10.00`). `/balance <player>` mostra quello di un altro player (richiede il permesso admin).
+- `/utils economy list` — mostra `enabled`, simbolo, saldo iniziale, intervallo e importi correnti.
+- `/utils economy interval <secondi>` — ogni quanto dare la ricompensa per il tempo giocato (`0`–`86400`, `0` = disattivata).
+- `/utils economy playreward <importo>` — quanto dare a ogni intervallo di gioco.
+- `/utils economy mobreward <importo>` — ricompensa per kill di mob.
+- `/utils economy playerreward <importo>` — ricompensa per kill di player.
+- `/utils economy give <player> <importo>` / `take` / `set` — gestione manuale del saldo (`take` rifiuta se il saldo non basta).
+- Tutte le modifiche vengono salvate subito in `config/serverwelcome-common.toml` (commenti preservati) e applicate immediatamente; `interval`/`playreward` azzerano il contatore dell'intervallo in corso.
+- Esempio: `/utils economy interval 120`, `/utils economy playreward 5`, `/utils economy mobreward 3`, `/utils economy playerreward 50`.
+
+### Kit (`config/serverwelcome-kits.toml`)
+
+I kit hanno un file dedicato (creato vuoto al primo avvio): ogni kit è una tabella `[[kits]]` con `id`, `displayName`, `type` (`free` | `permanent` | `single`), `price`, `cooldownSeconds` (0..604800, default 0 = nessun cooldown; dalla 0.20.0) e `items` (oggetti in formato SNBT, generati da `/utils kit create`). Si gestiscono da comando; il file viene riscritto a ogni modifica.
+
+```toml
+# serverwelcome-kits.toml — esempio
+[[kits]]
+id = "starter"
+displayName = "Kit iniziale"
+type = "free"
+price = 0.0
+cooldownSeconds = 3600
+items = [
+    "{count:1,id:\"minecraft:diamond_sword\"}",
+]
+```
+
+**Tipi di kit**
+
+- `free` — gratuito: riscattabile sempre (`/serverkits claim <kit>`, `/serverkits buy <kit>` o click nel negozio), nel rispetto del cooldown.
+- `permanent` — sblocco permanente: si paga una volta (prezzo > 0) e resta sbloccato per sempre per quel player (stato salvato in `serverwelcome:kits` nel playerdata); dopo l'acquisto si riscatta quando si vuole senza pagare (nel rispetto del cooldown). Il primo acquisto consegna subito gli oggetti.
+- `single` — acquisto singolo: si paga ogni volta (prezzo > 0); ogni acquisto consegna il kit una volta e non resta sbloccato: per riaverlo bisogna riacquistarlo (nel rispetto del cooldown). Non è riscattabile con `claim`.
+
+**Cooldown (0.20.0)**
+
+- Ogni kit può avere un `cooldownSeconds` proprio (0 = nessun cooldown; max 604800 = 7 giorni, intero): è l'attesa tra un riscatto/acquisto riuscito e il successivo dello stesso kit.
+- Il cooldown vale per tutti i tipi di kit (free, permanent, single) e parte dopo ogni consegna riuscita (riscatto o acquisto); `give` admin non applica né imposta cooldown. Se il kit è in cooldown, riscatto e acquisto vengono rifiutati con `Attendi ancora N secondi prima di riscattare il kit <nome>.` / `Wait N more seconds...`, senza addebiti.
+- La scadenza è salvata per player in `PlayerPersisted` (`serverwelcome:kit_cooldowns`: id kit → epoch millis), quindi sopravvive a logout, morte/respawn e riavvii del server. I kit con cooldown 0 non scrivono nulla; cambiare `cooldownSeconds` non azzera i timer già attivi (scadono naturalmente).
+- `list` (`/serverkits list`, `/utils kit list`) mostra `cooldown: <Xs|nessuno>` e, per il player, anche `(disponibile tra N s)` se attivo; il negozio GUI aggiunge alla lore `Cooldown: N s` e `Disponibile tra: N s`. Nei file esistenti senza `cooldownSeconds` vale 0; valori non interi/fuori range → 0 con avviso in console.
+
+**Comandi pubblici (nessun permesso; `/kit` non viene usato per evitare conflitti con altri mod)**
+
+| Comando | Descrizione |
+|---|---|
+| `/serverkits` oppure `/serverkits shop` | Apre il **negozio GUI**: fino a 28 kit con icona (primo oggetto del kit), nome, prezzo, stato e cooldown; in basso il saldo corrente. Click su un kit = riscatta/acquista (stessa logica di `/serverkits buy`). Nella GUI non si possono prendere o spostare oggetti. |
+| `/serverkits list` | Elenca i kit con tipo, prezzo, stato (sbloccato/non sbloccato per i permanenti) e cooldown (con tempo rimanente del player se attivo). |
+| `/serverkits claim <kit>` | Riscatta un kit gratuito o un permanente già sbloccato (se il kit non è in cooldown). Per i permanenti non sbloccati e per i kit singoli indica di acquistarli dal negozio o con `buy`. |
+| `/serverkits buy <kit>` | Riscatta o acquista (se il kit non è in cooldown): kit gratuito/permanente già sbloccato → consegna; permanente non sbloccato → addebita il prezzo, sblocca per sempre e consegna; singolo → addebita il prezzo e consegna (ogni volta). Saldo insufficiente → nessun addebito e messaggio. |
+
+**Comandi admin (sotto `/utils`, permesso `serverwelcome.admin`)**
+
+| Comando | Descrizione |
+|---|---|
+| `/utils kit create <id> [nome...]` | Crea un kit gratuito con **tutti gli oggetti dell'inventario** di chi esegue il comando (inventario, armatura, mano secondaria). `id`: `[a-z0-9_-]`, max 32 caratteri. Senza nome usa l'id. Cooldown iniziale 0. |
+| `/utils kit replace <id>` | Sostituisce gli oggetti del kit con quelli dell'inventario corrente (mantiene nome, tipo, prezzo, cooldown). |
+| `/utils kit set <id> free` | Rende il kit gratuito (mantiene il cooldown). |
+| `/utils kit set <id> permanent <prezzo>` | Kit a sblocco permanente con il prezzo indicato (`> 0`, mantiene il cooldown). |
+| `/utils kit set <id> single <prezzo>` | Kit ad acquisto singolo con il prezzo indicato (`> 0`, mantiene il cooldown). |
+| `/utils kit cooldown <id> <secondi>` | Imposta il cooldown del kit in secondi (intero 0..604800; `0` = nessun cooldown); salvato in `serverwelcome-kits.toml`. |
+| `/utils kit displayname <id> <nome...>` | Cambia il nome mostrato (colori legacy `&`/`§` supportati). |
+| `/utils kit delete <id>` | Elimina il kit. |
+| `/utils kit list` | Elenca i kit configurati con tipo, prezzo, numero oggetti e cooldown. |
+| `/utils kit give <player> <id>` | Consegna gli oggetti del kit a un player senza costi, sblocchi o cooldown (per test/omaggi; non imposta il cooldown). |
+
+- Gli oggetti sono salvati come SNBT (`ItemStack.CODEC` con i registri del server): componenti, incantesimi, nomi, NBT e item moddati vengono preservati.
+- I kit usano il saldo dell'economia (`serverwelcome:balance`); se l'inventario è pieno gli oggetti in eccesso cadono ai piedi del player. Funzionano anche con `economy.enabled=false` (usano il saldo esistente; semplicemente non si guadagna).
+- **Modulo `economy` disattivato** (`/utils module disable economy`): i kit gratuiti e i permanenti già sbloccati restano riscattabili; l'acquisto/sblocco dei kit a pagamento viene rifiutato con un messaggio dedicato, `/serverkits list` aggiunge `[economia disattivata]` ai kit a pagamento, il negozio GUI mostra "Economia disattivata" al posto del saldo e "Non disponibile: economia disattivata" sui kit a pagamento non sbloccati. Sblocchi e saldi restano salvati e tornano operativi riattivando `economy`.
+- **Modulo `kits` disattivato**: `/serverkits ...` e `/utils kit ...` non sono disponibili; i kit configurati restano nel file e gli sblocchi dei player restano salvati.
+- Messaggi di negozio, riscatto, acquisto ed errori in italiano/inglese in base alla lingua del client; suggerimenti automatici dei kit esistenti nei comandi.
+
+### Moduli (`config/serverwelcome-modules.toml`)
+
+Ogni funzione principale di Server Utils è un **modulo** indipendente, attivo di default e disattivabile/riattivabile da comando senza toccare file e senza perdere configurazione o dati:
+
+| Modulo | Funzione | Cosa succede quando è disattivato |
+|---|---|---|
+| `welcome` | Dialog di benvenuto (`/utils welcome`) | Nessun dialog al join; `/utils welcome` non disponibile |
+| `prefix` | Prefisso del player (`/utils prefix`) | Prefisso rimosso dai player online (nessun team `sw_*`); eventi prefisso ignorati; comandi `prefix` non disponibili |
+| `perms` | Gruppi interni e permessi (`/utils group`) | Nessuna assegnazione del gruppo al join; comandi `group` non disponibili; `{rank}` nel prefisso usa il gruppo predefinito; gruppi e permessi salvati restano intatti e i permessi via gruppo interno restano validi (un admin senza OP non resta bloccato) |
+| `interaction` | Restrizioni di interazione (`/utils interaction`) | Nessun blocco delle interazioni; comandi `interaction` non disponibili |
+| `economy` | Economia, `/balance`, `/utils economy` | Nessun guadagno (tempo giocato/kill), saldo iniziale non assegnato, `/balance` e comandi `economy` non disponibili; saldo salvato intatto; kit, case, warp e TPA a pagamento si disattivano da soli (restano attive le funzioni gratuite o già sbloccate) |
+| `kits` | Kit e negozio (`/serverkits`, `/utils kit`) | `/serverkits` e comandi `kit` non disponibili (il negozio `/shop` resta se ci sono altre categorie attive); kit e sblocchi salvati restano intatti |
+| `teleportation` | Modulo principale Teleportazione | Disattiva tutti i sottomoduli `homes`, `warps`, `tpa` (il loro stato salvato resta e torna attivo riattivandolo); i relativi comandi non sono disponibili |
+| `homes` | Case (`/sethome`, `/home`, `/delhome`, `/homes`) | Comandi e teletrasporti verso case non disponibili; case, sblocco e slot salvati restano intatti |
+| `warps` | Warp globali (`/warp`, `/warps`, `/setwarp`, `/delwarp`) | Comandi warp non disponibili; `/utils warp ...` non disponibile; i warp restano in `serverwelcome-warps.toml` |
+| `tpa` | Richieste TPA (`/tpa`, `/tpaccept`, `/tpdeny`, `/tpcancel`) | Comandi TPA non disponibili; richieste e teletrasporti in attesa annullati; sblocco e potenziamenti salvati restano intatti |
+| `player` | Player Management (`/feed`, `/heal`, `/fly`, `/god`, `/enderchest`, `/workbench`, `/hat`, `/ping`, `/playtime`, `/invsee`, `/trash`, `/repair`, `/utils player enable\|disable`) | Comandi e suggerimenti non disponibili (nemmeno da console/`execute`), menu del modulo (cestino, invsee, ender chest, crafting) chiusi, volo/god rimossi dai player online, playtime in pausa; `serverwelcome:playtime`, `serverwelcome:fly`, `serverwelcome:god` restano intatti e tornano alla riattivazione |
+| `broadcast` | Messaggi automatici (`/utils broadcast ...`) | Timer fermo (nessun invio automatico), `/utils broadcast ...` non disponibile, `send` rifiutato; messaggi, intervallo e mondi restano in `serverwelcome-broadcasts.toml` e tornano alla riattivazione |
+
+- **File**: `[modules]` con `welcome`, `prefix`, `perms`, `interaction`, `economy`, `kits`, `teleportation`, `homes`, `warps`, `tpa`, `player`, `broadcast` (tutti `true` di default). Il file viene creato al primo avvio e riscritto a ogni `/utils module enable|disable` (commenti per ogni modulo). **Migrazione automatica**: se il file esistente non contiene i moduli nuovi (es. `teleportation`/`homes`/`warps`/`tpa` dopo un aggiornamento, `player` o `broadcast`) vengono aggiunti con `true` e il file viene aggiornato. Modifiche manuali al file vengono lette con `/utils reload`; una chiave sconosciuta viene ignorata con un avviso, un file non valido viene ignorato mantenendo gli stati precedenti.
+- **Gerarchia**: `teleportation` è il modulo padre di `homes`, `warps`, `tpa`. Disattivare il padre disattiva i sottomoduli senza perdere il loro stato; un sottomodulo non può essere attivato mentre il padre è disattivato (`Impossibile attivare 'homes': richiede i moduli teleportation`). Disattivare un sottomodulo non tocca gli altri. `/utils module list` mostra i sottomoduli indentati e la nota `(bloccato dal modulo principale teleportation)` quando il padre è spento.
+- **Doppio interruttore**: il modulo è l'interruttore principale; restano validi anche i flag `enabled` delle sezioni di `serverwelcome-common.toml` (es. `economy.enabled`, `teleportation.enabled`, `teleportation.homes.enabled`). Una funzione è operativa solo se il modulo (e il padre) è attivo **e** il flag di config è `true`; disattivare un modulo non modifica il file `serverwelcome-common.toml` (riattivandolo riparte con le stesse impostazioni). `/utils module list` segnala `[config: enabled=false]` se il modulo è attivo ma il flag di config lo tiene spento.
+- **Dipendenze**: i moduli possono dichiarare dipendenze obbligatorie (attivazione bloccata se mancano; disattivazione bloccata se un modulo attivo le richiede) e opzionali (il modulo si adatta). I moduli attuali non hanno dipendenze obbligatorie; `kits`, `homes`, `warps` e `tpa` dipendono in modo opzionale da `economy`.
+- **Comandi**: `/utils module list`, `/utils module enable <modulo>`, `/utils module disable <modulo>` (sempre disponibili per gli admin, anche con tutti i moduli disattivati). Per il modulo `player` esiste anche la scorciatoia `/utils player enable` e `/utils player disable` (stessa logica). Le modifiche sono applicate subito: prefisso rimosso/riapplicato, timer economia azzerato, stati di volo/god e menu del modulo Player Management gestiti, albero comandi dei player online aggiornato (`Commands.sendCommands`).
+- **Aggiungere un nuovo modulo** (per sviluppatori): aggiungere una costante in `module/ModuleId` (con eventuali dipendenze), usare `ModuleManager.isEnabled`/`isActive` nel punto della funzione e aggiungere le chiavi nome/messaggi in `text/Messages`; file di config, comando `module`, `/utils help` e `/utils info` lo includono automaticamente (per i comandi usare `adminGate`/`moduleGate` in `ServerWelcomeCommands`).
+
+### Teleportazione (`[teleportation]` in `serverwelcome-common.toml`)
+
+Sezione `[teleportation]` con `enabled` (interruttore principale) e tre sottosezioni `[teleportation.homes]`, `[teleportation.warps]`, `[teleportation.tpa]`. Tutti i valori sono ricaricati a caldo da FML; delay/cooldown/cancellazioni sono usati dal motore condiviso `TeleportService`.
+
+**`[teleportation.homes]`**
+
+| Chiave | Default | Descrizione |
+|---|---|---|
+| `enabled` | `true` | Attiva il sottomodulo Homes |
+| `defaultAvailable` | `true` | `true` = tutti hanno accesso alle case; `false` = serve l'acquisto di `homes_unlock` nel negozio |
+| `initialHomes` | `1` | Case disponibili all'inizio (per chi ha accesso; 0 = nessuna) |
+| `maxHomes` | `5` | Numero massimo di case ottenibili (iniziali + slot acquistati) |
+| `unlockCost` | `100.0` | Costo per sbloccare il sistema Case (se `defaultAvailable=false`) |
+| `slotUpgradeCost` | `50.0` | Costo del primo slot casa aggiuntivo |
+| `slotUpgradeCostStep` | `25.0` | Incremento del costo per ogni slot già acquistato (0 = costo fisso) |
+| `teleportDelaySeconds` | `3` | Attesa prima del teletrasporto a una casa (0 = immediato) |
+| `teleportCooldownSeconds` | `5` | Cooldown dopo un teletrasporto a una casa (0 = nessuno) |
+| `cancelOnMove` / `cancelOnDamage` / `cancelOnLogout` | `true` | Annulla il teletrasporto se il player si muove / subisce danno / si disconnette durante l'attesa |
+| `crossDimension` | `true` | `false` = `/home` funziona solo verso case nella stessa dimensione |
+
+**`[teleportation.warps]`**
+
+| Chiave | Default | Descrizione |
+|---|---|---|
+| `enabled` | `true` | Attiva il sottomodulo Warps |
+| `defaultAvailable` | `true` | `true` = tutti possono usare i warp; `false` = serve il permesso `serverwelcome.warps.use` (o un permesso di gestione) |
+| `teleportDelaySeconds` | `3` | Attesa prima del teletrasporto (0 = immediato) |
+| `teleportCooldownSeconds` | `5` | Cooldown dopo un teletrasporto a un warp |
+| `cancelOnMove` / `cancelOnDamage` / `cancelOnLogout` | `true` | Annulla il teletrasporto durante l'attesa |
+
+**`[teleportation.tpa]`**
+
+| Chiave | Default | Descrizione |
+|---|---|---|
+| `enabled` | `true` | Attiva il sottomodulo TPA |
+| `defaultAvailable` | `true` | `true` = tutti hanno accesso al TPA; `false` = serve l'acquisto di `tpa_unlock` nel negozio |
+| `unlockCost` | `100.0` | Costo per sbloccare il TPA (se `defaultAvailable=false`) |
+| `baseCooldownSeconds` | `30` | Cooldown base dopo un teletrasporto TPA riuscito |
+| `cooldownUpgradeCost` | `75.0` | Costo del primo potenziamento del cooldown |
+| `cooldownUpgradeCostStep` | `50.0` | Incremento del costo per ogni potenziamento già acquistato (0 = costo fisso) |
+| `cooldownUpgradeStepSeconds` | `10` | Secondi tolti dal cooldown per ogni potenziamento (0 = potenziamenti disattivati) |
+| `maxCooldownUpgrades` | `3` | Numero massimo di potenziamenti acquistabili |
+| `minCooldownSeconds` | `5` | Cooldown minimo raggiungibile |
+| `teleportDelaySeconds` | `3` | Attesa, dopo l'accettazione, prima del teletrasporto del richiedente |
+| `requestExpireSeconds` | `60` | Scadenza di una richiesta TPA non accettata (min 5) |
+| `cancelOnMove` / `cancelOnDamage` / `cancelOnLogout` | `true` | Annulla il teletrasporto del richiedente durante l'attesa (se il destinatario si disconnette il teletrasporto viene annullato alla scadenza dell'attesa) |
+
+- **Dati salvati per player** (`PlayerPersisted`): `serverwelcome:homes` (compound nome → `{world, x, y, z, yaw, pitch}`), `serverwelcome:homes:unlocked` (sblocco Case), `serverwelcome:homes:bonus` (slot extra), `serverwelcome:tpa:unlocked` (sblocco TPA), `serverwelcome:tpa:cooldown_upgrades` (potenziamenti cooldown). Cooldown e richieste TPA in corso sono in memoria (transitori).
+- **Comandi Homes**: `/sethome [nome]` (default `home`; nomi `[a-z0-9_-]`, max 32), `/home [nome]` (teletrasporto con delay/cooldown; se il nome non esiste errore con invito a `/homes`), `/delhome [nome]`, `/homes` (elenco con coordinate e conteggio `usate/disponibili`). Limite raggiunto → messaggio con invito a `/shop`; con `defaultAvailable=false` e non sbloccato → invito a sbloccare.
+- **Comandi Warps**: `/warp [nome]` (senza argomento mostra l'elenco), `/warps` (elenco con coordinate e prezzo), `/setwarp <nome>` (crea o aggiorna nella posizione attuale; richiede admin o `serverwelcome.warps.admin`), `/delwarp <nome>` (stesso permesso), `/utils warp list` e `/utils warp setprice <warp> <prezzo>` (admin, modulo `warps` attivo). Con prezzo > 0 il costo è verificato prima di partire e addebitato solo al momento del teletrasporto (se annullato non si paga); richiede il modulo `economy` attivo.
+- **Comandi TPA**: `/tpa <player>` (una sola richiesta in uscita per player; no self; controllo accesso e cooldown; notifica al destinatario), `/tpaccept [player]` (accetta la richiesta indicata o l'ultima ricevuta; avvia il teletrasporto del richiedente verso la posizione corrente del destinatario dopo il delay), `/tpdeny [player]` (rifiuta), `/tpcancel` (annulla la richiesta in uscita o il teletrasporto in corso). Le richieste scadono dopo `requestExpireSeconds`; al logout le richieste che coinvolgono il player vengono annullate. Al successo parte il cooldown del richiedente ridotto dai potenziamenti.
+- **Permessi**: `serverwelcome.warps.admin` (gestione warp, oltre a `serverwelcome.admin`), `serverwelcome.warps.use` (uso warp quando `defaultAvailable=false`). Entrambi sono PermissionNode NeoForge registrati e possono essere assegnati ai gruppi in `serverwelcome-groups.toml`.
+- **Warp (`config/serverwelcome-warps.toml`)**: ogni voce `[[warps]]` ha `name` (`[a-z0-9_-]`, max 32), `world` (dimensione, es. `minecraft:overworld`), `x`, `y`, `z`, `yaw`, `pitch`, `price` (0 = gratuito). Creato vuoto al primo avvio; modificabile da comando; `/utils reload` lo rilegge (voci non valide ignorate con avviso, TOML non valido → warp precedenti mantenuti).
+
+### Negozio generico (`/shop`)
+
+Il negozio (`shop/ShopMenu`, cassa 9x6) è organizzato in **categorie a schede** (riga in alto) e offerte centrate nell'area contenuti (griglia massima 4x7, 28 offerte):
+
+| Categoria | Modulo | Offerte |
+|---|---|---|
+| Kit (`kits`) | `kits` | un'offerta `kit:<id>` per ogni kit (stesso comportamento del vecchio negozio: riscatta gratuiti/sbloccati, acquista permanenti e singoli) |
+| Case (`homes`) | `homes` | `homes_unlock` (se `defaultAvailable=false` e non sbloccato), `homes_slot` (slot extra, costo crescente), `homes_info` (quando il numero massimo è raggiunto) |
+| TPA (`tpa`) | `tpa` | `tpa_unlock` (se `defaultAvailable=false` e non sbloccato), `tpa_cooldown` (potenziamento cooldown, costo crescente), `tpa_info` (cooldown minimo raggiunto) |
+
+- `/shop` apre la GUI (prima categoria attiva); `/serverkits` (o `/serverkits shop`) apre il negozio sulla scheda Kit; `/shop buy <offerta>` esegue lo stesso percorso d'acquisto del click (utile anche da console: `execute as <player> run shop buy homes_slot`).
+- Tutti gli acquisti sono validati lato server dai gestori (`HomeManager`, `TpaManager`): stato già posseduto, slot/livello massimo, saldo insufficiente, modulo `economy` o modulo della funzione disattivato → nessun addebito e messaggio localizzato. Con `economy` disattivato lo slot del saldo mostra "Economia disattivata" e le offerte a pagamento non sono acquistabili (le funzioni gratuite o già sbloccate restano utilizzabili).
+- Il titolo del negozio è "Negozio Server Utils" (in oro) ed è una GUI vanilla senza mod lato client; le schede sono Kit, Case, TPA. Aggiungere una categoria = nuova costante in `shop/ShopCategory` (icona + `activePane`) + offerte in `shop/ShopCatalog` + chiavi `shop.category.<id>`.
+- **Aspetto (0.14.0)**:
+  - sfondo scuro (vetro nero) con cornice ciano nelle colonne laterali dell'area offerte e due accenti ciano accanto al saldo (slot 49: lingotto d'oro con saldo, oppure barriera "Economia disattivata");
+  - riga superiore: a sinistra le **schede** delle categorie attive, come vetro colorato (Kit azzurro, Case verde lime, TPA magenta; vetro grigio se inattive). La scheda attiva ha nome oro in grassetto con prefisso `» ` e lore "Categoria selezionata"; le altre nome grigio e lore "Clicca per aprire questa categoria". Dopo l'ultima scheda c'è un separatore ciano; al centro (slot 4) l'icona della categoria attiva (non cliccabile); cornice ciano nell'ultimo slot;
+  - le **offerte** sono centrate nell'area contenuti: 1 offerta al centro, 2-7 in una riga centrata, fino a 28 nella griglia 4x7 (prima erano allineate in alto a sinistra);
+  - il click su una scheda cambia categoria e aggiorna la GUI; il click su un'offerta esegue lo stesso acquisto/riscatto di `/shop buy <offerta>`.
+
+### Player Management (`[player]` in `serverwelcome-common.toml`, 0.15.0)
+
+Sezione `[player]` aggiunta automaticamente da FML ai file esistenti. Tutti i valori sono ricaricati a caldo; a ogni reload FML (`ConfigManager.onConfigReloading` → `PlayerManager.onConfigReloadScheduled`) gli stati temporanei vengono riallineati ai flag, i menu dei comandi disattivati chiusi e l'albero comandi dei player online reinviato (`/utils reload` fa lo stesso).
+
+| Chiave | Default | Descrizione |
+|---|---|---|
+| `player.enabled` | `true` | Interruttore di config del modulo `player` (oltre allo stato in `serverwelcome-modules.toml` e a `/utils player enable\|disable`). |
+| `player.feed` | `true` | Abilita `/feed [player]` (fame 20, saturazione 20.0; non tocca la salute). |
+| `player.heal` | `true` | Abilita `/heal [player]` (salute al massimo, effetti di `healEffects`, spegne il fuoco se `healExtinguishFire`; non tocca fame/saturazione). |
+| `player.fly` | `true` | Abilita `/fly [player]` (Sopravvivenza/Avventura via attributo `neoforge:creative_flight`; non cambia la modalità; non applicabile in Creativa/Spettatore). |
+| `player.god` | `true` | Abilita `/god [player]` (annulla ogni danno in arrivo, inclusi `/kill` e vuoto; movimento e oggetti normali). |
+| `player.enderchest` | `true` | Abilita `/enderchest [player]` (proprio ender chest vanilla; di un altro giocatore in sola lettura). |
+| `player.workbench` | `true` | Abilita `/workbench` (crafting table virtuale, ricette vanilla). |
+| `player.hat` | `true` | Abilita `/hat` (scambia l'oggetto in mano principale con lo slot testa, qualunque oggetto). |
+| `player.ping` | `true` | Abilita `/ping [player]` (latenza in ms; l'argomento richiede un giocatore online). |
+| `player.playtime` | `true` | Abilita `/playtime [player]` (giorni/ore/minuti; l'argomento funziona anche offline leggendo il playerdata). |
+| `player.invsee` | `true` | Abilita `/invsee <player>` (armatura, offhand, inventario, hotbar). |
+| `player.trash` | `true` | Abilita `/trash` (cestino temporaneo 9x6 svuotato alla chiusura). |
+| `player.repair` | `true` | Abilita `/repair [all]` (mano principale; `all` con `repairAllEnabled` e permesso `serverutils.repair.all`). |
+| `player.invseeEditable` | `false` | `false` = `/invsee` apre una copia in sola lettura (nessun click possibile); `true` = menu live modificabile collegato all'inventario reale del target (`InvseeMenu`, 90 slot: area inferiore = inventario del viewer, o segnaposto se il target è il viewer). |
+| `player.repairAllEnabled` | `true` | Abilita `/repair all`. |
+| `player.flyPersistOnReconnect` | `true` | `true` = lo stato di `/fly` è salvato in `serverwelcome:fly` e ripristinato al login; `false` = si azzera al logout (attributo e flag rimossi). |
+| `player.godPersistOnReconnect` | `true` | `true` = lo stato di `/god` è salvato in `serverwelcome:god` e ripristinato al login; `false` = si azzera al logout. |
+| `player.healExtinguishFire` | `true` | `/heal` spegne anche il fuoco addosso. |
+| `player.healEffects` | 17 effetti negativi vanilla | Lista di ID registro rimossi da `/heal` (default: `slowness`, `mining_fatigue`, `nausea`, `blindness`, `hunger`, `weakness`, `poison`, `wither`, `unluck`, `levitation`, `bad_omen`, `trial_omen`, `darkness`, `wind_charged`, `weaving`, `oozing`, `infested`). Vuota = nessun effetto rimosso; voci non valide ignorate con avviso. |
+
+- **Disattivare un singolo comando**: impostare a `false` il flag corrispondente (es. `player.hat = false`). Il comando sparisce dall'albero e dai suggerimenti, non è eseguibile nemmeno da console/`execute`, `/utils help` e `/utils info` si aggiornano (`N/12 comandi`); gli altri comandi restano attivi. Se un menu del comando disattivato è aperto viene chiuso; per `fly`/`god` gli stati attivi vengono rimossi (i flag persistiti restano e tornano se il flag viene riattivato).
+- **Disattivare il modulo**: `/utils player disable` (o `/utils module disable player`): tutti i 12 comandi spariscono e diventano non eseguibili ovunque, i menu aperti vengono chiusi, volo/god tolti ai giocatori online, playtime in pausa; `serverwelcome:playtime`, `serverwelcome:fly`, `serverwelcome:god` restano intatti. `/utils player enable` riattiva comandi e stati persistiti. Lo stato del modulo è in `serverwelcome-modules.toml` (`player = true|false`) e sopravvive ai riavvii.
+- **Playtime**: `serverwelcome:playtime` (long, secondi) cresce di 1 al secondo per ogni giocatore online mentre il modulo è attivo (anche se il comando `/playtime` è disattivato); salvato nel playerdata con il resto di `PlayerPersisted` (logout, autosave, stop) e mai azzerato dai riavvii. Per i giocatori offline `/playtime <player>` legge `usercache.json`/UUID offline e il file playerdata senza caricarli nel mondo.
+- **Stato di volo e god**: `serverwelcome:fly` e `serverwelcome:god` vengono scritti solo se la persistenza è attiva; al login vengono ripristinati solo con persistenza attiva, comando attivo e modulo attivo, altrimenti l'eventuale attributo di volo salvato viene azzerato. `fly` usa l'attributo NeoForge `neoforge:creative_flight` (in 1.21.11 `Abilities.mayfly` è deprecato): client e server leggono `Player#mayFly()`, quindi doppio salto e volo funzionano anche se `abilities.mayfly` resta `false` in Sopravvivenza; l'attributo sopravvive a morte/respawn e cambio dimensione. `god` annulla `LivingIncomingDamageEvent` (nessun danno, nessuna durabilità consumata, nessun knockback), incluso `/kill`: per uccidere un giocatore in god va prima disattivato `/god`.
+- **Permessi** (`serverutils.*`, 20 nodi `PermissionNode`): `feed`/`feed.others`, `heal`/`heal.others`, `fly`/`fly.others`, `god`/`god.others`, `enderchest`/`enderchest.others`, `workbench`, `hat`, `ping`/`ping.others`, `playtime`/`playtime.others`, `invsee`, `trash`, `repair`/`repair.all`. I nodi `.others` sono indipendenti: chi ha solo `.others` vede il comando ma può usarlo solo con un giocatore come argomento; chi ha solo il nodo base usa solo la forma senza argomento. I permessi si assegnano ai gruppi (es. `/utils group perm add vip serverutils.feed`) oppure tramite un handler `PermissionAPI`. Su NeoForge non esiste LuckPerms: non è richiesta alcuna dipendenza.
+- **Menu**: tutti i menu del modulo implementano `PlayerModuleMenu` e vengono chiusi in sicurezza alla disattivazione del modulo o del comando; il cursore viene restituito al giocatore da `AbstractContainerMenu.removed`. `/invsee` in sola lettura e `/enderchest <player>` usano `ReadOnlySnapshotMenu` (copia, click e shift-click ignorati); `/invsee` modificabile usa `InvseeMenu` (slot reali del target, armatura con `canEquip` e `PREVENT_ARMOR_CHANGE`, offhand con `onEquipItem`, `stillValid` falso se il target esce o muore); `/trash` usa `TrashMenu` (contenuto azzerato in `removed`).
+
+### Messaggi automatici (`[broadcast]` in `serverwelcome-common.toml`, `config/serverwelcome-broadcasts.toml`, 0.16.0; suono 0.17.0; per-broadcast 0.19.0)
+
+Modulo `broadcast`: invia i broadcast a rotazione ai giocatori, in tutti i mondi o solo in quelli scelti. **Ogni broadcast ha testo, intervallo e suono di notifica indipendenti** (formato 0.19).
+
+```toml
+# serverwelcome-common.toml
+[broadcast]
+enabled = true
+
+# serverwelcome-broadcasts.toml (formato 0.19)
+worlds = ["*"]
+
+[[broadcasts]]
+text = "&6[Server Utils] &fBenvenuto su &e{server}&f!"
+intervalSeconds = 300
+soundEnabled = true
+soundId = "minecraft:block.note_block.pling"
+soundVolume = 0.9
+soundPitch = 1.4
+
+[[broadcasts]]
+text = "&6[Server Utils] &fUsa &e/utils help &fper vedere i comandi disponibili."
+intervalSeconds = 300
+soundEnabled = true
+soundId = "minecraft:block.note_block.pling"
+soundVolume = 0.9
+soundPitch = 1.4
+```
+
+| Chiave / campo | Default | Descrizione |
+|---|---|---|
+| `broadcast.enabled` (common) | `true` | Interruttore di config del modulo (insieme allo stato in `serverwelcome-modules.toml`: `/utils module enable\|disable broadcast`). Con `false` il timer si ferma e `send` risponde "Questa funzione è disattivata"; i broadcast restano modificabili e il file intatto |
+| `worlds` (globale) | `["*"]` | Mondi destinatari per tutti i broadcast: `["*"]` = tutti i mondi (anche dimensioni moddate); altrimenti elenco di dimensioni (es. `["minecraft:overworld", "minecraft:the_nether"]`). Con `*` presente vale solo `*`; voci non valide ignorate con avviso; rimuovendo l'ultima dimensione da comando si torna a `*` |
+| `[[broadcasts]].text` | 2 testi predefiniti | Testo del broadcast (max 512 caratteri, niente a capo). Colori legacy `§`/`&`; `{server}` sostituito con `welcome.serverName`. Broadcast senza text / vuoto / troppo lungo / con a capo → ignorato con avviso |
+| `[[broadcasts]].intervalSeconds` | `300` | Secondi di attesa **prima** di questo broadcast (5..86400): dopo il broadcast precedente (o dall'avvio) si aspetta questo valore prima di inviarlo; fuori range/non numerico → default 300 con avviso (`/utils broadcast interval <indice> <secondi>`) |
+| `[[broadcasts]].soundEnabled` | `true` | Attiva/disattiva il suono di notifica per questo broadcast (`/utils broadcast sound <indice> on\|off`) |
+| `[[broadcasts]].soundId` | `"minecraft:block.note_block.pling"` | Suono di notifica di questo broadcast: qualsiasi suono vanilla del registro (`BuiltInRegistries.SOUND_EVENT`, es. `minecraft:entity.experience_orb.pickup`, `minecraft:block.note_block.bell`); `/utils broadcast sound <indice> set <suono>`; id non valido nel file → default con avviso |
+| `[[broadcasts]].soundVolume` | `0.9` | Volume del suono (0.1..2.0; moltiplicato per `[sounds] volume`; fuori range → default con avviso; `/utils broadcast sound <indice> volume <v>`) |
+| `[[broadcasts]].soundPitch` | `1.4` | Pitch del suono (0.5..2.0; fuori range → default con avviso; `/utils broadcast sound <indice> pitch <v>`) |
+
+- **Migrazione automatica** dal formato 0.16-0.18 (`intervalSeconds`/`soundEnabled`/`soundId`/`soundVolume`/`soundPitch` globali + `messages` come lista di stringhe): all'avvio o a `/utils reload` ogni vecchio messaggio diventa un `[[broadcasts]]` con l'intervallo e il suono globali del file; log `File messaggi automatici in formato 0.16-0.18: convertito a [[broadcasts]] (N broadcast)` e file riscritto nel nuovo formato. Max 100 broadcast; lista vuota = `broadcasts = []`.
+- **Timer**: a ogni tick del server viene scalato il conto alla rovescia; allo scadere dell'intervallo del prossimo broadcast lo invia ai soli giocatori nei mondi selezionati, passa al successivo e ricarica il timer con l'intervallo di quel broadcast. All'avvio, dopo modifiche a testo/intervallo/struttura, reload o riattivazione si riparte con l'intervallo del prossimo broadcast (quello puntato dalla rotazione). Se non c'è nessun giocatore nei mondi scelti il broadcast non viene inviato, l'indice non avanza e si riprova dopo l'intervallo dello stesso broadcast. Le modifiche al solo suono non azzerano il timer. Log: `Messaggi automatici: inviato messaggio i/n a k player (mondi: ...)`; debug `Broadcast: testo inviato: '...' (intervallo=Xs, suono=...)`.
+- **Suono di notifica** (0.17.0, per broadcast dalla 0.19.0): quando attivo per quel broadcast, per ogni destinatario (player nei mondi selezionati) il server invia un `ClientboundSoundPacket` con `player.connection.send(...)`: ogni giocatore lo sente una volta sola, alla propria posizione, indipendentemente dalla distanza dagli altri o dalla dimensione; i player fuori dai mondi scelti non ricevono né messaggio né suono. Usa `SoundSource.MASTER` e rispetta `[sounds] enabled` e `[sounds] volume` come gli altri suoni della mod; con `integration.debug = true` logga `[debug] Suono: <player> -> <id> (vol=..., pitch=...)` per ogni destinatario.
+- **Comandi admin** (sotto `/utils`, modulo attivo): `/utils broadcast list` (per ogni broadcast `[i] (Xs) testo` e riga `Suono di notifica: attivo/disattivo (suono <id>, volume <v>, pitch <p>)`), `add <testo...>` (nuovo broadcast con intervallo 300 s e suono ding), `set <indice> <testo...>`, `remove <indice>` (indici 1-based), `interval <indice> <secondi>`, `worlds all | add <dimensione> | remove <dimensione>` (dimensione con identificatore vanilla, es. `minecraft:the_nether`; `worlds add` da `*` passa a solo quella dimensione; suggerimenti dalle dimensioni del server), `send [indice]` (invia subito il prossimo broadcast della rotazione e azzera il timer, oppure quello indicato senza avanzare la rotazione), `sound <indice> [on|off|set <suono>|volume <v>|pitch <v>]` (stato del suono di quel broadcast, attivazione/disattivazione, scelta del suono con suggerimenti dai suoni del registro, volume, pitch).
+- **File**: ogni modifica da comando riscrive `serverwelcome-broadcasts.toml` nel formato 0.19 (stringhe con escape di `"`/`\`); `/utils reload` rilegge anche i broadcast (`broadcast=N` nel log; log `Messaggi automatici caricati/ricaricati (N messaggi, intervalli: ..., mondi: ...)`) e in caso di TOML non valido mantiene i dati precedenti con un avviso. Il file è interscambiabile tra NeoForge e Fabric.
+
+### `[sounds]` - suoni vanilla di feedback
+
+| Chiave | Default | Descrizione |
+|---|---|---|
+| `enabled` | `true` | Attiva i suoni della mod (solo suoni vanilla di Minecraft, nessun asset lato client) |
+| `volume` | `1.0` | Moltiplicatore del volume di tutti i suoni (`0` = muto, `1` = default, max `2`; range 0..2) |
+
+Suoni usati (`sound/SoundService`, riprodotti dal server con `Level.playSound` alla posizione del player; in 1.21.11 i suoni UI/note block sono `Holder.Reference<SoundEvent>`). Il suono di notifica dei messaggi automatici (0.17.0) usa invece `ClientboundSoundPacket` al singolo destinatario ed è configurato in `serverwelcome-broadcasts.toml` (`soundEnabled`, `soundId`, `soundVolume`, `soundPitch`), ma rispetta comunque `[sounds] enabled` e il moltiplicatore `[sounds] volume`:
+
+| Evento | Suono vanilla | Volume / pitch base |
+|---|---|---|
+| Click su scheda del negozio / modulo già nello stato | `ui.button.click` | 0.35 / 1.1 |
+| Acquisto riuscito (negozio, kit a pagamento) / modulo attivato-disattivato | `player.levelup` | 0.5 / 1.4 |
+| Riscatto kit | `item.pickup` | 0.55 / 1.2 |
+| Casa o warp impostato/aggiornato, prezzo warp | `experience.orb.pickup` | 0.55 / 1.25 |
+| Casa o warp eliminato | `note_block.bass` | 0.6 / 0.8 |
+| Errore (permesso, saldo, limite, nome non valido, offerta non disponibile, ecc.) | `villager.no` | 0.5 / 1.05 |
+| Teletrasporto in attesa (delay avviato) | `enderman.teleport` | 0.55 / 1.35 |
+| Teletrasporto completato | `player.teleport` | 0.8 / 1.0 |
+| Teletrasporto annullato (movimento/danno/modulo/annullamento) | `note_block.bass` | 0.7 / 0.7 |
+| Richiesta TPA inviata | `experience.orb.pickup` | 0.5 / 1.5 |
+| Richiesta TPA ricevuta | `note_block.pling` | 0.9 / 1.4 |
+| Richiesta TPA accettata (destinatario) | `villager.yes` | 0.5 / 1.15 |
+| Richiesta TPA rifiutata / annullata / scaduta | `note_block.bass` | 0.6 / 0.85–0.9 |
+
+Con `integration.debug = true` ogni suono viene loggato (`[debug] Suono: <player> -> <id> (vol=..., pitch=...)`).
+
+### `[integration]`
+
+| Chiave | Descrizione |
+|---|---|
+| `debug` | Log dettagliato delle decisioni (join, prefisso, interazioni, economia, kit, teleportazione, negozio, suoni, reload) |
+
+## Placeholder
+
+- Nei testi `[welcome]`: `{player}` = username, `{server}` = `welcome.serverName`.
+- In `prefix.format` e negli override `prefix set`: `{player}` = username, `{rank}` = `displayName` del gruppo **principale** (fallback: id gruppo; se il player non ha gruppo o `perms.enabled=false`, `displayName` di `perms.defaultGroup`).
+- In `prefix.addonFormat`: `{addon}` = `displayName` del gruppo secondario, `{player}` = username; le etichette dei gruppi aggiuntivi vengono accodate al prefisso principale.
+
+## Lingua dei testi (italiano / inglese)
+
+La mod sceglie la lingua dei testi mostrati a ciascun player in base alla **lingua del suo client** (`en`, `en_us`, `en_gb`, ... → inglese; qualsiasi altra lingua, inclusi `it_it` e le lingue non tradotte → italiano predefinito). Non serve scaricare nulla sul client.
+
+- **Dialog di benvenuto**: con client inglese usa `titleEnglish`, `bodyEnglish`, `buttonEnglish` (se una voce è vuota usa la corrispondente `title`/`body`/`button`). Default: `Welcome to {server}!`, `Hi {player}, have a great adventure!`, `Continue`.
+- **Messaggio restrizioni**: con client inglese usa `messageEnglish` (default `You can't interact with this.`), altrimenti `message`.
+- **Risposte dei comandi `/utils ...`, `/serverkits`, `/shop`, `/balance` e comandi Player Management (`/feed`, `/heal`, `/fly`, `/god`, `/hat`, `/repair`, `/ping`, `/playtime`, `/invsee`, `/enderchest`, `/trash`)**: tradotte automaticamente (italiano/inglese) in base alla lingua di chi esegue il comando (es. `Your balance: $10.00` con client inglese, `Il tuo saldo: $10.00` con client italiano). Console e command block ricevono l'italiano; `execute as <player> run utils ...` usa la lingua del player.
+- **Log del server**: sempre in italiano (console/file di log), indipendentemente dalla lingua del client.
+- Per personalizzare i testi inglesi basta modificare le chiavi `...English` in `serverwelcome-common.toml` (hot reload FML) o `messageEnglish`; nessuna ricompilazione.
+- Il prefisso (`prefix.format`, `displayName` dei gruppi) e i nomi dei gruppi non sono tradotti automaticamente: sono testi unici scelti dall'admin (si possono cambiare con `/utils group displayname` o `prefix set`).
+
+## Sicurezza dei comandi
+
+Il comando principale è **`/utils`** (corto), con gli alias `/serverutils` e `/serverwelcome` (stesso albero di comandi; dalla 0.9.0 il nome della mod è **Server Utils**, ma mod id `serverwelcome`, file `serverwelcome-*.toml`, chiavi dati `serverwelcome:*` e nodi permesso `serverwelcome.*` restano invariati per compatibilità). **`/utils help` e `/utils info` sono pubblici**: chiunque può vedere l'elenco comandi (senza la sezione admin) e lo stato/versione della mod. Tutti i sottocomandi admin (`reload`, `module`, `player`, `welcome`, `prefix`, `group`, `interaction`, `economy`, `warp`, `kit`, `broadcast` — modifica di configurazione, moduli, gruppi, prefissi, dialogo, restrizioni, economia, warp, kit, messaggi automatici) richiedono il permesso admin sul rispettivo nodo (`requires(canAdmin)`): **gruppo interno `serverwelcome.admin` → OP level 2 → `PermissionAPI`** (console e command block passano dal permesso del command source). Inoltre i sottocomandi delle funzioni modulari (`welcome`, `prefix`, `group`, `interaction`, `economy`, `warp`, `kit`, `broadcast`) e i comandi pubblici `/balance`, `/serverkits`, `/shop`, `/sethome`, `/home`, `/delhome`, `/homes`, `/warp`, `/warps`, `/tpa`, `/tpaccept`, `/tpdeny`, `/tpcancel` sono disponibili solo se il relativo modulo (e per i sottomoduli il padre `teleportation`) è attivo; `help`, `info`, `reload`, `module` e `player` restano sempre disponibili. **Player Management (0.15.0)**: i comandi `/feed`, `/heal`, `/fly`, `/god`, `/enderchest`, `/workbench`, `/hat`, `/ping`, `/playtime`, `/invsee`, `/trash`, `/repair` compaiono per un player solo se il modulo `player` è attivo, il flag `[player]` del comando è `true` e il player ha il permesso `serverutils.<comando>` (oppure `serverutils.<comando>.others` per usare l'argomento `<player>`; per `/repair all` serve `serverutils.repair` + `serverutils.repair.all`). Stessa catena di fallback (gruppo interno → OP level 2 → `PermissionAPI`); console e command block usano il permesso del command source (OP level 2). I nodi sono `serverutils.*` (i nodi storici restano `serverwelcome.*`). `/setwarp` e `/delwarp` richiedono il modulo `warps` attivo e, per un player, il permesso admin oppure `serverwelcome.warps.admin` (console/command block dal permesso del command source). L'uso dei warp con `warps.defaultAvailable=false` richiede `serverwelcome.warps.use` o un permesso di gestione. Un player senza permesso non vede i sottocomandi admin nel command tree e non può modificare nulla; i gruppi predefiniti `member` e `vip` non hanno `serverwelcome.admin` (`vip` ha solo il bypass delle restrizioni), quindi un player normale o `vip` può usare solo i comandi pubblici dei moduli attivi. Per uno staff non OP che deve usare i comandi ma subire le restrizioni, usare un gruppo con solo `serverwelcome.admin` (vedi esempio `admin` sotto); i permessi via gruppo interno restano validi anche con il modulo `perms` disattivato.
+
+**Hardening 0.18.0 (identità del chiamante)**: tutti i controlli di permesso sui comandi (`canAdmin` per `/utils`, `PlayerPermissions.has` per i comandi Player Management, `/setwarp`/`/delwarp`) valutano il **vero chiamante** del comando, ricavato dal campo `source` originale di `CommandSourceStack` (Mixin `CommandSourceStackAccessor`) e abbinato per identità al `ServerPlayer#commandSource()`: `/execute as <altro>` cambia l'entity su cui agisce il comando ma **non** i permessi valutati, che restano quelli di chi ha digitato il comando (se un player non-admin riuscisse a usare `/execute`, non otterrebbe i permessi dell'entity sostituita). Console, RCON, command block e funzioni non hanno un chiamante player e usano il permesso del command source (OP level 2+). In caso di errore nel recupero del chiamante si applica il fail-closed (nessun permesso da gruppo interno per i player). Con `integration.debug = true` il log mostra `Chiamante comando: player=<x> (entity=<y>)` oppure `sorgente non-player (entity=<y>)`. In vanilla `/execute` richiede già OP level 2; OP level 2+ resta amministratore per progetto. I dati di gruppo/permesso vivono solo lato server (Data Attachment/`PlayerPersisted`) e non sono modificabili dal client; i nodi sono confrontati per nome esatto (nessun wildcard).
+
+## Cambiare il prefisso (parola, formato, override)
+
+- **Parola del prefisso standard per gruppo, da comando** (es. `[Novizio]` → `[Membro]`): `/utils group displayname member Membro`. Il comando aggiorna `displayName` in `config/serverwelcome-groups.toml` (preservando commenti e altri gruppi), ricarica i gruppi e riapplica subito il prefisso ai player online. Gruppo inesistente o nome vuoto/troppo lungo (max 64) → errore. Il nome può contenere colori legacy (`&` in chat, `§` in console): vengono interpretati nel prefisso (es. `&6Membro`); le parentesi e gli altri colori restano nel template.
+- **Parola del prefisso per gruppo, da file**: in alternativa modificare `displayName` in `config/serverwelcome-groups.toml` e eseguire `/utils reload` (o riavviare).
+- **Formato globale** (colori, parentesi, posizione): `prefix.format` in `serverwelcome-common.toml`, ad esempio `"§6[{rank}] §f"` oppure `"&7[&6{rank}&7] &f"`; il hot reload FML lo applica subito ai player online.
+- **Override per singolo player** (parola o testo completamente personalizzato):
+  - `/utils prefix set <player> &6[Capo] &f` imposta l'override (accetta anche testo semplice, es. `cappella` → `cappella Dev`); i placeholder `{player}` e `{rank}` funzionano anche qui (es. `&d[{rank}] &7{player} &f`);
+  - `/utils prefix clear <player>` rimuove l'override e torna a `prefix.format`;
+  - l'override è salvato in `serverwelcome:prefix` (dentro `PlayerPersisted`), sopravvive a restart e respawn; è attivo solo con `prefix.customOverridesEnabled = true` (altrimenti viene ignorato e `prefix set` è rifiutato);
+  - il prefisso del player viene aggiornato immediatamente (nessun reload necessario).
+- **Colori**: codici legacy `§` (nei file) oppure `&` (utile in chat, dove `§` non è digitabile): `0-9`/`a-f` colori, `k-o` stili, `r` reset. Un codice non valido resta testo letterale.
+- **Limite**: il prefisso del team (modalità `scoreboard`) compare in tab list, nametag e chat vanilla; nella chat gestita da plugin (es. EssentialsX Chat) può non comparire o comparire due volte se sommati — scegliere una sola fonte.
+
+## Comandi
+
+Comando principale **`/utils`** (alias `/serverutils` e `/serverwelcome`). `/utils help` e `/utils info` sono pubblici; tutti gli altri richiedono `serverwelcome.admin` (gruppo interno, PermissionNode o OP level 2).
+
+| Comando | Descrizione |
+|---|---|
+| `/utils help` | (pubblico) Elenco comandi pubblici; per gli admin anche i comandi admin e gli alias. IT/EN |
+| `/utils info` | (pubblico) Nome Server Utils, versione (da FML), versione NeoForge, stato di caricamento (mod/config/kit), stato delle funzioni, comandi principali. IT/EN |
+| `/utils reload` | Ricarica la config (inclusi gruppi, `serverwelcome-modules.toml`, `serverwelcome-warps.toml` e `serverwelcome-broadcasts.toml`), riapplica il prefisso ai player online e aggiorna l'albero comandi |
+| `/utils module list` | Elenca i 12 moduli con stato (attivo/disattivo), gerarchia (sottomoduli di `teleportation`), dipendenze e nota se il flag `enabled` di config li tiene spenti |
+| `/utils module enable <modulo>` | Attiva un modulo (verifica dipendenze obbligatorie e modulo padre), salva `serverwelcome-modules.toml` e applica subito gli effetti |
+| `/utils module disable <modulo>` | Disattiva un modulo (rifiuta se richiesto da un altro modulo attivo; il padre disattiva i sottomoduli preservandone lo stato), salva e applica subito gli effetti |
+| `/utils player enable` / `/utils player disable` | Scorciatoia per attivare/disattivare il modulo Player Management (equivale a `/utils module enable\|disable player`; sempre disponibile per gli admin) |
+| `/utils welcome <player>` | Invia il dialog manualmente |
+| `/utils prefix set <player> <testo...>` | Imposta override prefisso (aggiorna il player se online) |
+| `/utils prefix clear <player>` | Rimuove override (aggiorna il player se online) |
+| `/utils group list` | Elenca i gruppi con tipo (`principale`/`secondario`), `displayName` e permessi |
+| `/utils group get <player>` | Mostra gruppo principale, gruppi aggiuntivi ed elenco dei permessi effettivi (unione principale + aggiuntivi) |
+| `/utils group create <id> <primary\|secondary> [displayName...]` | Crea un nuovo gruppo vuoto (id `[a-z0-9_-]`, max 32; displayName default = id); salvato in `serverwelcome-groups.toml` |
+| `/utils group delete <gruppo>` | Elimina un gruppo (rifiuta gruppo predefinito o usato come principale da player online; rimuove il gruppo dagli aggiuntivi dei player online) |
+| `/utils group set <player> <group>` | Imposta il gruppo **principale** (solo gruppi `primary`) e aggiorna prefisso e albero comandi |
+| `/utils group add <player> <group>` | Aggiunge un gruppo **aggiuntivo** (`secondary`) al player e aggiorna prefisso e albero comandi |
+| `/utils group remove <player> <group>` | Rimuove un gruppo aggiuntivo dal player e aggiorna prefisso e albero comandi |
+| `/utils group type <group> <primary\|secondary>` | Cambia il tipo di un gruppo (vincoli: non secondario se gruppo predefinito o principale di un player online) |
+| `/utils group perm add\|remove <group> <permesso>` | Aggiunge/rimuove un permesso dal gruppo (validazione e suggerimenti sui nodi noti; aggiorna l'albero comandi) |
+| `/utils group displayname <group> <nome...>` | Cambia il nome visualizzato del gruppo (parola di `{rank}` per i principali, etichetta in `prefix.addonFormat` per i secondari), lo salva e aggiorna subito il prefisso dei player online |
+| `/utils interaction list` | Mostra flag e liste correnti delle restrizioni di interazione |
+| `/utils interaction block add\|remove <valore>` | Aggiunge/rimuove un blocco, tag o wildcard da `interaction.blockedBlocks` (salvato in `serverwelcome-common.toml`, attivo subito) |
+| `/utils interaction entity add\|remove <valore>` | Aggiunge/rimuove un'entità o wildcard da `interaction.blockedEntities` (salvato in `serverwelcome-common.toml`, attivo subito) |
+| `/balance` (alias `/bal`, `/money`) | Mostra il proprio saldo a tutti i player; `/balance <player>` (permesso admin) mostra quello di un altro player |
+| `/utils economy list` | Mostra le impostazioni dell'economia |
+| `/utils economy interval <secondi>` | Ogni quanto dare la ricompensa per il tempo giocato (`0` = disattivata) |
+| `/utils economy playreward <importo>` | Importo della ricompensa per il tempo giocato |
+| `/utils economy mobreward <importo>` | Importo della ricompensa per kill di mob |
+| `/utils economy playerreward <importo>` | Importo della ricompensa per kill di player |
+| `/utils economy give\|take\|set <player> <importo>` | Gestisce manualmente il saldo di un player |
+| `/utils warp list` | Elenca i warp configurati con coordinate e prezzo (admin, modulo `warps` attivo) |
+| `/utils warp setprice <warp> <prezzo>` | Imposta il prezzo di utilizzo di un warp (0 = gratuito), salvato in `serverwelcome-warps.toml` |
+| `/utils kit create\|replace\|delete\|displayname\|set\|cooldown\|list\|give ...` | Gestione kit, incluso il cooldown per kit (`/utils kit cooldown <id> <secondi>`, 0 = nessuno; vedi sezione Kit) |
+| `/utils broadcast list` | (modulo `broadcast`) Mostra stato, mondi e per ogni broadcast `[i] (Xs) testo` + riga del suono di notifica |
+| `/utils broadcast add <testo...>` / `set <indice> <testo...>` / `remove <indice>` | Aggiunge un broadcast (default intervallo 300 s e suono ding), ne aggiorna il testo o lo rimuove (indici 1-based); salva `serverwelcome-broadcasts.toml` |
+| `/utils broadcast interval <indice> <secondi>` | Imposta l'intervallo di attesa prima di quel broadcast (5..86400 secondi) |
+| `/utils broadcast worlds all \| add <dimensione> \| remove <dimensione>` | Sceglie i mondi destinatari (globali): `all` = tutti (`*`), `add` aggiunge una dimensione (da `*` passa a solo quella), `remove` la toglie (l'ultima rimossa riporta a tutti i mondi) |
+| `/utils broadcast send [indice]` | Invia subito il prossimo broadcast (o quello indicato, 1-based) ai giocatori nei mondi selezionati |
+| `/utils broadcast sound <indice>` | Mostra il suono di notifica di quel broadcast (attivo/disattivo, id, volume, pitch) |
+| `/utils broadcast sound <indice> on\|off \| set <suono> \| volume <v> \| pitch <v>` | Attiva/disattiva il suono di quel broadcast o ne imposta id (registro, es. `minecraft:block.note_block.pling`), volume (0.1..2.0) e pitch (0.5..2.0) |
+| `/serverkits` (`shop`, `list`, `claim <kit>`, `buy <kit>`) | Comandi pubblici dei kit; `shop` apre il negozio sulla scheda Kit |
+| `/shop` / `/shop buy <offerta>` | (pubblico) Apre il negozio generico (schede Kit, Case, TPA) / acquista un'offerta (`homes_slot`, `tpa_cooldown`, ...) con lo stesso percorso del click |
+| `/sethome [nome]`, `/home [nome]`, `/delhome [nome]`, `/homes` | (pubblici, modulo `homes`) Gestione e teletrasporto alle case del player |
+| `/warp [nome]`, `/warps` | (pubblici, modulo `warps`) Teletrasporto e elenco dei warp globali |
+| `/setwarp <nome>`, `/delwarp <nome>` | (modulo `warps`; admin o `serverwelcome.warps.admin`) Crea/aggiorna o elimina un warp nella posizione attuale |
+| `/tpa <player>`, `/tpaccept [player]`, `/tpdeny [player]`, `/tpcancel` | (pubblici, modulo `tpa`) Richieste di teletrasporto tra player |
+| `/feed [player]` | (modulo `player`, `serverutils.feed` / `serverutils.feed.others`) Fame al massimo e saturazione piena; non tocca la salute. Dalla console serve il giocatore |
+| `/heal [player]` | (modulo `player`, `serverutils.heal` / `.others`) Salute al massimo, rimuove gli effetti negativi di `player.healEffects`, spegne il fuoco; non tocca fame/saturazione |
+| `/fly [player]` | (modulo `player`, `serverutils.fly` / `.others`) Attiva/disattiva il volo in Sopravvivenza/Avventura (non in Creativa/Spettatore); stato mantenuto a respawn/cambio dimensione |
+| `/god [player]` | (modulo `player`, `serverutils.god` / `.others`) Attiva/disattiva l'invulnerabilità (incluso `/kill`); movimento e oggetti normali |
+| `/enderchest [player]` | (modulo `player`, `serverutils.enderchest` / `.others`) Apre il proprio ender chest; quello di un altro giocatore in sola lettura |
+| `/workbench` | (modulo `player`, `serverutils.workbench`) Apre una crafting table virtuale |
+| `/hat` | (modulo `player`, `serverutils.hat`) Scambia l'oggetto in mano principale con lo slot testa |
+| `/ping [player]` | (modulo `player`, `serverutils.ping` / `.others`) Latenza in millisecondi; giocatore offline → messaggio |
+| `/playtime [player]` | (modulo `player`, `serverutils.playtime` / `.others`) Tempo di gioco totale in giorni/ore/minuti (anche offline) |
+| `/invsee <player>` | (modulo `player`, `serverutils.invsee`) Inventario del giocatore (armatura, offhand, inventario, hotbar): sola lettura o modificabile con `player.invseeEditable` |
+| `/trash` | (modulo `player`, `serverutils.trash`) Cestino temporaneo: gli oggetti vengono eliminati alla chiusura |
+| `/repair [all]` | (modulo `player`, `serverutils.repair`; `all` richiede `serverutils.repair.all` e `player.repairAllEnabled`) Ripara l'oggetto in mano o tutto l'inventario (solo oggetti con durabilità) |
+
+> Stato di implementazione (0.17.0): tutti i sottocomandi sono funzionanti (`help`, `info` pubblici; `reload`, `module list/enable/disable`, `welcome`, `group get/set/displayname`, `prefix set/clear`, `interaction list/block/entity add|remove`, `economy list/interval/playreward/mobreward/playerreward/give/take/set`, `warp list/setprice`, `kit create/replace/delete/displayname/set/cooldown/list/give` (cooldown dalla 0.20.0), `broadcast list/add/set/remove/interval/worlds/send/sound` admin, con intervallo e suono per indice dalla 0.19.0) più i comandi pubblici `/balance` (`/bal`, `/money`), `/serverkits`, `/shop`, `/sethome`/`/home`/`/delhome`/`/homes`, `/warp`/`/warps`, `/tpa`/`/tpaccept`/`/tpdeny`/`/tpcancel`, i comandi di gestione warp `/setwarp`/`/delwarp` e i comandi Player Management `/feed`, `/heal`, `/fly`, `/god`, `/enderchest`, `/workbench`, `/hat`, `/ping`, `/playtime`, `/invsee`, `/trash`, `/repair` (con `/utils player enable|disable`). I sottocomandi delle funzioni modulari e i comandi pubblici compaiono solo con il modulo relativo attivo (`/utils module ...`); `help` e `info` si adattano ai moduli attivi. Il comando `help` per un player senza permesso admin mostra solo la sezione pubblica; `info` mostra versione, funzioni effettive, moduli e stato a tutti. Il controllo admin usa il fallback gruppo interno `serverwelcome.admin` → OP level 2 → `PermissionAPI`; console e command block passano dal permesso del command source. In chat si può usare anche il trucco del gruppo `admin` (sotto) per usare i comandi senza OP e senza il bypass delle restrizioni.
+
+Dettagli `group displayname` (Fase 4):
+
+- `group displayname <group> <nome...>` valida il gruppo contro quelli caricati (suggerimenti live; gruppo sconosciuto → errore con elenco disponibili) e il nome (non vuoto dopo trim, massimo 64 caratteri).
+- Scrive `displayName = "..."` nella tabella `[[perms.groups]]` del gruppo in `config/serverwelcome-groups.toml` (sostituisce la riga esistente o la inserisce dopo `id`, preservando commenti e altri gruppi); poi rilegge e valida il file. Se qualcosa non torna ripristina il file precedente e i gruppi restano quelli di prima.
+- Se il nome è invariato risponde "ha già nome visualizzato ..."; altrimenti mostra il cambio e riapplica il prefisso a tutti i player online (`Prefisso riapplicato ai player online: N`).
+- Se il file usa un formato diverso dallo schema `[[perms.groups]]` con una tabella per gruppo, il comando segnala che serve la modifica manuale.
+
+Dettagli `group get/set` (Fase 2-3):
+
+- `group get <player>` mostra il gruppo salvato in `serverwelcome:group`, il display name, se il player è `serverwelcome:initialized` e l'elenco dei permessi del gruppo. Se il gruppo salvato non esiste più in `serverwelcome-groups.toml` lo segnala come "non definito" (nessun permesso); se manca del tutto mostra "nessuno".
+- `group set <player> <group>` accetta solo gruppi presenti in `serverwelcome-groups.toml` (suggerimenti live; gruppo sconosciuto → errore con elenco gruppi disponibili), aggiorna `serverwelcome:group` e marca `serverwelcome:initialized = true`; aggiorna subito il prefisso del player (il `{rank}` cambia con il gruppo).
+
+Dettagli `prefix set/clear` (Fase 3):
+
+- `prefix set <player> <testo...>` imposta l'override (salvato in `serverwelcome:prefix`), lo applica subito e risponde con l'anteprima renderizzata e il testo sorgente; rifiuta testo vuoto e, con `prefix.customOverridesEnabled=false`, rifiuta l'operazione.
+- `prefix clear <player>` rimuove l'override (se presente) e riapplica `prefix.format`, mostrandolo.
+- Il refresh del prefisso avviene anche al logout (rimozione del team `sw_<uuid>`), al reload e all'hot reload di `serverwelcome-common.toml`.
+
+## Esempi d'uso
+
+### Prefisso VIP manuale
+
+```
+/utils prefix set Steve &a[VIP] &f
+```
+
+(oppure `/utils prefix set Steve §a[VIP] §f` da console/file; in chat vanilla si usa `&` perché `§` non è digitabile. Per tornare al formato predefinito: `/utils prefix clear Steve`.)
+
+### Cambiare il gruppo predefinito
+
+```toml
+[perms]
+defaultGroup = "member"
+```
+
+### Gruppo `admin` senza bypass (esempio, non predefinito)
+
+Per far usare i comandi a uno staff non OP senza esentarlo dalle restrizioni (il bypass arriva da `serverwelcome.bypass.interaction` o dall'OP level 2), puoi crearlo da comando:
+
+```
+/utils group create admin primary Admin
+/utils group perm add admin serverwelcome.admin
+/utils group set <player> admin
+```
+
+oppure in `serverwelcome-groups.toml`:
+
+```toml
+[[perms.groups]]
+id = "admin"
+displayName = "Admin"
+type = "primary"
+permissions = ["serverwelcome.admin"]
+```
+
+poi `/utils reload` e `/utils group set <player> admin`. Per aggiungere il prefisso VIP a un admin senza togliergli i comandi: `/utils group add <player> vip` (con `vip` di tipo `secondary`; vedi sopra).
+
+### Vietare anche la rottura di barili e letti
+
+```toml
+[interaction]
+preventBreakingBlockedBlocks = true
+```
+
+### Usare gli eventi NeoForge per il prefisso (senza scoreboard)
+
+```toml
+[prefix]
+mode = "events"
+applyToTabList = true
+applyToDisplayName = true    # prefisso davanti al nome in chat e nei messaggi
+applyToChat = false          # non sommarlo anche al corpo del messaggio
+```
+
+### Messaggi automatici: annuncio periodico solo in Overworld (intervallo e suono per broadcast)
+
+```text
+/utils broadcast add &6[Annuncio] &fServer in manutenzione stasera alle 21:00.
+/utils broadcast interval 1 120
+/utils broadcast sound 1 set minecraft:block.note_block.bell
+/utils broadcast add &b[Tip] &fUsa &e/warp cappella &bper teletrasportarti alla cappella.
+/utils broadcast interval 2 30
+/utils broadcast sound 2 off
+/utils broadcast send 2
+/utils broadcast worlds add minecraft:overworld
+/utils broadcast list
+```
+
+Risultato: il broadcast #1 (annuncio) viene inviato 120 s dopo il #2 e suona la campanella (`note_block.bell`); il broadcast #2 (tip) viene inviato 30 s dopo il #1 e non ha suono; entrambi vanno solo ai giocatori nell'Overworld. `send 2` invia subito il #2 per prova. Per tornare a tutti i mondi: `/utils broadcast worlds all` (oppure `/utils broadcast worlds remove minecraft:overworld`).
+
+### Kit: cooldown per kit (dalla 0.20.0)
+
+```text
+/utils kit cooldown starter 3600
+/utils kit cooldown vip 600
+/utils kit cooldown boom 30
+/utils kit list
+```
+
+Risultato: il kit `starter` (anche gratuito) potrà essere riscattato al massimo una volta all'ora; `vip` (permanente) una volta ogni 10 minuti; `boom` (acquisto singolo) una volta ogni 30 secondi. Un secondo tentativo immediato viene rifiutato con il tempo restante (`Attendi ancora N secondi...`), senza addebiti; `serverkits list` e la lore del negozio mostrano il cooldown e il tempo rimanente. Per disattivare il cooldown di un kit: `/utils kit cooldown <id> 0`.
+
+## Note operative su ArcLight
+
+- **Nessuna dipendenza da LuckPerms**: il gruppo è interno alla mod. Gruppo e flag (`serverwelcome:group`, `serverwelcome:initialized`, ...) sono salvati nel persistent data del player sotto `PlayerPersisted` (`NeoForgeData.PlayerPersisted` nel playerdata): sopravvivono a restart, morti e respawn.
+- **Permessi verso altri plugin**: il gruppo interno non è visibile ai plugin Bukkit. Serve un bridge Bukkit opzionale o un plugin permessi compatibile con ArcLight. Per i controlli della mod funzionano gruppo interno + OP + PermissionNode.
+- **`arclight.conf`**: verificare `compatibility.forward-permission` (`true`: query permessi delle mod → Bukkit; `reverse`: query Bukkit → sistema permessi mod; `false`: disattivato). La mod ha fallback interni (gruppo + OP), ma l'esito dei `PermissionNode` può dipendere da questa opzione.
+- **Client senza la mod**: la mod non registra payload di rete e non usa `displayTest` (in NeoForge 1.21.11 la compatibilità è negoziata sui canali payload); nessun canale non-optional = il client senza mod entra.
+- **EssentialsX Chat**: se gestisce la chat, non sommare il prefisso della mod alla chat; usare la mod per tab list/nametag oppure disabilitare il formato chat di EssentialsX.
+- **Plugin tab list**: se sovrascrive lo scoreboard, usare `prefix.mode = "events"` per tab list e chat/messaggi (senza nametag) o disabilitare il prefisso mod.
+- **`prefix.mode = "events"`**: il nametag sopra la testa non è coperto (è reso dal client con il team prefix dello scoreboard). `applyToDisplayName` (`NameFormat`) mette il prefisso davanti al nome in chat/messaggi; `applyToChat` (`ServerChatEvent`) lo mette davanti al solo testo del messaggio: non attivarli insieme.
+- Dopo modifiche a `serverwelcome-common.toml` i nuovi valori sono applicati automaticamente da FML (senza reload) e il prefisso viene riapplicato ai player online; dopo modifiche a `serverwelcome-groups.toml` usare `/utils reload` (riapplica anche il prefisso ai player online). I gruppi già assegnati restano quelli salvati in `serverwelcome:group`; `/utils group set` modifica il gruppo del player, `prefix set/clear` gestisce l'override del prefisso; entrambi aggiornano subito il prefisso del player online. I permessi modificati in `serverwelcome-groups.toml` hanno effetto immediato dopo `/utils reload` (verificato in Fase 2: gruppo `vip` con `serverwelcome.admin` abilita i comandi anche senza OP).
+- I colori con `§` richiedono l'helper legacy; per MiniMessage serve la libreria Adventure (non inclusa di default).
+
+## Note operative su Fabric
+
+La versione Fabric 1.21.11 (`server-welcome-fabric/`) usa **gli stessi file e le stesse chiavi** della versione NeoForge: `config/serverwelcome-common.toml`, `serverwelcome-groups.toml`, `serverwelcome-kits.toml`, `serverwelcome-modules.toml`, `serverwelcome-warps.toml` (cartella config di Fabric Loader). I file generati da NeoForge possono essere copiati così come sono.
+
+- **Hot reload**: `serverwelcome-common.toml` viene controllato ogni 20 tick (circa 1 s) tramite data/dimensione del file; alla modifica vengono applicati gli stessi effetti del reload FML (validazione, log, riapplicazione prefisso, `PlayerManager.onConfigReloadScheduled`) e, con `debug=true`, il log riporta `Configurazione ricaricata (file modificato)`. `/utils reload` funziona allo stesso modo e rilegge anche il common da disco.
+- **`prefix.mode = "events"`**: su Fabric non esistono `NameFormat`/`TabListNameFormat`/`ServerChatEvent`; il prefisso arriva da 3 mixin (`Player.getDisplayName`, `ServerPlayer.getTabListDisplayName`, `ServerGamePacketListenerImpl.broadcastChatMessage`). Stesso comportamento e stessi limiti: il nametag resta scoperto, `applyToDisplayName` mette il prefisso davanti al nome in chat/messaggi, `applyToChat` davanti al solo corpo del messaggio (non attivarli insieme). Il cambio prefisso aggiorna subito la tab list con `ClientboundPlayerInfoUpdatePacket(UPDATE_DISPLAY_NAME)`.
+- **Dati player**: stesso contenuto di `PlayerPersisted` ma sotto Data Attachment Fabric: nel playerdata `fabric:attachments` → `serverwelcome:persisted` → chiavi `serverwelcome:*`. Si ispezionano in gioco con `/data get entity <player> fabric:attachments` (incluso `serverwelcome:playtime`, `serverwelcome:balance`, `serverwelcome:group`, `serverwelcome:addon_groups`, `serverwelcome:kits`, `serverwelcome:kit_cooldowns`, `serverwelcome:fly`, `serverwelcome:god`, ecc.). Il playtime offline viene letto dallo stesso percorso.
+- **Cooldown kit**: stesso file e stessi dati (`cooldownSeconds` in `serverwelcome-kits.toml`, scadenze in `PlayerPersisted` → `serverwelcome:kit_cooldowns`), stessi comandi (`/utils kit cooldown <id> <secondi>`), stessi messaggi e lore nel negozio; nessuna differenza tra i due loader.
+- **Permessi**: catena invariata (console/OP level 2 del source → gruppo interno → OP level 2 → provider esterno); su Fabric il provider esterno è LuckPerms tramite `fabric-permissions-api` (`Permissions.check` sui nodi `serverwelcome.*` e `serverutils.*`). Senza LuckPerms il controllo restituisce `false` e valgono gruppi interni/OP, esattamente come su NeoForge senza handler `PermissionAPI`.
+- **`/fly`**: su Fabric il permesso di volo usa `abilities.mayfly` + `abilities.flying` vanilla (visibili in `/data get entity <player> abilities`) e il danno da caduta viene annullato mentre il player è in volo; nessun attributo `neoforge:creative_flight`.
+- **Interazione**: stessi blocchi/entità predefiniti e stesse chiavi `[interaction]`; i callback sono quelli di Fabric API (`UseBlockCallback`, `UseEntityCallback`, `PlayerBlockBreakEvents.BEFORE`, `AttackEntityCallback`).
+- **Messaggi automatici**: stesso file `serverwelcome-broadcasts.toml` (formato 0.19 con `[[broadcasts]]`, default identici, interscambiabile con NeoForge, migrazione automatica dei file 0.16-0.18) nella cartella config di Fabric; il timer gira in `ServerTickEvents.END_SERVER_TICK` e usa l'intervallo del prossimo broadcast; `/utils reload` e la modifica di `[broadcast] enabled` in `serverwelcome-common.toml` (hot reload) aggiornano timer e broadcast come su NeoForge. Il suono di ogni broadcast (`soundEnabled`, `soundId`, `soundVolume`, `soundPitch`) viene inviato con `ClientboundSoundPacket` al singolo destinatario, identico a NeoForge.
+- **Dipendenze incluse**: `fabric-permissions-api 0.6.1` e NightConfig 3.8.3 sono inclusi nel jar (jar-in-jar); il server deve avere Fabric API 0.141.7+1.21.11 e Fabric Loader ≥ 0.20.1.

@@ -1,7 +1,7 @@
 # Server Utils — mod Fabric server-side per Minecraft 1.21.11
 
-Progetto Gradle (Fabric Loom) per la mod **Server Utils** (mod id interno `serverwelcome`), versione **0.20.0** — port della versione NeoForge 0.20.0 (`../server-welcome-mod/`), con lo stesso comportamento di gioco (stessi comandi, permessi, messaggi IT/EN, config, GUI, suoni, dialog, economia, kit con cooldown, teleportazione, negozio, Player Management, messaggi automatici con intervallo/suono per broadcast).
-La documentazione di progetto è nella cartella superiore: `../README.md`, `../PORTING_FABRIC.md` (piano, mappa API ed esito del port), `../ARCHITETTURA_TECNICA.md` (§20), `../CONFIGURAZIONE.md`, `../PIANO_E_PIPELINE.md` (Fase 19), `../RISCHI_E_TEST.md`, `../VERIFICHE_TECNICHE.md` (§25).
+Progetto Gradle (Fabric Loom) per la mod **Server Utils** (mod id interno `serverwelcome`), versione **0.20.0** — port della versione NeoForge 0.20.0 (progetto nella radice del repository, `../`), con lo stesso comportamento di gioco (stessi comandi, permessi, messaggi IT/EN, config, GUI, suoni, dialog, economia, kit con cooldown, teleportazione, negozio, Player Management, messaggi automatici con intervallo/suono per broadcast).
+La documentazione di progetto è nella cartella `docs/` del repository: `../docs/README.md`, `../docs/PORTING_FABRIC.md` (piano, mappa API ed esito del port), `../docs/ARCHITETTURA_TECNICA.md` (§20), `../docs/CONFIGURAZIONE.md`, `../docs/PIANO_E_PIPELINE.md` (Fase 19), `../docs/RISCHI_E_TEST.md`, `../docs/VERIFICHE_TECNICHE.md` (§25).
 
 ## Ambiente
 
@@ -63,7 +63,7 @@ $env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-25.0.4.101-hotspot"
 
 ## Stato
 
-- **P0–P5 completate** (dettagli ed esito in `../PORTING_FABRIC.md` e `../VERIFICHE_TECNICHE.md` §25).
+- **P0–P5 completate** (dettagli ed esito in `../docs/PORTING_FABRIC.md` e `../docs/VERIFICHE_TECNICHE.md` §25).
 - Build: `build/libs/serverutils-0.20.0.jar` (785.690 byte; 65 sorgenti `.java`; `META-INF/jars/core-3.8.3.jar`, `toml-3.8.3.jar`, `fabric-permissions-api-0.6.1.jar`).
 - Verificato su server Fabric 0.20.0 + client Fabric reale: avvio, `/utils info` (`Fabric 0.20.1`, 12/12 moduli), join/dialog, prefisso `scoreboard` ed `events` (mixin, override, refresh), gruppi/permessi (deop + `member` → comandi nascosti, `PermissionAPI -> false`), economia/shop/kit, case/warp, TPA (messaggi), suoni, hot reload e `/utils reload`, Player Management completo, persistenza `fabric:attachments` dopo restart e morte, messaggi automatici per-broadcast, coerenti con le versioni precedenti, **cooldown kit 0.20.0** (file 0.19 senza campo → cooldown nessuno; `/utils kit cooldown starter 8`; claim/buy bloccati e poi riusciti; `give` admin esentato; `set`/`displayname` preservano il cooldown; single e permanent con addebito corretto; file invalido → 3 avvisi e 0; cooldown 120 s persistente dopo riavvio server + riconnessione client; saldo ripristinato a $1112.00).
 - Da provare: restrizioni interazione live (barili/letti/item frame), TPA completo con due giocatori, LuckPerms installato, `/invsee` modificabile e su altri giocatori.
