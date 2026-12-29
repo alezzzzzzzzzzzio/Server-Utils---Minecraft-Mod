@@ -170,5 +170,95 @@ public final class Messages {
         put("economy.notify.player", "Hai guadagnato +%s per aver ucciso il player %s. Saldo: %s.",
                 "You earned +%s for killing player %s. Balance: %s.");
         put("economy.notify.give", "Hai ricevuto %s. Saldo: %s.", "You received %s. Balance: %s.");
+
+        // Kit: negozio GUI
+        put("kit.shop.title", "Negozio Kit", "Kit Shop");
+        put("kit.shop.balance", "Saldo: %s", "Balance: %s");
+        put("kit.shop.hint", "Clicca un kit per acquistarlo o riscattarlo", "Click a kit to buy or claim it");
+        put("kit.icon.free", "Gratis", "Free");
+        put("kit.icon.price", "Prezzo: %s", "Price: %s");
+        put("kit.icon.unlocked", "Sbloccato", "Unlocked");
+        put("kit.icon.locked", "Non sbloccato", "Locked");
+        put("kit.icon.single", "Acquisto singolo: ricevi il kit 1 volta", "Single purchase: get the kit once");
+        put("kit.icon.clickClaim", "Clicca per riscattare", "Click to claim");
+        put("kit.icon.clickBuyPermanent", "Clicca per sbloccarlo per sempre", "Click to unlock permanently");
+        put("kit.icon.clickBuySingle", "Clicca per acquistare (1 volta)", "Click to buy (once)");
+        put("kit.icon.items", "%s oggetti", "%s items");
+
+        // Kit: riscatto e acquisto (messaggi al player)
+        put("kit.claimed", "Hai riscattato il kit %s.", "You claimed the kit %s.");
+        put("kit.insufficient", "Saldo insufficiente: il kit %s costa %s, hai %s.",
+                "Insufficient balance: the kit %s costs %s, you have %s.");
+        put("kit.purchased.permanent",
+                "Hai sbloccato il kit %s per %s e ricevuto gli oggetti. Saldo: %s.",
+                "You unlocked the kit %s for %s and received the items. Balance: %s.");
+        put("kit.purchased.single",
+                "Hai acquistato il kit %s per %s e ricevuto gli oggetti. Saldo: %s. "
+                        + "Per riceverlo di nuovo, acquistalo di nuovo.",
+                "You bought the kit %s for %s and received the items. Balance: %s. "
+                        + "To get it again, buy it again.");
+        put("kit.claim.locked",
+                "Il kit %s non è sbloccato: acquistalo dal negozio (/serverkits) o con /serverkits buy %s.",
+                "The kit %s is locked: buy it from the shop (/serverkits) or with /serverkits buy %s.");
+        put("kit.claim.singleOnly",
+                "Il kit %s è a acquisto singolo: acquistalo dal negozio (/serverkits) o con /serverkits buy %s "
+                        + "(ogni acquisto lo consegna una volta).",
+                "The kit %s is a single-purchase kit: buy it from the shop (/serverkits) or with /serverkits buy %s "
+                        + "(each purchase delivers it once).");
+
+        // Kit: elenco pubblico
+        put("kit.list.header", "Kit disponibili (%s):", "Available kits (%s):");
+        put("kit.list.empty", "Nessun kit disponibile.", "No kits available.");
+        put("kit.list.entry.free", "- %s [%s]: gratis, %s oggetti.", "- %s [%s]: free, %s items.");
+        put("kit.list.entry.permanent", "- %s [%s]: %s, sblocco permanente (%s), %s oggetti.",
+                "- %s [%s]: %s, permanent unlock (%s), %s items.");
+        put("kit.list.entry.single", "- %s [%s]: %s, acquisto singolo, %s oggetti.",
+                "- %s [%s]: %s, single purchase, %s items.");
+        put("kit.list.status.owned", "sbloccato", "unlocked");
+        put("kit.list.status.locked", "non sbloccato", "locked");
+
+        // Kit: tipi ed errori
+        put("kit.type.free", "gratis", "free");
+        put("kit.type.permanent", "sblocco permanente", "permanent unlock");
+        put("kit.type.single", "acquisto singolo", "single purchase");
+        put("kit.err.notFound", "Kit '%s' inesistente.", "Kit '%s' does not exist.");
+        put("kit.err.invalidId",
+                "ID kit non valido: usa solo lettere minuscole, numeri, '_' e '-' (max 32 caratteri).",
+                "Invalid kit ID: use only lowercase letters, digits, '_' and '-' (max 32 characters).");
+        put("kit.err.alreadyExists", "Esiste già un kit con ID '%s'.", "A kit with ID '%s' already exists.");
+        put("kit.err.emptyInventory", "La tua inventario è vuoto: nessun oggetto da salvare nel kit.",
+                "Your inventory is empty: no items to save in the kit.");
+        put("kit.err.invalidPrice", "Prezzo non valido: per i kit a pagamento deve essere maggiore di 0.",
+                "Invalid price: paid kits must have a price greater than 0.");
+        put("kit.err.invalidName", "Il nome visualizzato non può essere vuoto (max 64 caratteri).",
+                "The display name cannot be empty (max 64 characters).");
+        put("kit.err.save", "Salvataggio di serverwelcome-kits.toml fallito (dettagli in console).",
+                "Saving serverwelcome-kits.toml failed (details in console).");
+        put("kit.err.playerOnly",
+                "Questo comando richiede un player (gli oggetti del kit vengono letti dalla tua inventario).",
+                "This command requires a player (the kit items are read from your inventory).");
+        put("kit.actions.playerOnly", "Solo un player può usare questo comando.",
+                "Only a player can use this command.");
+
+        // Kit: comandi admin
+        put("kit.admin.created",
+                "Kit '%s' creato con %s oggetti (gratis). Per metterlo a pagamento: "
+                        + "/serverwelcome kit set %s permanent|single <prezzo>.",
+                "Kit '%s' created with %s items (free). To make it paid: "
+                        + "/serverwelcome kit set %s permanent|single <price>.");
+        put("kit.admin.replaced", "Kit '%s': oggetti aggiornati dalla tua inventario (%s oggetti).",
+                "Kit '%s': items updated from your inventory (%s items).");
+        put("kit.admin.deleted", "Kit '%s' eliminato.", "Kit '%s' deleted.");
+        put("kit.admin.renamed", "Nome del kit '%s' impostato: '%s'.", "Kit '%s' display name set: '%s'.");
+        put("kit.admin.set.free", "Kit '%s' ora è gratuito.", "Kit '%s' is now free.");
+        put("kit.admin.set.permanent", "Kit '%s' ora è a sblocco permanente, prezzo %s.",
+                "Kit '%s' is now a permanent unlock kit, price %s.");
+        put("kit.admin.set.single", "Kit '%s' ora è a acquisto singolo, prezzo %s.",
+                "Kit '%s' is now a single-purchase kit, price %s.");
+        put("kit.admin.list.header", "Kit configurati (%s):", "Configured kits (%s):");
+        put("kit.admin.list.entry.free", "- %s [%s]: %s, %s oggetti", "- %s [%s]: %s, %s items");
+        put("kit.admin.list.entry", "- %s [%s]: %s, %s, %s oggetti", "- %s [%s]: %s, %s, %s items");
+        put("kit.admin.give.source", "Kit '%s' consegnato a %s.", "Kit '%s' given to %s.");
+        put("kit.admin.give.target", "Hai ricevuto il kit %s.", "You received the kit %s.");
     }
 }

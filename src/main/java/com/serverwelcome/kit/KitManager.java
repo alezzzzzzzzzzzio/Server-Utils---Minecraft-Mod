@@ -1,0 +1,469 @@
+package com.serverwelcome.kit;
+
+import com.serverwelcome.ServerWelcomeMod;
+import com.serverwelcome.config.ConfigManager;
+import com.serverwelcome.config.KitsConfig;
+import com.serverwelcome.economy.EconomyManager;
+import com.serverwelcome.perms.InternalGroups;
+import com.serverwelcome.text.Lang;
+import com.serverwelcome.text.Messages;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+
+/**
+ * Gestore dei kit: caricamento/salvataggio in {@code config/serverwelcome-kits.toml},
+ * creazione/modifica da comando, riscatto e acquisto (con l'economia esistente),
+ * negozio GUI ({@link KitShopMenu}).
+ *
+ * <p>Tipi di kit ({@link KitType}): {@code free} (gratis, riscattabile sempre),
+ * {@code permanent} (si paga una volta e resta sbloccato per sempre; stato salvato in
+ * {@code PlayerPersisted} sotto {@code serverwelcome:kits}), {@code single} (si paga
+ * ogni volta: ogni acquisto consegna il kit una volta, senza stato salvato).</p>
+ *
+ * <p>Al primo acquisto/riscatto gli oggetti vengono aggiunti all'inventario del player;
+ * se l'inventario è pieno il resto viene fatto cadere ai suoi piedi.</p>
+ */
+public final class KitManager {
+    /** Chiave nel persistent data del player (dentro PlayerPersisted): compound dei kit permanenti sbloccati. */
+    public static final String KEY_KITS = "serverwelcome:kits";
+
+    private static volatile List<Kit> kits = List.of();
+    private static volatile RegistryOps<Tag> ops;
+    private static volatile Path kitsPath;
+
+    private KitManager() {}
+
+    // ------------------------------------------------------------------
+    // Inizializzazione (dopo l'avvio del server, con i registri disponibili)
+    // ------------------------------------------------------------------
+
+    public static void onServerStarted(ServerStartedEvent event) {
+        try {
+            initialize(event.getServer());
+        } catch (RuntimeException e) {
+            ServerWelcomeMod.LOGGER.error("Errore nell'inizializzazione dei kit", e);
+        }
+    }
+
+    /** Carica i kit dal file (o crea il file vuoto se assente) usando i registri del server. */
+    public static synchronized void initialize(MinecraftServer server) {
+        ops = RegistryOps.create(NbtOps.INSTANCE, server.registryAccess());
+        kitsPath = FMLPaths.CONFIGDIR.get().resolve(KitsConfig.FILE_NAME);
+        try {
+            KitsConfig.LoadResult result = KitsConfig.loadOrCreate(kitsPath, ops);
+            kits = List.copyOf(result.kits());
+            if (result.created()) {
+                ServerWelcomeMod.LOGGER.info("Creato file kit predefinito: {}", kitsPath);
+            }
+            for (String warning : result.warnings()) {
+                ServerWelcomeMod.LOGGER.warn("[{}] {}", KitsConfig.FILE_NAME, warning);
+            }
+            ServerWelcomeMod.LOGGER.info("Kit caricati ({}): {}", kits.size(),
+                    kits.isEmpty() ? "nessuno" : String.join(", ", ids()));
+        } catch (Exception e) {
+            String message = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+            message = message.replace('\r', ' ').replace('\n', ' ').trim();
+            ServerWelcomeMod.LOGGER.error("Impossibile leggere {}: nessun kit caricato (il file non viene modificato). Causa: {}",
+                    kitsPath, message);
+            kits = List.of();
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Accessori
+    // ------------------------------------------------------------------
+
+    public static List<Kit> kits() {
+        return kits;
+    }
+
+    public static List<String> ids() {
+        return kits.stream().map(Kit::id).toList();
+    }
+
+    /** Cerca un kit per id (case-insensitive). */
+    public static Optional<Kit> find(String id) {
+        if (id == null) {
+            return Optional.empty();
+        }
+        String normalized = id.trim().toLowerCase(Locale.ROOT);
+        for (Kit kit : kits) {
+            if (kit.id().equals(normalized)) {
+                return Optional.of(kit);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** Normalizza e valida un id kit; {@code null} se non valido. */
+    public static String normalizeId(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String id = raw.trim().toLowerCase(Locale.ROOT);
+        return KitsConfig.ID_PATTERN.matcher(id).matches() ? id : null;
+    }
+
+    // ------------------------------------------------------------------
+    // Gestione admin (creazione/modifica)
+    // ------------------------------------------------------------------
+
+    public enum AdminStatus {
+        OK,
+        INVALID_ID,
+        ALREADY_EXISTS,
+        NOT_FOUND,
+        EMPTY_INVENTORY,
+        INVALID_PRICE,
+        INVALID_NAME,
+        SAVE_FAILED
+    }
+
+    public record AdminResult(AdminStatus status, Kit kit) {
+        static AdminResult ok(Kit kit) {
+            return new AdminResult(AdminStatus.OK, kit);
+        }
+
+        static AdminResult error(AdminStatus status) {
+            return new AdminResult(status, null);
+        }
+    }
+
+    /** Copia gli oggetti non vuoti dell'inventario del player (tutti gli slot: inventario, armatura, mano secondaria). */
+    public static List<ItemStack> collectInventory(ServerPlayer player) {
+        List<ItemStack> items = new ArrayList<>();
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (stack != null && !stack.isEmpty()) {
+                items.add(stack.copy());
+            }
+        }
+        return items;
+    }
+
+    /** Crea un nuovo kit gratuito con gli oggetti indicati. */
+    public static synchronized AdminResult create(String rawId, String displayName, List<ItemStack> items) {
+        String id = normalizeId(rawId);
+        if (id == null) {
+            return AdminResult.error(AdminStatus.INVALID_ID);
+        }
+        if (find(id).isPresent()) {
+            return AdminResult.error(AdminStatus.ALREADY_EXISTS);
+        }
+        List<ItemStack> copies = copyItems(items);
+        if (copies.isEmpty()) {
+            return AdminResult.error(AdminStatus.EMPTY_INVENTORY);
+        }
+        String name = displayName == null ? "" : displayName.trim();
+        if (name.isEmpty()) {
+            name = id;
+        } else if (name.length() > 64) {
+            name = name.substring(0, 64);
+        }
+
+        Kit kit = new Kit(id, name, KitType.FREE, 0.0, copies);
+        List<Kit> next = new ArrayList<>(kits);
+        next.add(kit);
+        if (!save(next)) {
+            return AdminResult.error(AdminStatus.SAVE_FAILED);
+        }
+        kits = List.copyOf(next);
+        ServerWelcomeMod.LOGGER.info("Kit '{}' creato ({} oggetti, gratuito)", id, kit.items().size());
+        return AdminResult.ok(kit);
+    }
+
+    /** Sostituisce gli oggetti di un kit esistente (mantiene nome, tipo e prezzo). */
+    public static synchronized AdminResult replaceItems(String rawId, List<ItemStack> items) {
+        String id = normalizeId(rawId);
+        if (id == null) {
+            return AdminResult.error(AdminStatus.INVALID_ID);
+        }
+        Kit existing = find(id).orElse(null);
+        if (existing == null) {
+            return AdminResult.error(AdminStatus.NOT_FOUND);
+        }
+        List<ItemStack> copies = copyItems(items);
+        if (copies.isEmpty()) {
+            return AdminResult.error(AdminStatus.EMPTY_INVENTORY);
+        }
+        Kit updated = new Kit(existing.id(), existing.displayName(), existing.type(), existing.price(), copies);
+        List<Kit> next = new ArrayList<>(kits);
+        next.set(next.indexOf(existing), updated);
+        if (!save(next)) {
+            return AdminResult.error(AdminStatus.SAVE_FAILED);
+        }
+        kits = List.copyOf(next);
+        ServerWelcomeMod.LOGGER.info("Kit '{}': oggetti aggiornati ({} oggetti)", id, updated.items().size());
+        return AdminResult.ok(updated);
+    }
+
+    public static synchronized AdminResult delete(String rawId) {
+        String id = normalizeId(rawId);
+        if (id == null) {
+            return AdminResult.error(AdminStatus.INVALID_ID);
+        }
+        Kit existing = find(id).orElse(null);
+        if (existing == null) {
+            return AdminResult.error(AdminStatus.NOT_FOUND);
+        }
+        List<Kit> next = new ArrayList<>(kits);
+        next.remove(existing);
+        if (!save(next)) {
+            return AdminResult.error(AdminStatus.SAVE_FAILED);
+        }
+        kits = List.copyOf(next);
+        ServerWelcomeMod.LOGGER.info("Kit '{}' eliminato", id);
+        return AdminResult.ok(existing);
+    }
+
+    public static synchronized AdminResult setDisplayName(String rawId, String rawName) {
+        String id = normalizeId(rawId);
+        if (id == null) {
+            return AdminResult.error(AdminStatus.INVALID_ID);
+        }
+        Kit existing = find(id).orElse(null);
+        if (existing == null) {
+            return AdminResult.error(AdminStatus.NOT_FOUND);
+        }
+        String name = rawName == null ? "" : rawName.trim();
+        if (name.isEmpty() || name.length() > 64) {
+            return AdminResult.error(AdminStatus.INVALID_NAME);
+        }
+        Kit updated = new Kit(existing.id(), name, existing.type(), existing.price(), existing.items());
+        List<Kit> next = new ArrayList<>(kits);
+        next.set(next.indexOf(existing), updated);
+        if (!save(next)) {
+            return AdminResult.error(AdminStatus.SAVE_FAILED);
+        }
+        kits = List.copyOf(next);
+        ServerWelcomeMod.LOGGER.info("Kit '{}': nome visualizzato impostato a '{}'", id, name);
+        return AdminResult.ok(updated);
+    }
+
+    /**
+     * Imposta tipo e prezzo di un kit: {@code FREE} forza prezzo 0; {@code PERMANENT}
+     * e {@code SINGLE} richiedono un prezzo maggiore di 0.
+     */
+    public static synchronized AdminResult setTypePrice(String rawId, KitType type, double price) {
+        String id = normalizeId(rawId);
+        if (id == null) {
+            return AdminResult.error(AdminStatus.INVALID_ID);
+        }
+        Kit existing = find(id).orElse(null);
+        if (existing == null) {
+            return AdminResult.error(AdminStatus.NOT_FOUND);
+        }
+        if (type == null) {
+            return AdminResult.error(AdminStatus.INVALID_PRICE);
+        }
+        double normalizedPrice = type == KitType.FREE ? 0.0 : EconomyManager.normalize(price);
+        if (type != KitType.FREE && normalizedPrice <= 0.0) {
+            return AdminResult.error(AdminStatus.INVALID_PRICE);
+        }
+        Kit updated = new Kit(existing.id(), existing.displayName(), type, normalizedPrice, existing.items());
+        List<Kit> next = new ArrayList<>(kits);
+        next.set(next.indexOf(existing), updated);
+        if (!save(next)) {
+            return AdminResult.error(AdminStatus.SAVE_FAILED);
+        }
+        kits = List.copyOf(next);
+        ServerWelcomeMod.LOGGER.info("Kit '{}': tipo impostato a {} (prezzo {})", id, type.id(),
+                EconomyManager.format(normalizedPrice));
+        return AdminResult.ok(updated);
+    }
+
+    /** Consegna gli oggetti del kit al player (inventario, o a terra se pieno). Non controlla prezzi/stato. */
+    public static void giveKitItems(ServerPlayer player, Kit kit) {
+        for (ItemStack template : kit.items()) {
+            ItemStack stack = template.copy();
+            if (!player.getInventory().add(stack) && !stack.isEmpty()) {
+                player.drop(stack, false);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Sblocco permanente (PlayerPersisted.serverwelcome:kits)
+    // ------------------------------------------------------------------
+
+    public static boolean ownsPermanent(ServerPlayer player, String kitId) {
+        return InternalGroups.persistedData(player)
+                .flatMap(tag -> tag.getCompound(KEY_KITS))
+                .map(owned -> owned.getBooleanOr(kitId, false))
+                .orElse(false);
+    }
+
+    private static void markOwned(ServerPlayer player, String kitId) {
+        CompoundTag root = InternalGroups.persistedDataOrCreate(player);
+        CompoundTag owned = root.getCompound(KEY_KITS).orElseGet(() -> {
+            CompoundTag created = new CompoundTag();
+            root.put(KEY_KITS, created);
+            return created;
+        });
+        owned.putBoolean(kitId, true);
+    }
+
+    // ------------------------------------------------------------------
+    // Riscatto e acquisto (comandi /serverkits e click nel negozio)
+    // ------------------------------------------------------------------
+
+    /**
+     * Azione completa usata da {@code /serverkits buy <kit>} e dal click nel negozio:
+     * free → riscatta; permanent già sbloccato → riscatta; permanent non sbloccato →
+     * acquista (sblocca per sempre) e consegna; single → acquista e consegna (ogni volta).
+     *
+     * @return {@code true} se il kit è stato consegnato
+     */
+    public static boolean useKit(ServerPlayer player, String rawId) {
+        String wanted = rawId == null ? "" : rawId.trim().toLowerCase(Locale.ROOT);
+        Kit kit = find(rawId).orElse(null);
+        if (kit == null) {
+            msg(player, ChatFormatting.RED, "kit.err.notFound", wanted);
+            return false;
+        }
+        switch (kit.type()) {
+            case FREE -> {
+                giveKitItems(player, kit);
+                msg(player, ChatFormatting.GREEN, "kit.claimed", kit.displayName());
+                ConfigManager.debug("Kit: {} ha riscattato il kit gratuito '{}'", player.getGameProfile().name(), kit.id());
+                return true;
+            }
+            case PERMANENT -> {
+                if (ownsPermanent(player, kit.id())) {
+                    giveKitItems(player, kit);
+                    msg(player, ChatFormatting.GREEN, "kit.claimed", kit.displayName());
+                    ConfigManager.debug("Kit: {} ha riscattato il kit permanente '{}'", player.getGameProfile().name(), kit.id());
+                    return true;
+                }
+                if (!charge(player, kit)) {
+                    return false;
+                }
+                markOwned(player, kit.id());
+                giveKitItems(player, kit);
+                double balance = EconomyManager.getBalance(player);
+                msg(player, ChatFormatting.GREEN, "kit.purchased.permanent", kit.displayName(),
+                        EconomyManager.format(kit.price()), EconomyManager.format(balance));
+                ServerWelcomeMod.LOGGER.info("Kit: {} ha sbloccato definitivamente il kit '{}' per {} (saldo {})",
+                        player.getGameProfile().name(), kit.id(), EconomyManager.format(kit.price()),
+                        EconomyManager.format(balance));
+                return true;
+            }
+            case SINGLE -> {
+                if (!charge(player, kit)) {
+                    return false;
+                }
+                giveKitItems(player, kit);
+                double balance = EconomyManager.getBalance(player);
+                msg(player, ChatFormatting.GREEN, "kit.purchased.single", kit.displayName(),
+                        EconomyManager.format(kit.price()), EconomyManager.format(balance));
+                ServerWelcomeMod.LOGGER.info("Kit: {} ha acquistato il kit singolo '{}' per {} (saldo {})",
+                        player.getGameProfile().name(), kit.id(), EconomyManager.format(kit.price()),
+                        EconomyManager.format(balance));
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Riscatto puro usato da {@code /serverkits claim <kit>}: funziona solo per i kit
+     * gratuiti e per i kit permanenti già sbloccati; i kit singoli e i permanenti non
+     * sbloccati vanno acquistati dal negozio/{@code /serverkits buy}.
+     */
+    public static boolean claimKit(ServerPlayer player, String rawId) {
+        String wanted = rawId == null ? "" : rawId.trim().toLowerCase(Locale.ROOT);
+        Kit kit = find(rawId).orElse(null);
+        if (kit == null) {
+            msg(player, ChatFormatting.RED, "kit.err.notFound", wanted);
+            return false;
+        }
+        switch (kit.type()) {
+            case FREE -> {
+                giveKitItems(player, kit);
+                msg(player, ChatFormatting.GREEN, "kit.claimed", kit.displayName());
+                ConfigManager.debug("Kit: {} ha riscattato il kit gratuito '{}'", player.getGameProfile().name(), kit.id());
+                return true;
+            }
+            case PERMANENT -> {
+                if (!ownsPermanent(player, kit.id())) {
+                    msg(player, ChatFormatting.YELLOW, "kit.claim.locked", kit.displayName(), kit.id());
+                    return false;
+                }
+                giveKitItems(player, kit);
+                msg(player, ChatFormatting.GREEN, "kit.claimed", kit.displayName());
+                ConfigManager.debug("Kit: {} ha riscattato il kit permanente '{}'", player.getGameProfile().name(), kit.id());
+                return true;
+            }
+            case SINGLE -> {
+                msg(player, ChatFormatting.YELLOW, "kit.claim.singleOnly", kit.displayName(), kit.id());
+                return false;
+            }
+        }
+        return false;
+    }
+
+    private static boolean charge(ServerPlayer player, Kit kit) {
+        double price = EconomyManager.normalize(kit.price());
+        double balance = EconomyManager.getBalance(player);
+        if (balance < price) {
+            msg(player, ChatFormatting.RED, "kit.insufficient", kit.displayName(),
+                    EconomyManager.format(price), EconomyManager.format(balance));
+            return false;
+        }
+        EconomyManager.addBalance(player, -price);
+        return true;
+    }
+
+    private static void msg(ServerPlayer player, ChatFormatting color, String key, Object... args) {
+        String text = Messages.tr(Lang.forPlayer(player), key, args);
+        player.sendSystemMessage(Component.literal(text).withStyle(color));
+        ConfigManager.debug("Kit: messaggio a {}: {}", player.getGameProfile().name(), text);
+    }
+
+    // ------------------------------------------------------------------
+    // Interni
+    // ------------------------------------------------------------------
+
+    private static List<ItemStack> copyItems(List<ItemStack> items) {
+        List<ItemStack> copies = new ArrayList<>();
+        if (items != null) {
+            for (ItemStack stack : items) {
+                if (stack != null && !stack.isEmpty()) {
+                    copies.add(stack.copy());
+                }
+            }
+        }
+        return copies;
+    }
+
+    private static boolean save(List<Kit> next) {
+        if (kitsPath == null || ops == null) {
+            ServerWelcomeMod.LOGGER.error("Salvataggio kit impossibile: inizializzazione non eseguita");
+            return false;
+        }
+        try {
+            KitsConfig.save(kitsPath, next, ops);
+            return true;
+        } catch (Exception e) {
+            String message = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+            ServerWelcomeMod.LOGGER.error("Salvataggio di {} fallito: {}", kitsPath, message);
+            return false;
+        }
+    }
+}

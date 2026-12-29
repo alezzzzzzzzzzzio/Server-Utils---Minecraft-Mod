@@ -3,6 +3,21 @@
 Mod NeoForge server-only per ArcLight 1.21.11 (Minecraft 1.21.11, NeoForge 21.11.42, Java 21).
 Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverwelcome-<version>.jar`.
 
+## [0.8.0] — 2026-12-29 — Kit system
+
+### Aggiunto
+- **Kit** (`kit/KitManager`, `kit/Kit`, `kit/KitType`, `config/KitsConfig`, file `config/serverwelcome-kits.toml`):
+  - **Creazione da inventario** (admin): `/serverwelcome kit create <id> [nome...]` salva tutti gli oggetti non vuoti dell'inventario di chi esegue il comando (inventario, armatura, mano secondaria) come kit gratuito; `/serverwelcome kit replace <id>` aggiorna gli oggetti; `/serverwelcome kit delete <id>`; `/serverwelcome kit displayname <id> <nome...>`; `/serverwelcome kit set <id> free|permanent <prezzo>|single <prezzo>`; `/serverwelcome kit list`; `/serverwelcome kit give <player> <id>`.
+  - Gli oggetti sono salvati come SNBT (`ItemStack.CODEC` con `RegistryOps`/`NbtOps`) in `serverwelcome-kits.toml`: componenti, incantesimi, nomi, NBT e item moddati vengono preservati.
+  - **Riscatto da comando** (nessun conflitto con `/kit` di altri mod): `/serverkits` (o `/serverkits shop`) apre il negozio GUI; `/serverkits list` elenca i kit con tipo/prezzo/stato; `/serverkits claim <kit>` riscatta kit gratuiti e permanenti sbloccati; `/serverkits buy <kit>` fa la stessa cosa del click nel negozio (riscatta o acquista).
+  - **Negozio GUI** (`kit/KitShopMenu`, cassa vanilla 9x6 senza mod client): fino a 28 kit con icona (primo oggetto del kit), nome e lore con tipo/prezzo/stato; slot centrale con il saldo; click su un kit = riscatto/acquisto; ogni altro click è bloccato (nessun item può essere preso o spostato).
+  - **Tipi di acquisto** con l'economia esistente (`serverwelcome:balance`):
+    - `free`: gratuito, riscattabile sempre;
+    - `permanent`: si paga una volta (prezzo > 0), resta sbloccato per sempre (stato in `PlayerPersisted` → `serverwelcome:kits`), riscattabile quando si vuole da comando o GUI;
+    - `single`: si paga ogni volta (prezzo > 0), ogni acquisto consegna il kit una volta; per riceverlo di nuovo bisogna riacquistarlo.
+    - Primo acquisto di un `permanent` e ogni acquisto `single` consegnano subito gli oggetti; saldo insufficiente → nessun addebito e messaggio; oggetti in eccesso fatti cadere ai piedi se l'inventario è pieno.
+  - Messaggi IT/EN (lingua del client) per negozio, riscatto, acquisto ed errori; log del server in italiano; suggerimenti dei kit esistenti nei comandi.
+
 ## [0.7.0] — 2026-12-29 — Economia (estensione richiesta)
 
 ### Aggiunto

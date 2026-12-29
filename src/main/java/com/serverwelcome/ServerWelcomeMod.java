@@ -7,6 +7,7 @@ import com.serverwelcome.config.ServerWelcomeConfig;
 import com.serverwelcome.economy.EconomyManager;
 import com.serverwelcome.interaction.InteractionManager;
 import com.serverwelcome.join.JoinScheduler;
+import com.serverwelcome.kit.KitManager;
 import com.serverwelcome.perms.PermissionNodes;
 import com.serverwelcome.prefix.PrefixManager;
 import net.neoforged.api.distmarker.Dist;
@@ -55,7 +56,8 @@ public class ServerWelcomeMod {
         NeoForge.EVENT_BUS.addListener(InteractionManager::onAttackEntity);
         NeoForge.EVENT_BUS.addListener(EconomyManager::onLivingDeath);
         NeoForge.EVENT_BUS.addListener(EconomyManager::onServerTick);
+        NeoForge.EVENT_BUS.addListener(KitManager::onServerStarted);
 
-        LOGGER.info("ServerWelcome caricato (mod server-only: config, gruppi, prefisso, dialog, restrizioni ed economia pronti).");
+        LOGGER.info("ServerWelcome caricato (mod server-only: config, gruppi, prefisso, dialog, restrizioni, economia e kit pronti).");
     }
 }

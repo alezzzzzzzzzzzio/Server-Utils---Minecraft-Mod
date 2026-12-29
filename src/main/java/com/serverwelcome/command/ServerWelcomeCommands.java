@@ -156,7 +156,8 @@ public final class ServerWelcomeCommands {
                         .then(Commands.literal("set")
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .then(Commands.argument("importo", DoubleArgumentType.doubleArg(0.0, 1000000.0))
-                                                .executes(context -> economyAdjust(context, EconomyAction.SET)))))));
+                                                .executes(context -> economyAdjust(context, EconomyAction.SET))))))
+                .then(KitCommands.adminNode()));
 
         // /balance (alias /bal, /money): il proprio saldo per tutti; quello di un altro player richiede il permesso admin.
         for (String alias : List.of("balance", "bal", "money")) {
@@ -166,6 +167,9 @@ public final class ServerWelcomeCommands {
                             .requires(ServerWelcomeCommands::canAdmin)
                             .executes(ServerWelcomeCommands::balanceOther)));
         }
+
+        // Comandi pubblici dei kit: /serverkits (nome distinto da /kit per evitare conflitti con altri mod).
+        KitCommands.registerPublic(dispatcher);
     }
 
     private enum EconomyAction {

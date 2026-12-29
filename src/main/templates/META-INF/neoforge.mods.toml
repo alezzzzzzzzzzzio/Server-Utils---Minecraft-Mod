@@ -23,9 +23,11 @@ authors=""
 # The description text for the mod (multi line!)
 description='''
 Mod server-side per ArcLight 1.21.11: dialog di benvenuto, prefisso personalizzabile,
-gruppo interno per i nuovi player, restrizioni di interazione in survival ed economia
-(saldo, guadagni per tempo giocato e kill), configurabili anche da comando. Testi ai
-player in italiano o inglese in base alla lingua del client. Nessuna registrazione lato client.
+gruppo interno per i nuovi player, restrizioni di interazione in survival, economia
+(saldo, guadagni per tempo giocato e kill) e kit (creazione da inventario, riscatto,
+negozio GUI con kit gratuiti, sblocco permanente e acquisto singolo), configurabili anche
+da comando. Testi ai player in italiano o inglese in base alla lingua del client.
+Nessuna registrazione lato client.
 '''
 
 # A dependency - use the . to indicate dependency for a specific modid. Dependencies are optional.
