@@ -87,8 +87,8 @@ public final class Messages {
         put("prefix.set.disabled", "Gli override del prefisso sono disabilitati (prefix.customOverridesEnabled=false).",
                 "Prefix overrides are disabled (prefix.customOverridesEnabled=false).");
         put("prefix.set.empty",
-                "Il prefisso non può essere vuoto: usa /serverwelcome prefix clear %s per rimuovere l'override.",
-                "The prefix cannot be empty: use /serverwelcome prefix clear %s to remove the override.");
+                "Il prefisso non può essere vuoto: usa /utils prefix clear %s per rimuovere l'override.",
+                "The prefix cannot be empty: use /utils prefix clear %s to remove the override.");
         put("prefix.set.ok", "Prefisso personalizzato di %s impostato: ", "Custom prefix of %s set: ");
         put("prefix.set.source", " (testo: '%s')", " (text: '%s')");
         put("prefix.set.notApplied", " [prefix.enabled=false: non applicato]", " [prefix.enabled=false: not applied]");
@@ -243,9 +243,9 @@ public final class Messages {
         // Kit: comandi admin
         put("kit.admin.created",
                 "Kit '%s' creato con %s oggetti (gratis). Per metterlo a pagamento: "
-                        + "/serverwelcome kit set %s permanent|single <prezzo>.",
+                        + "/utils kit set %s permanent|single <prezzo>.",
                 "Kit '%s' created with %s items (free). To make it paid: "
-                        + "/serverwelcome kit set %s permanent|single <price>.");
+                        + "/utils kit set %s permanent|single <price>.");
         put("kit.admin.replaced", "Kit '%s': oggetti aggiornati dalla tua inventario (%s oggetti).",
                 "Kit '%s': items updated from your inventory (%s items).");
         put("kit.admin.deleted", "Kit '%s' eliminato.", "Kit '%s' deleted.");
@@ -260,5 +260,51 @@ public final class Messages {
         put("kit.admin.list.entry", "- %s [%s]: %s, %s, %s oggetti", "- %s [%s]: %s, %s, %s items");
         put("kit.admin.give.source", "Kit '%s' consegnato a %s.", "Kit '%s' given to %s.");
         put("kit.admin.give.target", "Hai ricevuto il kit %s.", "You received the kit %s.");
+
+        // Server Utils: /utils help e /utils info
+        put("utils.help.header", "Server Utils v%s — comandi:", "Server Utils v%s — commands:");
+        put("utils.help.public.header", "Comandi per tutti i player:", "Commands for all players:");
+        put("utils.help.public.balance", "/balance [player] — mostra il tuo saldo (di un altro player: solo admin)",
+                "/balance [player] — show your balance (another player's balance: admin only)");
+        put("utils.help.public.kits", "/serverkits [shop|list|claim <kit>|buy <kit>] — negozio e riscatto kit",
+                "/serverkits [shop|list|claim <kit>|buy <kit>] — kit shop and redemption");
+        put("utils.help.admin.header", "Comandi admin (permesso serverwelcome.admin o OP level 2):",
+                "Admin commands (serverwelcome.admin permission or OP level 2):");
+        put("utils.help.admin.help", "/utils help — questo aiuto", "/utils help — this help");
+        put("utils.help.admin.info", "/utils info — versione e stato della mod",
+                "/utils info — mod version and status");
+        put("utils.help.admin.reload", "/utils reload — ricarica gruppi e configurazione",
+                "/utils reload — reload groups and configuration");
+        put("utils.help.admin.welcome", "/utils welcome <player> — invia il dialog di benvenuto",
+                "/utils welcome <player> — send the welcome dialog");
+        put("utils.help.admin.prefix", "/utils prefix set <player> <testo...> | clear <player> — prefisso personalizzato",
+                "/utils prefix set <player> <text...> | clear <player> — custom prefix");
+        put("utils.help.admin.group",
+                "/utils group get|set <player> ... | displayname <gruppo> <nome...> — gruppi e parola del prefisso",
+                "/utils group get|set <player> ... | displayname <group> <name...> — groups and prefix word");
+        put("utils.help.admin.interaction",
+                "/utils interaction list | block|entity add|remove <valore> — blocchi/entità bloccati",
+                "/utils interaction list | block|entity add|remove <value> — blocked blocks/entities");
+        put("utils.help.admin.economy",
+                "/utils economy list|interval|playreward|mobreward|playerreward|give|take|set ... — economia",
+                "/utils economy list|interval|playreward|mobreward|playerreward|give|take|set ... — economy");
+        put("utils.help.admin.kit", "/utils kit create|replace|delete|displayname|set|list|give ... — kit",
+                "/utils kit create|replace|delete|displayname|set|list|give ... — kits");
+        put("utils.help.nonAdmin", "I comandi admin sono disponibili solo per gli amministratori.",
+                "Admin commands are available to administrators only.");
+        put("utils.help.aliases", "Alias del comando: /serverutils, /serverwelcome.",
+                "Command aliases: /serverutils, /serverwelcome.");
+        put("utils.info.title", "Server Utils v%s — mod server-side per Minecraft 1.21.11 (NeoForge %s)",
+                "Server Utils v%s — server-side mod for Minecraft 1.21.11 (NeoForge %s)");
+        put("utils.info.status", "Stato: %s (mod caricata: %s, config: %s, kit: %s)",
+                "Status: %s (mod loaded: %s, config: %s, kits: %s)");
+        put("utils.info.status.ok", "caricata correttamente", "loaded correctly");
+        put("utils.info.status.problem", "attenzione: configurazione non caricata",
+                "warning: configuration not loaded");
+        put("utils.info.features",
+                "Funzioni: benvenuto=%s, prefisso=%s (%s), gruppi=%s (%s gruppi), restrizioni=%s, economia=%s, kit=%s (%s kit)",
+                "Features: welcome=%s, prefix=%s (%s), groups=%s (%s groups), restrictions=%s, economy=%s, kits=%s (%s kits)");
+        put("utils.info.commands", "Comandi: /utils help, /utils info | player: /balance, /serverkits",
+                "Commands: /utils help, /utils info | players: /balance, /serverkits");
     }
 }

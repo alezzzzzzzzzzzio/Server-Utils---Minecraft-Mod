@@ -44,16 +44,16 @@ public final class KitsConfig {
             # Kit di ServerWelcome.
             #
             # Ogni kit ([[kits]]):
-            #   id          = identificativo usato nei comandi (/serverkits claim <id>, /serverwelcome kit ...)
+            #   id          = identificativo usato nei comandi (/serverkits claim <id>, /utils kit ...)
             #   displayName = nome mostrato nel negozio e nei messaggi
             #   type        = "free" | "permanent" | "single"
             #                 free      = gratuito, riscattabile sempre
             #                 permanent = si paga una volta e resta sbloccato per sempre
             #                 single    = si paga ogni volta: ogni acquisto consegna il kit una volta
             #   price       = prezzo (0 per i kit gratuiti, maggiore di 0 per permanent/single)
-            #   items       = oggetti del kit in formato SNBT (creati con /serverwelcome kit create)
+            #   items       = oggetti del kit in formato SNBT (creati con /utils kit create)
             #
-            # I kit si gestiscono da comando (/serverwelcome kit create|replace|delete|set|list|give).
+            # I kit si gestiscono da comando (/utils kit create|replace|delete|set|list|give).
             """;
 
     private static final String DEFAULT_FILE = HEADER + "\nkits = []\n";

@@ -88,6 +88,11 @@ public final class KitManager {
     // Accessori
     // ------------------------------------------------------------------
 
+    /** {@code true} se i kit sono stati inizializzati (server avviato e registri disponibili). */
+    public static boolean isInitialized() {
+        return ops != null && kitsPath != null;
+    }
+
     public static List<Kit> kits() {
         return kits;
     }

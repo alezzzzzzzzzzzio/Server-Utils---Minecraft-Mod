@@ -37,11 +37,11 @@ public final class GroupsConfig {
             # Gruppi interni di ServerWelcome (nessuna dipendenza da LuckPerms).
             #
             # Ogni gruppo:
-            #   id          = identificativo usato in perms.defaultGroup e /serverwelcome group set
+            #   id          = identificativo usato in perms.defaultGroup e /utils group set
             #   displayName = nome mostrato nel prefisso al posto di {rank}
             #   permissions = lista di permessi interni / nodi NeoForge
             #
-            # Dopo una modifica eseguire /serverwelcome reload.
+            # Dopo una modifica eseguire /utils reload.
 
             [[perms.groups]]
             id = "member"

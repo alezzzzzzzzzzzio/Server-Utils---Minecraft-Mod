@@ -5,6 +5,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
@@ -16,6 +17,7 @@ import com.serverwelcome.config.ServerWelcomeConfig;
 import com.serverwelcome.dialog.WelcomeDialog;
 import com.serverwelcome.economy.EconomyManager;
 import com.serverwelcome.interaction.InteractionRules;
+import com.serverwelcome.kit.KitManager;
 import com.serverwelcome.perms.InternalGroups;
 import com.serverwelcome.perms.PermissionManager;
 import com.serverwelcome.prefix.PrefixManager;
@@ -36,20 +38,24 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
- * Comandi admin di ServerWelcome.
+ * Comandi di Server Utils.
  *
- * <p>Tutti i sottocomandi sono sotto {@code /serverwelcome} e richiedono il permesso admin
- * ({@code canAdmin}: OP level 2 del command source oppure, per un player, gruppo interno
- * {@code serverwelcome.admin} → OP level 2 → {@code PermissionAPI}). Le risposte ai player
- * sono in italiano o inglese in base alla lingua del client ({@link Lang}/{@link Messages});
- * i log del server restano in italiano.</p>
+ * <p>Comando principale {@code /utils} (alias {@code /serverutils} e {@code /serverwelcome}):
+ * {@code help} e {@code info} sono disponibili per tutti; tutti gli altri sottocomandi
+ * ({@code reload}, {@code welcome}, {@code group}, {@code prefix}, {@code interaction},
+ * {@code economy}, {@code kit}) richiedono il permesso admin ({@code canAdmin}: OP level 2
+ * del command source oppure, per un player, gruppo interno {@code serverwelcome.admin} →
+ * OP level 2 → {@code PermissionAPI}). Le risposte ai player sono in italiano o inglese in
+ * base alla lingua del client ({@link Lang}/{@link Messages}); i log del server restano in
+ * italiano.</p>
  */
 public final class ServerWelcomeCommands {
     private static final int MAX_DISPLAY_NAME_LENGTH = 64;
-    private static final Component PREFIX = Component.literal("[ServerWelcome] ").withStyle(ChatFormatting.AQUA);
+    private static final Component PREFIX = Component.literal("[Server Utils] ").withStyle(ChatFormatting.AQUA);
 
     private static final SuggestionProvider<CommandSourceStack> GROUP_SUGGESTIONS =
             (context, builder) -> SharedSuggestionProvider.suggest(ConfigManager.groups().ids(), builder);
@@ -80,14 +86,44 @@ public final class ServerWelcomeCommands {
 
     public static void register(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
-        dispatcher.register(Commands.literal("serverwelcome")
-                .requires(ServerWelcomeCommands::canAdmin)
+        // /utils è il comando principale (corto); /serverutils e /serverwelcome restano come alias.
+        dispatcher.register(buildRoot("utils"));
+        dispatcher.register(buildRoot("serverutils"));
+        dispatcher.register(buildRoot("serverwelcome"));
+
+        // /balance (alias /bal, /money): il proprio saldo per tutti; quello di un altro player richiede il permesso admin.
+        for (String alias : List.of("balance", "bal", "money")) {
+            dispatcher.register(Commands.literal(alias)
+                    .executes(ServerWelcomeCommands::balanceSelf)
+                    .then(Commands.argument("player", EntityArgument.player())
+                            .requires(ServerWelcomeCommands::canAdmin)
+                            .executes(ServerWelcomeCommands::balanceOther)));
+        }
+
+        // Comandi pubblici dei kit: /serverkits (nome distinto da /kit per evitare conflitti con altri mod).
+        KitCommands.registerPublic(dispatcher);
+    }
+
+    /**
+     * Costruisce l'albero del comando amministrativo (registrato come {@code /utils} con gli
+     * alias {@code /serverutils} e {@code /serverwelcome}): {@code help} e {@code info} sono
+     * pubblici, tutti gli altri sottocomandi hanno {@code requires(canAdmin)}.
+     */
+    private static LiteralArgumentBuilder<CommandSourceStack> buildRoot(String literal) {
+        return Commands.literal(literal)
+                .then(Commands.literal("help")
+                        .executes(ServerWelcomeCommands::help))
+                .then(Commands.literal("info")
+                        .executes(ServerWelcomeCommands::info))
                 .then(Commands.literal("reload")
+                        .requires(ServerWelcomeCommands::canAdmin)
                         .executes(ServerWelcomeCommands::reload))
                 .then(Commands.literal("welcome")
+                        .requires(ServerWelcomeCommands::canAdmin)
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(ServerWelcomeCommands::welcome)))
                 .then(Commands.literal("prefix")
+                        .requires(ServerWelcomeCommands::canAdmin)
                         .then(Commands.literal("set")
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .then(Commands.argument("prefix", StringArgumentType.greedyString())
@@ -96,6 +132,7 @@ public final class ServerWelcomeCommands {
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .executes(ServerWelcomeCommands::prefixClear))))
                 .then(Commands.literal("group")
+                        .requires(ServerWelcomeCommands::canAdmin)
                         .then(Commands.literal("get")
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .executes(ServerWelcomeCommands::groupGet)))
@@ -110,6 +147,7 @@ public final class ServerWelcomeCommands {
                                         .then(Commands.argument("displayName", StringArgumentType.greedyString())
                                                 .executes(ServerWelcomeCommands::groupDisplayName)))))
                 .then(Commands.literal("interaction")
+                        .requires(ServerWelcomeCommands::canAdmin)
                         .then(Commands.literal("list")
                                 .executes(ServerWelcomeCommands::interactionList))
                         .then(Commands.literal("block")
@@ -131,6 +169,7 @@ public final class ServerWelcomeCommands {
                                                 .suggests(ENTITY_REMOVE_SUGGESTIONS)
                                                 .executes(context -> interactionRemove(context, false))))))
                 .then(Commands.literal("economy")
+                        .requires(ServerWelcomeCommands::canAdmin)
                         .then(Commands.literal("list")
                                 .executes(ServerWelcomeCommands::economyList))
                         .then(Commands.literal("interval")
@@ -157,19 +196,7 @@ public final class ServerWelcomeCommands {
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .then(Commands.argument("importo", DoubleArgumentType.doubleArg(0.0, 1000000.0))
                                                 .executes(context -> economyAdjust(context, EconomyAction.SET))))))
-                .then(KitCommands.adminNode()));
-
-        // /balance (alias /bal, /money): il proprio saldo per tutti; quello di un altro player richiede il permesso admin.
-        for (String alias : List.of("balance", "bal", "money")) {
-            dispatcher.register(Commands.literal(alias)
-                    .executes(ServerWelcomeCommands::balanceSelf)
-                    .then(Commands.argument("player", EntityArgument.player())
-                            .requires(ServerWelcomeCommands::canAdmin)
-                            .executes(ServerWelcomeCommands::balanceOther)));
-        }
-
-        // Comandi pubblici dei kit: /serverkits (nome distinto da /kit per evitare conflitti con altri mod).
-        KitCommands.registerPublic(dispatcher);
+                .then(KitCommands.adminNode().requires(ServerWelcomeCommands::canAdmin));
     }
 
     private enum EconomyAction {
@@ -179,12 +206,13 @@ public final class ServerWelcomeCommands {
     }
 
     /**
-     * Permesso admin, obbligatorio per tutti i sottocomandi (il {@code requires} è sul nodo
-     * radice). Per un player: gruppo interno {@code serverwelcome.admin} -> OP level 2 ->
-     * {@code PermissionAPI} (vedi {@link PermissionManager}); il controllo OP del command
-     * source (console, command block, {@code execute as}) resta valido anche per i player.
-     * Nessun altro percorso permette di modificare configurazione, gruppi, prefissi o
-     * restrizioni: i comandi sono l'unica via in gioco e sono tutti qui sotto.
+     * Permesso admin, richiesto da ogni sottocomando amministrativo ({@code reload},
+     * {@code welcome}, {@code prefix}, {@code group}, {@code interaction}, {@code economy},
+     * {@code kit}): {@code help} e {@code info} restano pubblici. Per un player: gruppo
+     * interno {@code serverwelcome.admin} -> OP level 2 -> {@code PermissionAPI} (vedi
+     * {@link PermissionManager}); il controllo OP del command source (console, command
+     * block, {@code execute as}) resta valido anche per i player. Nessun altro percorso
+     * permette di modificare configurazione, gruppi, prefissi, restrizioni, economia o kit.
      */
     private static boolean canAdmin(CommandSourceStack source) {
         if (source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
@@ -713,6 +741,76 @@ public final class ServerWelcomeCommands {
     }
 
     // ------------------------------------------------------------------
+    // /utils help e /utils info (pubblici)
+    // ------------------------------------------------------------------
+
+    private static int help(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        send(source, tr(source, "utils.help.header", modVersion()), ChatFormatting.AQUA);
+        send(source, tr(source, "utils.help.public.header"), ChatFormatting.GOLD);
+        send(source, tr(source, "utils.help.public.balance"), ChatFormatting.GRAY);
+        send(source, tr(source, "utils.help.public.kits"), ChatFormatting.GRAY);
+        if (canAdmin(source)) {
+            send(source, tr(source, "utils.help.admin.header"), ChatFormatting.GOLD);
+            for (String key : List.of(
+                    "utils.help.admin.help", "utils.help.admin.info", "utils.help.admin.reload",
+                    "utils.help.admin.welcome", "utils.help.admin.prefix", "utils.help.admin.group",
+                    "utils.help.admin.interaction", "utils.help.admin.economy", "utils.help.admin.kit")) {
+                send(source, tr(source, key), ChatFormatting.GRAY);
+            }
+        } else {
+            send(source, tr(source, "utils.help.nonAdmin"), ChatFormatting.DARK_GRAY);
+        }
+        send(source, tr(source, "utils.help.aliases"), ChatFormatting.DARK_GRAY);
+        ConfigManager.debug("Comando /utils help di {}", source.getTextName());
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int info(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        boolean modLoaded = ModList.get().isLoaded(ServerWelcomeMod.MOD_ID);
+        boolean configLoaded = ServerWelcomeConfig.SPEC.isLoaded();
+        boolean kitsLoaded = KitManager.isInitialized();
+        boolean healthy = modLoaded && configLoaded;
+        String yes = tr(source, "common.yes");
+        String no = "no";
+
+        send(source, tr(source, "utils.info.title", modVersion(), neoForgeVersion()), ChatFormatting.AQUA);
+        send(source, tr(source, "utils.info.status",
+                tr(source, healthy ? "utils.info.status.ok" : "utils.info.status.problem"),
+                modLoaded ? yes : no, configLoaded ? yes : no, kitsLoaded ? yes : no),
+                healthy ? ChatFormatting.GREEN : ChatFormatting.RED);
+        send(source, tr(source, "utils.info.features",
+                onOff(ServerWelcomeConfig.WELCOME_ENABLED.get()),
+                onOff(ServerWelcomeConfig.PREFIX_ENABLED.get()), ServerWelcomeConfig.PREFIX_MODE.get(),
+                onOff(ServerWelcomeConfig.PERMS_ENABLED.get()), String.valueOf(ConfigManager.groups().size()),
+                onOff(ServerWelcomeConfig.INTERACTION_ENABLED.get()),
+                onOff(ServerWelcomeConfig.ECONOMY_ENABLED.get()),
+                onOff(kitsLoaded), String.valueOf(KitManager.kits().size())), ChatFormatting.GRAY);
+        send(source, tr(source, "utils.info.commands"), ChatFormatting.GRAY);
+        ConfigManager.debug("Comando /utils info di {}: modLoaded={}, configLoaded={}, kitsLoaded={}",
+                source.getTextName(), modLoaded, configLoaded, kitsLoaded);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static String onOff(boolean value) {
+        return value ? "on" : "off";
+    }
+
+    /** Versione della mod da FML (neoforge.mods.toml), es. {@code 0.9.0}; {@code "?"} se non disponibile. */
+    private static String modVersion() {
+        return ModList.get().getModContainerById(ServerWelcomeMod.MOD_ID)
+                .map(container -> container.getModInfo().getVersion().toString())
+                .orElse("?");
+    }
+
+    private static String neoForgeVersion() {
+        return ModList.get().getModContainerById("neoforge")
+                .map(container -> container.getModInfo().getVersion().toString())
+                .orElse("?");
+    }
+
+    // ------------------------------------------------------------------
     // Helper
     // ------------------------------------------------------------------
 
@@ -734,5 +832,9 @@ public final class ServerWelcomeCommands {
 
     private static void send(CommandSourceStack source, Component message) {
         source.sendSuccess(() -> PREFIX.copy().append(message), false);
+    }
+
+    private static void send(CommandSourceStack source, String text, ChatFormatting color) {
+        send(source, Component.literal(text).withStyle(color));
     }
 }

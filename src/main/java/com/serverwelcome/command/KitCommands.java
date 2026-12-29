@@ -38,9 +38,9 @@ import net.minecraft.server.level.ServerPlayer;
  *   <li>{@code /serverkits buy <kit>}: come il click nel negozio (riscatta o acquista).</li>
  * </ul>
  *
- * <p>Comandi admin (sotto {@code /serverwelcome kit ...}, protetti da
- * {@code canAdmin}): {@code create}, {@code replace}, {@code delete},
- * {@code displayname}, {@code set <id> free|permanent <prezzo>|single <prezzo>},
+ * <p>Comandi admin (sotto {@code /utils kit ...}, alias {@code /serverutils} e
+ * {@code /serverwelcome}, protetti da {@code canAdmin}): {@code create}, {@code replace},
+ * {@code delete}, {@code displayname}, {@code set <id> free|permanent <prezzo>|single <prezzo>},
  * {@code list}, {@code give <player> <kit>}.</p>
  */
 public final class KitCommands {
@@ -133,7 +133,7 @@ public final class KitCommands {
     }
 
     // ------------------------------------------------------------------
-    // Comandi admin: /serverwelcome kit ...
+    // Comandi admin: /utils kit ... (alias /serverutils, /serverwelcome)
     // ------------------------------------------------------------------
 
     public static LiteralArgumentBuilder<CommandSourceStack> adminNode() {
@@ -336,7 +336,7 @@ public final class KitCommands {
     }
 
     private static void send(CommandSourceStack source, String text, ChatFormatting color) {
-        source.sendSuccess(() -> Component.literal("[ServerWelcome] ").withStyle(ChatFormatting.AQUA)
+        source.sendSuccess(() -> Component.literal("[Server Utils] ").withStyle(ChatFormatting.AQUA)
                 .append(Component.literal(text).withStyle(color)), false);
     }
 }

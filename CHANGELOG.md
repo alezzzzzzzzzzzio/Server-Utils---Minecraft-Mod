@@ -3,6 +3,17 @@
 Mod NeoForge server-only per ArcLight 1.21.11 (Minecraft 1.21.11, NeoForge 21.11.42, Java 21).
 Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverwelcome-<version>.jar`.
 
+## [0.9.0] — 2026-12-29 — Rebranding Server Utils, comando /utils, help e info
+
+### Modificato
+- **Nome della mod**: display name "Server Utils" (`mod_name` in `gradle.properties`, descrizione e artefatto `serverutils-<version>.jar`); prefisso dei messaggi `[Server Utils]`; log di avvio "Server Utils caricato..." (il mod id interno `serverwelcome`, i file `serverwelcome-*.toml`, le chiavi dati `serverwelcome:*`, i nodi permesso `serverwelcome.admin`/`serverwelcome.bypass.interaction` e il package restano invariati per compatibilità con i dati/config esistenti).
+- **Comando amministrativo rinominato**: il comando principale è ora **`/utils`** (corto); alias `/serverutils` e `/serverwelcome` (legacy, stessa albero di comandi). I riferimenti nei messaggi (`/utils prefix clear ...`, `/utils kit set ...`) e nei commenti dei file generati sono aggiornati.
+- **Permessi**: `help` e `info` sono pubblici; tutti gli altri sottocomandi (`reload`, `welcome`, `prefix`, `group`, `interaction`, `economy`, `kit`) richiedono `canAdmin` sul rispettivo nodo (gruppo `serverwelcome.admin` → OP level 2 → `PermissionAPI`).
+
+### Aggiunto
+- `/utils info` (alias `/serverutils info`, `/serverwelcome info`): nome "Server Utils", versione (letta da FML), versione NeoForge, stato di caricamento (mod/config/kit), stato delle funzioni (benvenuto, prefisso e modalità, gruppi, restrizioni, economia, kit) ed elenco comandi principali. Testi IT/EN.
+- `/utils help` (alias `/serverutils help`, `/serverwelcome help`): elenco dei comandi pubblici (`/balance`, `/serverkits`) e, solo per chi ha il permesso admin, l'elenco dei comandi admin; alias indicati. Testi IT/EN.
+
 ## [0.8.0] — 2026-12-29 — Kit system
 
 ### Aggiunto
