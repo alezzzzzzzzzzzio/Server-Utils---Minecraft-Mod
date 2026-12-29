@@ -4,14 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FAQ — Server Utils</title>
-  <meta name="description" content="Domande frequenti su installazione, permessi, colori, lingua e moduli di Server Utils.">
+  <meta name="description" content="Domande frequenti su Server Utils: requisiti, solo lato server, NeoForge e Fabric, permessi, cooldown kit, messaggi automatici, aggiornamenti.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
   <header class="header">
     <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
-    <div class="header-actions"><a href="index.html" class="btn">Panoramica</a></div>
+    <div class="header-actions">
+      <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod" class="btn">GitHub</a>
+      <a href="download.html" class="btn btn-primary">v0.20.0</a>
+    </div>
   </header>
 
   <div class="main">
@@ -29,84 +32,76 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.12.0</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta">
+        <strong>0.20.0</strong> · release candidata<br>
+        NeoForge 21.11.42 · Fabric<br>Minecraft 1.21.11
+      </div>
     </aside>
 
     <main class="content">
       <div class="page-head">
         <h1>Domande frequenti</h1>
-        <p>Risposte ai dubbi più comuni su installazione, configurazione e funzionamento.</p>
+        <p>Risposte rapide sui requisiti, sulla compatibilità tra loader e sulla configurazione.</p>
       </div>
 
       <div class="qa">
-        <h3>La mod va installata anche sul client?</h3>
-        <p>No. È una mod <strong>solo lato server</strong> (<code>dist = DEDICATED_SERVER</code>): non viene caricata dal client, non registra payload di rete non-optional e non richiede asset lato client. I giocatori entrano nel server senza modificare la propria installazione.</p>
+        <h3>I giocatori devono installare la mod?</h3>
+        <p>No. Server Utils è solo lato server (NeoForge <code>DEDICATED_SERVER</code>, Fabric <code>"environment": "server"</code>) e non registra payload di rete obbligatori: un client vanilla o con altri mod può collegarsi senza problemi.</p>
       </div>
 
       <div class="qa">
-        <h3>Serve LuckPerms o un'altra mod per i permessi?</h3>
-        <p>No. I gruppi <code>member</code>, <code>vip</code> e <code>admin</code> sono gestiti internamente in <code>serverwelcome-groups.toml</code> e assegnati al join. La verifica admin segue l'ordine: nodo del gruppo interno → OP level 2 → <code>PermissionAPI</code>, quindi è compatibile anche con plugin di permessi esterni.</p>
+        <h3>Quali versioni di Minecraft e dei loader sono supportate?</h3>
+        <p>Minecraft <strong>1.21.11</strong> con <strong>NeoForge 21.11.42</strong> (allineato ad ArcLight) oppure <strong>Fabric Loader ≥ 0.20.1</strong> con <strong>Fabric API 0.141.7+1.21.11</strong>. In entrambi i casi serve <strong>Java 21</strong>.</p>
       </div>
 
       <div class="qa">
-        <h3>I comandi compaiono nella chat o nell'autocompletamento dei player?</h3>
-        <p>I sottocomandi amministrativi di <code>/utils</code> sono protetti da <code>requires</code> e non entrano nell'albero comandi dei player non autorizzati. I comandi pubblici (<code>/balance</code>, <code>/serverkits</code>, <code>/shop</code>, home, warp, TPA) sono normalmente eseguibili da chiunque, subordinatamente al modulo attivo.</p>
+        <h3>NeoForge e Fabric sono compatibili tra loro?</h3>
+        <p>Hanno lo stesso comportamento di gioco: stessi comandi, messaggi IT/EN, file di configurazione (<code>serverwelcome-*.toml</code>), GUI, suoni e formato delle chiavi dati. I file di configurazione si possono copiare tra i due loader; i dati player usano meccanismi di persistenza propri del loader (<code>PlayerPersisted</code> su NeoForge, Data Attachment su Fabric) e non vanno copiati tra loader diversi.</p>
       </div>
 
       <div class="qa">
-        <h3>Come si azzera la configurazione?</h3>
-        <p>Eliminando i file <code>serverwelcome-*.toml</code> in <code>run/config/</code>: al riavvio vengono rigenerati con i valori predefiniti. Questa operazione non tocca i dati dei player, che risiedono nel playerdata (<code>PlayerPersisted</code>); per azzerare anche saldi, case e sblocchi occorre rimuovere o ricreare il mondo/salvataggio dei giocatori.</p>
+        <h3>Serve LuckPerms?</h3>
+        <p>No. La mod ha gruppi interni (principale + aggiuntivi) con permessi definiti in <code>serverwelcome-groups.toml</code>, valutati prima di OP e del provider esterno. Se LuckPerms è installato su Fabric (tramite <code>fabric-permissions-api</code>) o un handler <code>PermissionAPI</code> su NeoForge, i nodi <code>serverwelcome.*</code> e <code>serverutils.*</code> vengono inoltrati anche al provider.</p>
       </div>
 
       <div class="qa">
-        <h3>Come si scrivono i colori?</h3>
-        <p>Nei comandi in chat si usano i codici con <code>&amp;</code>, ad esempio <code>/utils prefix set Dev &amp;6[Capo] &amp;f</code>. Nei file TOML sono validi sia <code>&amp;</code> sia il codice sezione <code>§</code>. Entrambe le forme vengono convertite dai parser della mod.</p>
+        <h3>Come funziona il cooldown dei kit (0.20.0)?</h3>
+        <p>Ogni kit ha <code>cooldownSeconds</code> in <code>serverwelcome-kits.toml</code> (0 = nessun cooldown; default 0). Dopo un riscatto o acquisto riuscito, un nuovo tentativo prima della scadenza viene rifiutato con il tempo rimanente e senza addebiti. La scadenza è salvata in <code>PlayerPersisted</code> → <code>serverwelcome:kit_cooldowns</code>, quindi sopravvive a logout e riavvii. Si imposta con <code>/utils kit cooldown &lt;id&gt; &lt;secondi&gt;</code>; il comando <code>/utils kit give</code> non applica né imposta il cooldown.</p>
       </div>
 
       <div class="qa">
-        <h3>Perché i messaggi sono in inglese per alcuni giocatori?</h3>
-        <p>La lingua è determinata automaticamente dal client: se è impostato su <code>en</code> o <code>en_us</code> il player riceve i testi inglesi, altrimenti italiani. Non esiste un'interruttore lato server per forzare la lingua. Console e log del server sono sempre in italiano.</p>
+        <h3>Ho un vecchio <code>serverwelcome-broadcasts.toml</code>: viene ancora letto?</h3>
+        <p>Sì. I file in formato 0.16-0.18 (chiavi globali <code>intervalSeconds</code>/<code>sound*</code> + lista <code>messages</code>) vengono convertiti automaticamente in <code>[[broadcasts]]</code> al primo avvio o a <code>/utils reload</code>; ogni vecchio messaggio diventa un broadcast con gli stessi valori globali e il file viene riscritto nel nuovo formato. Il log riporta <code>File messaggi automatici in formato 0.16-0.18: convertito a [[broadcasts]] (N broadcast)</code>.</p>
       </div>
 
       <div class="qa">
-        <h3>Cosa succede disattivando il modulo economy?</h3>
-        <p>I guadagni automatici e per kill si fermano, ma i saldi salvati restano consultabili con <code>/balance</code>. I kit gratuiti e i permanenti già sbloccati continuano a funzionare; gli acquisti a pagamento, gli slot case extra e gli upgrade TPA vengono rifiutati con un messaggio. Tutto torna operativo riattivando <code>economy</code>, senza perdita di dati.</p>
+        <h3>Perché un modulo non mostra i suoi comandi?</h3>
+        <p>Controlla <code>/utils module list</code>: i comandi dei moduli compaiono solo con il modulo attivo (e, per i comandi admin, con <code>serverwelcome.admin</code> o OP 2). Disattivare un modulo non cancella config né dati: riattivandolo torna tutto disponibile.</p>
       </div>
 
       <div class="qa">
-        <h3>I warp richiedono economy?</h3>
-        <p>No. I warp funzionano anche con <code>economy</code> disattivato, a patto che i prezzi siano a zero o che l'amministratore non abbia impostato costi. Quando un warp ha un prezzo, l'addebito avviene solo se il teletrasporto viene completato.</p>
+        <h3>Come ottengo i permessi da amministratore?</h3>
+        <p>Con OP level 2, con un gruppo interno che contiene <code>serverwelcome.admin</code> (es. <code>/utils group set &lt;player&gt; admin</code>), oppure tramite il provider permessi configurato. Tutti i comandi admin sono sotto <code>/utils</code>.</p>
       </div>
 
       <div class="qa">
-        <h3>Come si consegna un kit a un giocatore senza farglielo comprare?</h3>
-        <p>Con <code>/utils kit give &lt;player&gt; &lt;id&gt;</code>. Se l'inventario è pieno, gli oggetti in eccesso cadono ai piedi del giocatore. Per i kit gratuiti il giocatore può anche usare <code>/serverkits claim &lt;id&gt;</code>.</p>
+        <h3>Come aggiorno una versione precedente?</h3>
+        <p>Fai un backup di <code>config/</code>, sostituisci il jar nella cartella <code>mods/</code> e riavvia. I nuovi campi (es. <code>cooldownSeconds</code> dei kit) hanno default compatibili; il formato dei broadcast viene migrato automaticamente. Vedi <a href="installation.html">Installazione</a>.</p>
       </div>
 
       <div class="qa">
-        <h3>Posso personalizzare i testi di benvenuto e le restrizioni?</h3>
-        <p>Sì: <code>welcome.title</code>, <code>body</code>, <code>button</code> e le relative chiavi <code>*English</code>, oltre a <code>interaction.message</code> / <code>messageEnglish</code>, si trovano in <code>serverwelcome-common.toml</code>. Sono supportati i placeholder <code>{player}</code> e <code>{server}</code> e i colori legacy.</p>
-      </div>
-
-      <div class="qa">
-        <h3>Il server non avvia la mod. cosa verifico?</h3>
-        <ol>
-          <li>NeoForge 21.11.42 con Minecraft 1.21.11 e Java 21 JDK.</li>
-          <li>Il JAR <code>serverutils-0.12.0.jar</code> nella cartella <code>mods/</code> del server dedicato, non in quella del client.</li>
-          <li>Eventuali avvisi di validazione della configurazione nel log: <code>ServerWelcomeConfig.validate</code> segnala gruppo predefinito mancante o secondario, formati non validi e valori incoerenti tra case e cooldown TPA.</li>
-          <li>Conflitti di mod ID: l'ID interno è <code>serverwelcome</code>, mentre il nome dell'artefatto è <code>serverutils</code>.</li>
-        </ol>
+        <h3>Dove trovo il codice sorgente e la documentazione tecnica?</h3>
+        <p>Nel repository GitHub <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod">alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod</a>: progetto NeoForge nella radice, progetto Fabric in <code>fabric/</code>, documentazione completa in <code>docs/</code>, sito in <code>website/</code>. Le release con i jar sono nella sezione <a href="download.html">Download</a>.</p>
       </div>
     </main>
   </div>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils — mod NeoForge per ArcLight</span>
-      <span>Mod ID <code>serverwelcome</code> · v0.12.0</span>
+      <span>Server Utils 0.20.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>
-
   <script src="assets/js/main.js"></script>
 </body>
 </html>

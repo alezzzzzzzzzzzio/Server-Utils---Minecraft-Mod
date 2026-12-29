@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Server Utils — Documentazione</title>
-  <meta name="description" content="Mod NeoForge server-side per Minecraft 1.21.11: benvenuto, economia, kit, teleportazione, prefissi e restrizioni.">
+  <title>Server Utils — Mod server-side per Minecraft 1.21.11 (NeoForge + Fabric)</title>
+  <meta name="description" content="Server Utils: mod server-side per Minecraft 1.21.11 con NeoForge e Fabric. Benvenuto, prefissi, gruppi, economia, kit con cooldown, teleportazione, negozio, Player Management e messaggi automatici.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -12,8 +12,8 @@
   <header class="header">
     <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
     <div class="header-actions">
-      <a href="download.html" class="btn">Download</a>
-      <a href="download.html" class="btn btn-primary">v0.12.0</a>
+      <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod" class="btn">GitHub</a>
+      <a href="download.html" class="btn btn-primary">v0.20.0</a>
     </div>
   </header>
 
@@ -33,76 +33,76 @@
         </ul>
       </nav>
       <div class="sidebar-meta">
-        <strong>0.12.0</strong> · release candidata<br>
-        NeoForge 21.11.42 · MC 1.21.11
+        <strong>0.20.0</strong> · release candidata<br>
+        NeoForge 21.11.42 · Fabric<br>Minecraft 1.21.11
       </div>
     </aside>
 
     <main class="content">
       <div class="page-head">
         <h1>Server Utils</h1>
-        <p>Mod NeoForge esclusivamente lato server per Minecraft 1.21.11, sviluppata per ArcLight. Fornisce benvenuto, gruppi e prefissi, economia, kit, teleportazione, negozio e restrizioni di interazione senza richiedere alcuna installazione lato client.</p>
+        <p>Mod <strong>solo lato server</strong> per Minecraft 1.21.11, con lo stesso comportamento di gioco su <strong>NeoForge 21.11.42</strong> (pensata per ArcLight) e <strong>Fabric</strong> (Loader 0.20.1, Fabric API 0.141.7+1.21.11). Comando principale <code>/utils</code> (alias <code>/serverutils</code>, <code>/serverwelcome</code>), mod id <code>serverwelcome</code>.</p>
       </div>
 
       <div class="note">
-        <strong>Solo lato server.</strong> La mod viene caricata sul server dedicato (<code>dist = DEDICATED_SERVER</code>). I giocatori si collegano normalmente senza installare nulla.
+        <strong>Solo lato server.</strong> I giocatori si collegano normalmente senza installare nulla: nessuna mod client, nessun payload di rete obbligatorio. Il jar va nella cartella <code>mods/</code> del server.
       </div>
 
-      <h2>Funzionalità principali</h2>
       <div class="card-grid">
-        <div class="card"><h3>Benvenuto</h3><p>Dialog di accoglienza in italiano o inglese in base alla lingua del client, mostrato solo al primo accesso.</p></div>
-        <div class="card"><h3>Moduli</h3><p>Sette moduli indipendenti attivabili e disattivabili a caldo, più tre sottomoduli per la teleportazione.</p></div>
-        <div class="card"><h3>Economia</h3><p>Saldo persistente, ricompense per tempo di gioco e uccisioni, gestione tramite comandi admin.</p></div>
-        <div class="card"><h3>Kit</h3><p>Kit creati dall'inventario, negozio grafico a nove colonne, tipi gratuito, permanente e singolo.</p></div>
-        <div class="card"><h3>Teleportazione</h3><p>Home personali, warp globali e richieste TPA con ritardi, cooldown e annullamento su movimento o danno.</p></div>
-        <div class="card"><h3>Prefissi e gruppi</h3><p>Gruppi interni senza LuckPerms, prefissi per gruppo o giocatore, modalità scoreboard o eventi.</p></div>
-        <div class="card"><h3>Restrizioni</h3><p>Blocco configurabile di interazioni in sopravvivenza su blocchi ed entità, con permesso di bypass.</p></div>
-        <div class="card"><h3>Negozio</h3><p>Interfaccia a schede per kit, case e TPA. Acquisti validati interamente lato server.</p></div>
-        <div class="card"><h3>Suoni</h3><p>Feedback sonoro basato su suoni vanilla, senza asset lato client, attivabile e regolabile nel volume.</p></div>
+        <div class="card">
+          <h3>Benvenuto, prefissi e permessi</h3>
+          <p>Dialog di benvenuto vanilla in italiano/inglese, prefissi per gruppo e giocatore (<code>scoreboard</code> o <code>events</code>), gruppi interni principali e aggiuntivi senza LuckPerms.</p>
+        </div>
+        <div class="card">
+          <h3>Economia, kit e negozio</h3>
+          <p>Saldo con <code>/balance</code> e ricompense per tempo giocato e kill, kit <code>free</code>/<code>permanent</code>/<code>single</code> con <strong>cooldown per ogni kit</strong> (dalla 0.20.0), negozio GUI a schede <code>/shop</code>.</p>
+        </div>
+        <div class="card">
+          <h3>Teleportazione</h3>
+          <p>Case (<code>/sethome</code>, <code>/home</code>), warp globali (<code>/warp</code>, <code>/setwarp</code>) e TPA (<code>/tpa</code>, <code>/tpaccept</code>, <code>/tpdeny</code>) con prezzi, delay, cooldown e potenziamenti.</p>
+        </div>
+        <div class="card">
+          <h3>Player Management</h3>
+          <p>12 comandi con permessi <code>serverutils.*</code>: <code>/feed</code>, <code>/heal</code>, <code>/fly</code>, <code>/god</code>, <code>/enderchest</code>, <code>/workbench</code>, <code>/hat</code>, <code>/ping</code>, <code>/playtime</code>, <code>/invsee</code>, <code>/trash</code>, <code>/repair</code>.</p>
+        </div>
+        <div class="card">
+          <h3>Messaggi automatici</h3>
+          <p>Broadcast periodici con <strong>testo, intervallo e suono indipendenti per ogni broadcast</strong> (formato <code>[[broadcasts]]</code>), filtro mondi, migrazione automatica dei file 0.16-0.18.</p>
+        </div>
+        <div class="card">
+          <h3>Moduli e sicurezza</h3>
+          <p>12 moduli attivabili/disattivabili da comando senza perdere dati, restrizioni di interazione in survival, suoni vanilla di feedback, permessi rivalutati sul chiamante reale.</p>
+        </div>
       </div>
+
+      <h2>Versioni e download</h2>
+      <p>La versione corrente è la <strong>0.20.0</strong>: i jar precompilati per NeoForge e Fabric sono nella pagina <a href="download.html">Download</a> e nelle <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest">Release di GitHub</a>. I due progetti condividono comandi, messaggi, file di configurazione, GUI, suoni e formato dei dati player (con i meccanismi di persistenza del loader).</p>
 
       <h2>Requisiti</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Componente</th><th>Versione</th></tr></thead>
-          <tbody>
-            <tr><td>Minecraft</td><td>1.21.11</td></tr>
-            <tr><td>NeoForge</td><td>21.11.42 (branch <code>GroupOfSoldiers</code>)</td></tr>
-            <tr><td>Java</td><td>21 (JDK)</td></tr>
-            <tr><td>Gradle</td><td>Wrapper 9.2.1, ModDevGradle 2.0.152</td></tr>
-            <tr><td>Parchment</td><td>1.21.11 / 2025.12.20</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <h2>Avvio rapido</h2>
-      <pre><code>.\gradlew.bat build        # genera build/libs/serverutils-0.12.0.jar
-.\gradlew.bat runServer    # server di sviluppo in run/
-.\gradlew.bat runClient    # client collegato a 127.0.0.1:25565</code></pre>
-      <p>La mod è implementata nel pacchetto <code>com.serverwelcome</code> con mod ID interno <code>serverwelcome</code>. Il comando principale è <code>/utils</code> (alias <code>/serverutils</code> e <code>/serverwelcome</code>); <code>/utils info</code> e <code>/utils help</code> sono pubblici, gli altri sottocomandi richiedono <code>serverwelcome.admin</code> o OP level 2.</p>
-
-      <h2>File di configurazione</h2>
-      <p>Generati al primo avvio in <code>run/config/</code> e ricaricabili con <code>/utils reload</code>:</p>
       <ul>
-        <li><code>serverwelcome-common.toml</code> — welcome, prefix, perms, interaction, economy, teleportation, sounds, integration</li>
-        <li><code>serverwelcome-groups.toml</code> — gruppi interni e permessi</li>
-        <li><code>serverwelcome-kits.toml</code> — kit con oggetti in SNBT</li>
-        <li><code>serverwelcome-modules.toml</code> — stato dei moduli</li>
-        <li><code>serverwelcome-warps.toml</code> — warp globali e prezzi</li>
+        <li><strong>Minecraft 1.21.11</strong> e <strong>Java 21</strong>.</li>
+        <li><strong>NeoForge 21.11.42</strong> (allineato ad ArcLight 1.21.11, branch <code>GroupOfSoldiers</code>) per il progetto nella radice del repository.</li>
+        <li><strong>Fabric Loader ≥ 0.20.1</strong> e <strong>Fabric API 0.141.7+1.21.11</strong> per il progetto in <code>fabric/</code>.</li>
       </ul>
 
-      <h2>Lingua e colori</h2>
-      <p>I messaggi inviati ai player sono in inglese se il client è impostato su <code>en</code> o <code>en_us</code>, altrimenti in italiano. Console e log del server sono in italiano. Nei comandi in chat i colori usano <code>&amp;</code>; nei file TOML è valido anche <code>§</code>.</p>
+      <h2>Link utili</h2>
+      <ul>
+        <li><a href="features.html">Funzionalità</a> — dettaglio dei sistemi e delle novità 0.20.0.</li>
+        <li><a href="installation.html">Installazione</a> — NeoForge, Fabric e server di sviluppo.</li>
+        <li><a href="commands.html">Comandi</a> — tutti i comandi pubblici e admin.</li>
+        <li><a href="configuration.html">Configurazione</a> — i sei file <code>serverwelcome-*.toml</code> ed esempi.</li>
+        <li><a href="modules.html">Moduli</a> — stati, dipendenze e cosa succede quando vengono disattivati.</li>
+        <li><a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod">Repository GitHub</a> — sorgenti NeoForge e Fabric, documentazione tecnica in <code>docs/</code>, issue e release.</li>
+      </ul>
     </main>
   </div>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils — mod NeoForge per ArcLight</span>
-      <span>Mod ID <code>serverwelcome</code> · artefatto <code>serverutils-0.12.0.jar</code></span>
+      <span>Server Utils 0.20.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>
-
   <script src="assets/js/main.js"></script>
 </body>
 </html>

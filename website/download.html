@@ -4,14 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Download — Server Utils</title>
-  <meta name="description" content="Scarica Server Utils per Minecraft 1.21.11 / NeoForge 21.11.42 da Modrinth o CurseForge, oppure compila dal sorgente.">
+  <meta name="description" content="Download di Server Utils 0.20.0 per NeoForge 21.11.42 e Fabric 1.21.11: release GitHub, compilazione dal sorgente e note di versione.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
   <header class="header">
     <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
-    <div class="header-actions"><a href="index.html" class="btn">Panoramica</a></div>
+    <div class="header-actions">
+      <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod" class="btn">GitHub</a>
+      <a href="download.html" class="btn btn-primary">v0.20.0</a>
+    </div>
   </header>
 
   <div class="main">
@@ -29,66 +32,64 @@
           <li><a href="download.html" class="active">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.12.0</strong> · NeoForge 21.11.42 · MC 1.21.11</div>
+      <div class="sidebar-meta">
+        <strong>0.20.0</strong> · release candidata<br>
+        NeoForge 21.11.42 · Fabric<br>Minecraft 1.21.11
+      </div>
     </aside>
 
     <main class="content">
       <div class="page-head">
         <h1>Download</h1>
-        <p>Versione 0.12.0 (release candidata) per Minecraft 1.21.11 e NeoForge 21.11.42. Mod ID interno <code>serverwelcome</code>, artefatto <code>serverutils-0.12.0.jar</code>.</p>
+        <p>Versione <strong>0.20.0</strong> per Minecraft 1.21.11 — mod id <code>serverwelcome</code>, solo lato server. Scegli il jar in base al loader del tuo server.</p>
       </div>
 
-      <div class="note caution">
-        <strong>Solo server.</strong> Il file va inserito nella cartella <code>mods/</code> del server dedicato. Non va installato sui client.
+      <div class="note">
+        <strong>Release GitHub.</strong> I jar precompilati sono allegati alla release <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest">v0.20.0</a>:
+        <code>serverutils-0.20.0-neoforge.jar</code> (NeoForge 21.11.42) e <code>serverutils-0.20.0-fabric.jar</code> (Fabric Loader 0.20.1+, Fabric API 0.141.7+1.21.11).
       </div>
 
-      <h2>Piattaforme</h2>
-      <div class="card-grid">
-        <div class="card">
-          <h3>Modrinth</h3>
-          <p>Pagina di ricerca del progetto su Modrinth. Al termine della pubblicazione, sostituire con il link diretto alla pagina della mod.</p>
-          <div class="card-cta"><a href="https://modrinth.com/mods?q=Server+Utils" class="btn btn-primary" target="_blank" rel="noopener">Cerca su Modrinth</a></div>
-          <p class="card-note">MC 1.21.11 · NeoForge 21.11.42</p>
-        </div>
-        <div class="card">
-          <h3>CurseForge</h3>
-          <p>Pagina di ricerca del progetto su CurseForge. Al termine della pubblicazione, sostituire con il link diretto alla pagina della mod.</p>
-          <div class="card-cta"><a href="https://www.curseforge.com/minecraft/mc-mods?search=Server+Utils" class="btn btn-primary" target="_blank" rel="noopener">Cerca su CurseForge</a></div>
-          <p class="card-note">MC 1.21.11 · NeoForge 21.11.42</p>
-        </div>
-      </div>
+      <h2>Quale jar scaricare</h2>
+      <table>
+        <thead><tr><th>Server</th><th>File</th><th>Requisiti</th></tr></thead>
+        <tbody>
+          <tr><td>NeoForge / ArcLight</td><td><code>serverutils-0.20.0-neoforge.jar</code></td><td>Minecraft 1.21.11, NeoForge 21.11.42, Java 21</td></tr>
+          <tr><td>Fabric</td><td><code>serverutils-0.20.0-fabric.jar</code></td><td>Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
+        </tbody>
+      </table>
+      <p>Metti il jar in <code>mods/</code> sul server e riavvia. Al primo avvio vengono creati i file <code>config/serverwelcome-*.toml</code>.</p>
 
       <h2>Compilazione dal sorgente</h2>
-      <pre><code>cd server-welcome-mod
+      <p>Il repository GitHub contiene entrambi i progetti: NeoForge nella radice e Fabric in <code>fabric/</code>.</p>
+      <pre><code># NeoForge (richiede JDK 21)
 .\gradlew.bat build
+# -> build/libs/serverutils-0.20.0.jar
 
-# artefatto generato:
-build/libs/serverutils-0.12.0.jar</code></pre>
-      <p>Il progetto richiede Java 21 JDK. Gradle wrapper 9.2.1 e ModDevGradle 2.0.152 sono inclusi nel repository, quindi non occorre installarli manualmente.</p>
+# Fabric (Gradle con JDK 25, toolchain Java 21)
+cd fabric
+.\gradlew.bat build
+# -> fabric/build/libs/serverutils-0.20.0.jar</code></pre>
+      <p>La CI GitHub Actions (<code>.github/workflows/build.yml</code>) compila entrambi i progetti a ogni push e carica i jar come artefatti.</p>
 
-      <h2>Dopo il download</h2>
-      <ol>
-        <li>Copiare <code>serverutils-0.12.0.jar</code> in <code>mods/</code> sul server NeoForge.</li>
-        <li>Avviare il server: i file TOML vengono generati in <code>run/config/</code>.</li>
-        <li>Verificare lo stato con <code>/utils info</code> e i comandi disponibili con <code>/utils help</code>.</li>
-      </ol>
-
-      <h2>Note di versione — 0.12.0</h2>
+      <h2>Novità della 0.20.0</h2>
       <ul>
-        <li><code>SoundService</code>: feedback sonoro con suoni vanilla per teletrasporti, negozio, kit, case, warp, TPA e moduli.</li>
-        <li>Sezione <code>[sounds]</code> con <code>enabled</code> e <code>volume</code> (0..2), soggetta a hot reload.</li>
-        <li>Log di debug dei suoni con <code>integration.debug=true</code>.</li>
+        <li><strong>Cooldown dei kit</strong>: <code>cooldownSeconds</code> per ogni kit in <code>serverwelcome-kits.toml</code> (0 = nessuno, max 604800), comando <code>/utils kit cooldown &lt;id&gt; &lt;secondi&gt;</code>, blocco di riscatto/acquisto con tempo rimanente, salvataggio della scadenza in <code>PlayerPersisted</code> → <code>serverwelcome:kit_cooldowns</code>, visualizzazione in <code>/serverkits list</code>, <code>/utils kit list</code> e lore del negozio.</li>
+        <li>Parità NeoForge + Fabric: stessi file di configurazione, comandi, messaggi IT/EN e dati; CI che compila entrambi i progetti.</li>
       </ul>
+      <p>Le novità delle versioni precedenti (0.19.0 messaggi automatici per-broadcast, 0.18.0 hardening sicurezza permessi, 0.17.0 suono di notifica, 0.16.0 messaggi automatici, 0.15.0 Player Management e port Fabric, 0.14.0 restyling negozio, 0.13.0 permessi multi-gruppo, 0.12.0 suoni, 0.11.0 teleportazione e negozio) sono nei changelog: <code>CHANGELOG.md</code> (NeoForge) e <code>fabric/CHANGELOG.md</code> (Fabric).</p>
+
+      <div class="note caution">
+        <strong>Solo server.</strong> Non installare il jar sul client: la mod non aggiunge contenuti lato client e non è necessaria per connettersi.
+      </div>
     </main>
   </div>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils — mod NeoForge per ArcLight</span>
-      <span>Mod ID <code>serverwelcome</code> · v0.12.0</span>
+      <span>Server Utils 0.20.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>
-
   <script src="assets/js/main.js"></script>
 </body>
 </html>
