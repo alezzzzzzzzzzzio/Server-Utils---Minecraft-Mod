@@ -171,7 +171,7 @@ public final class ConfigManager {
 
         ServerWelcomeMod.LOGGER.info("Configurazione ricaricata: {} gruppi ({}); moduli={}/{}; warp={}; broadcast={}; debug={}",
                 groups.size(), String.join(", ", groups.ids()), ModuleManager.countEnabled(),
-                ModuleId.values().length, WarpManager.warps().size(), BroadcastManager.messages().size(), debug);
+                ModuleId.values().length, WarpManager.warps().size(), BroadcastManager.broadcasts().size(), debug);
         // Il refresh del prefisso ai player online viene eseguito dal comando (thread server) con PrefixManager.refreshAll.
         return new ReloadOutcome(true, load.created(), null, List.copyOf(warnings), groups.size(), groups.ids());
     }

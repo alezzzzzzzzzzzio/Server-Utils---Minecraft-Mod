@@ -3,6 +3,29 @@
 Mod NeoForge server-only per ArcLight 1.21.11 (Minecraft 1.21.11, NeoForge 21.11.42, Java 21).
 Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverutils-<version>.jar`.
 
+## [0.19.0] — 2026-12-29 — Messaggi automatici: intervallo, suono e testo configurabili per ogni broadcast
+
+### Aggiunto / Modificato
+- **Formato `serverwelcome-broadcasts.toml` 0.19**: `worlds` resta globale (`["*"]` = tutti i mondi o elenco di dimensioni), mentre ogni broadcast è una tabella `[[broadcasts]]` con campi propri: `text`, `intervalSeconds` (5..86400, default 300: secondi di attesa **prima** di quel broadcast), `soundEnabled`, `soundId`, `soundVolume` (0.1..2.0), `soundPitch` (0.5..2.0). I default restano 2 broadcast con intervallo 300 s e suono ding (`minecraft:block.note_block.pling`, 0.9, 1.4).
+- **Migrazione automatica** dal formato 0.16-0.18 (con `intervalSeconds`/`soundEnabled`/`soundId`/`soundVolume`/`soundPitch` globali e `messages` come lista di stringhe): all'avvio o a `/utils reload` ogni vecchio messaggio diventa un `[[broadcasts]]` con l'intervallo e il suono globali del file; log `File messaggi automatici in formato 0.16-0.18: convertito a [[broadcasts]] (N broadcast)` e file riscritto nel nuovo formato. Validazione tollerante per ogni broadcast (testo mancante/vuoto/troppo lungo/a capo → broadcast ignorato; intervallo/suono/volume/pitch fuori range → default con avviso; max 100 broadcast; `broadcasts = []` per lista vuota).
+- **Timer per broadcast**: `BroadcastManager` mantiene la lista di `BroadcastsConfig.Entry`; il timer usa l'intervallo del **prossimo** broadcast da inviare (dopo l'invio di i si aspetta `intervalSeconds` di i+1; all'avvio si aspetta l'intervallo del primo; se non ci sono destinatari l'indice non avanza e si riprova dopo l'intervallo dello stesso broadcast). `sendNext` avanza e ricarica il timer sul nuovo prossimo; `sendIndex` non avanza; modifiche a testo/intervallo/struttura azzerano il timer, quelle del suono no. Log `Messaggi automatici caricati/ricaricati (N messaggi, intervalli: ... , mondi: ...)`; debug `Broadcast: testo inviato: '...' (intervallo=Xs, suono=...)`.
+- **Comandi `/utils broadcast`**:
+  - `add <testo...>` (nuovo broadcast con intervallo 300 s e suono ding), `set <indice> <testo...>`, `remove <indice>`;
+  - `interval <indice> <secondi>` (intervallo di quel broadcast);
+  - `sound <indice>` (stato del suono di quel broadcast), `sound <indice> on|off`, `sound <indice> set <suono>`, `sound <indice> volume <v>`, `sound <indice> pitch <v>`;
+  - `worlds all|add|remove <dimensione>`, `send [indice]`, `list`.
+- **`list`**: intestazione `Messaggi automatici: stato, mondi: ..., broadcast: N`; per ogni broadcast `[i] (Xs) testo` e riga `Suono di notifica: attivo/disattivo (suono <id>, volume <v>, pitch <p>)`; `sound <indice>` mostra `Suono di notifica del broadcast #i: ...`. Help aggiornato; `/utils info` → `broadcast=on (N messaggi)` (niente intervallo globale); messaggi IT/EN aggiornati (`broadcast.interval.ok`, `broadcast.sound.*`, `broadcast.list.entry`, `broadcast.list.header`, `broadcast.sound.show`).
+
+### Test (NeoForge 0.19.0 + client reale, `debug=true` durante i test poi `debug=false`)
+- Migrazione all'avvio da file 0.18 (2 messaggi, 300 s, ding): log `File messaggi automatici in formato 0.16-0.18: convertito a [[broadcasts]] (2 broadcast)` e `Messaggi automatici caricati (2 messaggi, intervalli: 300s, 300s, mondi: *)`; file riscritto con 2 `[[broadcasts]]` completi; `list` → `[1] (300s) ...` + suono attivo pling 0.90/1.40.
+- Configurazione per broadcast: `interval 1 5`, `interval 2 9`, `sound 1 set minecraft:entity.experience_orb.pickup`, `sound 1 volume 0.6`, `sound 1 pitch 1.2`, `sound 2 off`; file aggiornato (entry 1: 5 s, experience_orb 0.6/1.2; entry 2: 9 s, soundEnabled=false), `list` e `sound 1`/`sound 2` coerenti.
+- Invii manuali: `send 1` → chat + `[debug] Suono: Dev -> minecraft:entity.experience_orb.pickup (vol=0.60, pitch=1.2)`, debug `(intervallo=5s, suono=on (...))`; `send 2` → nessun `Suono:`, debug `(intervallo=9s, suono=off)`.
+- Automatico per-broadcast: log `inviato messaggio 2/2` alle 20:48:22, `1/2` alle 20:48:27 (+5 s = intervallo di #1), `2/2` alle 20:48:36 (+9 s = intervallo di #2), `1/2` alle 20:48:41 (+5 s); suono experience_orb solo con #1, nessun suono con #2.
+- Errori/range: `interval 99 10`, `sound 99 on`, `set 99`, `remove 99`, `send 99` → `Indice non valido: 99 (messaggi configurati: 2)`; `interval 1 1`, `volume 0.05`, `pitch 3` rifiutati da Brigadier; `sound 1 set minecraft:non_esiste` → `Suono non valido...`.
+- `add &aTerzo broadcast di prova` → #3 con 300 s e ding; `set 3`, `interval 3 7`, `sound 3 set minecraft:block.note_block.bell`, `sound 3 off` (secondo `off` → già disattivato), `list`, `remove 3`.
+- `/utils reload` con file nuovo formato manomesso (`broadcasts[0]` text vuoto; `broadcasts[1]` interval 1, soundEnabled "yes", soundId "non valido!!", soundVolume 5, soundPitch 0.1; `broadcasts[2]` senza text; `broadcasts[3]` valido) → 7 avvisi in console e lista con 2 broadcast validi con i default applicati (`&aValido uno` 300 s pling 0.90/1.40, `&bValido due`); ripristinati i 2 broadcast predefiniti (300 s, ding) via comando e file 0.19 completo.
+- File 0.19 completo: `worlds = ["*"]` + due blocchi `[[broadcasts]]` con text/intervalSeconds/soundEnabled/soundId/soundVolume/soundPitch.
+
 ## [0.18.0] — 2026-12-29 — Hardening sicurezza: identità reale del chiamante dei comandi (anti execute-as), fail-closed
 
 ### Sicurezza
