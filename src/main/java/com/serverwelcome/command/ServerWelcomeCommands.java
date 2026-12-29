@@ -677,6 +677,9 @@ public final class ServerWelcomeCommands {
                 double next = EconomyManager.addBalance(target, amount);
                 send(source, Component.literal(tr(source, "economy.give", EconomyManager.format(amount), targetName,
                         EconomyManager.format(next))).withStyle(ChatFormatting.GREEN));
+                // Messaggio privato al player che riceve i soldi (nella sua lingua).
+                EconomyManager.notifyEarning(target, "economy.notify.give", EconomyManager.format(amount),
+                        EconomyManager.format(next));
                 ServerWelcomeMod.LOGGER.info("Comando economy give di {}: +{} a {} (saldo {})",
                         caller, EconomyManager.format(amount), targetName, EconomyManager.format(next));
             }

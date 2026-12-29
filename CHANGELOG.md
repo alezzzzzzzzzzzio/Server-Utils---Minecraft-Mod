@@ -19,6 +19,7 @@ Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/server
   - `playerreward <importo>` — ricompensa per kill di player;
   - `give|take|set <player> <importo>` — gestione manuale del saldo (con controllo saldo sufficiente per `take`).
   - Le modifiche vengono salvate subito in `serverwelcome-common.toml` (commenti preservati) e applicate immediatamente.
+- **Notifica privata del guadagno** (`economy.notifyEarnings`, default `true`): quando un player guadagna (tempo giocato, kill di mob o player, accredito admin `economy give`) riceve un messaggio di chat **solo a lui** nella sua lingua, es. `You earned +$2.00 for killing Zombie. Balance: $12.00.` / `Hai guadagnato +$2.00 per aver ucciso Zombie. Saldo: $12.00.`; con `notifyEarnings=false` nessun messaggio privato.
 - Localizzazione IT/EN anche per `/balance` e per le risposte dei comandi economia.
 
 ## [0.6.0] — 2026-12-29 — Release candidata per test ArcLight (Fase 6)

@@ -161,5 +161,14 @@ public final class Messages {
         put("economy.take.insufficient", "Saldo insufficiente: %s ha %s, non può essere ridotto di %s.",
                 "Insufficient balance: %s has %s, cannot take %s.");
         put("economy.set", "Saldo di %s impostato: %s (prima: %s).", "Balance of %s set: %s (was %s).");
+
+        // Notifiche private dei guadagni (solo al player che guadagna)
+        put("economy.notify.playtime", "Hai guadagnato +%s per il tempo giocato. Saldo: %s.",
+                "You earned +%s for playtime. Balance: %s.");
+        put("economy.notify.mob", "Hai guadagnato +%s per aver ucciso %s. Saldo: %s.",
+                "You earned +%s for killing %s. Balance: %s.");
+        put("economy.notify.player", "Hai guadagnato +%s per aver ucciso il player %s. Saldo: %s.",
+                "You earned +%s for killing player %s. Balance: %s.");
+        put("economy.notify.give", "Hai ricevuto %s. Saldo: %s.", "You received %s. Balance: %s.");
     }
 }

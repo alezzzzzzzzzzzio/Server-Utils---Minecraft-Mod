@@ -74,6 +74,7 @@ public final class ServerWelcomeConfig {
     public static final ModConfigSpec.DoubleValue ECONOMY_PLAYTIME_REWARD;
     public static final ModConfigSpec.DoubleValue ECONOMY_MOB_KILL_REWARD;
     public static final ModConfigSpec.DoubleValue ECONOMY_PLAYER_KILL_REWARD;
+    public static final ModConfigSpec.BooleanValue ECONOMY_NOTIFY_EARNINGS;
 
     // [integration]
     public static final ModConfigSpec.BooleanValue INTEGRATION_DEBUG;
@@ -245,6 +246,10 @@ public final class ServerWelcomeConfig {
         ECONOMY_PLAYER_KILL_REWARD = builder
                 .comment("Ricompensa per ogni player ucciso da un altro player.")
                 .defineInRange("playerKillReward", 25.0, 0.0, 1000000000.0);
+        ECONOMY_NOTIFY_EARNINGS = builder
+                .comment("Invia al player un messaggio privato (solo a lui, nella sua lingua) quando guadagna:",
+                        "tempo giocato, kill di mob/player e accrediti degli admin (economy give).")
+                .define("notifyEarnings", true);
         builder.pop();
 
         // ------------------------------------------------------------------

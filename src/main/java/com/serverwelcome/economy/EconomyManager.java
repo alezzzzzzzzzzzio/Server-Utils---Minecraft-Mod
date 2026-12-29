@@ -4,9 +4,13 @@ import com.serverwelcome.ServerWelcomeMod;
 import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.config.ServerWelcomeConfig;
 import com.serverwelcome.perms.InternalGroups;
+import com.serverwelcome.text.Lang;
+import com.serverwelcome.text.Messages;
 import java.util.List;
 import java.util.Locale;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -96,6 +100,19 @@ public final class EconomyManager {
         playtimeTicks = 0L;
     }
 
+    /**
+     * Invia un messaggio privato (solo al player destinatario, nella sua lingua) che
+     * comunica il guadagno ricevuto, se {@code economy.notifyEarnings=true}.
+     */
+    public static void notifyEarning(ServerPlayer player, String key, Object... args) {
+        if (!ServerWelcomeConfig.ECONOMY_NOTIFY_EARNINGS.get()) {
+            return;
+        }
+        String text = Messages.tr(Lang.forPlayer(player), key, args);
+        player.sendSystemMessage(Component.literal(text).withStyle(ChatFormatting.GREEN));
+        ConfigManager.debug("Notifica guadagno a {}: {}", player.getGameProfile().name(), text);
+    }
+
     // ------------------------------------------------------------------
     // Join: saldo iniziale
     // ------------------------------------------------------------------
@@ -152,13 +169,15 @@ public final class EconomyManager {
 
             double newBalance = addBalance(killer, reward);
             String killerName = killer.getGameProfile().name();
+            String victimName = victim.getName().getString();
             if (playerKill) {
                 ServerWelcomeMod.LOGGER.info("Economia: {} ha ucciso il player {}: +{} (saldo {})",
-                        killerName, victim.getName().getString(), format(reward), format(newBalance));
+                        killerName, victimName, format(reward), format(newBalance));
+                notifyEarning(killer, "economy.notify.player", format(reward), victimName, format(newBalance));
             } else {
                 ConfigManager.debug("Economia: {} ha ucciso il mob {} ({}): +{} (saldo {})",
-                        killerName, victim.getName().getString(), idString(victim.getType()),
-                        format(reward), format(newBalance));
+                        killerName, victimName, idString(victim.getType()), format(reward), format(newBalance));
+                notifyEarning(killer, "economy.notify.mob", format(reward), victimName, format(newBalance));
             }
         } catch (RuntimeException e) {
             ServerWelcomeMod.LOGGER.error("Errore nella ricompensa per la kill", e);
@@ -199,7 +218,8 @@ public final class EconomyManager {
                 return;
             }
             for (ServerPlayer player : players) {
-                addBalance(player, amount);
+                double next = addBalance(player, amount);
+                notifyEarning(player, "economy.notify.playtime", format(amount), format(next));
             }
             ServerWelcomeMod.LOGGER.info("Economia: ricompensa gioco di {} accreditata a {} player (ogni {}s)",
                     format(amount), players.size(), intervalSeconds);
