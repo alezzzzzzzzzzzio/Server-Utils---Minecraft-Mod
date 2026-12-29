@@ -41,6 +41,13 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
  * <p>Al primo acquisto/riscatto gli oggetti vengono aggiunti all'inventario del player;
  * se l'inventario è pieno il resto viene fatto cadere ai suoi piedi.</p>
  *
+ * <p><b>Cooldown</b> (dalla 0.20.0): ogni kit può avere un {@code cooldownSeconds} proprio
+ * (0 = nessun cooldown). Dopo ogni consegna riuscita (riscatto o acquisto, non {@code give}
+ * admin) il player deve attendere il cooldown del kit prima di poterlo riscattare o
+ * acquistare di nuovo. La scadenza è salvata per player in {@code PlayerPersisted} sotto
+ * {@code serverwelcome:kit_cooldowns} (kitId → epoch millis), quindi sopravvive a logout e
+ * riavvii del server; i kit con cooldown 0 non scrivono nulla.</p>
+ *
  * <p><b>Moduli</b>: con il modulo {@code kits} disattivato riscatto e acquisto vengono
  * rifiutati (i comandi sono già esclusi dall'albero). Il modulo {@code kits} dipende in
  * modo opzionale da {@code economy}: senza economia restano disponibili i kit gratuiti e
@@ -51,6 +58,8 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 public final class KitManager {
     /** Chiave nel persistent data del player (dentro PlayerPersisted): compound dei kit permanenti sbloccati. */
     public static final String KEY_KITS = "serverwelcome:kits";
+    /** Chiave nel persistent data del player (dentro PlayerPersisted): compound kitId → scadenza cooldown (epoch ms). */
+    public static final String KEY_KIT_COOLDOWNS = "serverwelcome:kit_cooldowns";
 
     private static volatile List<Kit> kits = List.of();
     private static volatile RegistryOps<Tag> ops;
@@ -146,6 +155,7 @@ public final class KitManager {
         EMPTY_INVENTORY,
         INVALID_PRICE,
         INVALID_NAME,
+        INVALID_COOLDOWN,
         SAVE_FAILED
     }
 
@@ -192,7 +202,7 @@ public final class KitManager {
             name = name.substring(0, 64);
         }
 
-        Kit kit = new Kit(id, name, KitType.FREE, 0.0, copies);
+        Kit kit = new Kit(id, name, KitType.FREE, 0.0, KitsConfig.DEFAULT_COOLDOWN_SECONDS, copies);
         List<Kit> next = new ArrayList<>(kits);
         next.add(kit);
         if (!save(next)) {
@@ -217,7 +227,8 @@ public final class KitManager {
         if (copies.isEmpty()) {
             return AdminResult.error(AdminStatus.EMPTY_INVENTORY);
         }
-        Kit updated = new Kit(existing.id(), existing.displayName(), existing.type(), existing.price(), copies);
+        Kit updated = new Kit(existing.id(), existing.displayName(), existing.type(), existing.price(),
+                existing.cooldownSeconds(), copies);
         List<Kit> next = new ArrayList<>(kits);
         next.set(next.indexOf(existing), updated);
         if (!save(next)) {
@@ -260,7 +271,8 @@ public final class KitManager {
         if (name.isEmpty() || name.length() > 64) {
             return AdminResult.error(AdminStatus.INVALID_NAME);
         }
-        Kit updated = new Kit(existing.id(), name, existing.type(), existing.price(), existing.items());
+        Kit updated = new Kit(existing.id(), name, existing.type(), existing.price(), existing.cooldownSeconds(),
+                existing.items());
         List<Kit> next = new ArrayList<>(kits);
         next.set(next.indexOf(existing), updated);
         if (!save(next)) {
@@ -291,7 +303,8 @@ public final class KitManager {
         if (type != KitType.FREE && normalizedPrice <= 0.0) {
             return AdminResult.error(AdminStatus.INVALID_PRICE);
         }
-        Kit updated = new Kit(existing.id(), existing.displayName(), type, normalizedPrice, existing.items());
+        Kit updated = new Kit(existing.id(), existing.displayName(), type, normalizedPrice, existing.cooldownSeconds(),
+                existing.items());
         List<Kit> next = new ArrayList<>(kits);
         next.set(next.indexOf(existing), updated);
         if (!save(next)) {
@@ -300,6 +313,31 @@ public final class KitManager {
         kits = List.copyOf(next);
         ServerWelcomeMod.LOGGER.info("Kit '{}': tipo impostato a {} (prezzo {})", id, type.id(),
                 EconomyManager.format(normalizedPrice));
+        return AdminResult.ok(updated);
+    }
+
+    /** Imposta il cooldown del kit in secondi (0 = nessun cooldown; range 0..{@value KitsConfig#MAX_COOLDOWN_SECONDS}). */
+    public static synchronized AdminResult setCooldown(String rawId, int seconds) {
+        String id = normalizeId(rawId);
+        if (id == null) {
+            return AdminResult.error(AdminStatus.INVALID_ID);
+        }
+        Kit existing = find(id).orElse(null);
+        if (existing == null) {
+            return AdminResult.error(AdminStatus.NOT_FOUND);
+        }
+        if (seconds < 0 || seconds > KitsConfig.MAX_COOLDOWN_SECONDS) {
+            return AdminResult.error(AdminStatus.INVALID_COOLDOWN);
+        }
+        Kit updated = new Kit(existing.id(), existing.displayName(), existing.type(), existing.price(), seconds,
+                existing.items());
+        List<Kit> next = new ArrayList<>(kits);
+        next.set(next.indexOf(existing), updated);
+        if (!save(next)) {
+            return AdminResult.error(AdminStatus.SAVE_FAILED);
+        }
+        kits = List.copyOf(next);
+        ServerWelcomeMod.LOGGER.info("Kit '{}': cooldown impostato a {} secondi", id, seconds);
         return AdminResult.ok(updated);
     }
 
@@ -335,6 +373,54 @@ public final class KitManager {
     }
 
     // ------------------------------------------------------------------
+    // Cooldown per kit (PlayerPersisted.serverwelcome:kit_cooldowns)
+    // ------------------------------------------------------------------
+
+    /**
+     * Secondi rimanenti prima che il player possa riscattare o acquistare di nuovo il kit
+     * (0 = disponibile subito oppure kit senza cooldown). La scadenza è salvata in
+     * {@code PlayerPersisted} ({@code serverwelcome:kit_cooldowns}: kitId → epoch millis).
+     */
+    public static long cooldownRemainingSeconds(ServerPlayer player, Kit kit) {
+        if (player == null || kit == null || !kit.hasCooldown()) {
+            return 0;
+        }
+        long until = InternalGroups.persistedData(player)
+                .flatMap(tag -> tag.getCompound(KEY_KIT_COOLDOWNS))
+                .map(cooldowns -> cooldowns.getLongOr(kit.id(), 0L))
+                .orElse(0L);
+        long remaining = until - System.currentTimeMillis();
+        return remaining > 0 ? (remaining + 999) / 1000 : 0;
+    }
+
+    /** Se il kit è in cooldown per il player invia il messaggio/errore e restituisce {@code true}. */
+    private static boolean blockedByCooldown(ServerPlayer player, Kit kit) {
+        long remaining = cooldownRemainingSeconds(player, kit);
+        if (remaining <= 0) {
+            return false;
+        }
+        msg(player, ChatFormatting.YELLOW, "kit.cooldown", String.valueOf(remaining), kit.displayName());
+        SoundService.error(player);
+        ConfigManager.debug("Kit: {} in cooldown per '{}' ({}s rimanenti)",
+                player.getGameProfile().name(), kit.id(), remaining);
+        return true;
+    }
+
+    /** Registra la scadenza del cooldown del kit per il player (nessuna scrittura se cooldown 0). */
+    private static void markCooldown(ServerPlayer player, Kit kit) {
+        if (player == null || kit == null || !kit.hasCooldown()) {
+            return;
+        }
+        CompoundTag root = InternalGroups.persistedDataOrCreate(player);
+        CompoundTag cooldowns = root.getCompound(KEY_KIT_COOLDOWNS).orElseGet(() -> {
+            CompoundTag created = new CompoundTag();
+            root.put(KEY_KIT_COOLDOWNS, created);
+            return created;
+        });
+        cooldowns.putLong(kit.id(), System.currentTimeMillis() + kit.cooldownSeconds() * 1000L);
+    }
+
+    // ------------------------------------------------------------------
     // Riscatto e acquisto (comandi /serverkits e click nel negozio)
     // ------------------------------------------------------------------
 
@@ -358,9 +444,13 @@ public final class KitManager {
             SoundService.error(player);
             return false;
         }
+        if (blockedByCooldown(player, kit)) {
+            return false;
+        }
         switch (kit.type()) {
             case FREE -> {
                 giveKitItems(player, kit);
+                markCooldown(player, kit);
                 msg(player, ChatFormatting.GREEN, "kit.claimed", kit.displayName());
                 SoundService.claim(player);
                 ConfigManager.debug("Kit: {} ha riscattato il kit gratuito '{}'", player.getGameProfile().name(), kit.id());
@@ -369,6 +459,7 @@ public final class KitManager {
             case PERMANENT -> {
                 if (ownsPermanent(player, kit.id())) {
                     giveKitItems(player, kit);
+                    markCooldown(player, kit);
                     msg(player, ChatFormatting.GREEN, "kit.claimed", kit.displayName());
                     SoundService.claim(player);
                     ConfigManager.debug("Kit: {} ha riscattato il kit permanente '{}'", player.getGameProfile().name(), kit.id());
@@ -382,6 +473,7 @@ public final class KitManager {
                 }
                 markOwned(player, kit.id());
                 giveKitItems(player, kit);
+                markCooldown(player, kit);
                 double balance = EconomyManager.getBalance(player);
                 msg(player, ChatFormatting.GREEN, "kit.purchased.permanent", kit.displayName(),
                         EconomyManager.format(kit.price()), EconomyManager.format(balance));
@@ -399,6 +491,7 @@ public final class KitManager {
                     return false;
                 }
                 giveKitItems(player, kit);
+                markCooldown(player, kit);
                 double balance = EconomyManager.getBalance(player);
                 msg(player, ChatFormatting.GREEN, "kit.purchased.single", kit.displayName(),
                         EconomyManager.format(kit.price()), EconomyManager.format(balance));
@@ -432,7 +525,11 @@ public final class KitManager {
         }
         switch (kit.type()) {
             case FREE -> {
+                if (blockedByCooldown(player, kit)) {
+                    return false;
+                }
                 giveKitItems(player, kit);
+                markCooldown(player, kit);
                 msg(player, ChatFormatting.GREEN, "kit.claimed", kit.displayName());
                 SoundService.claim(player);
                 ConfigManager.debug("Kit: {} ha riscattato il kit gratuito '{}'", player.getGameProfile().name(), kit.id());
@@ -447,7 +544,11 @@ public final class KitManager {
                     SoundService.error(player);
                     return false;
                 }
+                if (blockedByCooldown(player, kit)) {
+                    return false;
+                }
                 giveKitItems(player, kit);
+                markCooldown(player, kit);
                 msg(player, ChatFormatting.GREEN, "kit.claimed", kit.displayName());
                 SoundService.claim(player);
                 ConfigManager.debug("Kit: {} ha riscattato il kit permanente '{}'", player.getGameProfile().name(), kit.id());

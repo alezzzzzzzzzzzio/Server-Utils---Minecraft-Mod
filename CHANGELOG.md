@@ -3,6 +3,26 @@
 Mod NeoForge server-only per ArcLight 1.21.11 (Minecraft 1.21.11, NeoForge 21.11.42, Java 21).
 Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverutils-<version>.jar`.
 
+## [0.20.0] — 2026-12-29 — Cooldown dei kit: attesa configurabile per ogni kit
+
+### Aggiunto / Modificato
+- **`Kit`**: nuovo campo `cooldownSeconds` (secondi di attesa tra un riscatto/acquisto riuscito e il successivo; 0 = nessun cooldown; clamp a 0 dei negativi) e `hasCooldown()`.
+- **`KitsConfig`**: `DEFAULT_COOLDOWN_SECONDS = 0`, `MAX_COOLDOWN_SECONDS = 604800` (7 giorni); in `serverwelcome-kits.toml` ogni `[[kits]]` scrive `cooldownSeconds = N` dopo `price`. Lettura tollerante: campo mancante = 0 senza avviso (compatibilità con i file 0.8-0.19); non numerico, non intero o fuori 0..604800 → 0 con avviso `kits['<id>'].cooldownSeconds ... uso 0`. Header del file aggiornato con il nuovo campo e il comando `cooldown`.
+- **`KitManager`**: scadenze salvate per player in `PlayerPersisted` sotto `serverwelcome:kit_cooldowns` (compound `kitId → epoch millis`), quindi persistenti a logout, morte/respawn e riavvii; `cooldownRemainingSeconds(player, kit)` (0 se kit senza cooldown, secondi rimanenti arrotondati per eccesso), `blockedByCooldown` (messaggio giallo `kit.cooldown` + suono errore + log debug `Kit: <player> in cooldown per '<id>' (Ns rimanenti)`), `markCooldown` (scrive solo per kit con cooldown > 0). Controllo in `useKit` (tutti i tipi, prima di addebito/sblocco/consegna) e in `claimKit` (free e permanent sbloccato); registrazione dopo ogni `giveKitItems` riuscito; `give` admin non controlla e non imposta il cooldown; `replaceItems`, `setDisplayName`, `setTypePrice` mantengono `cooldownSeconds`; `create` parte da 0. Nuovo `AdminStatus.INVALID_COOLDOWN` e `setCooldown(rawId, seconds)` (log `Kit '<id>': cooldown impostato a N secondi`).
+- **Comandi**: `/utils kit cooldown <id> <secondi>` (Brigadier `IntegerArgumentType.integer(0, 604800)`; messaggio `kit.admin.cooldown.set`, errore `kit.err.invalidCooldown` con il massimo, debug `Comando kit cooldown di ...`); `/utils kit list` e `/serverkits list` mostrano `cooldown: <Xs|nessuno>` e, per il player, `(disponibile tra N s)` se attivo; help admin aggiornato (`cooldown` in `/utils kit`).
+- **Negozio**: `ShopCatalog.buildKitIcon` aggiunge alla lore `Cooldown: N s` e, per il viewer in cooldown, `Disponibile tra: N s` (giallo).
+- **Messaggi IT/EN**: `kit.cooldown`, `kit.cooldown.none`, `kit.cooldown.short`, `kit.cooldown.remaining`, `kit.icon.cooldown`, `kit.icon.cooldownRemaining`, `kit.err.invalidCooldown`, `kit.admin.cooldown.set`; aggiornati `kit.list.entry.*`, `kit.admin.list.entry.*`, `utils.help.admin.kit`.
+- **Build**: `serverutils-0.20.0.jar` (373.761 byte; 59 sorgenti).
+
+### Test (NeoForge 0.20.0 + client reale, `debug=true` durante i test poi `debug=false`)
+- File 0.19 senza `cooldownSeconds` (4 kit utente): caricamento senza avvisi, `serverkits list`/`utils kit list` con `cooldown: nessuno` per tutti; `utils kit cooldown starter 8` → `Cooldown del kit 'starter' impostato a 8 secondi (0 = nessun cooldown).`, file riscritto con `cooldownSeconds` per tutti i kit (`starter=8`, altri 0).
+- Errori/range: `utils kit cooldown nope 5` → `Kit 'nope' inesistente.`; `-1` e `604801` rifiutati da Brigadier (`must not be less than 0` / `must not be more than 604800`).
+- Kit gratuito `starter`: `claim` riuscito, secondo `claim` immediato → `Wait 8 more seconds before claiming the kit Capppella.` (log `Dev in cooldown per 'starter' (8s rimanenti)`), `execute as Dev run serverkits list` → `cooldown: 8 s (available in 8 s)`; `utils kit give Dev starter` durante il cooldown riuscito (bypass, nessun nuovo cooldown); dopo 8 s `claim` di nuovo riuscito. Screenshot GUI reale con hover sul kit: lore `Cooldown: 8 s` / `Available in: 8 s`.
+- Kit permanente già sbloccato `vip` (cooldown 5 s): `claim` riuscito, secondo `claim` immediato → `Wait 5 more seconds...`.
+- Kit singolo `boom` (cooldown 6 s, saldo 1257): primo `buy` → saldo 1247, secondo `buy` immediato bloccato e saldo invariato (1247), `list` `cooldown: 6 s (available in 5 s)`; dopo 7 s `buy` riuscito (saldo 1237).
+- Kit permanente di prova `ctest` (creato da inventario, `set permanent 5`, cooldown 6 s; saldo 1237): primo `buy` → sblocco e saldo 1232; secondo `buy` e `claim` immediati bloccati (saldo 1232); dopo 7 s `claim` riuscito (sbloccato, saldo invariato); `delete ctest`; saldo ripristinato a 1257.
+- File manomesso (`vip` `cooldownSeconds=-5`, `boom` `"abc"`, `succhia` `12.5`) + riavvio: 3 avvisi `kits['...'].cooldownSeconds ... uso 0` e 4 kit caricati con cooldown 0; `starter 120`, `claim` riuscito; riavvio server + riconnessione client entro il cooldown → `claim` rifiutato (`Wait 28 more seconds...`, `available in 27 s`): scadenza persistita in `PlayerPersisted`. Cooldown riportati a 0, file identico al canonico 0.20, `debug=false`.
+
 ## [0.19.0] — 2026-12-29 — Messaggi automatici: intervallo, suono e testo configurabili per ogni broadcast
 
 ### Aggiunto / Modificato

@@ -39,21 +39,26 @@ import net.minecraft.world.item.ItemStack;
 public final class KitsConfig {
     public static final String FILE_NAME = "serverwelcome-kits.toml";
     public static final Pattern ID_PATTERN = Pattern.compile("^[a-z0-9_-]{1,32}$");
+    public static final int DEFAULT_COOLDOWN_SECONDS = 0;
+    public static final int MAX_COOLDOWN_SECONDS = 604800;
 
     private static final String HEADER = """
             # Kit di ServerWelcome.
             #
             # Ogni kit ([[kits]]):
-            #   id          = identificativo usato nei comandi (/serverkits claim <id>, /utils kit ...)
-            #   displayName = nome mostrato nel negozio e nei messaggi
-            #   type        = "free" | "permanent" | "single"
-            #                 free      = gratuito, riscattabile sempre
-            #                 permanent = si paga una volta e resta sbloccato per sempre
-            #                 single    = si paga ogni volta: ogni acquisto consegna il kit una volta
-            #   price       = prezzo (0 per i kit gratuiti, maggiore di 0 per permanent/single)
-            #   items       = oggetti del kit in formato SNBT (creati con /utils kit create)
+            #   id              = identificativo usato nei comandi (/serverkits claim <id>, /utils kit ...)
+            #   displayName     = nome mostrato nel negozio e nei messaggi
+            #   type            = "free" | "permanent" | "single"
+            #                     free      = gratuito, riscattabile sempre
+            #                     permanent = si paga una volta e resta sbloccato per sempre
+            #                     single    = si paga ogni volta: ogni acquisto consegna il kit una volta
+            #   price           = prezzo (0 per i kit gratuiti, maggiore di 0 per permanent/single)
+            #   cooldownSeconds = secondi di attesa tra un riscatto/acquisto e il successivo
+            #                     (0 = nessun cooldown; max 604800). Vale per tutti i tipi di kit.
+            #   items           = oggetti del kit in formato SNBT (creati con /utils kit create)
             #
-            # I kit si gestiscono da comando (/utils kit create|replace|delete|set|list|give).
+            # I kit si gestiscono da comando:
+            #   /utils kit create|replace|delete|displayname|set|cooldown|list|give
             """;
 
     private static final String DEFAULT_FILE = HEADER + "\nkits = []\n";
@@ -149,6 +154,9 @@ public final class KitsConfig {
                 continue;
             }
 
+            int cooldownSeconds = readCooldown(table.get("cooldownSeconds"),
+                    "kits['" + id + "'].cooldownSeconds", warnings);
+
             List<ItemStack> items = new ArrayList<>();
             Object rawItems = table.get("items");
             if (rawItems instanceof List<?> itemList) {
@@ -175,11 +183,33 @@ public final class KitsConfig {
                 continue;
             }
 
-            kits.add(new Kit(id, displayName, type, price, items));
+            kits.add(new Kit(id, displayName, type, price, cooldownSeconds, items));
             index++;
         }
 
         return new LoadResult(List.copyOf(kits), false, List.copyOf(warnings));
+    }
+
+    /**
+     * Legge {@code cooldownSeconds} con validazione tollerante: campo assente = 0
+     * (compatibile con i file 0.8-0.19), valore non valido = 0 con avviso.
+     */
+    private static int readCooldown(Object raw, String label, List<String> warnings) {
+        if (raw == null) {
+            return DEFAULT_COOLDOWN_SECONDS;
+        }
+        if (!(raw instanceof Number number)) {
+            warnings.add(label + " non numerico: uso " + DEFAULT_COOLDOWN_SECONDS);
+            return DEFAULT_COOLDOWN_SECONDS;
+        }
+        double value = number.doubleValue();
+        if (Double.isNaN(value) || Double.isInfinite(value) || value != Math.rint(value)
+                || value < 0 || value > MAX_COOLDOWN_SECONDS) {
+            warnings.add(label + "=" + number + " fuori intervallo (0.." + MAX_COOLDOWN_SECONDS
+                    + " secondi, intero): uso " + DEFAULT_COOLDOWN_SECONDS);
+            return DEFAULT_COOLDOWN_SECONDS;
+        }
+        return (int) value;
     }
 
     /** Riscrive il file dei kit con l'elenco indicato (formato leggibile, commenti di intestazione). */
@@ -194,6 +224,7 @@ public final class KitsConfig {
                 sb.append("displayName = \"").append(escapeToml(kit.displayName())).append("\"\n");
                 sb.append("type = \"").append(kit.type().id()).append("\"\n");
                 sb.append("price = ").append(Double.toString(kit.price())).append('\n');
+                sb.append("cooldownSeconds = ").append(kit.cooldownSeconds()).append('\n');
                 sb.append("items = [\n");
                 for (ItemStack stack : kit.items()) {
                     String snbt = encodeItem(ops, stack);
