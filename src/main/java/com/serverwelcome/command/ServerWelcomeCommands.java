@@ -18,6 +18,8 @@ import com.serverwelcome.dialog.WelcomeDialog;
 import com.serverwelcome.economy.EconomyManager;
 import com.serverwelcome.interaction.InteractionRules;
 import com.serverwelcome.kit.KitManager;
+import com.serverwelcome.module.ModuleId;
+import com.serverwelcome.module.ModuleManager;
 import com.serverwelcome.perms.InternalGroups;
 import com.serverwelcome.perms.PermissionManager;
 import com.serverwelcome.prefix.PrefixManager;
@@ -29,6 +31,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -46,12 +49,15 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *
  * <p>Comando principale {@code /utils} (alias {@code /serverutils} e {@code /serverwelcome}):
  * {@code help} e {@code info} sono disponibili per tutti; tutti gli altri sottocomandi
- * ({@code reload}, {@code welcome}, {@code group}, {@code prefix}, {@code interaction},
- * {@code economy}, {@code kit}) richiedono il permesso admin ({@code canAdmin}: OP level 2
- * del command source oppure, per un player, gruppo interno {@code serverwelcome.admin} →
- * OP level 2 → {@code PermissionAPI}). Le risposte ai player sono in italiano o inglese in
- * base alla lingua del client ({@link Lang}/{@link Messages}); i log del server restano in
- * italiano.</p>
+ * ({@code reload}, {@code module}, {@code welcome}, {@code group}, {@code prefix},
+ * {@code interaction}, {@code economy}, {@code kit}) richiedono il permesso admin
+ * ({@code canAdmin}: OP level 2 del command source oppure, per un player, gruppo interno
+ * {@code serverwelcome.admin} → OP level 2 → {@code PermissionAPI}). I sottocomandi delle
+ * funzioni modulari richiedono anche che il relativo {@link ModuleId} sia attivo
+ * ({@code /utils module enable|disable}); {@code /utils module ...}, {@code reload},
+ * {@code help} e {@code info} restano sempre disponibili agli admin. Le risposte ai player
+ * sono in italiano o inglese in base alla lingua del client ({@link Lang}/{@link Messages});
+ * i log del server restano in italiano.</p>
  */
 public final class ServerWelcomeCommands {
     private static final int MAX_DISPLAY_NAME_LENGTH = 64;
@@ -91,9 +97,11 @@ public final class ServerWelcomeCommands {
         dispatcher.register(buildRoot("serverutils"));
         dispatcher.register(buildRoot("serverwelcome"));
 
-        // /balance (alias /bal, /money): il proprio saldo per tutti; quello di un altro player richiede il permesso admin.
+        // /balance (alias /bal, /money): disponibile solo con il modulo economy attivo; il proprio saldo
+        // per tutti, quello di un altro player richiede il permesso admin.
         for (String alias : List.of("balance", "bal", "money")) {
             dispatcher.register(Commands.literal(alias)
+                    .requires(moduleGate(ModuleId.ECONOMY))
                     .executes(ServerWelcomeCommands::balanceSelf)
                     .then(Commands.argument("player", EntityArgument.player())
                             .requires(ServerWelcomeCommands::canAdmin)
@@ -118,12 +126,13 @@ public final class ServerWelcomeCommands {
                 .then(Commands.literal("reload")
                         .requires(ServerWelcomeCommands::canAdmin)
                         .executes(ServerWelcomeCommands::reload))
+                .then(ModuleCommands.adminNode().requires(ServerWelcomeCommands::canAdmin))
                 .then(Commands.literal("welcome")
-                        .requires(ServerWelcomeCommands::canAdmin)
+                        .requires(adminGate(ModuleId.WELCOME))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(ServerWelcomeCommands::welcome)))
                 .then(Commands.literal("prefix")
-                        .requires(ServerWelcomeCommands::canAdmin)
+                        .requires(adminGate(ModuleId.PREFIX))
                         .then(Commands.literal("set")
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .then(Commands.argument("prefix", StringArgumentType.greedyString())
@@ -132,7 +141,7 @@ public final class ServerWelcomeCommands {
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .executes(ServerWelcomeCommands::prefixClear))))
                 .then(Commands.literal("group")
-                        .requires(ServerWelcomeCommands::canAdmin)
+                        .requires(adminGate(ModuleId.PERMS))
                         .then(Commands.literal("get")
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .executes(ServerWelcomeCommands::groupGet)))
@@ -147,7 +156,7 @@ public final class ServerWelcomeCommands {
                                         .then(Commands.argument("displayName", StringArgumentType.greedyString())
                                                 .executes(ServerWelcomeCommands::groupDisplayName)))))
                 .then(Commands.literal("interaction")
-                        .requires(ServerWelcomeCommands::canAdmin)
+                        .requires(adminGate(ModuleId.INTERACTION))
                         .then(Commands.literal("list")
                                 .executes(ServerWelcomeCommands::interactionList))
                         .then(Commands.literal("block")
@@ -169,7 +178,7 @@ public final class ServerWelcomeCommands {
                                                 .suggests(ENTITY_REMOVE_SUGGESTIONS)
                                                 .executes(context -> interactionRemove(context, false))))))
                 .then(Commands.literal("economy")
-                        .requires(ServerWelcomeCommands::canAdmin)
+                        .requires(adminGate(ModuleId.ECONOMY))
                         .then(Commands.literal("list")
                                 .executes(ServerWelcomeCommands::economyList))
                         .then(Commands.literal("interval")
@@ -196,7 +205,21 @@ public final class ServerWelcomeCommands {
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .then(Commands.argument("importo", DoubleArgumentType.doubleArg(0.0, 1000000.0))
                                                 .executes(context -> economyAdjust(context, EconomyAction.SET))))))
-                .then(KitCommands.adminNode().requires(ServerWelcomeCommands::canAdmin));
+                .then(KitCommands.adminNode().requires(adminGate(ModuleId.KITS)));
+    }
+
+    /**
+     * Condizione per un sottocomando amministrativo di un modulo: permesso admin e modulo attivo.
+     * Nota: in Brigadier 1.3.10 {@code requires(...)} SOSTITUISCE la condizione precedente, non la
+     * combina: per questo il controllo admin e quello di modulo sono in un'unica lambda.
+     */
+    private static Predicate<CommandSourceStack> adminGate(ModuleId module) {
+        return source -> canAdmin(source) && ModuleManager.isEnabled(module);
+    }
+
+    /** Condizione per un comando pubblico legato a un modulo (es. {@code /balance}). */
+    private static Predicate<CommandSourceStack> moduleGate(ModuleId module) {
+        return source -> ModuleManager.isEnabled(module);
     }
 
     private enum EconomyAction {
@@ -207,12 +230,16 @@ public final class ServerWelcomeCommands {
 
     /**
      * Permesso admin, richiesto da ogni sottocomando amministrativo ({@code reload},
-     * {@code welcome}, {@code prefix}, {@code group}, {@code interaction}, {@code economy},
-     * {@code kit}): {@code help} e {@code info} restano pubblici. Per un player: gruppo
-     * interno {@code serverwelcome.admin} -> OP level 2 -> {@code PermissionAPI} (vedi
+     * {@code module}, {@code welcome}, {@code prefix}, {@code group}, {@code interaction},
+     * {@code economy}, {@code kit}): {@code help} e {@code info} restano pubblici, mentre i
+     * sottocomandi delle funzioni modulari richiedono anche il modulo attivo (vedi
+     * {@link #adminGate(ModuleId)}). Per un player: gruppo interno
+     * {@code serverwelcome.admin} -> OP level 2 -> {@code PermissionAPI} (vedi
      * {@link PermissionManager}); il controllo OP del command source (console, command
      * block, {@code execute as}) resta valido anche per i player. Nessun altro percorso
-     * permette di modificare configurazione, gruppi, prefissi, restrizioni, economia o kit.
+     * permette di modificare configurazione, moduli, gruppi, prefissi, restrizioni,
+     * economia o kit. Nota: i permessi via gruppo interno restano attivi anche con il
+     * modulo {@code perms} disattivato, così un admin senza OP non resta bloccato fuori.
      */
     private static boolean canAdmin(CommandSourceStack source) {
         if (source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
@@ -237,8 +264,11 @@ public final class ServerWelcomeCommands {
             return 0;
         }
 
-        // Riapplica il prefisso ai player online con i gruppi/config aggiornati.
+        // Riapplica il prefisso ai player online con i gruppi/config aggiornati
+        // (se i moduli o prefix.enabled sono cambiati, i prefissi vengono aggiunti o rimossi).
         PrefixManager.refreshAll(source.getServer());
+        // I moduli potrebbero essere cambiati sul file: reinvia l'albero comandi ai player online.
+        ModuleCommands.refreshCommandTrees(source.getServer());
 
         String ids = outcome.groupIds().isEmpty() ? noneWord(source) : String.join(", ", outcome.groupIds());
         String debug = ConfigManager.isDebug() ? "on" : "off";
@@ -748,14 +778,39 @@ public final class ServerWelcomeCommands {
         CommandSourceStack source = context.getSource();
         send(source, tr(source, "utils.help.header", modVersion()), ChatFormatting.AQUA);
         send(source, tr(source, "utils.help.public.header"), ChatFormatting.GOLD);
-        send(source, tr(source, "utils.help.public.balance"), ChatFormatting.GRAY);
-        send(source, tr(source, "utils.help.public.kits"), ChatFormatting.GRAY);
+        // I comandi pubblici vengono mostrati solo se il relativo modulo è attivo.
+        if (ModuleManager.isEnabled(ModuleId.ECONOMY)) {
+            send(source, tr(source, "utils.help.public.balance"), ChatFormatting.GRAY);
+        }
+        if (ModuleManager.isEnabled(ModuleId.KITS)) {
+            send(source, tr(source, "utils.help.public.kits"), ChatFormatting.GRAY);
+        }
         if (canAdmin(source)) {
             send(source, tr(source, "utils.help.admin.header"), ChatFormatting.GOLD);
-            for (String key : List.of(
-                    "utils.help.admin.help", "utils.help.admin.info", "utils.help.admin.reload",
-                    "utils.help.admin.welcome", "utils.help.admin.prefix", "utils.help.admin.group",
-                    "utils.help.admin.interaction", "utils.help.admin.economy", "utils.help.admin.kit")) {
+            List<String> keys = new ArrayList<>();
+            keys.add("utils.help.admin.help");
+            keys.add("utils.help.admin.info");
+            keys.add("utils.help.admin.reload");
+            keys.add("utils.help.admin.module");
+            if (ModuleManager.isEnabled(ModuleId.WELCOME)) {
+                keys.add("utils.help.admin.welcome");
+            }
+            if (ModuleManager.isEnabled(ModuleId.PREFIX)) {
+                keys.add("utils.help.admin.prefix");
+            }
+            if (ModuleManager.isEnabled(ModuleId.PERMS)) {
+                keys.add("utils.help.admin.group");
+            }
+            if (ModuleManager.isEnabled(ModuleId.INTERACTION)) {
+                keys.add("utils.help.admin.interaction");
+            }
+            if (ModuleManager.isEnabled(ModuleId.ECONOMY)) {
+                keys.add("utils.help.admin.economy");
+            }
+            if (ModuleManager.isEnabled(ModuleId.KITS)) {
+                keys.add("utils.help.admin.kit");
+            }
+            for (String key : keys) {
                 send(source, tr(source, key), ChatFormatting.GRAY);
             }
         } else {
@@ -780,17 +835,34 @@ public final class ServerWelcomeCommands {
                 tr(source, healthy ? "utils.info.status.ok" : "utils.info.status.problem"),
                 modLoaded ? yes : no, configLoaded ? yes : no, kitsLoaded ? yes : no),
                 healthy ? ChatFormatting.GREEN : ChatFormatting.RED);
+        // Le funzioni sono "on" solo se il modulo è attivo E il flag enabled della sua sezione di config è true.
         send(source, tr(source, "utils.info.features",
-                onOff(ServerWelcomeConfig.WELCOME_ENABLED.get()),
-                onOff(ServerWelcomeConfig.PREFIX_ENABLED.get()), ServerWelcomeConfig.PREFIX_MODE.get(),
-                onOff(ServerWelcomeConfig.PERMS_ENABLED.get()), String.valueOf(ConfigManager.groups().size()),
-                onOff(ServerWelcomeConfig.INTERACTION_ENABLED.get()),
-                onOff(ServerWelcomeConfig.ECONOMY_ENABLED.get()),
-                onOff(kitsLoaded), String.valueOf(KitManager.kits().size())), ChatFormatting.GRAY);
+                onOff(ModuleManager.isActive(ModuleId.WELCOME)),
+                onOff(ModuleManager.isActive(ModuleId.PREFIX)), ServerWelcomeConfig.PREFIX_MODE.get(),
+                onOff(ModuleManager.isActive(ModuleId.PERMS)), String.valueOf(ConfigManager.groups().size()),
+                onOff(ModuleManager.isActive(ModuleId.INTERACTION)),
+                onOff(ModuleManager.isActive(ModuleId.ECONOMY)),
+                onOff(kitsLoaded && ModuleManager.isActive(ModuleId.KITS)), String.valueOf(KitManager.kits().size())),
+                ChatFormatting.GRAY);
+        send(source, tr(source, "utils.info.modules", modulesSummary(),
+                String.valueOf(ModuleManager.countEnabled()), String.valueOf(ModuleId.values().length)),
+                ChatFormatting.GRAY);
         send(source, tr(source, "utils.info.commands"), ChatFormatting.GRAY);
-        ConfigManager.debug("Comando /utils info di {}: modLoaded={}, configLoaded={}, kitsLoaded={}",
-                source.getTextName(), modLoaded, configLoaded, kitsLoaded);
+        ConfigManager.debug("Comando /utils info di {}: modLoaded={}, configLoaded={}, kitsLoaded={}, moduli={}/{}",
+                source.getTextName(), modLoaded, configLoaded, kitsLoaded,
+                ModuleManager.countEnabled(), ModuleId.values().length);
         return Command.SINGLE_SUCCESS;
+    }
+
+    private static String modulesSummary() {
+        StringBuilder sb = new StringBuilder();
+        for (ModuleId module : ModuleId.values()) {
+            if (sb.length() > 0) {
+                sb.append(", ");
+            }
+            sb.append(module.id()).append('=').append(onOff(ModuleManager.isEnabled(module)));
+        }
+        return sb.toString();
     }
 
     private static String onOff(boolean value) {

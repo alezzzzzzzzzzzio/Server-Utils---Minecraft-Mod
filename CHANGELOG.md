@@ -1,7 +1,17 @@
-# Changelog — Server Welcome
+# Changelog — Server Utils
 
 Mod NeoForge server-only per ArcLight 1.21.11 (Minecraft 1.21.11, NeoForge 21.11.42, Java 21).
-Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverwelcome-<version>.jar`.
+Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverutils-<version>.jar`.
+
+## [0.10.0] — 2026-12-29 — Sistema modulare (moduli attivabili/disattivabili)
+
+### Aggiunto
+- **Moduli** (`module/ModuleId`, `module/ModuleManager`, `config/ModulesConfig`, file `config/serverwelcome-modules.toml`): ogni funzione principale di Server Utils è un modulo indipendente — `welcome` (dialog di benvenuto), `prefix` (prefisso), `perms` (gruppi interni e permessi), `interaction` (restrizioni interazione), `economy` (economia), `kits` (kit) — attivo di default.
+- **Comandi admin** (sempre disponibili, anche con tutti i moduli disattivati): `/utils module list`, `/utils module enable <modulo>`, `/utils module disable <modulo>` (alias `/serverutils`, `/serverwelcome`); suggerimenti dei moduli; messaggi IT/EN. Ogni modifica è salvata subito in `serverwelcome-modules.toml` e applicata in tempo reale (prefisso riapplicato/rimosso, timer economia azzerato, albero comandi dei player online aggiornato con `Commands.sendCommands`).
+- **Dipendenze**: supporto a dipendenze obbligatorie (attivazione bloccata se mancano; disattivazione bloccata se un modulo attivo le richiede) e opzionali (il modulo si adatta). I moduli attuali non hanno dipendenze obbligatorie; `kits` dipende in modo opzionale da `economy`.
+- **Adattamento dei kit senza economia**: con `economy` disattivata restano disponibili i kit gratuiti e i permanenti già sbloccati; acquisto/sblocco dei kit a pagamento rifiutati con messaggio dedicato, listino con nota "[economia disattivata]", negozio GUI con icona "Economia disattivata" al posto del saldo e lore "Non disponibile: economia disattivata" sui kit a pagamento non sbloccati. Saldi, sblocchi permanenti e configurazione restano intatti e tornano operativi riattivando `economy`.
+- **Adattamento di tutti i sistemi**: con un modulo disattivato i suoi comandi escono dall'albero dei comandi (gating `requires` su ogni nodo), i listener non fanno nulla, il join salta la fase relativa, `/utils help` mostra solo i comandi dei moduli attivi, `/utils info` mostra funzioni effettive e riga `Moduli: ... (N/6 attivi)`. Disattivare `perms` non toglie i permessi via gruppo interno (un admin senza OP non resta bloccato) e non cancella i gruppi salvati; disattivare `prefix` rimuove il prefisso dai player online e lo ripristina alla riattivazione.
+- **Persistenza**: gli stati dei moduli sono salvati in `serverwelcome-modules.toml` e ricaricati all'avvio e con `/utils reload` (in caso di errore di lettura vengono mantenuti gli stati precedenti); nessun dato o configurazione viene modificato dalla disattivazione.
 
 ## [0.9.0] — 2026-12-29 — Rebranding Server Utils, comando /utils, help e info
 

@@ -3,6 +3,8 @@ package com.serverwelcome.economy;
 import com.serverwelcome.ServerWelcomeMod;
 import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.config.ServerWelcomeConfig;
+import com.serverwelcome.module.ModuleId;
+import com.serverwelcome.module.ModuleManager;
 import com.serverwelcome.perms.InternalGroups;
 import com.serverwelcome.text.Lang;
 import com.serverwelcome.text.Messages;
@@ -38,9 +40,13 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  *       {@code economy.playerKillReward} (l'auto-kill non dà nulla).</li>
  * </ul>
  *
- * <p>Con {@code economy.enabled=false} non si guadagna nulla (il saldo salvato resta
- * visibile con {@code /balance}). Gli importi sono arrotondati a 2 decimali e il saldo
- * non scende mai sotto 0.</p>
+ * <p>Il modulo {@code economy} ({@code /utils module disable economy}) disattiva tutto
+ * il sistema: nessun guadagno, saldo iniziale non assegnato, comandi {@code /balance} e
+ * {@code /utils economy ...} non disponibili; il saldo salvato in
+ * {@code PlayerPersisted} resta intatto e torna disponibile quando il modulo viene
+ * riattivato. Anche con {@code economy.enabled=false} non si guadagna nulla (il saldo
+ * salvato resta visibile con {@code /balance}). Gli importi sono arrotondati a 2
+ * decimali e il saldo non scende mai sotto 0.</p>
  */
 public final class EconomyManager {
     /** Chiave nel persistent data del player (dentro PlayerPersisted): saldo. */
@@ -119,7 +125,7 @@ public final class EconomyManager {
 
     public static void applyOnJoin(ServerPlayer player) {
         try {
-            if (!ServerWelcomeConfig.SPEC.isLoaded() || !ServerWelcomeConfig.ECONOMY_ENABLED.get()) {
+            if (!ModuleManager.isActive(ModuleId.ECONOMY)) {
                 return;
             }
             if (hasStoredBalance(player)) {
@@ -140,7 +146,7 @@ public final class EconomyManager {
 
     public static void onLivingDeath(LivingDeathEvent event) {
         try {
-            if (!ServerWelcomeConfig.SPEC.isLoaded() || !ServerWelcomeConfig.ECONOMY_ENABLED.get()) {
+            if (!ModuleManager.isActive(ModuleId.ECONOMY)) {
                 return;
             }
             LivingEntity victim = event.getEntity();
@@ -193,7 +199,7 @@ public final class EconomyManager {
             if (!ServerWelcomeConfig.SPEC.isLoaded()) {
                 return;
             }
-            if (!ServerWelcomeConfig.ECONOMY_ENABLED.get()) {
+            if (!ModuleManager.isActive(ModuleId.ECONOMY)) {
                 playtimeTicks = 0L;
                 return;
             }

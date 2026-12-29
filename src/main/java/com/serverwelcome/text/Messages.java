@@ -239,6 +239,17 @@ public final class Messages {
                 "This command requires a player (the kit items are read from your inventory).");
         put("kit.actions.playerOnly", "Solo un player può usare questo comando.",
                 "Only a player can use this command.");
+        put("kit.moduleDisabled", "Il modulo Kit è disattivato.",
+                "The Kits module is disabled.");
+        put("kit.pay.economyDisabled",
+                "Il modulo Economia è disattivato: i kit a pagamento non sono disponibili al momento.",
+                "The Economy module is disabled: paid kits are currently unavailable.");
+        put("kit.shop.economyDisabled", "Economia disattivata", "Economy disabled");
+        put("kit.shop.economyDisabledHint", "I kit a pagamento non sono disponibili.",
+                "Paid kits are unavailable.");
+        put("kit.icon.unavailable", "Non disponibile: economia disattivata",
+                "Unavailable: economy disabled");
+        put("kit.list.note.economyOff", "[economia disattivata]", "[economy disabled]");
 
         // Kit: comandi admin
         put("kit.admin.created",
@@ -290,6 +301,8 @@ public final class Messages {
                 "/utils economy list|interval|playreward|mobreward|playerreward|give|take|set ... — economy");
         put("utils.help.admin.kit", "/utils kit create|replace|delete|displayname|set|list|give ... — kit",
                 "/utils kit create|replace|delete|displayname|set|list|give ... — kits");
+        put("utils.help.admin.module", "/utils module list | enable|disable <modulo> — attiva/disattiva i moduli",
+                "/utils module list | enable|disable <module> — enable/disable modules");
         put("utils.help.nonAdmin", "I comandi admin sono disponibili solo per gli amministratori.",
                 "Admin commands are available to administrators only.");
         put("utils.help.aliases", "Alias del comando: /serverutils, /serverwelcome.",
@@ -306,5 +319,35 @@ public final class Messages {
                 "Features: welcome=%s, prefix=%s (%s), groups=%s (%s groups), restrictions=%s, economy=%s, kits=%s (%s kits)");
         put("utils.info.commands", "Comandi: /utils help, /utils info | player: /balance, /serverkits",
                 "Commands: /utils help, /utils info | players: /balance, /serverkits");
+        put("utils.info.modules", "Moduli: %s (%s/%s attivi)",
+                "Modules: %s (%s/%s enabled)");
+
+        // Moduli: /utils module list|enable|disable
+        put("module.list.header", "Moduli di Server Utils (%s/%s attivi):",
+                "Server Utils modules (%s/%s enabled):");
+        put("module.list.entry", "- %s (%s): %s%s", "- %s (%s): %s%s");
+        put("module.list.configOff", "[config: enabled=false]", "[config: enabled=false]");
+        put("module.list.dep.hard", "(richiede: %s)", "(requires: %s)");
+        put("module.list.dep.soft", "(dipende da: %s, opzionale)", "(depends on: %s, optional)");
+        put("module.state.on", "attivo", "enabled");
+        put("module.state.off", "disattivo", "disabled");
+        put("module.name.welcome", "Benvenuto", "Welcome");
+        put("module.name.prefix", "Prefisso", "Prefix");
+        put("module.name.perms", "Gruppi e permessi", "Groups & permissions");
+        put("module.name.interaction", "Restrizioni interazione", "Interaction restrictions");
+        put("module.name.economy", "Economia", "Economy");
+        put("module.name.kits", "Kit", "Kits");
+        put("module.enabled", "Modulo '%s' (%s) attivato.", "Module '%s' (%s) enabled.");
+        put("module.disabled", "Modulo '%s' (%s) disattivato.", "Module '%s' (%s) disabled.");
+        put("module.alreadyOn", "Il modulo '%s' è già attivo.", "Module '%s' is already enabled.");
+        put("module.alreadyOff", "Il modulo '%s' è già disattivo.", "Module '%s' is already disabled.");
+        put("module.err.unknown", "Modulo '%s' inesistente. Moduli disponibili: %s.",
+                "Module '%s' does not exist. Available modules: %s.");
+        put("module.err.missingDep", "Impossibile attivare '%s': richiede i moduli %s.",
+                "Cannot enable '%s': it requires modules %s.");
+        put("module.err.requiredBy", "Impossibile disattivare '%s': richiesto dai moduli attivi %s.",
+                "Cannot disable '%s': required by enabled modules %s.");
+        put("module.err.save", "Salvataggio di serverwelcome-modules.toml fallito (dettagli in console).",
+                "Saving serverwelcome-modules.toml failed (details in console).");
     }
 }

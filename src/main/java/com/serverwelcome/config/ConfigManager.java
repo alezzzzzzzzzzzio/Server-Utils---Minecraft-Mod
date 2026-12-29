@@ -1,6 +1,8 @@
 package com.serverwelcome.config;
 
 import com.serverwelcome.ServerWelcomeMod;
+import com.serverwelcome.module.ModuleId;
+import com.serverwelcome.module.ModuleManager;
 import com.serverwelcome.prefix.PrefixManager;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -33,6 +35,8 @@ public final class ConfigManager {
      * che FML carica dopo la costruzione delle mod.
      */
     public static synchronized void initialize() {
+        // Moduli (serverwelcome-modules.toml): stati letti/creati prima di tutto il resto.
+        ModuleManager.initialize();
         groupsPath = FMLPaths.CONFIGDIR.get().resolve(GroupsConfig.FILE_NAME);
         GroupsLoad load = loadGroupsFromDisk();
         if (!load.ok()) {
@@ -87,7 +91,7 @@ public final class ConfigManager {
 
     private static void logConfigSummary(String action) {
         ServerWelcomeMod.LOGGER.info(
-                "Configurazione {}: welcome={}, prefix={} (mode={}), perms={} (defaultGroup={}), interaction={}, debug={}",
+                "Configurazione {}: welcome={}, prefix={} (mode={}), perms={} (defaultGroup={}), interaction={}, debug={}, moduli={}/{}",
                 action,
                 ServerWelcomeConfig.WELCOME_ENABLED.get(),
                 ServerWelcomeConfig.PREFIX_ENABLED.get(),
@@ -95,7 +99,9 @@ public final class ConfigManager {
                 ServerWelcomeConfig.PERMS_ENABLED.get(),
                 ServerWelcomeConfig.PERMS_DEFAULT_GROUP.get(),
                 ServerWelcomeConfig.INTERACTION_ENABLED.get(),
-                debug);
+                debug,
+                ModuleManager.countEnabled(),
+                ModuleId.values().length);
     }
 
     private static void validateAndLog(String context) {
@@ -136,6 +142,8 @@ public final class ConfigManager {
         }
 
         List<String> warnings = new ArrayList<>(load.warnings());
+        // Rilegge anche serverwelcome-modules.toml (in caso di errore mantiene gli stati precedenti).
+        warnings.addAll(ModuleManager.reloadFromDisk());
         if (ServerWelcomeConfig.SPEC.isLoaded()) {
             refreshFromMainConfig();
             warnings.addAll(ServerWelcomeConfig.validate(groups));
@@ -144,8 +152,9 @@ public final class ConfigManager {
             ServerWelcomeMod.LOGGER.warn("Reload: {}", warning);
         }
 
-        ServerWelcomeMod.LOGGER.info("Configurazione ricaricata: {} gruppi ({}); debug={}",
-                groups.size(), String.join(", ", groups.ids()), debug);
+        ServerWelcomeMod.LOGGER.info("Configurazione ricaricata: {} gruppi ({}); moduli={}/{}; debug={}",
+                groups.size(), String.join(", ", groups.ids()), ModuleManager.countEnabled(),
+                ModuleId.values().length, debug);
         // Il refresh del prefisso ai player online viene eseguito dal comando (thread server) con PrefixManager.refreshAll.
         return new ReloadOutcome(true, load.created(), null, List.copyOf(warnings), groups.size(), groups.ids());
     }

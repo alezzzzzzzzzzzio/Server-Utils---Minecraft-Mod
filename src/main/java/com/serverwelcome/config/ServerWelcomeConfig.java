@@ -12,7 +12,9 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  *
  * <p>I gruppi interni (permessi) sono in {@code config/serverwelcome-groups.toml}
  * (vedi {@link GroupsConfig}): {@link ModConfigSpec} non supporta gli array di
- * tabelle {@code [[perms.groups]]}.</p>
+ * tabelle {@code [[perms.groups]]}. Gli stati on/off dei moduli sono in
+ * {@code config/serverwelcome-modules.toml} (vedi {@link ModulesConfig} e
+ * {@link com.serverwelcome.module.ModuleManager}).</p>
  */
 public final class ServerWelcomeConfig {
     public static final String FILE_NAME = "serverwelcome-common.toml";

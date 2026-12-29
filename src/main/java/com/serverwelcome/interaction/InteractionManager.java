@@ -3,6 +3,8 @@ package com.serverwelcome.interaction;
 import com.serverwelcome.ServerWelcomeMod;
 import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.config.ServerWelcomeConfig;
+import com.serverwelcome.module.ModuleId;
+import com.serverwelcome.module.ModuleManager;
 import com.serverwelcome.perms.PermissionManager;
 import com.serverwelcome.prefix.TextParser;
 import com.serverwelcome.text.Lang;
@@ -57,7 +59,7 @@ public final class InteractionManager {
             if (!(event.getEntity() instanceof ServerPlayer player)) {
                 return;
             }
-            if (!ServerWelcomeConfig.INTERACTION_ENABLED.get() || !InteractionRules.isAffectedGameMode(player)) {
+            if (!ModuleManager.isActive(ModuleId.INTERACTION) || !InteractionRules.isAffectedGameMode(player)) {
                 return;
             }
             BlockState state = event.getLevel().getBlockState(event.getPos());
@@ -113,7 +115,7 @@ public final class InteractionManager {
         if (!(actor instanceof ServerPlayer player) || player.level().isClientSide()) {
             return false;
         }
-        if (!ServerWelcomeConfig.INTERACTION_ENABLED.get() || !InteractionRules.isAffectedGameMode(player)) {
+        if (!ModuleManager.isActive(ModuleId.INTERACTION) || !InteractionRules.isAffectedGameMode(player)) {
             return false;
         }
         EntityType<?> type = target.getType();
@@ -138,7 +140,7 @@ public final class InteractionManager {
 
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
         try {
-            if (!ServerWelcomeConfig.SPEC.isLoaded() || !ServerWelcomeConfig.INTERACTION_ENABLED.get()
+            if (!ServerWelcomeConfig.SPEC.isLoaded() || !ModuleManager.isActive(ModuleId.INTERACTION)
                     || !ServerWelcomeConfig.INTERACTION_PREVENT_BREAKING_BLOCKED_BLOCKS.get()) {
                 return;
             }
@@ -164,7 +166,7 @@ public final class InteractionManager {
 
     public static void onAttackEntity(AttackEntityEvent event) {
         try {
-            if (!ServerWelcomeConfig.SPEC.isLoaded() || !ServerWelcomeConfig.INTERACTION_ENABLED.get()
+            if (!ServerWelcomeConfig.SPEC.isLoaded() || !ModuleManager.isActive(ModuleId.INTERACTION)
                     || !ServerWelcomeConfig.INTERACTION_PREVENT_ATTACKING_BLOCKED_ENTITIES.get()) {
                 return;
             }

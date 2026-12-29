@@ -58,6 +58,6 @@ public class ServerWelcomeMod {
         NeoForge.EVENT_BUS.addListener(EconomyManager::onServerTick);
         NeoForge.EVENT_BUS.addListener(KitManager::onServerStarted);
 
-        LOGGER.info("Server Utils caricato (mod server-only: config, gruppi, prefisso, dialog, restrizioni, economia e kit pronti).");
+        LOGGER.info("Server Utils caricato (mod server-only: moduli, config, gruppi, prefisso, dialog, restrizioni, economia e kit pronti).");
     }
 }

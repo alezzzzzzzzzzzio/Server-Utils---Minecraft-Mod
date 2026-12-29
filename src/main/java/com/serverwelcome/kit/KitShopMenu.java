@@ -1,6 +1,8 @@
 package com.serverwelcome.kit;
 
 import com.serverwelcome.economy.EconomyManager;
+import com.serverwelcome.module.ModuleId;
+import com.serverwelcome.module.ModuleManager;
 import com.serverwelcome.prefix.TextParser;
 import com.serverwelcome.text.Lang;
 import com.serverwelcome.text.Messages;
@@ -34,6 +36,13 @@ import net.minecraft.world.item.component.ItemLore;
  * quelli permanenti già sbloccati, acquista i permanenti non sbloccati (li sblocca per
  * sempre) e i kit a acquisto singolo (una consegna per acquisto). Tutti gli altri click
  * vengono ignorati: non è possibile prendere/posare oggetti nella GUI.</p>
+ *
+ * <p><b>Moduli</b>: se il modulo {@code economy} è disattivato, lo slot del saldo mostra
+ * "Economia disattivata" e i kit a pagamento non ancora sbloccati (permanenti non
+ * posseduti e singoli) mostrano "Non disponibile: economia disattivata" e non possono
+ * essere acquistati; i kit gratuiti e i permanenti già sbloccati restano utilizzabili.
+ * Se il modulo {@code kits} è disattivato, eventuali click su una GUI ancora aperta
+ * vengono rifiutati da {@link KitManager#useKit(ServerPlayer, String)}.</p>
  */
 public final class KitShopMenu extends ChestMenu {
     public static final int ROWS = 6;
@@ -125,13 +134,22 @@ public final class KitShopMenu extends ChestMenu {
     }
 
     private static ItemStack buildBalanceIcon(ServerPlayer viewer, Lang lang) {
-        double balance = viewer == null ? 0.0 : EconomyManager.getBalance(viewer);
-        ItemStack gold = new ItemStack(Items.GOLD_INGOT);
-        MutableComponent name = Component.literal(Messages.tr(lang, "kit.shop.balance", EconomyManager.format(balance)));
-        gold.set(DataComponents.CUSTOM_NAME, name.withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GOLD)));
-        gold.set(DataComponents.LORE, new ItemLore(List.of(
-                Component.literal(Messages.tr(lang, "kit.shop.hint")).withStyle(ChatFormatting.GRAY))));
-        return gold;
+        boolean economyActive = ModuleManager.isActive(ModuleId.ECONOMY);
+        ItemStack icon = new ItemStack(economyActive ? Items.GOLD_INGOT : Items.BARRIER);
+        MutableComponent name;
+        Component loreLine;
+        if (economyActive) {
+            double balance = viewer == null ? 0.0 : EconomyManager.getBalance(viewer);
+            name = Component.literal(Messages.tr(lang, "kit.shop.balance", EconomyManager.format(balance)));
+            loreLine = Component.literal(Messages.tr(lang, "kit.shop.hint")).withStyle(ChatFormatting.GRAY);
+        } else {
+            name = Component.literal(Messages.tr(lang, "kit.shop.economyDisabled"));
+            loreLine = Component.literal(Messages.tr(lang, "kit.shop.economyDisabledHint")).withStyle(ChatFormatting.GRAY);
+        }
+        icon.set(DataComponents.CUSTOM_NAME, name.withStyle(style -> style.withItalic(false)
+                .withColor(economyActive ? ChatFormatting.GOLD : ChatFormatting.RED)));
+        icon.set(DataComponents.LORE, new ItemLore(List.of(loreLine)));
+        return icon;
     }
 
     private static ItemStack buildKitIcon(ServerPlayer viewer, Kit kit, Lang lang) {
@@ -143,6 +161,7 @@ public final class KitShopMenu extends ChestMenu {
                 .withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GOLD));
         icon.set(DataComponents.CUSTOM_NAME, title);
 
+        boolean economyActive = ModuleManager.isActive(ModuleId.ECONOMY);
         List<Component> lore = new ArrayList<>();
         switch (kit.type()) {
             case FREE -> {
@@ -156,16 +175,22 @@ public final class KitShopMenu extends ChestMenu {
                 if (owned) {
                     lore.add(Component.literal(Messages.tr(lang, "kit.icon.unlocked")).withStyle(ChatFormatting.GREEN));
                     lore.add(Component.literal(Messages.tr(lang, "kit.icon.clickClaim")).withStyle(ChatFormatting.GRAY));
-                } else {
+                } else if (economyActive) {
                     lore.add(Component.literal(Messages.tr(lang, "kit.icon.locked")).withStyle(ChatFormatting.RED));
                     lore.add(Component.literal(Messages.tr(lang, "kit.icon.clickBuyPermanent")).withStyle(ChatFormatting.GRAY));
+                } else {
+                    lore.add(Component.literal(Messages.tr(lang, "kit.icon.unavailable")).withStyle(ChatFormatting.RED));
                 }
             }
             case SINGLE -> {
                 lore.add(Component.literal(Messages.tr(lang, "kit.icon.price", EconomyManager.format(kit.price())))
                         .withStyle(ChatFormatting.YELLOW));
                 lore.add(Component.literal(Messages.tr(lang, "kit.icon.single")).withStyle(ChatFormatting.AQUA));
-                lore.add(Component.literal(Messages.tr(lang, "kit.icon.clickBuySingle")).withStyle(ChatFormatting.GRAY));
+                if (economyActive) {
+                    lore.add(Component.literal(Messages.tr(lang, "kit.icon.clickBuySingle")).withStyle(ChatFormatting.GRAY));
+                } else {
+                    lore.add(Component.literal(Messages.tr(lang, "kit.icon.unavailable")).withStyle(ChatFormatting.RED));
+                }
             }
         }
         lore.add(Component.literal(Messages.tr(lang, "kit.icon.items", String.valueOf(kit.items().size())))

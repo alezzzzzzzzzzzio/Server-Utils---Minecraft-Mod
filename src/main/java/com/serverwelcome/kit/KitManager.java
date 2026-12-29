@@ -4,6 +4,8 @@ import com.serverwelcome.ServerWelcomeMod;
 import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.config.KitsConfig;
 import com.serverwelcome.economy.EconomyManager;
+import com.serverwelcome.module.ModuleId;
+import com.serverwelcome.module.ModuleManager;
 import com.serverwelcome.perms.InternalGroups;
 import com.serverwelcome.text.Lang;
 import com.serverwelcome.text.Messages;
@@ -37,6 +39,13 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
  *
  * <p>Al primo acquisto/riscatto gli oggetti vengono aggiunti all'inventario del player;
  * se l'inventario è pieno il resto viene fatto cadere ai suoi piedi.</p>
+ *
+ * <p><b>Moduli</b>: con il modulo {@code kits} disattivato riscatto e acquisto vengono
+ * rifiutati (i comandi sono già esclusi dall'albero). Il modulo {@code kits} dipende in
+ * modo opzionale da {@code economy}: senza economia restano disponibili i kit gratuiti e
+ * i permanenti già sbloccati, mentre l'acquisto/sblocco dei kit a pagamento viene
+ * rifiutato con un messaggio dedicato; sblocchi e saldi non vengono toccati e tornano
+ * operativi quando l'economia viene riattivata.</p>
  */
 public final class KitManager {
     /** Chiave nel persistent data del player (dentro PlayerPersisted): compound dei kit permanenti sbloccati. */
@@ -336,6 +345,10 @@ public final class KitManager {
      * @return {@code true} se il kit è stato consegnato
      */
     public static boolean useKit(ServerPlayer player, String rawId) {
+        if (!ModuleManager.isEnabled(ModuleId.KITS)) {
+            msg(player, ChatFormatting.RED, "kit.moduleDisabled");
+            return false;
+        }
         String wanted = rawId == null ? "" : rawId.trim().toLowerCase(Locale.ROOT);
         Kit kit = find(rawId).orElse(null);
         if (kit == null) {
@@ -356,6 +369,9 @@ public final class KitManager {
                     ConfigManager.debug("Kit: {} ha riscattato il kit permanente '{}'", player.getGameProfile().name(), kit.id());
                     return true;
                 }
+                if (!economyAvailable(player)) {
+                    return false;
+                }
                 if (!charge(player, kit)) {
                     return false;
                 }
@@ -370,6 +386,9 @@ public final class KitManager {
                 return true;
             }
             case SINGLE -> {
+                if (!economyAvailable(player)) {
+                    return false;
+                }
                 if (!charge(player, kit)) {
                     return false;
                 }
@@ -392,6 +411,10 @@ public final class KitManager {
      * sbloccati vanno acquistati dal negozio/{@code /serverkits buy}.
      */
     public static boolean claimKit(ServerPlayer player, String rawId) {
+        if (!ModuleManager.isEnabled(ModuleId.KITS)) {
+            msg(player, ChatFormatting.RED, "kit.moduleDisabled");
+            return false;
+        }
         String wanted = rawId == null ? "" : rawId.trim().toLowerCase(Locale.ROOT);
         Kit kit = find(rawId).orElse(null);
         if (kit == null) {
@@ -407,6 +430,9 @@ public final class KitManager {
             }
             case PERMANENT -> {
                 if (!ownsPermanent(player, kit.id())) {
+                    if (!economyAvailable(player)) {
+                        return false;
+                    }
                     msg(player, ChatFormatting.YELLOW, "kit.claim.locked", kit.displayName(), kit.id());
                     return false;
                 }
@@ -420,6 +446,21 @@ public final class KitManager {
                 return false;
             }
         }
+        return false;
+    }
+
+    /**
+     * {@code true} se il modulo economia è attivo. Se non lo è, invia al player il
+     * messaggio dedicato (i kit a pagamento non sono disponibili) e restituisce
+     * {@code false}: nessun addebito e nessuno sblocco.
+     */
+    private static boolean economyAvailable(ServerPlayer player) {
+        if (ModuleManager.isActive(ModuleId.ECONOMY)) {
+            return true;
+        }
+        msg(player, ChatFormatting.YELLOW, "kit.pay.economyDisabled");
+        ConfigManager.debug("Kit: operazione a pagamento bloccata per {}: modulo economy non attivo",
+                player.getGameProfile().name());
         return false;
     }
 

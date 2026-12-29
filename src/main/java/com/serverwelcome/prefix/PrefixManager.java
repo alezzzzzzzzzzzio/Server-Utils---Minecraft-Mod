@@ -4,6 +4,8 @@ import com.serverwelcome.ServerWelcomeMod;
 import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.config.GroupsConfig.Group;
 import com.serverwelcome.config.ServerWelcomeConfig;
+import com.serverwelcome.module.ModuleId;
+import com.serverwelcome.module.ModuleManager;
 import com.serverwelcome.perms.InternalGroups;
 import java.util.Optional;
 import net.minecraft.nbt.CompoundTag;
@@ -51,7 +53,7 @@ public final class PrefixManager {
 
     /** Applica il prefisso al join (dopo l'assegnazione del gruppo, per {@code {rank}}). */
     public static void applyOnJoin(ServerPlayer player) {
-        if (!ServerWelcomeConfig.PREFIX_ENABLED.get()) {
+        if (!ModuleManager.isActive(ModuleId.PREFIX)) {
             return;
         }
         if (isEventsMode()) {
@@ -65,12 +67,12 @@ public final class PrefixManager {
     }
 
     /**
-     * Riapplica il prefisso secondo config e modalità correnti; se
-     * {@code prefix.enabled=false} lo rimuove (team e nomi tornano vanilla).
+     * Riapplica il prefisso secondo config e modalità correnti; se il modulo {@code prefix}
+     * è disattivato o {@code prefix.enabled=false} lo rimuove (team e nomi tornano vanilla).
      */
     public static void refresh(ServerPlayer player) {
-        if (!ServerWelcomeConfig.PREFIX_ENABLED.get()) {
-            removePrefix(player, "prefix.enabled=false");
+        if (!ModuleManager.isActive(ModuleId.PREFIX)) {
+            removePrefix(player, "modulo prefix non attivo o prefix.enabled=false");
             return;
         }
         if (isEventsMode()) {
@@ -90,8 +92,8 @@ public final class PrefixManager {
             refresh(player);
             count++;
         }
-        ServerWelcomeMod.LOGGER.info("Prefisso riapplicato ai player online: {} (enabled={}, mode={})",
-                count, ServerWelcomeConfig.PREFIX_ENABLED.get(), ServerWelcomeConfig.PREFIX_MODE.get());
+        ServerWelcomeMod.LOGGER.info("Prefisso riapplicato ai player online: {} (attivo={}, mode={})",
+                count, ModuleManager.isActive(ModuleId.PREFIX), ServerWelcomeConfig.PREFIX_MODE.get());
     }
 
     /**
@@ -214,7 +216,7 @@ public final class PrefixManager {
                 return;
             }
             if (!(event.getEntity() instanceof ServerPlayer player) || !isEventsMode()
-                    || !ServerWelcomeConfig.PREFIX_ENABLED.get()
+                    || !ModuleManager.isActive(ModuleId.PREFIX)
                     || !ServerWelcomeConfig.PREFIX_APPLY_TO_TAB_LIST.get()) {
                 return;
             }
@@ -234,7 +236,7 @@ public final class PrefixManager {
                 return;
             }
             if (!(event.getEntity() instanceof ServerPlayer player) || !isEventsMode()
-                    || !ServerWelcomeConfig.PREFIX_ENABLED.get()
+                    || !ModuleManager.isActive(ModuleId.PREFIX)
                     || !ServerWelcomeConfig.PREFIX_APPLY_TO_DISPLAY_NAME.get()) {
                 return;
             }
@@ -253,7 +255,7 @@ public final class PrefixManager {
             if (!ServerWelcomeConfig.SPEC.isLoaded()) {
                 return;
             }
-            if (!isEventsMode() || !ServerWelcomeConfig.PREFIX_ENABLED.get()
+            if (!isEventsMode() || !ModuleManager.isActive(ModuleId.PREFIX)
                     || !ServerWelcomeConfig.PREFIX_APPLY_TO_CHAT.get()) {
                 return;
             }
@@ -294,11 +296,13 @@ public final class PrefixManager {
 
     /**
      * Valore per {@code {rank}}: displayName del gruppo interno del player. Se il
-     * player non ha un gruppo (o {@code perms.enabled=false}) usa il displayName di
-     * {@code perms.defaultGroup} (fallback: id del gruppo di default).
+     * player non ha un gruppo (o il modulo {@code perms} / {@code perms.enabled} non è
+     * attivo) usa il displayName di {@code perms.defaultGroup} (fallback: id del gruppo
+     * di default). I gruppi salvati non vengono toccati: riattivando {@code perms} il
+     * rank torna quello del gruppo del player.
      */
     public static String resolveRank(ServerPlayer player) {
-        if (ServerWelcomeConfig.PERMS_ENABLED.get()) {
+        if (ModuleManager.isActive(ModuleId.PERMS)) {
             Optional<Group> group = InternalGroups.storedGroup(player);
             if (group.isPresent()) {
                 return group.get().displayName();

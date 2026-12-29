@@ -15,6 +15,8 @@ import com.serverwelcome.kit.Kit;
 import com.serverwelcome.kit.KitManager;
 import com.serverwelcome.kit.KitShopMenu;
 import com.serverwelcome.kit.KitType;
+import com.serverwelcome.module.ModuleId;
+import com.serverwelcome.module.ModuleManager;
 import com.serverwelcome.text.Lang;
 import com.serverwelcome.text.Messages;
 import java.util.List;
@@ -54,7 +56,9 @@ public final class KitCommands {
     // ------------------------------------------------------------------
 
     public static void registerPublic(CommandDispatcher<CommandSourceStack> dispatcher) {
+        // Comando pubblico disponibile solo con il modulo kits attivo (gli admin lo gestiscono da /utils module).
         dispatcher.register(Commands.literal("serverkits")
+                .requires(source -> ModuleManager.isEnabled(ModuleId.KITS))
                 .executes(KitCommands::shop)
                 .then(Commands.literal("shop").executes(KitCommands::shop))
                 .then(Commands.literal("list").executes(KitCommands::list))
@@ -90,6 +94,8 @@ public final class KitCommands {
         }
         send(source, tr(source, "kit.list.header", String.valueOf(kits.size())), ChatFormatting.AQUA);
         ServerPlayer viewer = source.getPlayer();
+        boolean economyActive = ModuleManager.isActive(ModuleId.ECONOMY);
+        String economyOffNote = economyActive ? "" : " " + tr(source, "kit.list.note.economyOff");
         for (Kit kit : kits) {
             String count = String.valueOf(kit.items().size());
             String line = switch (kit.type()) {
@@ -98,10 +104,10 @@ public final class KitCommands {
                     boolean owned = viewer != null && KitManager.ownsPermanent(viewer, kit.id());
                     String status = tr(source, owned ? "kit.list.status.owned" : "kit.list.status.locked");
                     yield tr(source, "kit.list.entry.permanent", kit.displayName(), kit.id(),
-                            EconomyManager.format(kit.price()), status, count);
+                            EconomyManager.format(kit.price()), status, count) + economyOffNote;
                 }
                 case SINGLE -> tr(source, "kit.list.entry.single", kit.displayName(), kit.id(),
-                        EconomyManager.format(kit.price()), count);
+                        EconomyManager.format(kit.price()), count) + economyOffNote;
             };
             send(source, line, ChatFormatting.GREEN);
         }
