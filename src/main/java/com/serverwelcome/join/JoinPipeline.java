@@ -4,6 +4,7 @@ import com.serverwelcome.ServerWelcomeMod;
 import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.config.ServerWelcomeConfig;
 import com.serverwelcome.perms.PermissionManager;
+import com.serverwelcome.prefix.PrefixManager;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -42,7 +43,13 @@ public final class JoinPipeline {
                     name, PermissionManager.canAdmin(player), PermissionManager.canBypassInteraction(player));
         }
 
-        // Fase 3: applicazione/aggiornamento del prefisso.
+        // Fase 3: applicazione del prefisso (usa il gruppo assegnato sopra per {rank}).
+        if (ServerWelcomeConfig.PREFIX_ENABLED.get()) {
+            PrefixManager.applyOnJoin(player);
+        } else {
+            ConfigManager.debug("Join {}: prefix.enabled=false, prefisso non applicato", name);
+        }
+
         // Fase 4: invio del dialog di benvenuto.
     }
 }

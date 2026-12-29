@@ -1,0 +1,311 @@
+package com.serverwelcome.prefix;
+
+import com.serverwelcome.ServerWelcomeMod;
+import com.serverwelcome.config.ConfigManager;
+import com.serverwelcome.config.GroupsConfig.Group;
+import com.serverwelcome.config.ServerWelcomeConfig;
+import com.serverwelcome.perms.InternalGroups;
+import java.util.Optional;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.ServerScoreboard;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.scores.PlayerTeam;
+import net.neoforged.neoforge.event.ServerChatEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
+
+/**
+ * Prefisso davanti al nome del player.
+ *
+ * <p>Due modalità ({@code prefix.mode}):</p>
+ * <ul>
+ *   <li>{@code scoreboard}: team {@code sw_<uuid>} con prefisso del team
+ *       ({@link PlayerTeam#setPlayerPrefix(Component)}); vanilla lo mostra in tab list,
+ *       nametag e chat.</li>
+ *   <li>{@code events}: {@link PlayerEvent.TabListNameFormat} (tab list),
+ *       {@link PlayerEvent.NameFormat} (nome lato server: chat, join, morti) e,
+ *       opzionale e non combinabile con {@code NameFormat}, {@link ServerChatEvent}
+ *       per decorare il solo corpo del messaggio. Il nametag resta scoperto.</li>
+ * </ul>
+ *
+ * <p>Testo del prefisso: override per player ({@code serverwelcome:prefix}, se
+ * {@code prefix.customOverridesEnabled}) oppure {@code prefix.format}; placeholder
+ * {@code {player}} e {@code {rank}}; colori legacy {@code §} o {@code &}.</p>
+ */
+public final class PrefixManager {
+    /** Chiave nel persistent data del player (dentro PlayerPersisted): override del prefisso. */
+    public static final String KEY_PREFIX = "serverwelcome:prefix";
+    /** Prefisso dei nomi dei team creati dalla mod (per riconoscerli). */
+    public static final String TEAM_PREFIX = "sw_";
+
+    private static final String MODE_EVENTS = "events";
+
+    private PrefixManager() {}
+
+    // ------------------------------------------------------------------
+    // Join, refresh, logout
+    // ------------------------------------------------------------------
+
+    /** Applica il prefisso al join (dopo l'assegnazione del gruppo, per {@code {rank}}). */
+    public static void applyOnJoin(ServerPlayer player) {
+        if (!ServerWelcomeConfig.PREFIX_ENABLED.get()) {
+            return;
+        }
+        if (isEventsMode()) {
+            applyEvents(player);
+        } else {
+            applyScoreboard(player);
+        }
+        ServerWelcomeMod.LOGGER.info("Join di {}: prefisso applicato (mode={}, rank={}, testo='{}')",
+                player.getGameProfile().name(), ServerWelcomeConfig.PREFIX_MODE.get(), resolveRank(player),
+                TextParser.toLogText(buildPrefixText(player)));
+    }
+
+    /**
+     * Riapplica il prefisso secondo config e modalità correnti; se
+     * {@code prefix.enabled=false} lo rimuove (team e nomi tornano vanilla).
+     */
+    public static void refresh(ServerPlayer player) {
+        if (!ServerWelcomeConfig.PREFIX_ENABLED.get()) {
+            removePrefix(player, "prefix.enabled=false");
+            return;
+        }
+        if (isEventsMode()) {
+            applyEvents(player);
+        } else {
+            applyScoreboard(player);
+        }
+    }
+
+    /** Riapplica il prefisso a tutti i player online (da chiamare sul thread server). */
+    public static void refreshAll(MinecraftServer server) {
+        if (server == null || server.getPlayerList() == null) {
+            return;
+        }
+        int count = 0;
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            refresh(player);
+            count++;
+        }
+        ServerWelcomeMod.LOGGER.info("Prefisso riapplicato ai player online: {} (enabled={}, mode={})",
+                count, ServerWelcomeConfig.PREFIX_ENABLED.get(), ServerWelcomeConfig.PREFIX_MODE.get());
+    }
+
+    /**
+     * Riapplica il prefisso a tutti i player online schedulando il lavoro sul thread
+     * server. Utile quando la config cambia dall'esterno (hot reload FML, che arriva
+     * dal thread del FileWatcher).
+     */
+    public static void refreshAllScheduled() {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null || server.isStopped()) {
+            return;
+        }
+        if (server.isSameThread()) {
+            refreshAll(server);
+            return;
+        }
+        try {
+            server.execute(() -> refreshAll(server));
+        } catch (RuntimeException e) {
+            // Es. server in chiusura: nessun player da aggiornare.
+            ConfigManager.debug("Refresh prefisso schedulato ignorato: {}", e.toString());
+        }
+    }
+
+    /** Cleanup al logout: rimuove il player e l'eventuale team {@code sw_<uuid>} vuoto. */
+    public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            removeScoreboardTeam(player);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Modalità scoreboard
+    // ------------------------------------------------------------------
+
+    private static void applyScoreboard(ServerPlayer player) {
+        MinecraftServer server = player.level().getServer();
+        if (server == null) {
+            return;
+        }
+        ServerScoreboard board = server.getScoreboard();
+        String teamName = teamName(player);
+        String scoreboardName = player.getScoreboardName();
+
+        PlayerTeam team = board.getPlayerTeam(teamName);
+        if (team == null) {
+            team = board.addPlayerTeam(teamName);
+        }
+        team.setPlayerPrefix(buildPrefix(player));
+        if (board.getPlayersTeam(scoreboardName) != team) {
+            // Se il player era in un altro team (es. residuo di un'altra modalità/plugin), addPlayerToTeam lo rimuove.
+            board.addPlayerToTeam(scoreboardName, team);
+        }
+
+        // Azzera eventuali cache/dati della modalità events (doppio prefisso dopo cambio modalità).
+        player.refreshDisplayName();
+        player.refreshTabListName();
+
+        ConfigManager.debug("Prefisso {}: mode=scoreboard, team={}, rank='{}', template='{}', testo='{}', override={}",
+                player.getGameProfile().name(), teamName, resolveRank(player),
+                TextParser.toLogText(effectiveTemplate(player)), TextParser.toLogText(buildPrefixText(player)),
+                storedOverride(player).map(TextParser::toLogText).orElse("nessuno"));
+    }
+
+    private static void removeScoreboardTeam(ServerPlayer player) {
+        MinecraftServer server = player.level().getServer();
+        if (server == null) {
+            return;
+        }
+        ServerScoreboard board = server.getScoreboard();
+        PlayerTeam team = board.getPlayerTeam(teamName(player));
+        if (team == null) {
+            return;
+        }
+        String scoreboardName = player.getScoreboardName();
+        if (board.getPlayersTeam(scoreboardName) == team) {
+            board.removePlayerFromTeam(scoreboardName, team);
+        }
+        if (team.getPlayers().isEmpty()) {
+            board.removePlayerTeam(team);
+        }
+    }
+
+    private static String teamName(ServerPlayer player) {
+        return TEAM_PREFIX + player.getUUID();
+    }
+
+    // ------------------------------------------------------------------
+    // Modalità events
+    // ------------------------------------------------------------------
+
+    private static void applyEvents(ServerPlayer player) {
+        // Pulizia di un eventuale team scoreboard della mod (cambio modalità).
+        removeScoreboardTeam(player);
+        player.refreshDisplayName();
+        player.refreshTabListName();
+        ConfigManager.debug("Prefisso {}: mode=events, rank='{}', template='{}', testo='{}' (tabList={}, displayName={}, chat={}, override={})",
+                player.getGameProfile().name(), resolveRank(player),
+                TextParser.toLogText(effectiveTemplate(player)), TextParser.toLogText(buildPrefixText(player)),
+                ServerWelcomeConfig.PREFIX_APPLY_TO_TAB_LIST.get(),
+                ServerWelcomeConfig.PREFIX_APPLY_TO_DISPLAY_NAME.get(),
+                ServerWelcomeConfig.PREFIX_APPLY_TO_CHAT.get(),
+                storedOverride(player).map(TextParser::toLogText).orElse("nessuno"));
+    }
+
+    private static void removePrefix(ServerPlayer player, String reason) {
+        removeScoreboardTeam(player);
+        player.refreshDisplayName();
+        player.refreshTabListName();
+        ConfigManager.debug("Prefisso {}: rimosso ({})", player.getGameProfile().name(), reason);
+    }
+
+    public static void onTabListNameFormat(PlayerEvent.TabListNameFormat event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !isEventsMode()
+                || !ServerWelcomeConfig.PREFIX_ENABLED.get()
+                || !ServerWelcomeConfig.PREFIX_APPLY_TO_TAB_LIST.get()) {
+            return;
+        }
+        Component base = event.getDisplayName();
+        if (base == null) {
+            base = Component.literal(player.getGameProfile().name());
+        }
+        event.setDisplayName(buildPrefix(player).append(base));
+    }
+
+    public static void onNameFormat(PlayerEvent.NameFormat event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !isEventsMode()
+                || !ServerWelcomeConfig.PREFIX_ENABLED.get()
+                || !ServerWelcomeConfig.PREFIX_APPLY_TO_DISPLAY_NAME.get()) {
+            return;
+        }
+        Component base = event.getDisplayname();
+        if (base == null) {
+            base = event.getUsername();
+        }
+        event.setDisplayname(buildPrefix(player).append(base));
+    }
+
+    public static void onServerChat(ServerChatEvent event) {
+        if (!isEventsMode() || !ServerWelcomeConfig.PREFIX_ENABLED.get()
+                || !ServerWelcomeConfig.PREFIX_APPLY_TO_CHAT.get()) {
+            return;
+        }
+        event.setMessage(buildPrefix(event.getPlayer()).append(event.getMessage()));
+    }
+
+    public static boolean isEventsMode() {
+        return MODE_EVENTS.equals(ServerWelcomeConfig.PREFIX_MODE.get());
+    }
+
+    // ------------------------------------------------------------------
+    // Testo del prefisso, rank, override
+    // ------------------------------------------------------------------
+
+    /** Prefisso renderizzato (colori/placeholder risolti) per il player. */
+    public static MutableComponent buildPrefix(ServerPlayer player) {
+        return TextParser.parseLegacy(buildPrefixText(player));
+    }
+
+    /** Testo del prefisso con placeholder risolti (codici colore non ancora interpretati). */
+    public static String buildPrefixText(ServerPlayer player) {
+        return TextParser.applyPlaceholders(effectiveTemplate(player), player.getGameProfile().name(), resolveRank(player));
+    }
+
+    /** Template attivo per il player: override (se abilitato e presente) oppure {@code prefix.format}. */
+    public static String effectiveTemplate(ServerPlayer player) {
+        if (ServerWelcomeConfig.PREFIX_CUSTOM_OVERRIDES_ENABLED.get()) {
+            Optional<String> custom = storedOverride(player);
+            if (custom.isPresent()) {
+                return custom.get();
+            }
+        }
+        return ServerWelcomeConfig.PREFIX_FORMAT.get();
+    }
+
+    /**
+     * Valore per {@code {rank}}: displayName del gruppo interno del player. Se il
+     * player non ha un gruppo (o {@code perms.enabled=false}) usa il displayName di
+     * {@code perms.defaultGroup} (fallback: id del gruppo di default).
+     */
+    public static String resolveRank(ServerPlayer player) {
+        if (ServerWelcomeConfig.PERMS_ENABLED.get()) {
+            Optional<Group> group = InternalGroups.storedGroup(player);
+            if (group.isPresent()) {
+                return group.get().displayName();
+            }
+        }
+        String defaultId = ServerWelcomeConfig.PERMS_DEFAULT_GROUP.get();
+        if (defaultId == null || defaultId.isBlank()) {
+            return "?";
+        }
+        return ConfigManager.groups().find(defaultId).map(Group::displayName).orElse(defaultId);
+    }
+
+    /** Override salvato del player, se presente e non vuoto. */
+    public static Optional<String> storedOverride(ServerPlayer player) {
+        return InternalGroups.persistedData(player)
+                .flatMap(tag -> tag.getString(KEY_PREFIX))
+                .filter(text -> !text.isBlank());
+    }
+
+    public static void setOverride(ServerPlayer player, String text) {
+        InternalGroups.persistedDataOrCreate(player).putString(KEY_PREFIX, text);
+    }
+
+    /** Rimuove l'override; restituisce {@code true} se esisteva. */
+    public static boolean clearOverride(ServerPlayer player) {
+        Optional<CompoundTag> data = InternalGroups.persistedData(player);
+        if (data.isEmpty()) {
+            return false;
+        }
+        CompoundTag tag = data.get();
+        boolean existed = tag.contains(KEY_PREFIX);
+        tag.remove(KEY_PREFIX);
+        return existed;
+    }
+}

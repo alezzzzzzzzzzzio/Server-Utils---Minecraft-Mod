@@ -1,6 +1,7 @@
 package com.serverwelcome.config;
 
 import com.serverwelcome.ServerWelcomeMod;
+import com.serverwelcome.prefix.PrefixManager;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -64,11 +65,12 @@ public final class ConfigManager {
         if (!isOurMainConfig(event.getConfig())) {
             return;
         }
-        // Nota: questo evento può arrivare dal thread del watcher di FML, non dal thread server.
-        // Fase 3: riapplicare il prefisso ai player online schedulando il lavoro sul thread server.
+        // Nota: questo evento può arrivare dal thread del watcher di FML, non dal thread server:
+        // PrefixManager.refreshAllScheduled schedula il refresh sul thread server.
         refreshFromMainConfig();
         logConfigSummary("ricaricata");
         validateAndLog("Config");
+        PrefixManager.refreshAllScheduled();
     }
 
     private static boolean isOurMainConfig(ModConfig config) {
@@ -141,7 +143,7 @@ public final class ConfigManager {
 
         ServerWelcomeMod.LOGGER.info("Configurazione ricaricata: {} gruppi ({}); debug={}",
                 groups.size(), String.join(", ", groups.ids()), debug);
-        // Fase 3: riapplicare il prefisso ai player online.
+        // Il refresh del prefisso ai player online viene eseguito dal comando (thread server) con PrefixManager.refreshAll.
         return new ReloadOutcome(true, load.created(), null, List.copyOf(warnings), groups.size(), groups.ids());
     }
 

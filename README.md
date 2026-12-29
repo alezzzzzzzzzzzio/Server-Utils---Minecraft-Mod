@@ -22,7 +22,7 @@ La documentazione di progetto è nella cartella superiore: `../README.md`, `../A
 - `runServer` usa la cartella `run/` (`eula.txt`, `server.properties` con porta `25565`, `online-mode=false`, `enable-rcon=true`, `rcon.port=25576`). I config generati sono in `run/config/serverwelcome-common.toml` e `run/config/serverwelcome-groups.toml`.
 - `runClient` usa la cartella separata `run-client/` (così client e server possono restare aperti insieme) e passa `--quickPlayMultiplayer 127.0.0.1:25565`: all'avvio si connette direttamente al server dev locale. Se il server non è attivo il client resta aperto e si può tornare al menu.
 - La mod è solo server-side: il client dev non la carica (`@Mod(dist = DEDICATED_SERVER)`), non registra nulla lato client e non registra payload di rete non-optional.
-- Per test di comando da console/RCON: `/serverwelcome reload` ricarica `serverwelcome-groups.toml` e rivalida; gli altri sottocomandi sono scheletro in Fase 1.
+- Comandi admin (console/RCON o player OP / con `serverwelcome.admin`): `/serverwelcome reload`, `group get/set`, `prefix set/clear` (Fasi 2-3); `welcome` è scheletro per la Fase 4. In chat usare `&` per i colori del prefisso (es. `/serverwelcome prefix set Dev &6[Capo] &f`); nei file di configurazione funziona anche `§`.
 
 ## Convenzioni Git
 
@@ -34,4 +34,5 @@ La documentazione di progetto è nella cartella superiore: `../README.md`, `../A
 - Fase 0 completata: scheletro del progetto, entry point `@Mod(value = "serverwelcome", dist = Dist.DEDICATED_SERVER)`, build funzionante.
 - Fase 1 completata: config (`ServerWelcomeConfig`, `GroupsConfig`, `ConfigManager`), `/serverwelcome reload` + scheletro sottocomandi (`ServerWelcomeCommands`), join con task ritardato (`JoinScheduler`, `JoinPipeline`).
 - Fase 2 completata: gruppi interni e permessi (`InternalGroups`, `PermissionManager`, `PermissionNodes`), assegnazione del gruppo al join (`serverwelcome:group`, `serverwelcome:initialized`), comandi `group get/set`, controllo admin gruppo interno → OP level 2 → `PermissionAPI`.
+- Fase 3 completata: prefisso (`prefix/PrefixManager`, `prefix/TextParser`) in modalità `scoreboard` o `events`, placeholder `{player}`/`{rank}`, colori legacy `§`/`&`, override per player (`/serverwelcome prefix set/clear`), refresh su join, comandi, reload e hot reload.
 - Le fasi successive sono in `../PIANO_E_PIPELINE.md`.

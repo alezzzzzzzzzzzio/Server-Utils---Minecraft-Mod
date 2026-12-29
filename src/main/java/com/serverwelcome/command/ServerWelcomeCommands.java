@@ -10,8 +10,11 @@ import com.serverwelcome.ServerWelcomeMod;
 import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.config.GroupsConfig;
 import com.serverwelcome.config.GroupsConfig.Group;
+import com.serverwelcome.config.ServerWelcomeConfig;
 import com.serverwelcome.perms.InternalGroups;
 import com.serverwelcome.perms.PermissionManager;
+import com.serverwelcome.prefix.PrefixManager;
+import com.serverwelcome.prefix.TextParser;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -19,6 +22,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -26,8 +30,8 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 /**
  * Comandi admin di ServerWelcome.
  *
- * <p>Fase 2: {@code reload}, {@code group get} e {@code group set} sono funzionanti;
- * {@code welcome} e {@code prefix set/clear} sono scheletro per le Fasi 3-4.</p>
+ * <p>Fase 3: {@code reload}, {@code group get/set}, {@code prefix set/clear} sono
+ * funzionanti; {@code welcome} è scheletro per la Fase 4.</p>
  */
 public final class ServerWelcomeCommands {
     private static final Component PREFIX = Component.literal("[ServerWelcome] ").withStyle(ChatFormatting.AQUA);
@@ -50,10 +54,10 @@ public final class ServerWelcomeCommands {
                         .then(Commands.literal("set")
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .then(Commands.argument("prefix", StringArgumentType.greedyString())
-                                                .executes(context -> notImplemented(context, "prefix set", "Fase 3")))))
+                                                .executes(ServerWelcomeCommands::prefixSet))))
                         .then(Commands.literal("clear")
                                 .then(Commands.argument("player", EntityArgument.player())
-                                        .executes(context -> notImplemented(context, "prefix clear", "Fase 3")))))
+                                        .executes(ServerWelcomeCommands::prefixClear))))
                 .then(Commands.literal("group")
                         .then(Commands.literal("get")
                                 .then(Commands.argument("player", EntityArgument.player())
@@ -89,6 +93,9 @@ public final class ServerWelcomeCommands {
             ServerWelcomeMod.LOGGER.warn("Reload config richiesta da {}: fallita ({})", caller, outcome.error());
             return 0;
         }
+
+        // Riapplica il prefisso ai player online con i gruppi/config aggiornati.
+        PrefixManager.refreshAll(source.getServer());
 
         StringBuilder message = new StringBuilder("Configurazione ricaricata: ")
                 .append(outcome.groupCount())
@@ -168,7 +175,9 @@ public final class ServerWelcomeCommands {
         Group newGroup = group.get();
         String previous = InternalGroups.storedGroupId(target).orElse(null);
         PermissionManager.setGroup(target, newGroup);
-        // Fase 3: aggiornare il prefisso del player (PrefixManager.apply(target)).
+        // Refresh immediato del prefisso del player (il {rank} dipende dal gruppo).
+        PrefixManager.refresh(target);
+
         if (newGroup.id().equals(previous)) {
             send(source, Component.literal("Gruppo interno di " + targetName + " era già '" + newGroup.id()
                     + "' (" + newGroup.displayName() + ").").withStyle(ChatFormatting.GRAY));
@@ -181,6 +190,68 @@ public final class ServerWelcomeCommands {
             ServerWelcomeMod.LOGGER.info("Comando group set di {}: gruppo di {} cambiato da {} a {} ({})",
                     caller, targetName, previous == null ? "nessuno" : previous, newGroup.id(), newGroup.displayName());
         }
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int prefixSet(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer target = EntityArgument.getPlayer(context, "player");
+        String targetName = target.getGameProfile().name();
+        String text = StringArgumentType.getString(context, "prefix");
+        String caller = source.getTextName();
+
+        if (!ServerWelcomeConfig.PREFIX_CUSTOM_OVERRIDES_ENABLED.get()) {
+            send(source, Component.literal("Gli override del prefisso sono disabilitati (prefix.customOverridesEnabled=false).")
+                    .withStyle(ChatFormatting.RED));
+            ConfigManager.debug("Comando prefix set di {} per {}: rifiutato (customOverridesEnabled=false)",
+                    caller, targetName);
+            return 0;
+        }
+        if (text.isBlank()) {
+            send(source, Component.literal("Il prefisso non può essere vuoto: usa /serverwelcome prefix clear "
+                    + targetName + " per rimuovere l'override.").withStyle(ChatFormatting.RED));
+            return 0;
+        }
+
+        String previous = PrefixManager.storedOverride(target).orElse(null);
+        PrefixManager.setOverride(target, text);
+        PrefixManager.refresh(target);
+
+        MutableComponent message = Component.literal("Prefisso personalizzato di " + targetName + " impostato: ")
+                .withStyle(ChatFormatting.GREEN)
+                .append(PrefixManager.buildPrefix(target))
+                .append(Component.literal(" (testo: '" + text + "')").withStyle(ChatFormatting.GRAY));
+        if (!ServerWelcomeConfig.PREFIX_ENABLED.get()) {
+            message.append(Component.literal(" [prefix.enabled=false: non applicato]").withStyle(ChatFormatting.YELLOW));
+        }
+        send(source, message);
+        ServerWelcomeMod.LOGGER.info("Comando prefix set di {}: override prefisso di {} impostato ('{}', prima: {})",
+                caller, targetName, TextParser.toLogText(text),
+                previous == null ? "nessuno" : "'" + TextParser.toLogText(previous) + "'");
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int prefixClear(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer target = EntityArgument.getPlayer(context, "player");
+        String targetName = target.getGameProfile().name();
+        String caller = source.getTextName();
+
+        boolean existed = PrefixManager.clearOverride(target);
+        PrefixManager.refresh(target);
+
+        if (!existed) {
+            send(source, Component.literal(targetName + " non aveva un prefisso personalizzato.")
+                    .withStyle(ChatFormatting.GRAY));
+            ConfigManager.debug("Comando prefix clear di {}: nessun override per {}", caller, targetName);
+            return Command.SINGLE_SUCCESS;
+        }
+
+        MutableComponent message = Component.literal("Prefisso personalizzato di " + targetName
+                + " rimosso; formato predefinito: ").withStyle(ChatFormatting.GREEN)
+                .append(PrefixManager.buildPrefix(target));
+        send(source, message);
+        ServerWelcomeMod.LOGGER.info("Comando prefix clear di {}: override prefisso di {} rimosso", caller, targetName);
         return Command.SINGLE_SUCCESS;
     }
 
