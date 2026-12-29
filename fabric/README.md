@@ -1,0 +1,71 @@
+# Server Utils — mod Fabric server-side per Minecraft 1.21.11
+
+Progetto Gradle (Fabric Loom) per la mod **Server Utils** (mod id interno `serverwelcome`), versione **0.20.0** — port della versione NeoForge 0.20.0 (`../server-welcome-mod/`), con lo stesso comportamento di gioco (stessi comandi, permessi, messaggi IT/EN, config, GUI, suoni, dialog, economia, kit con cooldown, teleportazione, negozio, Player Management, messaggi automatici con intervallo/suono per broadcast).
+La documentazione di progetto è nella cartella superiore: `../README.md`, `../PORTING_FABRIC.md` (piano, mappa API ed esito del port), `../ARCHITETTURA_TECNICA.md` (§20), `../CONFIGURAZIONE.md`, `../PIANO_E_PIPELINE.md` (Fase 19), `../RISCHI_E_TEST.md`, `../VERIFICHE_TECNICHE.md` (§25).
+
+## Ambiente
+
+- Java 21 (toolchain/`options.release` del compilato)
+- Gradle wrapper 9.9.4 — **Loom 1.19.7 richiede Gradle ≥ 9.8 e JVM 25 per eseguire Gradle** (es. `JAVA_HOME` su `jdk-25.0.4.101-hotspot`)
+- Fabric Loom `net.fabricmc.fabric-loom-remap` 1.19.7, mappings `loom.officialMojangMappings()`
+- Minecraft 1.21.11
+- Fabric Loader 0.20.1 (dipendenza `fabricloader >=0.20.1`, `minecraft ~1.21.11`, `java >=21`, `fabric-api *`)
+- Fabric API 0.141.7+1.21.11
+- Librerie incluse nel jar (jar-in-jar): NightConfig `core`/`toml` 3.8.3, `me.lucko:fabric-permissions-api:0.6.1` (LuckPerms; 0.7.x richiede Java 25)
+
+## Comandi
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-25.0.4.101-hotspot"
+.\gradlew.bat build        # compila e crea build/libs/serverutils-<version>.jar
+.\gradlew.bat runServer    # server di sviluppo Fabric in run/ (richiede run/eula.txt)
+.\gradlew.bat runClient    # client di sviluppo in run-client/, si connette da solo a 127.0.0.1:25565 come Dev
+```
+
+- `runServer` usa la cartella `run/` (`eula.txt`, `server.properties` con porta `25565`, `online-mode=false`, `enable-rcon=true`, `rcon.port=25576`). I config generati sono in `run/config/serverwelcome-common.toml`, `run/config/serverwelcome-groups.toml`, `run/config/serverwelcome-kits.toml`, `run/config/serverwelcome-modules.toml`, `run/config/serverwelcome-warps.toml` e `run/config/serverwelcome-broadcasts.toml` (stessi file e chiavi di NeoForge).
+- `runClient` usa la cartella separata `run-client/` e passa `--username Dev --quickPlayMultiplayer 127.0.0.1:25565`.
+- La mod è solo server-side: `fabric.mod.json` (`"environment": "server"`, entrypoint `main` `com.serverwelcome.ServerWelcomeMod`, mixin `serverwelcome.mixins.json`), nessuna registrazione lato client e nessun payload di rete: un client Fabric senza questa mod può connettersi.
+- **Dipendenze runtime**: Fabric Loader ≥ 0.20.1, Fabric API per 1.21.11, Java 21. NightConfig e `fabric-permissions-api` sono già dentro il jar.
+
+## Funzionalità (parità con NeoForge 0.20.0)
+
+- **Comando principale `/utils`** (alias `/serverutils`, `/serverwelcome`), prefisso messaggi `[Server Utils]`; `help` e `info` pubblici (`/utils info` mostra `Fabric <loader>`); comandi admin sotto `serverwelcome.admin` (gruppo interno → OP level 2 → LuckPerms via fabric-permissions-api).
+- **Moduli** (12, in `serverwelcome-modules.toml`, tutti attivi): `welcome`, `prefix`, `perms`, `interaction`, `economy`, `kits`, `teleportation` (`homes`, `warps`, `tpa`), `player`, `broadcast`; `/utils module list|enable|disable`, `/utils player enable|disable`.
+- **Benvenuto**: dialog vanilla al primo join (`firstJoinOnly`), fallback chat, `/utils welcome <player>`.
+- **Prefisso**: `scoreboard` (team `sw_<uuid>`, predefinito: tab list, nametag, chat) o `events` (mixin su `Player.getDisplayName`, `ServerPlayer.getTabListDisplayName`, `ServerGamePacketListenerImpl.broadcastChatMessage`: display name, tab list, corpo chat, senza nametag), `prefix.format`, `prefix.addonFormat` per i gruppi aggiuntivi, override `/utils prefix set|clear`, colori legacy `&`/`§`.
+- **Gruppi/permessi**: gruppi principali e aggiuntivi in `serverwelcome-groups.toml` (default `member`, `vip`, `admin`), `/utils group list|get|create|delete|set|add|remove|type|perm|displayname`, 4 nodi `serverwelcome.*` + 20 nodi `serverutils.*` del modulo Player Management; senza LuckPerms valgono gruppi interni e OP level 2; con LuckPerms i nodi passano da `fabric-permissions-api`.
+- **Restrizioni interazione**: barili, letti (`#minecraft:beds`), item frame/glow item frame bloccati in survival (Fabric API `UseBlockCallback`, `UseEntityCallback`, `PlayerBlockBreakEvents.BEFORE`, `AttackEntityCallback`), bypass `serverwelcome.bypass.interaction`, `/utils interaction ...`.
+- **Economia**: `/balance [player]`, ricompensa per tempo giocato e per kill, `/utils economy ...`, saldo in `serverwelcome:balance`.
+- **Kit**: `/serverkits [shop|list|claim|buy]`, `/utils kit create|replace|delete|displayname|set|cooldown|list|give ...`, file `serverwelcome-kits.toml` con `cooldownSeconds` per kit (0..604800, default 0 = nessuno; campo mancante = 0 nei file esistenti; valori invalidi → 0 con avviso). Cooldown applicato dopo ogni riscatto/acquisto riuscito e salvato per player in `fabric:attachments` → `serverwelcome:persisted` → `serverwelcome:kit_cooldowns` (sopravvive a logout/restart; `give` admin non lo applica né lo imposta); `list`/lore negozio mostrano cooldown e tempo rimanente.
+- **Teleportazione e negozio**: `/sethome`, `/home`, `/delhome`, `/homes`, `/warp`, `/warps`, `/setwarp`, `/delwarp`, `/tpa`, `/tpaccept`, `/tpdeny`, `/tpcancel`, `/shop` (GUI a schede Kit/Case/TPA) e `/shop buy <offerta>`.
+- **Suoni**: suoni vanilla di feedback (`[sounds] enabled/volume`), log debug `Suono: <player> -> <id>`.
+- **Player Management** (modulo `player`): `/feed [player]`, `/heal [player]`, `/fly [player]`, `/god [player]`, `/enderchest [player]`, `/workbench`, `/hat`, `/ping [player]`, `/playtime [player]`, `/invsee <player>`, `/trash`, `/repair [all]`; permessi `serverutils.<comando>[.others]`; config `[player]`.
+  - Su Fabric `/fly` usa `abilities.mayfly` + `abilities.flying` vanilla e annulla i danni da caduta mentre si è in volo (nessun attributo `neoforge:creative_flight`); `/god` annulla i danni via `ServerLivingEntityEvents.ALLOW_DAMAGE`.
+- **Messaggi automatici** (modulo `broadcast`, `[broadcast] enabled` in `serverwelcome-common.toml`, file `serverwelcome-broadcasts.toml`, formato 0.19 con `[[broadcasts]]`): per ogni broadcast `text` (colori `&`/`§`, `{server}` = `welcome.serverName`), `intervalSeconds` (5..86400, default 300: attesa prima di quel broadcast), `soundEnabled`/`soundId`/`soundVolume`/`soundPitch` (default `true`, `minecraft:block.note_block.pling`, 0.9, 1.4); `worlds` globale (`["*"]` = tutti i mondi o elenco di dimensioni). I file 0.16-0.18 vengono migrati automaticamente. Comandi: `/utils broadcast list | add <testo...> | set <indice> <testo...> | remove <indice> | interval <indice> <secondi> | worlds all|add|remove <dimensione> | send [indice] | sound <indice> [on|off|set <suono>|volume <v>|pitch <v>]`. L'invio automatico parte da `ServerTickEvents.END_SERVER_TICK`, aspetta l'intervallo del prossimo broadcast e raggiunge solo i player nei mondi scelti (senza destinatari l'indice non avanza); il suono di ogni broadcast è inviato con `ClientboundSoundPacket` al singolo destinatario e rispetta `[sounds] enabled/volume`.
+
+## Differenze strutturali rispetto a NeoForge
+
+| Area | NeoForge | Fabric |
+|---|---|---|
+| Metadati/entrypoint | `neoforge.mods.toml`, `@Mod` | `fabric.mod.json`, `ModInitializer` |
+| Versione in `/utils info` | `NeoForge 21.11.42` | `Fabric 0.20.1` |
+| Config | `ModConfigSpec` + FileWatcher FML | `config/TomlConfigSpec` (NightConfig) + polling mtime ogni 20 tick; stessi file/chiavi |
+| Dati player | `NeoForgeData.PlayerPersisted.serverwelcome:*` | `fabric:attachments.serverwelcome:persisted.serverwelcome:*` (Data Attachment persistente `copyOnDeath`; `InternalGroups.register()` in `onInitialize()`) |
+| Permessi esterni | `PermissionAPI` | `fabric-permissions-api` (`Permissions.check`) |
+| Prefisso `events` | eventi `NameFormat`/`TabListNameFormat`/`ServerChatEvent` | 3 mixin + `ClientboundPlayerInfoUpdatePacket(UPDATE_DISPLAY_NAME)` |
+| Restrizioni | eventi NeoForge | callback Fabric API |
+| Volo | attributo `neoforge:creative_flight` | `abilities.mayfly/flying` + `ensureFlyAbilities` + annullamento `IS_FALL` |
+
+## Convenzioni Git
+
+- Branch principale: `main`; sviluppo del port su branch `feat/porting-fabric`, merge `--ff-only` su `main`.
+- Commit in stile Conventional Commits (`feat(fabric): ...`, `fix(fabric): ...`, `docs(fabric): ...`).
+
+## Stato
+
+- **P0–P5 completate** (dettagli ed esito in `../PORTING_FABRIC.md` e `../VERIFICHE_TECNICHE.md` §25).
+- Build: `build/libs/serverutils-0.20.0.jar` (785.690 byte; 65 sorgenti `.java`; `META-INF/jars/core-3.8.3.jar`, `toml-3.8.3.jar`, `fabric-permissions-api-0.6.1.jar`).
+- Verificato su server Fabric 0.20.0 + client Fabric reale: avvio, `/utils info` (`Fabric 0.20.1`, 12/12 moduli), join/dialog, prefisso `scoreboard` ed `events` (mixin, override, refresh), gruppi/permessi (deop + `member` → comandi nascosti, `PermissionAPI -> false`), economia/shop/kit, case/warp, TPA (messaggi), suoni, hot reload e `/utils reload`, Player Management completo, persistenza `fabric:attachments` dopo restart e morte, messaggi automatici per-broadcast, coerenti con le versioni precedenti, **cooldown kit 0.20.0** (file 0.19 senza campo → cooldown nessuno; `/utils kit cooldown starter 8`; claim/buy bloccati e poi riusciti; `give` admin esentato; `set`/`displayname` preservano il cooldown; single e permanent con addebito corretto; file invalido → 3 avvisi e 0; cooldown 120 s persistente dopo riavvio server + riconnessione client; saldo ripristinato a $1112.00).
+- Da provare: restrizioni interazione live (barili/letti/item frame), TPA completo con due giocatori, LuckPerms installato, `/invsee` modificabile e su altri giocatori.
+- Sicurezza permessi (0.18.0): `PermissionManager.callerPlayer` con Mixin `CommandSourceStackAccessor` (`@Accessor("source")` rimappato a `field_9819`); i comandi valutano i permessi sul vero chiamante, non sull'entity di `execute as`; fail-closed.
+- Vedi `CHANGELOG.md` [0.20.0] (cooldown kit), [0.19.0] (broadcast per-voce), [0.18.0] (hardening sicurezza), [0.17.0] (suono di notifica), [0.16.0] (messaggi automatici) e [0.15.0] (port Fabric).

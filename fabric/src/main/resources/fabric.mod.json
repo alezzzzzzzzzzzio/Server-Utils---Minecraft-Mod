@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "serverwelcome",
+  "version": "${version}",
+  "name": "Server Utils",
+  "description": "Server Utils - mod server-side per Minecraft 1.21.11 (Fabric): moduli attivabili/disattivabili da comando (benvenuto, prefisso, gruppi principali/aggiuntivi, restrizioni interazione, economia, kit, teleportazione con case/warp/TPA, Player Management), dialog di benvenuto, negozio generico, suoni vanilla di feedback. Nessuna registrazione lato client.",
+  "authors": [],
+  "license": "All-Rights-Reserved",
+  "environment": "server",
+  "entrypoints": {
+    "main": [
+      "com.serverwelcome.ServerWelcomeMod"
+    ]
+  },
+  "mixins": [
+    "serverwelcome.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
