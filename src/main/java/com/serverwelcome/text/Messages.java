@@ -402,6 +402,7 @@ public final class Messages {
         put("module.name.warps", "Warp", "Warps");
         put("module.name.tpa", "TPA", "TPA");
         put("module.name.player", "Player Management", "Player Management");
+        put("module.name.broadcast", "Messaggi automatici", "Automatic broadcasts");
 
         // Comuni e help/info aggiornati (teleportazione e negozio)
         put("common.playerOnly", "Solo un player può usare questo comando.",
@@ -419,9 +420,12 @@ public final class Messages {
                 "/shop [buy <offer>] — shop (kits, homes, TPA)");
         put("utils.help.admin.warp", "/utils warp list | setprice <warp> <prezzo> — gestione warp",
                 "/utils warp list | setprice <warp> <price> — warp management");
+        put("utils.help.admin.broadcast",
+                "/utils broadcast list | add <testo...> | set <indice> <testo...> | remove <indice> | interval <secondi> | worlds all|add|remove <dimensione> | send [indice] — messaggi automatici",
+                "/utils broadcast list | add <text...> | set <index> <text...> | remove <index> | interval <seconds> | worlds all|add|remove <dimension> | send [index] — automatic broadcasts");
         put("utils.info.features",
-                "Funzioni: benvenuto=%s, prefisso=%s (%s), gruppi=%s (%s gruppi), restrizioni=%s, economia=%s, kit=%s (%s kit), teleportazione=%s (case=%s, warp=%s, tpa=%s), player=%s (%s/12 comandi)",
-                "Features: welcome=%s, prefix=%s (%s), groups=%s (%s groups), restrictions=%s, economy=%s, kits=%s (%s kits), teleportation=%s (homes=%s, warps=%s, tpa=%s), player=%s (%s/12 commands)");
+                "Funzioni: benvenuto=%s, prefisso=%s (%s), gruppi=%s (%s gruppi), restrizioni=%s, economia=%s, kit=%s (%s kit), teleportazione=%s (case=%s, warp=%s, tpa=%s), player=%s (%s/12 comandi), broadcast=%s (%s messaggi, %ss)",
+                "Features: welcome=%s, prefix=%s (%s), groups=%s (%s groups), restrictions=%s, economy=%s, kits=%s (%s kits), teleportation=%s (homes=%s, warps=%s, tpa=%s), player=%s (%s/12 commands), broadcast=%s (%s messages, %ss)");
         put("utils.info.commands",
                 "Comandi: /utils help, /utils info | player: /balance, /serverkits, /shop, /home, /warp, /tpa, /feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair",
                 "Commands: /utils help, /utils info | players: /balance, /serverkits, /shop, /home, /warp, /tpa, /feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair");
@@ -683,5 +687,60 @@ public final class Messages {
                 "No damaged items to repair in your inventory.");
         put("player.repair.allDisabled", "La riparazione completa (/repair all) è disattivata.",
                 "Full repair (/repair all) is disabled.");
+
+        // Messaggi automatici (modulo broadcast)
+        put("broadcast.list.header", "Messaggi automatici: %s, intervallo %s s, mondi: %s, messaggi: %s",
+                "Automatic broadcasts: %s, interval %s s, worlds: %s, messages: %s");
+        put("broadcast.list.empty", "Nessun messaggio configurato: aggiungine uno con /utils broadcast add <testo>.",
+                "No messages configured: add one with /utils broadcast add <text>.");
+        put("broadcast.list.entry", "[%s] %s", "[%s] %s");
+        put("broadcast.list.worldsAll", "tutti i mondi", "all worlds");
+        put("broadcast.add.ok", "Messaggio automatico #%s aggiunto (totale: %s).",
+                "Auto message #%s added (total: %s).");
+        put("broadcast.set.ok", "Messaggio automatico #%s aggiornato.", "Auto message #%s updated.");
+        put("broadcast.remove.ok", "Messaggio automatico #%s rimosso (totale: %s).",
+                "Auto message #%s removed (total: %s).");
+        put("broadcast.interval.ok", "Intervallo dei messaggi automatici impostato a %s secondi.",
+                "Automatic message interval set to %s seconds.");
+        put("broadcast.worlds.all.ok", "I messaggi automatici verranno inviati in tutti i mondi.",
+                "Automatic messages will be sent in all worlds.");
+        put("broadcast.worlds.alreadyAll", "I messaggi automatici sono già inviati in tutti i mondi.",
+                "Automatic messages are already sent in all worlds.");
+        put("broadcast.worlds.add.ok", "Mondo '%s' aggiunto ai destinatari dei messaggi automatici. Mondi: %s.",
+                "World '%s' added to automatic message recipients. Worlds: %s.");
+        put("broadcast.worlds.add.already", "Il mondo '%s' è già tra i destinatari (mondi: %s).",
+                "World '%s' is already a recipient (worlds: %s).");
+        put("broadcast.worlds.remove.ok", "Mondo '%s' rimosso dai destinatari dei messaggi automatici. Mondi: %s.",
+                "World '%s' removed from automatic message recipients. Worlds: %s.");
+        put("broadcast.worlds.remove.allWorlds",
+                "I messaggi automatici sono già inviati in tutti i mondi: usa /utils broadcast worlds add <dimensione> per limitarli.",
+                "Automatic messages are already sent in all worlds: use /utils broadcast worlds add <dimension> to restrict them.");
+        put("broadcast.worlds.remove.notFound", "Il mondo '%s' non è tra i destinatari (mondi: %s).",
+                "World '%s' is not a recipient (worlds: %s).");
+        put("broadcast.send.ok", "Messaggio automatico #%s/%s inviato a %s player (mondi: %s).",
+                "Auto message #%s/%s sent to %s player(s) (worlds: %s).");
+        put("broadcast.send.noRecipients",
+                "Nessun player nei mondi selezionati (%s): messaggio automatico #%s non inviato.",
+                "No players in the selected worlds (%s): auto message #%s not sent.");
+        put("broadcast.send.noMessages",
+                "Nessun messaggio automatico configurato: aggiungine uno con /utils broadcast add <testo>.",
+                "No automatic messages configured: add one with /utils broadcast add <text>.");
+        put("broadcast.err.emptyText", "Il testo del messaggio non può essere vuoto.",
+                "Message text cannot be empty.");
+        put("broadcast.err.multiline", "Il testo del messaggio non può contenere a capo.",
+                "Message text cannot contain line breaks.");
+        put("broadcast.err.tooLong", "Messaggio troppo lungo (massimo %s caratteri).",
+                "Message too long (maximum %s characters).");
+        put("broadcast.err.maxMessages",
+                "Numero massimo di messaggi raggiunto (%s): rimuovine uno prima di aggiungerne altri.",
+                "Maximum number of messages reached (%s): remove one before adding more.");
+        put("broadcast.err.index", "Indice non valido: %s (messaggi configurati: %s).",
+                "Invalid index: %s (configured messages: %s).");
+        put("broadcast.err.interval", "Intervallo non valido: usa un valore tra %s e %s secondi.",
+                "Invalid interval: use a value between %s and %s seconds.");
+        put("broadcast.err.invalidWorld", "Dimensione non valida: '%s' (esempio: minecraft:overworld).",
+                "Invalid dimension: '%s' (example: minecraft:overworld).");
+        put("broadcast.err.save", "Salvataggio di serverwelcome-broadcasts.toml fallito (dettagli in console).",
+                "Saving serverwelcome-broadcasts.toml failed (details in console).");
     }
 }

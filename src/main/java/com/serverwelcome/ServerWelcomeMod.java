@@ -1,5 +1,6 @@
 package com.serverwelcome;
 
+import com.serverwelcome.broadcast.BroadcastManager;
 import com.serverwelcome.command.ServerWelcomeCommands;
 import com.serverwelcome.compat.ServerContext;
 import com.serverwelcome.config.ConfigManager;
@@ -76,7 +77,7 @@ public class ServerWelcomeMod implements ModInitializer {
             PlayerManager.onPlayerLoggedOut(player);
         });
 
-        // Tick server: hot reload config, coda join, economia (tempo giocato), teletrasporti, TPA, Player Management (playtime/volo).
+        // Tick server: hot reload config, coda join, economia (tempo giocato), teletrasporti, TPA, Player Management (playtime/volo), messaggi automatici.
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             ConfigManager.onServerTick(server);
             JoinScheduler.onServerTick(server);
@@ -84,6 +85,7 @@ public class ServerWelcomeMod implements ModInitializer {
             TeleportService.onServerTick(server);
             TpaManager.onServerTick(server);
             PlayerManager.onServerTick(server);
+            BroadcastManager.onServerTick(server);
         });
 
         // Economia: ricompensa kill (equivale a LivingDeathEvent).
@@ -94,6 +96,6 @@ public class ServerWelcomeMod implements ModInitializer {
         // Restrizioni di interazione survival (equivale a PlayerInteractEvent / BlockEvent.BreakEvent / AttackEntityEvent).
         InteractionManager.register();
 
-        LOGGER.info("Server Utils caricato (mod server-only: moduli, config, gruppi, prefisso, dialog, restrizioni, economia, kit, teleportazione e player management pronti).");
+        LOGGER.info("Server Utils caricato (mod server-only: moduli, config, gruppi, prefisso, dialog, restrizioni, economia, kit, teleportazione, player management e messaggi automatici pronti).");
     }
 }

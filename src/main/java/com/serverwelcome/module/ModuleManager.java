@@ -165,6 +165,7 @@ public final class ModuleManager {
             case TPA -> ServerWelcomeConfig.TELEPORTATION_ENABLED.get()
                     && ServerWelcomeConfig.TPA_ENABLED.get();
             case PLAYER -> ServerWelcomeConfig.PLAYER_ENABLED.get();
+            case BROADCAST -> ServerWelcomeConfig.BROADCAST_ENABLED.get();
         };
     }
 

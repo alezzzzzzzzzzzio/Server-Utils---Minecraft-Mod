@@ -1,6 +1,7 @@
 package com.serverwelcome.config;
 
 import com.serverwelcome.ServerWelcomeMod;
+import com.serverwelcome.broadcast.BroadcastManager;
 import com.serverwelcome.compat.ServerContext;
 import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
@@ -59,6 +60,9 @@ public final class ConfigManager {
 
         // Warp globali (serverwelcome-warps.toml): crea il file predefinito se assente.
         WarpManager.initialize();
+
+        // Messaggi automatici (serverwelcome-broadcasts.toml): crea il file predefinito se assente.
+        BroadcastManager.initialize();
 
         // Config principale (serverwelcome-common.toml): crea/legge il file e valida.
         List<String> configWarnings = ServerWelcomeConfig.SPEC.load();
@@ -121,6 +125,8 @@ public final class ConfigManager {
         PrefixManager.refreshAllScheduled();
         // Riallinea gli stati temporanei di Player Management ai flag [player] e reinvia l'albero comandi.
         PlayerManager.onConfigReloadScheduled();
+        // Il flag broadcast.enabled può essere cambiato: il prossimo messaggio automatico riparte da un intervallo pieno.
+        BroadcastManager.resetTimer();
         return warnings;
     }
 
@@ -189,6 +195,8 @@ public final class ConfigManager {
         warnings.addAll(ModuleManager.reloadFromDisk());
         // Rilegge anche serverwelcome-warps.toml (in caso di errore mantiene i warp precedenti).
         warnings.addAll(WarpManager.reloadFromDisk());
+        // Rilegge anche serverwelcome-broadcasts.toml (in caso di errore mantiene i messaggi precedenti).
+        warnings.addAll(BroadcastManager.reloadFromDisk());
         if (ServerWelcomeConfig.SPEC.isLoaded()) {
             refreshFromMainConfig();
             warnings.addAll(ServerWelcomeConfig.validate(groups));
@@ -196,14 +204,16 @@ public final class ConfigManager {
         if (commonReloaded) {
             // Riallinea gli stati di Player Management ai flag [player] (e chiude menu disattivati).
             PlayerManager.onConfigReloadScheduled();
+            // Il flag broadcast.enabled può essere cambiato: il prossimo messaggio automatico riparte da un intervallo pieno.
+            BroadcastManager.resetTimer();
         }
         for (String warning : warnings) {
             ServerWelcomeMod.LOGGER.warn("Reload: {}", warning);
         }
 
-        ServerWelcomeMod.LOGGER.info("Configurazione ricaricata: {} gruppi ({}); moduli={}/{}; warp={}; debug={}",
+        ServerWelcomeMod.LOGGER.info("Configurazione ricaricata: {} gruppi ({}); moduli={}/{}; warp={}; broadcast={}; debug={}",
                 groups.size(), String.join(", ", groups.ids()), ModuleManager.countEnabled(),
-                ModuleId.values().length, WarpManager.warps().size(), debug);
+                ModuleId.values().length, WarpManager.warps().size(), BroadcastManager.messages().size(), debug);
         // Il refresh del prefisso ai player online viene eseguito dal comando (thread server) con PrefixManager.refreshAll.
         return new ReloadOutcome(true, load.created(), null, List.copyOf(warnings), groups.size(), groups.ids());
     }

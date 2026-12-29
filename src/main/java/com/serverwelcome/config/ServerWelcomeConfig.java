@@ -143,6 +143,9 @@ public final class ServerWelcomeConfig {
     public static final TomlConfigSpec.BooleanValue PLAYER_HEAL_EXTINGUISH_FIRE;
     public static final TomlConfigSpec.ConfigValue<List<? extends String>> PLAYER_HEAL_EFFECTS;
 
+    // [broadcast] (modulo Messaggi automatici)
+    public static final TomlConfigSpec.BooleanValue BROADCAST_ENABLED;
+
     // [sounds]
     public static final TomlConfigSpec.BooleanValue SOUNDS_ENABLED;
     public static final TomlConfigSpec.DoubleValue SOUNDS_VOLUME;
@@ -523,6 +526,17 @@ public final class ServerWelcomeConfig {
                                 "minecraft:weaving", "minecraft:oozing", "minecraft:infested"),
                         () -> "minecraft:poison",
                         ServerWelcomeConfig::isNonBlankString);
+        builder.pop();
+
+        // ------------------------------------------------------------------
+        // [broadcast] (modulo Messaggi automatici)
+        // ------------------------------------------------------------------
+        builder.comment("Messaggi automatici (broadcast periodici)",
+                "I messaggi, l'intervallo e i mondi sono in serverwelcome-broadcasts.toml (/utils broadcast ...).",
+                "Interruttore di config del modulo; lo stato del modulo e' in serverwelcome-modules.toml (/utils module enable|disable broadcast).").push("broadcast");
+        BROADCAST_ENABLED = builder
+                .comment("Attiva il modulo Messaggi automatici (invia i messaggi di serverwelcome-broadcasts.toml ogni intervallo).")
+                .define("enabled", true);
         builder.pop();
 
         // ------------------------------------------------------------------

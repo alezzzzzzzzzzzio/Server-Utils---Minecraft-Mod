@@ -64,6 +64,8 @@ public final class ModulesConfig {
                 "Richieste di teletrasporto (/tpa, /tpaccept, /tpdeny, /tpcancel). Sottomodulo di teleportation.");
         DESCRIPTIONS.put(ModuleId.PLAYER,
                 "Player Management: /feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair e /utils player enable|disable.");
+        DESCRIPTIONS.put(ModuleId.BROADCAST,
+                "Messaggi automatici: messaggi a rotazione ogni intervallo in tutti i mondi o in quelli scelti (/utils broadcast).");
     }
 
     private ModulesConfig() {}
