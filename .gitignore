@@ -1,0 +1,17 @@
+# Gradle / Loom
+.gradle/
+build/
+out/
+*.iml
+.idea/
+
+# Ambienti di sviluppo (server/client/dev)
+run/
+run-client/
+run-*/
+logs/
+*.log
+
+# Altro
+.DS_Store
+Thumbs.db

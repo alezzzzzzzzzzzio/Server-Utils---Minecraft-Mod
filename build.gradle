@@ -1,0 +1,72 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    mavenCentral()
+}
+
+loom {
+    runs {
+        client {
+            client()
+            runDir "run-client"
+            programArgs "--username", "Dev", "--quickPlayMultiplayer", "127.0.0.1:25565"
+        }
+        server {
+            server()
+            runDir "run"
+            programArgs "--nogui"
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    // Config TOML (stessa libreria usata dai file gruppi/kit/moduli/warp) e API permessi LuckPerms.
+    implementation "com.electronwill.night-config:core:${project.nightconfig_version}"
+    implementation "com.electronwill.night-config:toml:${project.nightconfig_version}"
+    include "com.electronwill.night-config:core:${project.nightconfig_version}"
+    include "com.electronwill.night-config:toml:${project.nightconfig_version}"
+
+    // fabric-permissions-api (LuckPerms su Fabric): e' una mod, va rimappata da Loom
+    // (modImplementation) e inclusa nel jar (include). La sua dipendenza transitiva verso la
+    // BOM di Fabric API (jar intermediary non rimappati) viene esclusa: Fabric API e' gia' sopra.
+    modImplementation("me.lucko:fabric-permissions-api:${project.fabric_permissions_api_version}") {
+        exclude group: 'net.fabricmc.fabric-api'
+    }
+    include("me.lucko:fabric-permissions-api:${project.fabric_permissions_api_version}") {
+        exclude group: 'net.fabricmc.fabric-api'
+    }
+}
+
+processResources {
+    def version = project.version
+    inputs.property "version", version
+    filesMatching("fabric.mod.json") {
+        expand "version": version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = project.java_version as int
+    options.encoding = 'UTF-8'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(project.java_version as int)
+    }
+    withSourcesJar()
+}

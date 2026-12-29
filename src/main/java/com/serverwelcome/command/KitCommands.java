@@ -1,0 +1,349 @@
+package com.serverwelcome.command;
+
+import com.mojang.brigadier.Command;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
+import com.serverwelcome.ServerWelcomeMod;
+import com.serverwelcome.config.ConfigManager;
+import com.serverwelcome.economy.EconomyManager;
+import com.serverwelcome.kit.Kit;
+import com.serverwelcome.kit.KitManager;
+import com.serverwelcome.kit.KitType;
+import com.serverwelcome.module.ModuleId;
+import com.serverwelcome.module.ModuleManager;
+import com.serverwelcome.shop.ShopCategory;
+import com.serverwelcome.shop.ShopMenu;
+import com.serverwelcome.text.Lang;
+import com.serverwelcome.text.Messages;
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * Comandi dei kit.
+ *
+ * <p>Comandi pubblici (nessun permesso) sotto {@code /serverkits} — nome distinto da
+ * {@code /kit} per evitare conflitti con altri mod:</p>
+ * <ul>
+ *   <li>{@code /serverkits} o {@code /serverkits shop}: apre il negozio GUI;</li>
+ *   <li>{@code /serverkits list}: elenco kit con tipo/prezzo/stato;</li>
+ *   <li>{@code /serverkits claim <kit>}: riscatta kit gratuiti o permanenti sbloccati;</li>
+ *   <li>{@code /serverkits buy <kit>}: come il click nel negozio (riscatta o acquista).</li>
+ * </ul>
+ *
+ * <p>Comandi admin (sotto {@code /utils kit ...}, alias {@code /serverutils} e
+ * {@code /serverwelcome}, protetti da {@code canAdmin}): {@code create}, {@code replace},
+ * {@code delete}, {@code displayname}, {@code set <id> free|permanent <prezzo>|single <prezzo>},
+ * {@code list}, {@code give <player> <kit>}.</p>
+ */
+public final class KitCommands {
+    private static final SuggestionProvider<CommandSourceStack> KIT_SUGGESTIONS =
+            (context, builder) -> SharedSuggestionProvider.suggest(KitManager.ids(), builder);
+
+    private KitCommands() {}
+
+    // ------------------------------------------------------------------
+    // Comandi pubblici: /serverkits
+    // ------------------------------------------------------------------
+
+    public static void registerPublic(CommandDispatcher<CommandSourceStack> dispatcher) {
+        // Comando pubblico disponibile solo con il modulo kits attivo (gli admin lo gestiscono da /utils module).
+        dispatcher.register(Commands.literal("serverkits")
+                .requires(source -> ModuleManager.isEnabled(ModuleId.KITS))
+                .executes(KitCommands::shop)
+                .then(Commands.literal("shop").executes(KitCommands::shop))
+                .then(Commands.literal("list").executes(KitCommands::list))
+                .then(Commands.literal("claim")
+                        .then(Commands.argument("kit", StringArgumentType.word())
+                                .suggests(KIT_SUGGESTIONS)
+                                .executes(KitCommands::claim)))
+                .then(Commands.literal("buy")
+                        .then(Commands.argument("kit", StringArgumentType.word())
+                                .suggests(KIT_SUGGESTIONS)
+                                .executes(KitCommands::buy))));
+    }
+
+    private static int shop(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            send(source, tr(source, "kit.actions.playerOnly"), ChatFormatting.RED);
+            return 0;
+        }
+        ShopMenu.open(player, ShopCategory.KITS);
+        ConfigManager.debug("Comando /serverkits shop di {}: negozio aperto sulla scheda Kit ({} kit)",
+                player.getGameProfile().name(), KitManager.kits().size());
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int list(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        List<Kit> kits = KitManager.kits();
+        if (kits.isEmpty()) {
+            send(source, tr(source, "kit.list.empty"), ChatFormatting.GRAY);
+            return Command.SINGLE_SUCCESS;
+        }
+        send(source, tr(source, "kit.list.header", String.valueOf(kits.size())), ChatFormatting.AQUA);
+        ServerPlayer viewer = source.getPlayer();
+        boolean economyActive = ModuleManager.isActive(ModuleId.ECONOMY);
+        String economyOffNote = economyActive ? "" : " " + tr(source, "kit.list.note.economyOff");
+        for (Kit kit : kits) {
+            String count = String.valueOf(kit.items().size());
+            String line = switch (kit.type()) {
+                case FREE -> tr(source, "kit.list.entry.free", kit.displayName(), kit.id(), count);
+                case PERMANENT -> {
+                    boolean owned = viewer != null && KitManager.ownsPermanent(viewer, kit.id());
+                    String status = tr(source, owned ? "kit.list.status.owned" : "kit.list.status.locked");
+                    yield tr(source, "kit.list.entry.permanent", kit.displayName(), kit.id(),
+                            EconomyManager.format(kit.price()), status, count) + economyOffNote;
+                }
+                case SINGLE -> tr(source, "kit.list.entry.single", kit.displayName(), kit.id(),
+                        EconomyManager.format(kit.price()), count) + economyOffNote;
+            };
+            send(source, line, ChatFormatting.GREEN);
+        }
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int claim(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            send(source, tr(source, "kit.actions.playerOnly"), ChatFormatting.RED);
+            return 0;
+        }
+        return KitManager.claimKit(player, StringArgumentType.getString(context, "kit"))
+                ? Command.SINGLE_SUCCESS
+                : 0;
+    }
+
+    private static int buy(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            send(source, tr(source, "kit.actions.playerOnly"), ChatFormatting.RED);
+            return 0;
+        }
+        return KitManager.useKit(player, StringArgumentType.getString(context, "kit"))
+                ? Command.SINGLE_SUCCESS
+                : 0;
+    }
+
+    // ------------------------------------------------------------------
+    // Comandi admin: /utils kit ... (alias /serverutils, /serverwelcome)
+    // ------------------------------------------------------------------
+
+    public static LiteralArgumentBuilder<CommandSourceStack> adminNode() {
+        return Commands.literal("kit")
+                .then(Commands.literal("create")
+                        .then(Commands.argument("id", StringArgumentType.word())
+                                .executes(context -> create(context, null))
+                                .then(Commands.argument("displayName", StringArgumentType.greedyString())
+                                        .executes(context -> create(context,
+                                                StringArgumentType.getString(context, "displayName"))))))
+                .then(Commands.literal("replace")
+                        .then(Commands.argument("id", StringArgumentType.word())
+                                .suggests(KIT_SUGGESTIONS)
+                                .executes(KitCommands::replace)))
+                .then(Commands.literal("delete")
+                        .then(Commands.argument("id", StringArgumentType.word())
+                                .suggests(KIT_SUGGESTIONS)
+                                .executes(KitCommands::delete)))
+                .then(Commands.literal("displayname")
+                        .then(Commands.argument("id", StringArgumentType.word())
+                                .suggests(KIT_SUGGESTIONS)
+                                .then(Commands.argument("displayName", StringArgumentType.greedyString())
+                                        .executes(KitCommands::setDisplayName))))
+                .then(Commands.literal("set")
+                        .then(Commands.argument("id", StringArgumentType.word())
+                                .suggests(KIT_SUGGESTIONS)
+                                .then(Commands.literal("free")
+                                        .executes(context -> setType(context, KitType.FREE, 0.0)))
+                                .then(Commands.literal("permanent")
+                                        .then(Commands.argument("price", DoubleArgumentType.doubleArg(0.01, 1000000.0))
+                                                .executes(context -> setType(context, KitType.PERMANENT,
+                                                        DoubleArgumentType.getDouble(context, "price")))))
+                                .then(Commands.literal("single")
+                                        .then(Commands.argument("price", DoubleArgumentType.doubleArg(0.01, 1000000.0))
+                                                .executes(context -> setType(context, KitType.SINGLE,
+                                                        DoubleArgumentType.getDouble(context, "price")))))))
+                .then(Commands.literal("list").executes(KitCommands::adminList))
+                .then(Commands.literal("give")
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .then(Commands.argument("id", StringArgumentType.word())
+                                        .suggests(KIT_SUGGESTIONS)
+                                        .executes(KitCommands::give))));
+    }
+
+    private static int create(CommandContext<CommandSourceStack> context, String displayName) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer admin = source.getPlayer();
+        if (admin == null) {
+            send(source, tr(source, "kit.err.playerOnly"), ChatFormatting.RED);
+            return 0;
+        }
+        String id = StringArgumentType.getString(context, "id");
+        KitManager.AdminResult result = KitManager.create(id, displayName, KitManager.collectInventory(admin));
+        if (result.status() != KitManager.AdminStatus.OK) {
+            return adminError(source, result.status(), id);
+        }
+        Kit kit = result.kit();
+        send(source, tr(source, "kit.admin.created", kit.displayName(), String.valueOf(kit.items().size()), kit.id()),
+                ChatFormatting.GREEN);
+        ConfigManager.debug("Comando kit create di {}: kit '{}' creato con {} oggetti",
+                source.getTextName(), kit.id(), kit.items().size());
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int replace(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer admin = source.getPlayer();
+        if (admin == null) {
+            send(source, tr(source, "kit.err.playerOnly"), ChatFormatting.RED);
+            return 0;
+        }
+        String id = StringArgumentType.getString(context, "id");
+        KitManager.AdminResult result = KitManager.replaceItems(id, KitManager.collectInventory(admin));
+        if (result.status() != KitManager.AdminStatus.OK) {
+            return adminError(source, result.status(), id);
+        }
+        Kit kit = result.kit();
+        send(source, tr(source, "kit.admin.replaced", kit.displayName(), String.valueOf(kit.items().size())),
+                ChatFormatting.GREEN);
+        ConfigManager.debug("Comando kit replace di {}: kit '{}' aggiornato con {} oggetti",
+                source.getTextName(), kit.id(), kit.items().size());
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int delete(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        String id = StringArgumentType.getString(context, "id");
+        KitManager.AdminResult result = KitManager.delete(id);
+        if (result.status() != KitManager.AdminStatus.OK) {
+            return adminError(source, result.status(), id);
+        }
+        send(source, tr(source, "kit.admin.deleted", result.kit().id()), ChatFormatting.GREEN);
+        ConfigManager.debug("Comando kit delete di {}: kit '{}' eliminato", source.getTextName(), result.kit().id());
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int setDisplayName(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        String id = StringArgumentType.getString(context, "id");
+        String name = StringArgumentType.getString(context, "displayName").trim();
+        if (name.isEmpty() || name.length() > 64) {
+            send(source, tr(source, "kit.err.invalidName"), ChatFormatting.RED);
+            return 0;
+        }
+        KitManager.AdminResult result = KitManager.setDisplayName(id, name);
+        if (result.status() != KitManager.AdminStatus.OK) {
+            return adminError(source, result.status(), id);
+        }
+        send(source, tr(source, "kit.admin.renamed", result.kit().id(), result.kit().displayName()), ChatFormatting.GREEN);
+        ConfigManager.debug("Comando kit displayname di {}: kit '{}' -> '{}'",
+                source.getTextName(), result.kit().id(), result.kit().displayName());
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int setType(CommandContext<CommandSourceStack> context, KitType type, double price) {
+        CommandSourceStack source = context.getSource();
+        String id = StringArgumentType.getString(context, "id");
+        KitManager.AdminResult result = KitManager.setTypePrice(id, type, price);
+        if (result.status() != KitManager.AdminStatus.OK) {
+            return adminError(source, result.status(), id);
+        }
+        Kit kit = result.kit();
+        String message = switch (type) {
+            case FREE -> tr(source, "kit.admin.set.free", kit.id());
+            case PERMANENT -> tr(source, "kit.admin.set.permanent", kit.id(), EconomyManager.format(kit.price()));
+            case SINGLE -> tr(source, "kit.admin.set.single", kit.id(), EconomyManager.format(kit.price()));
+        };
+        send(source, message, ChatFormatting.GREEN);
+        ConfigManager.debug("Comando kit set di {}: kit '{}' tipo={} prezzo={}",
+                source.getTextName(), kit.id(), kit.type().id(), EconomyManager.format(kit.price()));
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int adminList(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        List<Kit> kits = KitManager.kits();
+        if (kits.isEmpty()) {
+            send(source, tr(source, "kit.list.empty"), ChatFormatting.GRAY);
+            return Command.SINGLE_SUCCESS;
+        }
+        send(source, tr(source, "kit.admin.list.header", String.valueOf(kits.size())), ChatFormatting.AQUA);
+        for (Kit kit : kits) {
+            String typeLabel = tr(source, "kit.type." + kit.type().id());
+            String count = String.valueOf(kit.items().size());
+            String line = kit.isFree()
+                    ? tr(source, "kit.admin.list.entry.free", kit.displayName(), kit.id(), typeLabel, count)
+                    : tr(source, "kit.admin.list.entry", kit.displayName(), kit.id(), typeLabel,
+                            EconomyManager.format(kit.price()), count);
+            send(source, line, ChatFormatting.GRAY);
+        }
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int give(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer target = EntityArgument.getPlayer(context, "player");
+        String id = StringArgumentType.getString(context, "id");
+        Kit kit = KitManager.find(id).orElse(null);
+        if (kit == null) {
+            send(source, tr(source, "kit.err.notFound", id), ChatFormatting.RED);
+            return 0;
+        }
+        KitManager.giveKitItems(target, kit);
+        String targetName = target.getGameProfile().name();
+        send(source, tr(source, "kit.admin.give.source", kit.displayName(), targetName), ChatFormatting.GREEN);
+        String targetText = Messages.tr(Lang.forPlayer(target), "kit.admin.give.target", kit.displayName());
+        target.sendSystemMessage(Component.literal(targetText).withStyle(ChatFormatting.GREEN));
+        ServerWelcomeMod.LOGGER.info("Comando kit give di {}: kit '{}' consegnato a {}",
+                source.getTextName(), kit.id(), targetName);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int adminError(CommandSourceStack source, KitManager.AdminStatus status, String id) {
+        String key = switch (status) {
+            case INVALID_ID -> "kit.err.invalidId";
+            case ALREADY_EXISTS -> "kit.err.alreadyExists";
+            case NOT_FOUND -> "kit.err.notFound";
+            case EMPTY_INVENTORY -> "kit.err.emptyInventory";
+            case INVALID_PRICE -> "kit.err.invalidPrice";
+            case INVALID_NAME -> "kit.err.invalidName";
+            case SAVE_FAILED -> "kit.err.save";
+            case OK -> null;
+        };
+        if (key == null) {
+            return Command.SINGLE_SUCCESS;
+        }
+        boolean needsId = status == KitManager.AdminStatus.ALREADY_EXISTS
+                || status == KitManager.AdminStatus.NOT_FOUND;
+        send(source, needsId ? tr(source, key, id) : tr(source, key), ChatFormatting.RED);
+        ConfigManager.debug("Comando kit di {}: errore {} (id={})", source.getTextName(), status, id);
+        return 0;
+    }
+
+    // ------------------------------------------------------------------
+    // Helper
+    // ------------------------------------------------------------------
+
+    private static String tr(CommandSourceStack source, String key, Object... args) {
+        return Messages.tr(Lang.forSource(source), key, args);
+    }
+
+    private static void send(CommandSourceStack source, String text, ChatFormatting color) {
+        source.sendSuccess(() -> Component.literal("[Server Utils] ").withStyle(ChatFormatting.AQUA)
+                .append(Component.literal(text).withStyle(color)), false);
+    }
+}

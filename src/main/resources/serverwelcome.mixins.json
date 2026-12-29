@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.serverwelcome.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PlayerDisplayNameMixin",
+    "ServerGamePacketListenerImplChatMixin",
+    "ServerPlayerTabListMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
