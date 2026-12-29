@@ -106,13 +106,12 @@ public final class PermissionManager {
      */
     public static void applyOnJoin(ServerPlayer player) {
         String playerName = player.getGameProfile().name();
-        CompoundTag data = player.getPersistentData();
         GroupsConfig groups = ConfigManager.groups();
         boolean firstJoinOnly = ServerWelcomeConfig.PERMS_FIRST_JOIN_ONLY.get();
         String defaultGroupId = ServerWelcomeConfig.PERMS_DEFAULT_GROUP.get();
 
         Optional<String> storedId = InternalGroups.storedGroupId(player);
-        boolean initialized = data.getBooleanOr(InternalGroups.KEY_INITIALIZED, false);
+        boolean initialized = InternalGroups.isInitialized(player);
 
         if (firstJoinOnly && initialized) {
             logKeptGroup(playerName, storedId, groups, "player già inizializzato");
@@ -122,7 +121,8 @@ public final class PermissionManager {
         if (storedId.isPresent()) {
             // Gruppo esistente (es. impostato da un admin): mai sovrascritto.
             if (!initialized) {
-                data.putBoolean(InternalGroups.KEY_INITIALIZED, true);
+                InternalGroups.persistedDataOrCreate(player)
+                        .putBoolean(InternalGroups.KEY_INITIALIZED, true);
             }
             logKeptGroup(playerName, storedId, groups,
                     firstJoinOnly ? "primo ingresso, gruppo già presente" : "ensure group, gruppo già presente");
@@ -138,17 +138,18 @@ public final class PermissionManager {
         }
 
         Group group = defaultGroup.get();
+        CompoundTag data = InternalGroups.persistedDataOrCreate(player);
         data.putString(InternalGroups.KEY_GROUP, group.id());
         data.putBoolean(InternalGroups.KEY_INITIALIZED, true);
         ServerWelcomeMod.LOGGER.info("Join di {}: assegnato gruppo interno '{}' ({}) [{}]",
                 playerName, group.id(), group.displayName(), firstJoinOnly ? "primo ingresso" : "ensure group");
-        ConfigManager.debug("Join {}: persistent data aggiornati ({}='{}', {}=true)",
+        ConfigManager.debug("Join {}: persistent data aggiornati (PlayerPersisted: {}='{}', {}=true)",
                 playerName, InternalGroups.KEY_GROUP, group.id(), InternalGroups.KEY_INITIALIZED);
     }
 
     /** Imposta il gruppo interno del player (gruppo già validato dal chiamante) e marca {@code initialized}. */
     public static void setGroup(ServerPlayer player, Group group) {
-        CompoundTag data = player.getPersistentData();
+        CompoundTag data = InternalGroups.persistedDataOrCreate(player);
         data.putString(InternalGroups.KEY_GROUP, group.id());
         data.putBoolean(InternalGroups.KEY_INITIALIZED, true);
     }
