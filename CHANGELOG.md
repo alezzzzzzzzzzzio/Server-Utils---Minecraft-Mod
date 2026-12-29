@@ -4,6 +4,24 @@ Mod Fabric server-only per Minecraft 1.21.11 (Fabric Loader 0.20.1, Fabric API 0
 Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverutils-<version>.jar`.
 Port della versione NeoForge (`../server-welcome-mod/`): stesso mod id `serverwelcome`, stessa versione, stessi comandi/messaggi/config/GUI/suoni/dati.
 
+## [0.20.0] — 2026-12-29 — Cooldown dei kit: attesa configurabile per ogni kit
+
+### Aggiunto / Modificato
+- **Parità con NeoForge 0.20.0**: `Kit` con `cooldownSeconds` (0 = nessun cooldown, clamp a 0, `hasCooldown()`), `KitsConfig` con `DEFAULT_COOLDOWN_SECONDS=0`, `MAX_COOLDOWN_SECONDS=604800`, lettura tollerante (`cooldownSeconds` mancante = 0 senza avviso; non numerico/non intero/fuori range = 0 con avviso) e scrittura `cooldownSeconds = N` dopo `price`; header aggiornato.
+- **Persistenza e applicazione**: `KitManager.KEY_KIT_COOLDOWNS = "serverwelcome:kit_cooldowns"` in `PlayerPersisted` (su Fabric Data Attachment `fabric:attachments` → `serverwelcome:persisted`), `cooldownRemainingSeconds`, `blockedByCooldown`, `markCooldown`; controllo in `useKit` (tutti i tipi, prima di addebito/sblocco/consegna) e in `claimKit` (free e permanent sbloccato); registrazione dopo ogni consegna riuscita; `give` admin non controlla e non imposta cooldown; `replace`/`set`/`displayname` mantengono `cooldownSeconds`; `create` parte da 0; `AdminStatus.INVALID_COOLDOWN` e `setCooldown`.
+- **Comandi e visualizzazione**: `/utils kit cooldown <id> <secondi>` (0..604800); `list`/`kit list` con `cooldown: <Xs|nessuno>` e `(disponibile tra N s)` per il player; lore negozio `Cooldown: N s` / `Disponibile tra: N s`; messaggi IT/EN (`kit.cooldown`, `kit.cooldown.none`, `kit.cooldown.short`, `kit.cooldown.remaining`, `kit.icon.cooldown`, `kit.icon.cooldownRemaining`, `kit.err.invalidCooldown`, `kit.admin.cooldown.set`, righe elenco aggiornate, help admin).
+- **Build**: `serverutils-0.20.0.jar` (785.690 byte; 65 sorgenti; `META-INF/jars/{core-3.8.3,toml-3.8.3,fabric-permissions-api-0.6.1}.jar`).
+
+### Test (server Fabric 0.20.0 + client Fabric reale, `debug=true` durante i test poi `debug=false`)
+- File 0.19 senza `cooldownSeconds` (4 kit utente): `Kit caricati (4)` senza avvisi; liste con `cooldown: nessuno`; `utils kit cooldown starter 8` → file riscritto con `cooldownSeconds` (starter=8, vip/boom/succhia=0).
+- Errori/range: `utils kit cooldown nope 5` → `Kit 'nope' inesistente.`; `-1` e `604801` rifiutati da Brigadier.
+- Kit gratuito `starter`: `claim` riuscito, secondo `claim` e `buy` immediati → `Wait 8 more seconds...` / `Wait 7 more seconds...` (log `Dev in cooldown per 'starter' (8s/7s rimanenti)`); `execute as Dev run serverkits list` → `cooldown: 8 s (available in 7 s)`; `utils kit give Dev starter` durante il cooldown riuscito; `utils kit set starter free` e `utils kit displayname starter Capppella` mantengono `cooldown: 8 s`; dopo 8 s `claim` riuscito. Screenshot GUI del negozio (menu Kit con offerte e lore); la lore con cooldown è verificata su NeoForge con lo stesso `ShopCatalog`/`Messages`.
+- Kit singolo `boom` (cooldown 6 s): saldo $1122.00 dopo ricompensa playtime +$10.00; primo `buy` → $1112.00; secondo `buy` immediato bloccato, saldo invariato $1112.00 (list `cooldown: 6 s (available in 5 s)`); dopo >6 s nuovo `buy` → $1102.00.
+- Kit permanente di prova `ctest` (creato da inventario, `set permanent 5`, cooldown 6 s): primo `buy` $1102.00 → $1097.00; secondo `buy` e `claim` immediati bloccati con saldo invariato $1097.00; dopo 7 s `claim` riuscito; `delete ctest`; saldo ripristinato a $1112.00.
+- File manomesso (`starter=120`, `vip=-5`, `boom="abc"`, `succhia=12.5`) + riavvio: 3 avvisi `kits['vip'/'boom'/'succhia'].cooldownSeconds ... uso 0`; 4 kit caricati.
+- Persistenza: `utils kit cooldown starter 300`, `claim` di Dev riuscito alle 21:21:18; riavvio completo del server Fabric + riconnessione client Fabric; nuovo `claim` alle 21:25:10 → `Wait 68 more seconds before claiming the kit Capppella.` (log `Dev in cooldown per 'starter' (68s rimanenti)`) e list `cooldown: 300 s (available in 67 s)`: scadenza persistita in `fabric:attachments` → `serverwelcome:persisted` → `serverwelcome:kit_cooldowns`. Dettagli in `VERIFICHE_TECNICHE.md` §30.4.
+- Ripristino: `utils kit cooldown starter 0`, file kit canonico identico a NeoForge (SHA-256 `3FDB9B99014B5358D89209C6CCDE170263C13B29DA02B50F3983E66B2C7D4B1E`), `debug=false`, `/utils info` → `Server Utils v0.20.0 ... (Fabric 0.20.1)`, 12/12 moduli, nessun ERROR/Exception della mod.
+
 ## [0.19.0] — 2026-12-29 — Messaggi automatici: intervallo, suono e testo configurabili per ogni broadcast
 
 ### Aggiunto / Modificato

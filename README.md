@@ -1,6 +1,6 @@
 # Server Utils — mod Fabric server-side per Minecraft 1.21.11
 
-Progetto Gradle (Fabric Loom) per la mod **Server Utils** (mod id interno `serverwelcome`), versione **0.19.0** — port della versione NeoForge 0.19.0 (`../server-welcome-mod/`), con lo stesso comportamento di gioco (stessi comandi, permessi, messaggi IT/EN, config, GUI, suoni, dialog, economia, kit, teleportazione, negozio, Player Management, messaggi automatici con intervallo/suono per broadcast).
+Progetto Gradle (Fabric Loom) per la mod **Server Utils** (mod id interno `serverwelcome`), versione **0.20.0** — port della versione NeoForge 0.20.0 (`../server-welcome-mod/`), con lo stesso comportamento di gioco (stessi comandi, permessi, messaggi IT/EN, config, GUI, suoni, dialog, economia, kit con cooldown, teleportazione, negozio, Player Management, messaggi automatici con intervallo/suono per broadcast).
 La documentazione di progetto è nella cartella superiore: `../README.md`, `../PORTING_FABRIC.md` (piano, mappa API ed esito del port), `../ARCHITETTURA_TECNICA.md` (§20), `../CONFIGURAZIONE.md`, `../PIANO_E_PIPELINE.md` (Fase 19), `../RISCHI_E_TEST.md`, `../VERIFICHE_TECNICHE.md` (§25).
 
 ## Ambiente
@@ -27,7 +27,7 @@ $env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-25.0.4.101-hotspot"
 - La mod è solo server-side: `fabric.mod.json` (`"environment": "server"`, entrypoint `main` `com.serverwelcome.ServerWelcomeMod`, mixin `serverwelcome.mixins.json`), nessuna registrazione lato client e nessun payload di rete: un client Fabric senza questa mod può connettersi.
 - **Dipendenze runtime**: Fabric Loader ≥ 0.20.1, Fabric API per 1.21.11, Java 21. NightConfig e `fabric-permissions-api` sono già dentro il jar.
 
-## Funzionalità (parità con NeoForge 0.19.0)
+## Funzionalità (parità con NeoForge 0.20.0)
 
 - **Comando principale `/utils`** (alias `/serverutils`, `/serverwelcome`), prefisso messaggi `[Server Utils]`; `help` e `info` pubblici (`/utils info` mostra `Fabric <loader>`); comandi admin sotto `serverwelcome.admin` (gruppo interno → OP level 2 → LuckPerms via fabric-permissions-api).
 - **Moduli** (12, in `serverwelcome-modules.toml`, tutti attivi): `welcome`, `prefix`, `perms`, `interaction`, `economy`, `kits`, `teleportation` (`homes`, `warps`, `tpa`), `player`, `broadcast`; `/utils module list|enable|disable`, `/utils player enable|disable`.
@@ -36,7 +36,7 @@ $env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-25.0.4.101-hotspot"
 - **Gruppi/permessi**: gruppi principali e aggiuntivi in `serverwelcome-groups.toml` (default `member`, `vip`, `admin`), `/utils group list|get|create|delete|set|add|remove|type|perm|displayname`, 4 nodi `serverwelcome.*` + 20 nodi `serverutils.*` del modulo Player Management; senza LuckPerms valgono gruppi interni e OP level 2; con LuckPerms i nodi passano da `fabric-permissions-api`.
 - **Restrizioni interazione**: barili, letti (`#minecraft:beds`), item frame/glow item frame bloccati in survival (Fabric API `UseBlockCallback`, `UseEntityCallback`, `PlayerBlockBreakEvents.BEFORE`, `AttackEntityCallback`), bypass `serverwelcome.bypass.interaction`, `/utils interaction ...`.
 - **Economia**: `/balance [player]`, ricompensa per tempo giocato e per kill, `/utils economy ...`, saldo in `serverwelcome:balance`.
-- **Kit**: `/serverkits [shop|list|claim|buy]`, `/utils kit ...`, file `serverwelcome-kits.toml`.
+- **Kit**: `/serverkits [shop|list|claim|buy]`, `/utils kit create|replace|delete|displayname|set|cooldown|list|give ...`, file `serverwelcome-kits.toml` con `cooldownSeconds` per kit (0..604800, default 0 = nessuno; campo mancante = 0 nei file esistenti; valori invalidi → 0 con avviso). Cooldown applicato dopo ogni riscatto/acquisto riuscito e salvato per player in `fabric:attachments` → `serverwelcome:persisted` → `serverwelcome:kit_cooldowns` (sopravvive a logout/restart; `give` admin non lo applica né lo imposta); `list`/lore negozio mostrano cooldown e tempo rimanente.
 - **Teleportazione e negozio**: `/sethome`, `/home`, `/delhome`, `/homes`, `/warp`, `/warps`, `/setwarp`, `/delwarp`, `/tpa`, `/tpaccept`, `/tpdeny`, `/tpcancel`, `/shop` (GUI a schede Kit/Case/TPA) e `/shop buy <offerta>`.
 - **Suoni**: suoni vanilla di feedback (`[sounds] enabled/volume`), log debug `Suono: <player> -> <id>`.
 - **Player Management** (modulo `player`): `/feed [player]`, `/heal [player]`, `/fly [player]`, `/god [player]`, `/enderchest [player]`, `/workbench`, `/hat`, `/ping [player]`, `/playtime [player]`, `/invsee <player>`, `/trash`, `/repair [all]`; permessi `serverutils.<comando>[.others]`; config `[player]`.
@@ -64,8 +64,8 @@ $env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-25.0.4.101-hotspot"
 ## Stato
 
 - **P0–P5 completate** (dettagli ed esito in `../PORTING_FABRIC.md` e `../VERIFICHE_TECNICHE.md` §25).
-- Build: `build/libs/serverutils-0.19.0.jar` (782.499 byte; 65 sorgenti `.java`; `META-INF/jars/core-3.8.3.jar`, `toml-3.8.3.jar`, `fabric-permissions-api-0.6.1.jar`).
-- Verificato su server Fabric 0.19.0 + client Fabric reale: avvio, `/utils info` (`Fabric 0.20.1`, 12/12 moduli, 12/12 comandi), join/dialog, prefisso `scoreboard` ed `events` (mixin, override, refresh), gruppi/permessi (deop + `member` → comandi nascosti, `PermissionAPI -> false`), economia/shop/kit, case/warp, TPA (messaggi), suoni, hot reload e `/utils reload`, Player Management completo, persistenza `fabric:attachments` dopo restart e morte, messaggi automatici (`broadcast`: comandi, intervallo, filtro mondi, modulo/flag, reload, persistenza).
+- Build: `build/libs/serverutils-0.20.0.jar` (785.690 byte; 65 sorgenti `.java`; `META-INF/jars/core-3.8.3.jar`, `toml-3.8.3.jar`, `fabric-permissions-api-0.6.1.jar`).
+- Verificato su server Fabric 0.20.0 + client Fabric reale: avvio, `/utils info` (`Fabric 0.20.1`, 12/12 moduli), join/dialog, prefisso `scoreboard` ed `events` (mixin, override, refresh), gruppi/permessi (deop + `member` → comandi nascosti, `PermissionAPI -> false`), economia/shop/kit, case/warp, TPA (messaggi), suoni, hot reload e `/utils reload`, Player Management completo, persistenza `fabric:attachments` dopo restart e morte, messaggi automatici per-broadcast, coerenti con le versioni precedenti, **cooldown kit 0.20.0** (file 0.19 senza campo → cooldown nessuno; `/utils kit cooldown starter 8`; claim/buy bloccati e poi riusciti; `give` admin esentato; `set`/`displayname` preservano il cooldown; single e permanent con addebito corretto; file invalido → 3 avvisi e 0; cooldown 120 s persistente dopo riavvio server + riconnessione client; saldo ripristinato a $1112.00).
 - Da provare: restrizioni interazione live (barili/letti/item frame), TPA completo con due giocatori, LuckPerms installato, `/invsee` modificabile e su altri giocatori.
 - Sicurezza permessi (0.18.0): `PermissionManager.callerPlayer` con Mixin `CommandSourceStackAccessor` (`@Accessor("source")` rimappato a `field_9819`); i comandi valutano i permessi sul vero chiamante, non sull'entity di `execute as`; fail-closed.
-- Vedi `CHANGELOG.md` [0.19.0] (broadcast per-voce), [0.18.0] (hardening sicurezza), [0.17.0] (suono di notifica), [0.16.0] (messaggi automatici) e [0.15.0] (port Fabric).
+- Vedi `CHANGELOG.md` [0.20.0] (cooldown kit), [0.19.0] (broadcast per-voce), [0.18.0] (hardening sicurezza), [0.17.0] (suono di notifica), [0.16.0] (messaggi automatici) e [0.15.0] (port Fabric).

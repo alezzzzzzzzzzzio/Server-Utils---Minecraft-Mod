@@ -233,10 +233,14 @@ public final class Messages {
         put("kit.icon.clickClaim", "Clicca per riscattare", "Click to claim");
         put("kit.icon.clickBuyPermanent", "Clicca per sbloccarlo per sempre", "Click to unlock permanently");
         put("kit.icon.clickBuySingle", "Clicca per acquistare (1 volta)", "Click to buy (once)");
+        put("kit.icon.cooldown", "Cooldown: %s s", "Cooldown: %s s");
+        put("kit.icon.cooldownRemaining", "Disponibile tra: %s s", "Available in: %s s");
         put("kit.icon.items", "%s oggetti", "%s items");
 
         // Kit: riscatto e acquisto (messaggi al player)
         put("kit.claimed", "Hai riscattato il kit %s.", "You claimed the kit %s.");
+        put("kit.cooldown", "Attendi ancora %s secondi prima di riscattare il kit %s.",
+                "Wait %s more seconds before claiming the kit %s.");
         put("kit.insufficient", "Saldo insufficiente: il kit %s costa %s, hai %s.",
                 "Insufficient balance: the kit %s costs %s, you have %s.");
         put("kit.purchased.permanent",
@@ -259,13 +263,17 @@ public final class Messages {
         // Kit: elenco pubblico
         put("kit.list.header", "Kit disponibili (%s):", "Available kits (%s):");
         put("kit.list.empty", "Nessun kit disponibile.", "No kits available.");
-        put("kit.list.entry.free", "- %s [%s]: gratis, %s oggetti.", "- %s [%s]: free, %s items.");
-        put("kit.list.entry.permanent", "- %s [%s]: %s, sblocco permanente (%s), %s oggetti.",
-                "- %s [%s]: %s, permanent unlock (%s), %s items.");
-        put("kit.list.entry.single", "- %s [%s]: %s, acquisto singolo, %s oggetti.",
-                "- %s [%s]: %s, single purchase, %s items.");
+        put("kit.list.entry.free", "- %s [%s]: gratis, %s oggetti, cooldown: %s.",
+                "- %s [%s]: free, %s items, cooldown: %s.");
+        put("kit.list.entry.permanent", "- %s [%s]: %s, sblocco permanente (%s), %s oggetti, cooldown: %s.",
+                "- %s [%s]: %s, permanent unlock (%s), %s items, cooldown: %s.");
+        put("kit.list.entry.single", "- %s [%s]: %s, acquisto singolo, %s oggetti, cooldown: %s.",
+                "- %s [%s]: %s, single purchase, %s items, cooldown: %s.");
         put("kit.list.status.owned", "sbloccato", "unlocked");
         put("kit.list.status.locked", "non sbloccato", "locked");
+        put("kit.cooldown.none", "nessuno", "none");
+        put("kit.cooldown.short", "%s s", "%s s");
+        put("kit.cooldown.remaining", "disponibile tra %s s", "available in %s s");
 
         // Kit: tipi ed errori
         put("kit.type.free", "gratis", "free");
@@ -282,6 +290,9 @@ public final class Messages {
                 "Invalid price: paid kits must have a price greater than 0.");
         put("kit.err.invalidName", "Il nome visualizzato non può essere vuoto (max 64 caratteri).",
                 "The display name cannot be empty (max 64 characters).");
+        put("kit.err.invalidCooldown",
+                "Cooldown non valido: usa un numero intero tra 0 e %s secondi (0 = nessun cooldown).",
+                "Invalid cooldown: use an integer between 0 and %s seconds (0 = no cooldown).");
         put("kit.err.save", "Salvataggio di serverwelcome-kits.toml fallito (dettagli in console).",
                 "Saving serverwelcome-kits.toml failed (details in console).");
         put("kit.err.playerOnly",
@@ -316,9 +327,13 @@ public final class Messages {
                 "Kit '%s' is now a permanent unlock kit, price %s.");
         put("kit.admin.set.single", "Kit '%s' ora è a acquisto singolo, prezzo %s.",
                 "Kit '%s' is now a single-purchase kit, price %s.");
+        put("kit.admin.cooldown.set", "Cooldown del kit '%s' impostato a %s secondi (0 = nessun cooldown).",
+                "Kit '%s' cooldown set to %s seconds (0 = no cooldown).");
         put("kit.admin.list.header", "Kit configurati (%s):", "Configured kits (%s):");
-        put("kit.admin.list.entry.free", "- %s [%s]: %s, %s oggetti", "- %s [%s]: %s, %s items");
-        put("kit.admin.list.entry", "- %s [%s]: %s, %s, %s oggetti", "- %s [%s]: %s, %s, %s items");
+        put("kit.admin.list.entry.free", "- %s [%s]: %s, %s oggetti, cooldown: %s",
+                "- %s [%s]: %s, %s items, cooldown: %s");
+        put("kit.admin.list.entry", "- %s [%s]: %s, %s, %s oggetti, cooldown: %s",
+                "- %s [%s]: %s, %s, %s items, cooldown: %s");
         put("kit.admin.give.source", "Kit '%s' consegnato a %s.", "Kit '%s' given to %s.");
         put("kit.admin.give.target", "Hai ricevuto il kit %s.", "You received the kit %s.");
 
@@ -349,8 +364,8 @@ public final class Messages {
         put("utils.help.admin.economy",
                 "/utils economy list|interval|playreward|mobreward|playerreward|give|take|set ... — economia",
                 "/utils economy list|interval|playreward|mobreward|playerreward|give|take|set ... — economy");
-        put("utils.help.admin.kit", "/utils kit create|replace|delete|displayname|set|list|give ... — kit",
-                "/utils kit create|replace|delete|displayname|set|list|give ... — kits");
+        put("utils.help.admin.kit", "/utils kit create|replace|delete|displayname|set|cooldown|list|give ... — kit",
+                "/utils kit create|replace|delete|displayname|set|cooldown|list|give ... — kits");
         put("utils.help.admin.module", "/utils module list | enable|disable <modulo> — attiva/disattiva i moduli",
                 "/utils module list | enable|disable <module> — enable/disable modules");
         put("utils.help.nonAdmin", "I comandi admin sono disponibili solo per gli amministratori.",

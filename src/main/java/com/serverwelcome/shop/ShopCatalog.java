@@ -165,6 +165,16 @@ public final class ShopCatalog {
                 }
             }
         }
+        if (kit.hasCooldown()) {
+            lore.add(line(lang, ChatFormatting.GRAY, "kit.icon.cooldown", String.valueOf(kit.cooldownSeconds())));
+            if (viewer != null) {
+                long remaining = KitManager.cooldownRemainingSeconds(viewer, kit);
+                if (remaining > 0) {
+                    lore.add(line(lang, ChatFormatting.YELLOW, "kit.icon.cooldownRemaining",
+                            String.valueOf(remaining)));
+                }
+            }
+        }
         lore.add(line(lang, ChatFormatting.DARK_GRAY, "kit.icon.items", String.valueOf(kit.items().size())));
         icon.set(DataComponents.LORE, new ItemLore(lore));
         return icon;

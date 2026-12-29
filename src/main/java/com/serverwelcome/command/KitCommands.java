@@ -3,6 +3,7 @@ package com.serverwelcome.command;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -10,6 +11,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.serverwelcome.ServerWelcomeMod;
 import com.serverwelcome.config.ConfigManager;
+import com.serverwelcome.config.KitsConfig;
 import com.serverwelcome.economy.EconomyManager;
 import com.serverwelcome.kit.Kit;
 import com.serverwelcome.kit.KitManager;
@@ -44,7 +46,7 @@ import net.minecraft.server.level.ServerPlayer;
  * <p>Comandi admin (sotto {@code /utils kit ...}, alias {@code /serverutils} e
  * {@code /serverwelcome}, protetti da {@code canAdmin}): {@code create}, {@code replace},
  * {@code delete}, {@code displayname}, {@code set <id> free|permanent <prezzo>|single <prezzo>},
- * {@code list}, {@code give <player> <kit>}.</p>
+ * {@code cooldown <id> <secondi>}, {@code list}, {@code give <player> <kit>}.</p>
  */
 public final class KitCommands {
     private static final SuggestionProvider<CommandSourceStack> KIT_SUGGESTIONS =
@@ -99,16 +101,17 @@ public final class KitCommands {
         String economyOffNote = economyActive ? "" : " " + tr(source, "kit.list.note.economyOff");
         for (Kit kit : kits) {
             String count = String.valueOf(kit.items().size());
+            String cooldown = cooldownLabel(source, viewer, kit);
             String line = switch (kit.type()) {
-                case FREE -> tr(source, "kit.list.entry.free", kit.displayName(), kit.id(), count);
+                case FREE -> tr(source, "kit.list.entry.free", kit.displayName(), kit.id(), count, cooldown);
                 case PERMANENT -> {
                     boolean owned = viewer != null && KitManager.ownsPermanent(viewer, kit.id());
                     String status = tr(source, owned ? "kit.list.status.owned" : "kit.list.status.locked");
                     yield tr(source, "kit.list.entry.permanent", kit.displayName(), kit.id(),
-                            EconomyManager.format(kit.price()), status, count) + economyOffNote;
+                            EconomyManager.format(kit.price()), status, count, cooldown) + economyOffNote;
                 }
                 case SINGLE -> tr(source, "kit.list.entry.single", kit.displayName(), kit.id(),
-                        EconomyManager.format(kit.price()), count) + economyOffNote;
+                        EconomyManager.format(kit.price()), count, cooldown) + economyOffNote;
             };
             send(source, line, ChatFormatting.GREEN);
         }
@@ -177,6 +180,12 @@ public final class KitCommands {
                                         .then(Commands.argument("price", DoubleArgumentType.doubleArg(0.01, 1000000.0))
                                                 .executes(context -> setType(context, KitType.SINGLE,
                                                         DoubleArgumentType.getDouble(context, "price")))))))
+                .then(Commands.literal("cooldown")
+                        .then(Commands.argument("id", StringArgumentType.word())
+                                .suggests(KIT_SUGGESTIONS)
+                                .then(Commands.argument("seconds",
+                                                IntegerArgumentType.integer(0, KitsConfig.MAX_COOLDOWN_SECONDS))
+                                        .executes(KitCommands::setCooldown))))
                 .then(Commands.literal("list").executes(KitCommands::adminList))
                 .then(Commands.literal("give")
                         .then(Commands.argument("player", EntityArgument.player())
@@ -274,6 +283,22 @@ public final class KitCommands {
         return Command.SINGLE_SUCCESS;
     }
 
+    private static int setCooldown(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        String id = StringArgumentType.getString(context, "id");
+        int seconds = IntegerArgumentType.getInteger(context, "seconds");
+        KitManager.AdminResult result = KitManager.setCooldown(id, seconds);
+        if (result.status() != KitManager.AdminStatus.OK) {
+            return adminError(source, result.status(), id);
+        }
+        Kit kit = result.kit();
+        send(source, tr(source, "kit.admin.cooldown.set", kit.id(), String.valueOf(kit.cooldownSeconds())),
+                ChatFormatting.GREEN);
+        ConfigManager.debug("Comando kit cooldown di {}: kit '{}' cooldown={}s",
+                source.getTextName(), kit.id(), kit.cooldownSeconds());
+        return Command.SINGLE_SUCCESS;
+    }
+
     private static int adminList(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
         List<Kit> kits = KitManager.kits();
@@ -285,10 +310,11 @@ public final class KitCommands {
         for (Kit kit : kits) {
             String typeLabel = tr(source, "kit.type." + kit.type().id());
             String count = String.valueOf(kit.items().size());
+            String cooldown = cooldownLabel(source, null, kit);
             String line = kit.isFree()
-                    ? tr(source, "kit.admin.list.entry.free", kit.displayName(), kit.id(), typeLabel, count)
+                    ? tr(source, "kit.admin.list.entry.free", kit.displayName(), kit.id(), typeLabel, count, cooldown)
                     : tr(source, "kit.admin.list.entry", kit.displayName(), kit.id(), typeLabel,
-                            EconomyManager.format(kit.price()), count);
+                            EconomyManager.format(kit.price()), count, cooldown);
             send(source, line, ChatFormatting.GRAY);
         }
         return Command.SINGLE_SUCCESS;
@@ -321,6 +347,7 @@ public final class KitCommands {
             case EMPTY_INVENTORY -> "kit.err.emptyInventory";
             case INVALID_PRICE -> "kit.err.invalidPrice";
             case INVALID_NAME -> "kit.err.invalidName";
+            case INVALID_COOLDOWN -> "kit.err.invalidCooldown";
             case SAVE_FAILED -> "kit.err.save";
             case OK -> null;
         };
@@ -329,7 +356,11 @@ public final class KitCommands {
         }
         boolean needsId = status == KitManager.AdminStatus.ALREADY_EXISTS
                 || status == KitManager.AdminStatus.NOT_FOUND;
-        send(source, needsId ? tr(source, key, id) : tr(source, key), ChatFormatting.RED);
+        String message = needsId ? tr(source, key, id)
+                : status == KitManager.AdminStatus.INVALID_COOLDOWN
+                        ? tr(source, key, String.valueOf(KitsConfig.MAX_COOLDOWN_SECONDS))
+                        : tr(source, key);
+        send(source, message, ChatFormatting.RED);
         ConfigManager.debug("Comando kit di {}: errore {} (id={})", source.getTextName(), status, id);
         return 0;
     }
@@ -337,6 +368,24 @@ public final class KitCommands {
     // ------------------------------------------------------------------
     // Helper
     // ------------------------------------------------------------------
+
+    /**
+     * Etichetta cooldown per liste: "nessuno" se il kit non ha cooldown, altrimenti
+     * "Xs" con l'eventuale tempo rimanente del viewer tra parentesi.
+     */
+    private static String cooldownLabel(CommandSourceStack source, ServerPlayer viewer, Kit kit) {
+        if (!kit.hasCooldown()) {
+            return tr(source, "kit.cooldown.none");
+        }
+        String label = tr(source, "kit.cooldown.short", String.valueOf(kit.cooldownSeconds()));
+        if (viewer != null) {
+            long remaining = KitManager.cooldownRemainingSeconds(viewer, kit);
+            if (remaining > 0) {
+                label += " (" + tr(source, "kit.cooldown.remaining", String.valueOf(remaining)) + ")";
+            }
+        }
+        return label;
+    }
 
     private static String tr(CommandSourceStack source, String key, Object... args) {
         return Messages.tr(Lang.forSource(source), key, args);
