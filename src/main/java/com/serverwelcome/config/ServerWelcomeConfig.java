@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
@@ -121,6 +122,27 @@ public final class ServerWelcomeConfig {
     public static final ModConfigSpec.BooleanValue TPA_CANCEL_ON_MOVE;
     public static final ModConfigSpec.BooleanValue TPA_CANCEL_ON_DAMAGE;
     public static final ModConfigSpec.BooleanValue TPA_CANCEL_ON_LOGOUT;
+
+    // [player] (modulo Player Management)
+    public static final ModConfigSpec.BooleanValue PLAYER_ENABLED;
+    public static final ModConfigSpec.BooleanValue PLAYER_FEED;
+    public static final ModConfigSpec.BooleanValue PLAYER_HEAL;
+    public static final ModConfigSpec.BooleanValue PLAYER_FLY;
+    public static final ModConfigSpec.BooleanValue PLAYER_GOD;
+    public static final ModConfigSpec.BooleanValue PLAYER_ENDERCHEST;
+    public static final ModConfigSpec.BooleanValue PLAYER_WORKBENCH;
+    public static final ModConfigSpec.BooleanValue PLAYER_HAT;
+    public static final ModConfigSpec.BooleanValue PLAYER_PING;
+    public static final ModConfigSpec.BooleanValue PLAYER_PLAYTIME;
+    public static final ModConfigSpec.BooleanValue PLAYER_INVSEE;
+    public static final ModConfigSpec.BooleanValue PLAYER_TRASH;
+    public static final ModConfigSpec.BooleanValue PLAYER_REPAIR;
+    public static final ModConfigSpec.BooleanValue PLAYER_INVSEE_EDITABLE;
+    public static final ModConfigSpec.BooleanValue PLAYER_REPAIR_ALL_ENABLED;
+    public static final ModConfigSpec.BooleanValue PLAYER_FLY_PERSIST_ON_RECONNECT;
+    public static final ModConfigSpec.BooleanValue PLAYER_GOD_PERSIST_ON_RECONNECT;
+    public static final ModConfigSpec.BooleanValue PLAYER_HEAL_EXTINGUISH_FIRE;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> PLAYER_HEAL_EFFECTS;
 
     // [sounds]
     public static final ModConfigSpec.BooleanValue SOUNDS_ENABLED;
@@ -431,6 +453,80 @@ public final class ServerWelcomeConfig {
         builder.pop();
 
         // ------------------------------------------------------------------
+        // [player] (modulo Player Management)
+        // ------------------------------------------------------------------
+        builder.comment("Player Management: comandi giocatore e amministrativi",
+                "(/feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair).",
+                "Gli stati on/off del modulo sono in serverwelcome-modules.toml (/utils player enable|disable).",
+                "Ogni comando ha il proprio flag: false lo disattiva (sparisce anche dai suggerimenti) senza toccare gli altri.",
+                "I file vengono ricaricati a caldo; /utils reload riapplica anche l'albero comandi.").push("player");
+        PLAYER_ENABLED = builder
+                .comment("Attiva il modulo Player Management (interruttore di config; lo stato del modulo e' in serverwelcome-modules.toml).")
+                .define("enabled", true);
+        PLAYER_FEED = builder
+                .comment("Abilita /feed [player] (fame al massimo e saturazione piena).")
+                .define("feed", true);
+        PLAYER_HEAL = builder
+                .comment("Abilita /heal [player] (salute al massimo, effetti negativi configurati, spegne il fuoco; non tocca fame/saturazione).")
+                .define("heal", true);
+        PLAYER_FLY = builder
+                .comment("Abilita /fly [player] (volo in Sopravvivenza/Avventura; non cambia la modalita' di gioco).")
+                .define("fly", true);
+        PLAYER_GOD = builder
+                .comment("Abilita /god [player] (invulnerabilita' ai danni).")
+                .define("god", true);
+        PLAYER_ENDERCHEST = builder
+                .comment("Abilita /enderchest [player] (il proprio ender chest; quello di un altro giocatore in sola lettura).")
+                .define("enderchest", true);
+        PLAYER_WORKBENCH = builder
+                .comment("Abilita /workbench (crafting table virtuale).")
+                .define("workbench", true);
+        PLAYER_HAT = builder
+                .comment("Abilita /hat (scambia l'oggetto in mano principale con lo slot testa).")
+                .define("hat", true);
+        PLAYER_PING = builder
+                .comment("Abilita /ping [player] (latenza in millisecondi; solo giocatori online).")
+                .define("ping", true);
+        PLAYER_PLAYTIME = builder
+                .comment("Abilita /playtime [player] (tempo di gioco totale persistente, giorni/ore/minuti).")
+                .define("playtime", true);
+        PLAYER_INVSEE = builder
+                .comment("Abilita /invsee <player> (inventario di un giocatore, armatura e offhand inclusi).")
+                .define("invsee", true);
+        PLAYER_TRASH = builder
+                .comment("Abilita /trash (contenitore temporaneo: gli oggetti vengono eliminati alla chiusura).")
+                .define("trash", true);
+        PLAYER_REPAIR = builder
+                .comment("Abilita /repair [all] (ripara l'oggetto in mano o, con repair.all, tutto l'inventario).")
+                .define("repair", true);
+        PLAYER_INVSEE_EDITABLE = builder
+                .comment("false = /invsee apre una copia in sola lettura; true = inventario live modificabile (solo per giocatori diversi da se stessi).")
+                .define("invseeEditable", false);
+        PLAYER_REPAIR_ALL_ENABLED = builder
+                .comment("Abilita /repair all (oltre al permesso serverutils.repair.all).")
+                .define("repairAllEnabled", true);
+        PLAYER_FLY_PERSIST_ON_RECONNECT = builder
+                .comment("true = lo stato di /fly viene salvato e ripristinato alla riconnessione; false = si azzera al logout.")
+                .define("flyPersistOnReconnect", true);
+        PLAYER_GOD_PERSIST_ON_RECONNECT = builder
+                .comment("true = lo stato di /god viene salvato e ripristinato alla riconnessione; false = si azzera al logout.")
+                .define("godPersistOnReconnect", true);
+        PLAYER_HEAL_EXTINGUISH_FIRE = builder
+                .comment("true = /heal spegne anche il fuoco addosso al giocatore.")
+                .define("healExtinguishFire", true);
+        PLAYER_HEAL_EFFECTS = builder
+                .comment("Effetti negativi rimossi da /heal (ID registro, es. minecraft:poison). Lista vuota = nessun effetto rimosso.")
+                .defineListAllowEmpty("healEffects",
+                        List.of("minecraft:slowness", "minecraft:mining_fatigue", "minecraft:nausea",
+                                "minecraft:blindness", "minecraft:hunger", "minecraft:weakness", "minecraft:poison",
+                                "minecraft:wither", "minecraft:unluck", "minecraft:levitation", "minecraft:bad_omen",
+                                "minecraft:trial_omen", "minecraft:darkness", "minecraft:wind_charged",
+                                "minecraft:weaving", "minecraft:oozing", "minecraft:infested"),
+                        () -> "minecraft:poison",
+                        ServerWelcomeConfig::isNonBlankString);
+        builder.pop();
+
+        // ------------------------------------------------------------------
         // [sounds]
         // ------------------------------------------------------------------
         builder.comment("Suoni vanilla di Minecraft per feedback (teletrasporti, negozio, case, warp, TPA, errori).").push("sounds");
@@ -526,6 +622,14 @@ public final class ServerWelcomeConfig {
             if (TPA_MAX_COOLDOWN_UPGRADES.get() > 0 && TPA_COOLDOWN_UPGRADE_STEP_SECONDS.get() <= 0) {
                 warnings.add("teleportation.tpa.cooldownUpgradeStepSeconds è 0 con maxCooldownUpgrades="
                         + TPA_MAX_COOLDOWN_UPGRADES.get() + ": i potenziamenti del cooldown non riducono il cooldown");
+            }
+        }
+
+        if (PLAYER_ENABLED.get()) {
+            for (String raw : PLAYER_HEAL_EFFECTS.get()) {
+                if (raw == null || raw.isBlank() || Identifier.tryParse(raw.trim()) == null) {
+                    warnings.add("player.healEffects: voce non valida ignorata: '" + raw + "'");
+                }
             }
         }
 

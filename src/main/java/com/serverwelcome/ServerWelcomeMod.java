@@ -9,6 +9,7 @@ import com.serverwelcome.interaction.InteractionManager;
 import com.serverwelcome.join.JoinScheduler;
 import com.serverwelcome.kit.KitManager;
 import com.serverwelcome.perms.PermissionNodes;
+import com.serverwelcome.player.PlayerManager;
 import com.serverwelcome.prefix.PrefixManager;
 import com.serverwelcome.teleport.TeleportService;
 import com.serverwelcome.teleport.tpa.TpaManager;
@@ -63,7 +64,12 @@ public class ServerWelcomeMod {
         NeoForge.EVENT_BUS.addListener(TeleportService::onPlayerLoggedOut);
         NeoForge.EVENT_BUS.addListener(TpaManager::onServerTick);
         NeoForge.EVENT_BUS.addListener(TpaManager::onPlayerLoggedOut);
+        // Player Management: playtime, volo/god (login, logout, tick, danni).
+        NeoForge.EVENT_BUS.addListener(PlayerManager::onPlayerLoggedIn);
+        NeoForge.EVENT_BUS.addListener(PlayerManager::onPlayerLoggedOut);
+        NeoForge.EVENT_BUS.addListener(PlayerManager::onServerTick);
+        NeoForge.EVENT_BUS.addListener(PlayerManager::onLivingIncomingDamage);
 
-        LOGGER.info("Server Utils caricato (mod server-only: moduli, config, gruppi, prefisso, dialog, restrizioni, economia, kit e teleportazione pronti).");
+        LOGGER.info("Server Utils caricato (mod server-only: moduli, config, gruppi, prefisso, dialog, restrizioni, economia, kit, teleportazione e player management pronti).");
     }
 }

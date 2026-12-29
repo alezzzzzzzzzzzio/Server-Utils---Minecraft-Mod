@@ -62,6 +62,8 @@ public final class ModulesConfig {
                 "Warp globali (/warp, /warps, /setwarp, /delwarp). Sottomodulo di teleportation.");
         DESCRIPTIONS.put(ModuleId.TPA,
                 "Richieste di teletrasporto (/tpa, /tpaccept, /tpdeny, /tpcancel). Sottomodulo di teleportation.");
+        DESCRIPTIONS.put(ModuleId.PLAYER,
+                "Player Management: /feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair e /utils player enable|disable.");
     }
 
     private ModulesConfig() {}

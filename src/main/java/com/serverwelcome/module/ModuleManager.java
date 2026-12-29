@@ -164,6 +164,7 @@ public final class ModuleManager {
                     && ServerWelcomeConfig.WARPS_ENABLED.get();
             case TPA -> ServerWelcomeConfig.TELEPORTATION_ENABLED.get()
                     && ServerWelcomeConfig.TPA_ENABLED.get();
+            case PLAYER -> ServerWelcomeConfig.PLAYER_ENABLED.get();
         };
     }
 

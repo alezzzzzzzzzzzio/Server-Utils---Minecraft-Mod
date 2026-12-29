@@ -10,6 +10,7 @@ import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.economy.EconomyManager;
 import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
+import com.serverwelcome.player.PlayerManager;
 import com.serverwelcome.prefix.PrefixManager;
 import com.serverwelcome.sound.SoundService;
 import com.serverwelcome.teleport.TeleportService;
@@ -111,7 +112,16 @@ public final class ModuleCommands {
                     ChatFormatting.RED);
             return 0;
         }
+        return toggleModule(context, module, enable);
+    }
 
+    /**
+     * Attiva/disattiva un modulo con messaggi, effetti immediati, log e refresh
+     * dell'albero comandi. Usato da {@code /utils module enable|disable <modulo>} e da
+     * {@code /utils player enable|disable}.
+     */
+    public static int toggleModule(CommandContext<CommandSourceStack> context, ModuleId module, boolean enable) {
+        CommandSourceStack source = context.getSource();
         ModuleManager.ToggleResult result = enable ? ModuleManager.enable(module) : ModuleManager.disable(module);
         switch (result.status()) {
             case OK -> {
@@ -167,6 +177,7 @@ public final class ModuleCommands {
                 }
             }
             case TELEPORTATION, HOMES, WARPS, TPA -> TeleportService.onModuleStateChanged();
+            case PLAYER -> PlayerManager.onModuleStateChanged(server, enabled);
             default -> {
             }
         }

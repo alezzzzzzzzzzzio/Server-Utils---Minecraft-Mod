@@ -1,6 +1,7 @@
 package com.serverwelcome.perms;
 
 import com.serverwelcome.ServerWelcomeMod;
+import com.serverwelcome.player.PlayerPermissions;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.server.permission.events.PermissionGatherEvent;
 import net.neoforged.neoforge.server.permission.nodes.PermissionNode;
@@ -54,8 +55,10 @@ public final class PermissionNodes {
 
     public static void onGatherNodes(PermissionGatherEvent.Nodes event) {
         event.addNodes(ADMIN, BYPASS_INTERACTION, WARPS_ADMIN, WARPS_USE);
-        ServerWelcomeMod.LOGGER.info("PermissionNode registrati: {}, {}, {}, {}",
+        PlayerPermissions.onGatherNodes(event);
+        ServerWelcomeMod.LOGGER.info("PermissionNode registrati ({}): {}, {}, {}, {} + {} nodi Player Management (serverutils.*)",
+                4 + PlayerPermissions.all().size(),
                 ADMIN.getNodeName(), BYPASS_INTERACTION.getNodeName(),
-                WARPS_ADMIN.getNodeName(), WARPS_USE.getNodeName());
+                WARPS_ADMIN.getNodeName(), WARPS_USE.getNodeName(), PlayerPermissions.all().size());
     }
 }

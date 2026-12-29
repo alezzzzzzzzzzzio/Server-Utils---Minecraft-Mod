@@ -23,6 +23,8 @@ import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
 import com.serverwelcome.perms.InternalGroups;
 import com.serverwelcome.perms.PermissionManager;
+import com.serverwelcome.player.PlayerConfig;
+import com.serverwelcome.player.PlayerPermissions;
 import com.serverwelcome.prefix.PrefixManager;
 import com.serverwelcome.prefix.TextParser;
 import com.serverwelcome.shop.ShopCatalog;
@@ -47,6 +49,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.server.permission.nodes.PermissionNode;
 
 /**
  * Comandi di Server Utils.
@@ -68,9 +71,18 @@ public final class ServerWelcomeCommands {
     private static final Component PREFIX = Component.literal("[Server Utils] ").withStyle(ChatFormatting.AQUA);
 
     private static final Pattern PERMISSION_PATTERN = Pattern.compile("^[A-Za-z0-9_.:-]{1,128}$");
-    private static final List<String> PERMISSION_CANDIDATES = List.of(
-            "serverwelcome.admin", "serverwelcome.bypass.interaction",
-            "serverwelcome.warps.admin", "serverwelcome.warps.use");
+    private static final List<String> PERMISSION_CANDIDATES = buildPermissionCandidates();
+
+    /** Nodi noti suggeriti da {@code /utils group perm add|remove}: nodi storici + nodi Player Management. */
+    private static List<String> buildPermissionCandidates() {
+        List<String> candidates = new ArrayList<>(List.of(
+                "serverwelcome.admin", "serverwelcome.bypass.interaction",
+                "serverwelcome.warps.admin", "serverwelcome.warps.use"));
+        for (PermissionNode<Boolean> node : PlayerPermissions.all()) {
+            candidates.add(node.getNodeName());
+        }
+        return List.copyOf(candidates);
+    }
 
     private static final SuggestionProvider<CommandSourceStack> GROUP_SUGGESTIONS =
             (context, builder) -> SharedSuggestionProvider.suggest(ConfigManager.groups().ids(), builder);
@@ -139,6 +151,9 @@ public final class ServerWelcomeCommands {
         WarpsCommands.registerPublic(dispatcher);
         TpaCommands.registerPublic(dispatcher);
         ShopCommands.registerPublic(dispatcher);
+
+        // Player Management: /feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair.
+        PlayerCommands.registerPublic(dispatcher);
     }
 
     /**
@@ -156,6 +171,7 @@ public final class ServerWelcomeCommands {
                         .requires(ServerWelcomeCommands::canAdmin)
                         .executes(ServerWelcomeCommands::reload))
                 .then(ModuleCommands.adminNode().requires(ServerWelcomeCommands::canAdmin))
+                .then(PlayerCommands.adminNode().requires(ServerWelcomeCommands::canAdmin))
                 .then(Commands.literal("welcome")
                         .requires(adminGate(ModuleId.WELCOME))
                         .then(Commands.argument("player", EntityArgument.player())
@@ -1135,6 +1151,12 @@ public final class ServerWelcomeCommands {
         if (ShopCatalog.shopAvailable()) {
             send(source, tr(source, "utils.help.public.shop"), ChatFormatting.GRAY);
         }
+        if (ModuleManager.isEnabled(ModuleId.PLAYER)) {
+            String playerCommands = PlayerCommands.availableCommandsSummary(source);
+            if (!playerCommands.isEmpty()) {
+                send(source, tr(source, "utils.help.public.player", playerCommands), ChatFormatting.GRAY);
+            }
+        }
         if (canAdmin(source)) {
             send(source, tr(source, "utils.help.admin.header"), ChatFormatting.GOLD);
             List<String> keys = new ArrayList<>();
@@ -1142,6 +1164,7 @@ public final class ServerWelcomeCommands {
             keys.add("utils.help.admin.info");
             keys.add("utils.help.admin.reload");
             keys.add("utils.help.admin.module");
+            keys.add("utils.help.admin.player");
             if (ModuleManager.isEnabled(ModuleId.WELCOME)) {
                 keys.add("utils.help.admin.welcome");
             }
@@ -1199,7 +1222,9 @@ public final class ServerWelcomeCommands {
                 onOff(ModuleManager.isActive(ModuleId.TELEPORTATION)),
                 onOff(ModuleManager.isActive(ModuleId.HOMES)),
                 onOff(ModuleManager.isActive(ModuleId.WARPS)),
-                onOff(ModuleManager.isActive(ModuleId.TPA))),
+                onOff(ModuleManager.isActive(ModuleId.TPA)),
+                onOff(ModuleManager.isActive(ModuleId.PLAYER)),
+                String.valueOf(ModuleManager.isActive(ModuleId.PLAYER) ? PlayerConfig.enabledCommandCount() : 0)),
                 ChatFormatting.GRAY);
         send(source, tr(source, "utils.info.modules", modulesSummary(),
                 String.valueOf(ModuleManager.countEnabled()), String.valueOf(ModuleId.values().length)),

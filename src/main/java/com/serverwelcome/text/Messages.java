@@ -401,6 +401,7 @@ public final class Messages {
         put("module.name.homes", "Case", "Homes");
         put("module.name.warps", "Warp", "Warps");
         put("module.name.tpa", "TPA", "TPA");
+        put("module.name.player", "Player Management", "Player Management");
 
         // Comuni e help/info aggiornati (teleportazione e negozio)
         put("common.playerOnly", "Solo un player può usare questo comando.",
@@ -419,11 +420,11 @@ public final class Messages {
         put("utils.help.admin.warp", "/utils warp list | setprice <warp> <prezzo> — gestione warp",
                 "/utils warp list | setprice <warp> <price> — warp management");
         put("utils.info.features",
-                "Funzioni: benvenuto=%s, prefisso=%s (%s), gruppi=%s (%s gruppi), restrizioni=%s, economia=%s, kit=%s (%s kit), teleportazione=%s (case=%s, warp=%s, tpa=%s)",
-                "Features: welcome=%s, prefix=%s (%s), groups=%s (%s groups), restrictions=%s, economy=%s, kits=%s (%s kits), teleportation=%s (homes=%s, warps=%s, tpa=%s)");
+                "Funzioni: benvenuto=%s, prefisso=%s (%s), gruppi=%s (%s gruppi), restrizioni=%s, economia=%s, kit=%s (%s kit), teleportazione=%s (case=%s, warp=%s, tpa=%s), player=%s (%s/12 comandi)",
+                "Features: welcome=%s, prefix=%s (%s), groups=%s (%s groups), restrictions=%s, economy=%s, kits=%s (%s kits), teleportation=%s (homes=%s, warps=%s, tpa=%s), player=%s (%s/12 commands)");
         put("utils.info.commands",
-                "Comandi: /utils help, /utils info | player: /balance, /serverkits, /shop, /home, /warp, /tpa",
-                "Commands: /utils help, /utils info | players: /balance, /serverkits, /shop, /home, /warp, /tpa");
+                "Comandi: /utils help, /utils info | player: /balance, /serverkits, /shop, /home, /warp, /tpa, /feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair",
+                "Commands: /utils help, /utils info | players: /balance, /serverkits, /shop, /home, /warp, /tpa, /feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair");
 
         // Negozio generico (categorie, offerte, acquisti)
         put("shop.title", "Negozio Server Utils", "Server Utils Shop");
@@ -621,5 +622,66 @@ public final class Messages {
                 "TPA teleport cancelled: TPA module disabled.");
         put("tpa.teleport.cancelledTarget", "Il teletrasporto TPA di %s è stato annullato.",
                 "The TPA teleport of %s was cancelled.");
+
+        // Player Management (0.15.0)
+        put("utils.help.public.player", "Player Management: %s", "Player Management: %s");
+        put("utils.help.admin.player",
+                "/utils player enable|disable — attiva/disattiva il modulo Player Management",
+                "/utils player enable|disable — enable/disable the Player Management module");
+        put("player.consoleUsage", "Dalla console specifica un giocatore: /%s <player>.",
+                "From the console, specify a player: /%s <player>.");
+        put("player.offline", "Il player %s non è online.", "Player %s is not online.");
+        put("player.notFound", "Giocatore %s non trovato.", "Player %s not found.");
+        put("player.noPermission", "Non hai il permesso %s.", "You don't have permission %s.");
+        put("player.feed.self", "Fame ripristinata.", "Hunger restored.");
+        put("player.feed.other", "Fame di %s ripristinata.", "%s's hunger restored.");
+        put("player.feed.target", "%s ha ripristinato la tua fame.", "%s restored your hunger.");
+        put("player.heal.self", "Salute ripristinata.", "Health restored.");
+        put("player.heal.other", "Salute di %s ripristinata.", "%s's health restored.");
+        put("player.heal.target", "%s ha ripristinato la tua salute.", "%s restored your health.");
+        put("player.fly.self.on", "Volo attivato.", "Flight enabled.");
+        put("player.fly.self.off", "Volo disattivato.", "Flight disabled.");
+        put("player.fly.other.on", "Volo attivato per %s.", "Flight enabled for %s.");
+        put("player.fly.other.off", "Volo disattivato per %s.", "Flight disabled for %s.");
+        put("player.fly.target.on", "%s ha attivato il tuo volo.", "%s enabled your flight.");
+        put("player.fly.target.off", "%s ha disattivato il tuo volo.", "%s disabled your flight.");
+        put("player.fly.notApplicable", "Il volo è disponibile solo in Sopravvivenza o Avventura.",
+                "Flight is only available in Survival or Adventure.");
+        put("player.fly.notApplicableOther", "Il volo non è disponibile per %s (solo Sopravvivenza o Avventura).",
+                "Flight is not available for %s (Survival or Adventure only).");
+        put("player.god.self.on", "Modalità god attivata.", "God mode enabled.");
+        put("player.god.self.off", "Modalità god disattivata.", "God mode disabled.");
+        put("player.god.other.on", "Modalità god attivata per %s.", "God mode enabled for %s.");
+        put("player.god.other.off", "Modalità god disattivata per %s.", "God mode disabled for %s.");
+        put("player.god.target.on", "%s ha attivato la tua modalità god.", "%s enabled your god mode.");
+        put("player.god.target.off", "%s ha disattivato la tua modalità god.", "%s disabled your god mode.");
+        put("player.enderchest.otherTitle", "Ender Chest di %s", "%s's Ender Chest");
+        put("player.enderchest.viewing", "Stai guardando l'ender chest di %s (sola lettura).",
+                "Viewing %s's ender chest (read-only).");
+        put("player.hat.empty", "Non hai nulla in mano né nello slot testa.",
+                "You have nothing in your hand or head slot.");
+        put("player.hat.removed", "Cappello rimosso e restituito alla mano.",
+                "Hat removed and returned to your hand.");
+        put("player.hat.worn", "Hai indossato %s.", "You put on %s.");
+        put("player.ping.self", "Il tuo ping: %s ms.", "Your ping: %s ms.");
+        put("player.ping.other", "Ping di %s: %s ms.", "%s's ping: %s ms.");
+        put("player.playtime.self", "Tempo di gioco: %s.", "Playtime: %s.");
+        put("player.playtime.other", "Tempo di gioco di %s: %s.", "%s's playtime: %s.");
+        put("player.playtime.format", "%sg %sh %sm", "%sd %sh %sm");
+        put("player.invsee.title", "Inventario di %s", "%s's Inventory");
+        put("player.invsee.openedReadOnly", "Inventario di %s (sola lettura).", "%s's inventory (read-only).");
+        put("player.invsee.openedEditable", "Inventario di %s (modificabile).", "%s's inventory (editable).");
+        put("player.trash.title", "Cestino", "Trash");
+        put("player.repair.noItem", "Non hai nulla in mano.", "You have nothing in your hand.");
+        put("player.repair.notDamageable", "L'oggetto in mano non ha durabilità.",
+                "The item in your hand has no durability.");
+        put("player.repair.alreadyFull", "L'oggetto in mano è già integro.",
+                "The item in your hand is already at full durability.");
+        put("player.repair.repaired", "Oggetto riparato: %s.", "Repaired: %s.");
+        put("player.repair.allDone", "Riparati %s oggetti.", "Repaired %s items.");
+        put("player.repair.allNone", "Nessun oggetto da riparare nell'inventario.",
+                "No damaged items to repair in your inventory.");
+        put("player.repair.allDisabled", "La riparazione completa (/repair all) è disattivata.",
+                "Full repair (/repair all) is disabled.");
     }
 }

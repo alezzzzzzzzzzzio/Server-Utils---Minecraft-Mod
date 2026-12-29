@@ -3,6 +3,7 @@ package com.serverwelcome.config;
 import com.serverwelcome.ServerWelcomeMod;
 import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
+import com.serverwelcome.player.PlayerManager;
 import com.serverwelcome.prefix.PrefixManager;
 import com.serverwelcome.teleport.warps.WarpManager;
 import java.io.IOException;
@@ -82,6 +83,8 @@ public final class ConfigManager {
         logConfigSummary("ricaricata");
         validateAndLog("Config");
         PrefixManager.refreshAllScheduled();
+        // Riallinea gli stati temporanei di Player Management ai flag [player] e reinvia l'albero comandi.
+        PlayerManager.onConfigReloadScheduled();
     }
 
     private static boolean isOurMainConfig(ModConfig config) {

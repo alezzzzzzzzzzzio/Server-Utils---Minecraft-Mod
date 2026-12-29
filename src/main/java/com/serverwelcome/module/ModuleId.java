@@ -45,7 +45,8 @@ public enum ModuleId {
     TELEPORTATION("teleportation"),
     HOMES("homes"),
     WARPS("warps"),
-    TPA("tpa");
+    TPA("tpa"),
+    PLAYER("player");
 
     private final String id;
 
