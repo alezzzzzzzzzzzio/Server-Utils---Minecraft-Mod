@@ -421,11 +421,11 @@ public final class Messages {
         put("utils.help.admin.warp", "/utils warp list | setprice <warp> <prezzo> — gestione warp",
                 "/utils warp list | setprice <warp> <price> — warp management");
         put("utils.help.admin.broadcast",
-                "/utils broadcast list | add <testo...> | set <indice> <testo...> | remove <indice> | interval <secondi> | worlds all|add|remove <dimensione> | send [indice] | sound [on|off|set <suono>|volume <v>|pitch <v>] — messaggi automatici",
-                "/utils broadcast list | add <text...> | set <index> <text...> | remove <index> | interval <seconds> | worlds all|add|remove <dimension> | send [index] | sound [on|off|set <sound>|volume <v>|pitch <v>] — automatic broadcasts");
+                "/utils broadcast list | add <testo...> | set <indice> <testo...> | remove <indice> | interval <indice> <secondi> | worlds all|add|remove <dimensione> | send [indice] | sound <indice> [on|off|set <suono>|volume <v>|pitch <v>] — messaggi automatici",
+                "/utils broadcast list | add <text...> | set <index> <text...> | remove <index> | interval <index> <seconds> | worlds all|add|remove <dimension> | send [index] | sound <index> [on|off|set <sound>|volume <v>|pitch <v>] — automatic broadcasts");
         put("utils.info.features",
-                "Funzioni: benvenuto=%s, prefisso=%s (%s), gruppi=%s (%s gruppi), restrizioni=%s, economia=%s, kit=%s (%s kit), teleportazione=%s (case=%s, warp=%s, tpa=%s), player=%s (%s/12 comandi), broadcast=%s (%s messaggi, %ss)",
-                "Features: welcome=%s, prefix=%s (%s), groups=%s (%s groups), restrictions=%s, economy=%s, kits=%s (%s kits), teleportation=%s (homes=%s, warps=%s, tpa=%s), player=%s (%s/12 commands), broadcast=%s (%s messages, %ss)");
+                "Funzioni: benvenuto=%s, prefisso=%s (%s), gruppi=%s (%s gruppi), restrizioni=%s, economia=%s, kit=%s (%s kit), teleportazione=%s (case=%s, warp=%s, tpa=%s), player=%s (%s/12 comandi), broadcast=%s (%s messaggi)",
+                "Features: welcome=%s, prefix=%s (%s), groups=%s (%s groups), restrictions=%s, economy=%s, kits=%s (%s kits), teleportation=%s (homes=%s, warps=%s, tpa=%s), player=%s (%s/12 commands), broadcast=%s (%s messages)");
         put("utils.info.commands",
                 "Comandi: /utils help, /utils info | player: /balance, /serverkits, /shop, /home, /warp, /tpa, /feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair",
                 "Commands: /utils help, /utils info | players: /balance, /serverkits, /shop, /home, /warp, /tpa, /feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair");
@@ -689,19 +689,19 @@ public final class Messages {
                 "Full repair (/repair all) is disabled.");
 
         // Messaggi automatici (modulo broadcast)
-        put("broadcast.list.header", "Messaggi automatici: %s, intervallo %s s, mondi: %s, messaggi: %s",
-                "Automatic broadcasts: %s, interval %s s, worlds: %s, messages: %s");
+        put("broadcast.list.header", "Messaggi automatici: %s, mondi: %s, broadcast: %s",
+                "Automatic broadcasts: %s, worlds: %s, broadcasts: %s");
         put("broadcast.list.empty", "Nessun messaggio configurato: aggiungine uno con /utils broadcast add <testo>.",
                 "No messages configured: add one with /utils broadcast add <text>.");
-        put("broadcast.list.entry", "[%s] %s", "[%s] %s");
+        put("broadcast.list.entry", "[%s] (%ss) %s", "[%s] (%ss) %s");
         put("broadcast.list.worldsAll", "tutti i mondi", "all worlds");
         put("broadcast.add.ok", "Messaggio automatico #%s aggiunto (totale: %s).",
                 "Auto message #%s added (total: %s).");
         put("broadcast.set.ok", "Messaggio automatico #%s aggiornato.", "Auto message #%s updated.");
         put("broadcast.remove.ok", "Messaggio automatico #%s rimosso (totale: %s).",
                 "Auto message #%s removed (total: %s).");
-        put("broadcast.interval.ok", "Intervallo dei messaggi automatici impostato a %s secondi.",
-                "Automatic message interval set to %s seconds.");
+        put("broadcast.interval.ok", "Intervallo del broadcast #%s impostato a %s secondi.",
+                "Broadcast #%s interval set to %s seconds.");
         put("broadcast.worlds.all.ok", "I messaggi automatici verranno inviati in tutti i mondi.",
                 "Automatic messages will be sent in all worlds.");
         put("broadcast.worlds.alreadyAll", "I messaggi automatici sono già inviati in tutti i mondi.",
@@ -746,20 +746,22 @@ public final class Messages {
         // Messaggi automatici: suono di notifica
         put("broadcast.list.sound", "Suono di notifica: %s (suono %s, volume %s, pitch %s)",
                 "Notification sound: %s (sound %s, volume %s, pitch %s)");
-        put("broadcast.sound.on.ok", "Suono di notifica dei messaggi automatici attivato (suono %s, volume %s, pitch %s).",
-                "Automatic message notification sound enabled (sound %s, volume %s, pitch %s).");
-        put("broadcast.sound.off.ok", "Suono di notifica dei messaggi automatici disattivato.",
-                "Automatic message notification sound disabled.");
-        put("broadcast.sound.alreadyOn", "Il suono di notifica è già attivo.",
-                "Notification sound is already enabled.");
-        put("broadcast.sound.alreadyOff", "Il suono di notifica è già disattivato.",
-                "Notification sound is already disabled.");
-        put("broadcast.sound.set.ok", "Suono di notifica impostato su '%s'.",
-                "Notification sound set to '%s'.");
-        put("broadcast.sound.volume.ok", "Volume del suono di notifica impostato a %s.",
-                "Notification sound volume set to %s.");
-        put("broadcast.sound.pitch.ok", "Pitch del suono di notifica impostato a %s.",
-                "Notification sound pitch set to %s.");
+        put("broadcast.sound.show", "Suono di notifica del broadcast #%s: %s (suono %s, volume %s, pitch %s)",
+                "Notification sound of broadcast #%s: %s (sound %s, volume %s, pitch %s)");
+        put("broadcast.sound.on.ok", "Suono di notifica del broadcast #%s attivato (suono %s, volume %s, pitch %s).",
+                "Broadcast #%s notification sound enabled (sound %s, volume %s, pitch %s).");
+        put("broadcast.sound.off.ok", "Suono di notifica del broadcast #%s disattivato.",
+                "Broadcast #%s notification sound disabled.");
+        put("broadcast.sound.alreadyOn", "Il suono di notifica del broadcast #%s è già attivo.",
+                "Broadcast #%s notification sound is already enabled.");
+        put("broadcast.sound.alreadyOff", "Il suono di notifica del broadcast #%s è già disattivato.",
+                "Broadcast #%s notification sound is already disabled.");
+        put("broadcast.sound.set.ok", "Suono di notifica del broadcast #%s impostato su '%s'.",
+                "Broadcast #%s notification sound set to '%s'.");
+        put("broadcast.sound.volume.ok", "Volume del suono del broadcast #%s impostato a %s.",
+                "Broadcast #%s notification sound volume set to %s.");
+        put("broadcast.sound.pitch.ok", "Pitch del suono del broadcast #%s impostato a %s.",
+                "Broadcast #%s notification sound pitch set to %s.");
         put("broadcast.err.invalidSound",
                 "Suono non valido: '%s' (esempio: minecraft:block.note_block.pling).",
                 "Invalid sound: '%s' (example: minecraft:block.note_block.pling).");

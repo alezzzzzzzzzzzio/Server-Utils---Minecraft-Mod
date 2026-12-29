@@ -1234,8 +1234,7 @@ public final class ServerWelcomeCommands {
                 onOff(ModuleManager.isActive(ModuleId.PLAYER)),
                 String.valueOf(ModuleManager.isActive(ModuleId.PLAYER) ? PlayerConfig.enabledCommandCount() : 0),
                 onOff(ModuleManager.isActive(ModuleId.BROADCAST)),
-                String.valueOf(BroadcastManager.messages().size()),
-                String.valueOf(BroadcastManager.intervalSeconds())),
+                String.valueOf(BroadcastManager.broadcasts().size())),
                 ChatFormatting.GRAY);
         send(source, tr(source, "utils.info.modules", modulesSummary(),
                 String.valueOf(ModuleManager.countEnabled()), String.valueOf(ModuleId.values().length)),

@@ -4,6 +4,22 @@ Mod Fabric server-only per Minecraft 1.21.11 (Fabric Loader 0.20.1, Fabric API 0
 Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverutils-<version>.jar`.
 Port della versione NeoForge (`../server-welcome-mod/`): stesso mod id `serverwelcome`, stessa versione, stessi comandi/messaggi/config/GUI/suoni/dati.
 
+## [0.19.0] — 2026-12-29 — Messaggi automatici: intervallo, suono e testo configurabili per ogni broadcast
+
+### Aggiunto / Modificato
+- **Parità con NeoForge 0.19.0**: `BroadcastsConfig` (formato `[[broadcasts]]` con `text`, `intervalSeconds`, `soundEnabled`, `soundId`, `soundVolume`, `soundPitch` per ogni broadcast; `worlds` globale; migrazione automatica dal formato 0.16-0.18; validazione per broadcast), `BroadcastManager` adattato solo per `ServerContext.configDir()` e senza il listener NeoForge (timer in `ServerTickEvents.END_SERVER_TICK`), `BroadcastCommands`, `Messages`, `ServerWelcomeCommands` (`broadcast=on (N messaggi)`) e `ConfigManager` (log `broadcast=N`).
+- **Timer per broadcast**: l'intervallo di ogni broadcast è l'attesa prima di esso (dopo l'invio di i si aspetta l'intervallo di i+1); senza destinatari l'indice non avanza e si riprova dopo l'intervallo dello stesso broadcast; `sendNext` avanza e ricarica il timer, `sendIndex` no; modifiche a testo/intervallo azzerano il timer, quelle del suono no.
+- **Comandi**: `/utils broadcast add <testo...>` (default 300 s + ding), `set <indice> <testo...>`, `remove <indice>`, `interval <indice> <secondi>`, `sound <indice> [on|off|set <suono>|volume <v>|pitch <v>]`, `worlds all|add|remove`, `send [indice]`, `list` (per ogni broadcast `[i] (Xs) testo` + riga suono).
+- **Build**: `serverutils-0.19.0.jar` (782.499 byte; 65 sorgenti; 3 jar-in-jar).
+
+### Test (server Fabric 0.19.0 + client Fabric reale, `debug=true` durante i test poi `debug=false`)
+- Migrazione all'avvio da file 0.18 personalizzato (3 messaggi, intervallo 1000 s, ding): log `File messaggi automatici in formato 0.16-0.18: convertito a [[broadcasts]] (3 broadcast)` e `Messaggi automatici caricati (3 messaggi, intervalli: 1000s, 1000s, 1000s, mondi: *)`; file riscritto in `[[broadcasts]]` preservando testi, intervalli e suono; `list` con 3 broadcast e suono attivo pling 0.90/1.40.
+- Configurazione per broadcast: `interval 1 5`, `interval 2 8`, `interval 3 6`, `sound 1 set minecraft:entity.experience_orb.pickup`, `sound 1 volume 0.6`, `sound 1 pitch 1.2`, `sound 2 off`, `sound 3 set minecraft:block.note_block.bell`; file e `list` coerenti.
+- Invii manuali: `send 1` → `[debug] Suono: Dev -> minecraft:entity.experience_orb.pickup (vol=0.60, pitch=1.2)` + `(intervallo=5s, suono=on (...))`; `send 2` → nessun suono, `(intervallo=8s, suono=off)`; `send 3` → `Suono: Dev -> minecraft:block.note_block.bell (vol=0.90, pitch=1.4)` + `(intervallo=6s, suono=on (...))`.
+- Automatico: dopo `send` del prossimo (#2 alle 20:51:34) → #3 alle 20:51:40 (+6 s, intervallo di #3, suono bell), #4 (aggiunto dall'utente con intervallo 5 s) alle 20:51:48 (+5 s, pling), #1 alle 20:51:53 (+5 s, experience_orb 0.60/1.2) — ogni intervallo è quello del broadcast che viene inviato.
+- Errori/range: `sound 99 on` e `interval 99 10` → `Indice non valido: 99 (messaggi configurati: 3)`; `sound 1 set minecraft:non_esiste` → `Suono non valido...`; `interval 1 1` → range Brigadier.
+- Configurazione di prova del server Fabric riportata allo stato scelto dall'utente (broadcast rimasto con intervallo 5 s e suono pling attivo 0.90/1.40), `debug=false`; nessun ERROR/Exception della mod.
+
 ## [0.18.0] — 2026-12-29 — Hardening sicurezza: identità reale del chiamante dei comandi (anti execute-as), fail-closed
 
 ### Sicurezza
