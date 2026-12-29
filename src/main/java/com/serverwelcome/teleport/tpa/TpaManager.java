@@ -8,6 +8,7 @@ import com.serverwelcome.economy.PurchaseResult;
 import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
 import com.serverwelcome.perms.InternalGroups;
+import com.serverwelcome.sound.SoundService;
 import com.serverwelcome.teleport.TeleportDestination;
 import com.serverwelcome.teleport.TeleportService;
 import com.serverwelcome.text.Lang;
@@ -224,25 +225,30 @@ public final class TpaManager {
         purgeExpired(server, now);
         if (!ModuleManager.isActive(ModuleId.TPA)) {
             msg(sender, ChatFormatting.RED, "common.moduleDisabled");
+            SoundService.error(sender);
             return false;
         }
         if (sender.getUUID().equals(target.getUUID())) {
             msg(sender, ChatFormatting.RED, "tpa.err.self");
+            SoundService.error(sender);
             return false;
         }
         if (!hasAccess(sender)) {
             msg(sender, ChatFormatting.YELLOW, "tpa.err.locked");
+            SoundService.error(sender);
             return false;
         }
         long remaining = cooldownRemainingSeconds(sender);
         if (remaining > 0) {
             msg(sender, ChatFormatting.YELLOW, "tpa.err.cooldown", String.valueOf(remaining));
+            SoundService.error(sender);
             return false;
         }
         TpaRequest existing = OUTGOING.get(sender.getUUID());
         if (existing != null) {
             String existingTarget = nameOf(server, existing.target());
             msg(sender, ChatFormatting.YELLOW, "tpa.err.alreadyOutgoing", existingTarget);
+            SoundService.error(sender);
             return false;
         }
         int expireSeconds = Math.max(1, ServerWelcomeConfig.TPA_REQUEST_EXPIRE_SECONDS.get());
@@ -252,6 +258,8 @@ public final class TpaManager {
         String targetName = target.getGameProfile().name();
         msg(sender, ChatFormatting.GREEN, "tpa.request.sent", targetName, String.valueOf(expireSeconds));
         msg(target, ChatFormatting.AQUA, "tpa.request.received", senderName, String.valueOf(expireSeconds));
+        SoundService.requestSent(sender);
+        SoundService.requestReceived(target);
         ConfigManager.debug("TPA: {} ha inviato una richiesta a {} (scade tra {}s)", senderName, targetName, expireSeconds);
         return true;
     }
@@ -266,6 +274,7 @@ public final class TpaManager {
         purgeExpired(server, now);
         if (!ModuleManager.isActive(ModuleId.TPA)) {
             msg(target, ChatFormatting.RED, "common.moduleDisabled");
+            SoundService.error(target);
             return false;
         }
         TpaRequest request = findIncoming(server, target, requestedSender, now);
@@ -275,6 +284,7 @@ public final class TpaManager {
             } else {
                 msg(target, ChatFormatting.YELLOW, "tpa.err.noIncoming");
             }
+            SoundService.error(target);
             return false;
         }
         OUTGOING.remove(request.sender(), request);
@@ -282,15 +292,18 @@ public final class TpaManager {
         ServerPlayer sender = server.getPlayerList().getPlayer(request.sender());
         if (sender == null) {
             msg(target, ChatFormatting.RED, "tpa.err.senderOffline", senderName);
+            SoundService.error(target);
             return false;
         }
         if (!hasAccess(sender)) {
             msg(target, ChatFormatting.YELLOW, "tpa.err.senderLocked", senderName);
+            SoundService.error(target);
             return false;
         }
         long remaining = cooldownRemainingSeconds(sender);
         if (remaining > 0) {
             msg(target, ChatFormatting.YELLOW, "tpa.err.senderCooldown", senderName, String.valueOf(remaining));
+            SoundService.error(target);
             return false;
         }
 
@@ -336,6 +349,7 @@ public final class TpaManager {
         if (delay > 0) {
             msg(target, ChatFormatting.GREEN, "tpa.teleport.acceptTarget", senderName, String.valueOf(delay));
             msg(sender, ChatFormatting.GRAY, "tpa.teleport.delayed", targetName, String.valueOf(delay));
+            SoundService.accepted(target);
         }
         ConfigManager.debug("TPA: {} ha accettato la richiesta di {} (delay={}s)", targetName, senderName, delay);
         return true;
@@ -351,6 +365,7 @@ public final class TpaManager {
         purgeExpired(server, now);
         if (!ModuleManager.isActive(ModuleId.TPA)) {
             msg(target, ChatFormatting.RED, "common.moduleDisabled");
+            SoundService.error(target);
             return false;
         }
         TpaRequest request = findIncoming(server, target, requestedSender, now);
@@ -360,15 +375,18 @@ public final class TpaManager {
             } else {
                 msg(target, ChatFormatting.YELLOW, "tpa.err.noIncoming");
             }
+            SoundService.error(target);
             return false;
         }
         OUTGOING.remove(request.sender(), request);
         String senderName = nameOf(server, request.sender());
         String targetName = target.getGameProfile().name();
         msg(target, ChatFormatting.GREEN, "tpa.denied.target", senderName);
+        SoundService.denied(target);
         ServerPlayer sender = server.getPlayerList().getPlayer(request.sender());
         if (sender != null) {
             msg(sender, ChatFormatting.YELLOW, "tpa.denied.sender", targetName);
+            SoundService.denied(sender);
         }
         ConfigManager.debug("TPA: {} ha rifiutato la richiesta di {}", targetName, senderName);
         return true;
@@ -385,15 +403,18 @@ public final class TpaManager {
         TpaRequest request = OUTGOING.remove(sender.getUUID());
         if (request != null) {
             msg(sender, ChatFormatting.GREEN, "tpa.cancel.request", nameOf(server, request.target()));
+            SoundService.cancel(sender);
             ConfigManager.debug("TPA: {} ha annullato la richiesta in uscita", sender.getGameProfile().name());
             return true;
         }
         if (TeleportService.cancel(sender, ModuleId.TPA)) {
             msg(sender, ChatFormatting.GREEN, "tpa.cancel.teleport");
+            SoundService.cancel(sender);
             ConfigManager.debug("TPA: {} ha annullato il teletrasporto in corso", sender.getGameProfile().name());
             return true;
         }
         msg(sender, ChatFormatting.YELLOW, "tpa.err.nothingToCancel");
+        SoundService.error(sender);
         return false;
     }
 
@@ -426,6 +447,7 @@ public final class TpaManager {
                 ServerPlayer other = server.getPlayerList().getPlayer(otherId);
                 if (other != null) {
                     msg(other, ChatFormatting.YELLOW, "tpa.request.cancelledOffline", loggedOutName);
+                    SoundService.cancel(other);
                 }
             }
         } catch (RuntimeException e) {
@@ -475,6 +497,7 @@ public final class TpaManager {
             ServerPlayer sender = server.getPlayerList().getPlayer(request.sender());
             if (sender != null) {
                 msg(sender, ChatFormatting.YELLOW, "tpa.request.expired", nameOf(server, request.target()));
+                SoundService.cancel(sender);
             }
             ConfigManager.debug("TPA: richiesta di {} a {} scaduta", nameOf(server, request.sender()),
                     nameOf(server, request.target()));

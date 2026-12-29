@@ -8,6 +8,7 @@ import com.serverwelcome.economy.PurchaseResult;
 import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
 import com.serverwelcome.perms.InternalGroups;
+import com.serverwelcome.sound.SoundService;
 import com.serverwelcome.teleport.TeleportDestination;
 import com.serverwelcome.teleport.TeleportService;
 import com.serverwelcome.text.Lang;
@@ -153,15 +154,18 @@ public final class HomeManager {
     public static synchronized boolean setHome(ServerPlayer player, String rawName) {
         if (!ModuleManager.isActive(ModuleId.HOMES)) {
             msg(player, ChatFormatting.RED, "common.moduleDisabled");
+            SoundService.error(player);
             return false;
         }
         String name = normalizeName(rawName);
         if (name == null) {
             msg(player, ChatFormatting.RED, "homes.err.invalidName");
+            SoundService.error(player);
             return false;
         }
         if (!hasAccess(player)) {
             msg(player, ChatFormatting.YELLOW, "homes.err.noAccess");
+            SoundService.error(player);
             return false;
         }
         CompoundTag homes = homesTagOrCreate(player, true);
@@ -169,11 +173,13 @@ public final class HomeManager {
         int allowed = allowedHomes(player);
         if (allowed <= 0) {
             msg(player, ChatFormatting.RED, "homes.err.noSlots");
+            SoundService.error(player);
             return false;
         }
         if (!existed && homes.keySet().size() >= allowed) {
             msg(player, ChatFormatting.RED, "homes.err.limit", String.valueOf(homes.keySet().size()),
                     String.valueOf(allowed));
+            SoundService.error(player);
             return false;
         }
         TeleportDestination position = TeleportDestination.of(player);
@@ -181,6 +187,7 @@ public final class HomeManager {
                 position.yaw(), position.pitch());
         homes.put(name, home.toTag());
         msg(player, ChatFormatting.GREEN, existed ? "homes.set.updated" : "homes.set.ok", name);
+        SoundService.set(player);
         ServerWelcomeMod.LOGGER.info("Homes: {} {} la casa '{}' ({} case su {})",
                 player.getGameProfile().name(), existed ? "ha aggiornato" : "ha impostato", name,
                 homes.keySet().size(), allowed);
@@ -190,20 +197,24 @@ public final class HomeManager {
     public static synchronized boolean deleteHome(ServerPlayer player, String rawName) {
         if (!ModuleManager.isActive(ModuleId.HOMES)) {
             msg(player, ChatFormatting.RED, "common.moduleDisabled");
+            SoundService.error(player);
             return false;
         }
         String name = normalizeName(rawName);
         if (name == null) {
             msg(player, ChatFormatting.RED, "homes.err.invalidName");
+            SoundService.error(player);
             return false;
         }
         CompoundTag homes = homesTagOrCreate(player, false);
         if (homes == null || !homes.contains(name)) {
             msg(player, ChatFormatting.YELLOW, "homes.err.notFound", name);
+            SoundService.error(player);
             return false;
         }
         homes.remove(name);
         msg(player, ChatFormatting.GREEN, "homes.del.ok", name);
+        SoundService.delete(player);
         ServerWelcomeMod.LOGGER.info("Homes: {} ha eliminato la casa '{}'", player.getGameProfile().name(), name);
         return true;
     }
@@ -212,10 +223,12 @@ public final class HomeManager {
     public static void sendHomesList(ServerPlayer player) {
         if (!ModuleManager.isActive(ModuleId.HOMES)) {
             msg(player, ChatFormatting.RED, "common.moduleDisabled");
+            SoundService.error(player);
             return;
         }
         if (!hasAccess(player)) {
             msg(player, ChatFormatting.YELLOW, "homes.err.noAccess");
+            SoundService.error(player);
             return;
         }
         Map<String, Home> homes = homesMap(player);
@@ -253,29 +266,35 @@ public final class HomeManager {
     public static boolean teleportHome(ServerPlayer player, String rawName) {
         if (!ModuleManager.isActive(ModuleId.HOMES)) {
             msg(player, ChatFormatting.RED, "common.moduleDisabled");
+            SoundService.error(player);
             return false;
         }
         String name = normalizeName(rawName);
         if (name == null) {
             msg(player, ChatFormatting.RED, "homes.err.invalidName");
+            SoundService.error(player);
             return false;
         }
         if (!hasAccess(player)) {
             msg(player, ChatFormatting.YELLOW, "homes.err.noAccess");
+            SoundService.error(player);
             return false;
         }
         Home home = find(player, name).orElse(null);
         if (home == null) {
             msg(player, ChatFormatting.YELLOW, "homes.err.notFound", name);
+            SoundService.error(player);
             return false;
         }
         long remaining = cooldownRemainingSeconds(player);
         if (remaining > 0) {
             msg(player, ChatFormatting.YELLOW, "homes.tp.cooldown", String.valueOf(remaining));
+            SoundService.error(player);
             return false;
         }
         if (!ServerWelcomeConfig.HOMES_CROSS_DIMENSION.get() && !home.toDestination().isSameDimension(player)) {
             msg(player, ChatFormatting.RED, "homes.tp.crossDimension");
+            SoundService.error(player);
             return false;
         }
 

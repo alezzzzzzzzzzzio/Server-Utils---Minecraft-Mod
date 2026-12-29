@@ -8,6 +8,7 @@ import com.serverwelcome.kit.KitManager;
 import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
 import com.serverwelcome.prefix.TextParser;
+import com.serverwelcome.sound.SoundService;
 import com.serverwelcome.teleport.homes.HomeManager;
 import com.serverwelcome.teleport.tpa.TpaManager;
 import com.serverwelcome.text.Lang;
@@ -105,6 +106,7 @@ public final class ShopCatalog {
             List<String> ids = availableOfferIds(player);
             msg(player, ChatFormatting.RED, "shop.err.unknownOffer", wanted,
                     ids.isEmpty() ? "-" : String.join(", ", ids));
+            SoundService.error(player);
             return false;
         }
         return offer.get().click(player);
@@ -191,6 +193,7 @@ public final class ShopCatalog {
                     v -> {
                         msg(v, ChatFormatting.YELLOW, "shop.homes.maxInfo",
                                 String.valueOf(HomeManager.allowedHomes(v)), String.valueOf(HomeManager.maxHomes()));
+                        SoundService.click(v);
                         return false;
                     }));
         }
@@ -236,6 +239,7 @@ public final class ShopCatalog {
         }
         msg(player, ChatFormatting.GREEN, "shop.buy.homes.unlocked",
                 EconomyManager.format(result.price()), EconomyManager.format(result.balance()));
+        SoundService.success(player);
         return true;
     }
 
@@ -247,6 +251,7 @@ public final class ShopCatalog {
         msg(player, ChatFormatting.GREEN, "shop.buy.homes.slot",
                 String.valueOf(HomeManager.allowedHomes(player)), String.valueOf(HomeManager.maxHomes()),
                 EconomyManager.format(result.price()), EconomyManager.format(result.balance()));
+        SoundService.success(player);
         return true;
     }
 
@@ -273,6 +278,7 @@ public final class ShopCatalog {
                     v -> {
                         msg(v, ChatFormatting.YELLOW, "shop.tpa.minInfo",
                                 String.valueOf(TpaManager.effectiveCooldownSeconds(v)));
+                        SoundService.click(v);
                         return false;
                     }));
         }
@@ -317,6 +323,7 @@ public final class ShopCatalog {
         }
         msg(player, ChatFormatting.GREEN, "shop.buy.tpa.unlocked",
                 EconomyManager.format(result.price()), EconomyManager.format(result.balance()));
+        SoundService.success(player);
         return true;
     }
 
@@ -328,6 +335,7 @@ public final class ShopCatalog {
         msg(player, ChatFormatting.GREEN, "shop.buy.tpa.cooldown",
                 String.valueOf(TpaManager.effectiveCooldownSeconds(player)),
                 EconomyManager.format(result.price()), EconomyManager.format(result.balance()));
+        SoundService.success(player);
         return true;
     }
 
@@ -392,6 +400,7 @@ public final class ShopCatalog {
         if (key == null) {
             return true;
         }
+        SoundService.error(player);
         ChatFormatting color = result.status() == PurchaseResult.Status.INSUFFICIENT
                 ? ChatFormatting.RED : ChatFormatting.YELLOW;
         if (result.status() == PurchaseResult.Status.INSUFFICIENT) {

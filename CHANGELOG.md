@@ -3,6 +3,20 @@
 Mod NeoForge server-only per ArcLight 1.21.11 (Minecraft 1.21.11, NeoForge 21.11.42, Java 21).
 Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverutils-<version>.jar`.
 
+## [0.12.0] — 2026-12-29 — Suoni vanilla di feedback
+
+### Aggiunto
+- **`sound/SoundService`**: suoni di feedback solo con suoni **vanilla** di Minecraft (nessun asset o registrazione lato client), riprodotti dal server con `Level.playSound` alla posizione del player; gestisce sia `SoundEvent` sia `Holder.Reference<SoundEvent>` (in 1.21.11 `UI_BUTTON_CLICK`, `NOTE_BLOCK_BASS`, `NOTE_BLOCK_PLING` sono Holder).
+- **Config `[sounds]`** in `serverwelcome-common.toml`: `enabled = true` (attiva/disattiva tutti i suoni della mod) e `volume = 1.0` (moltiplicatore 0..2; 0 = muto). Hot reload FML.
+- **Suoni applicati**:
+  - teletrasporti (Homes, Warps, TPA): avvio attesa `enderman.teleport` (pitch alto), completato `player.teleport`, annullato `note_block.bass` (pitch basso); errore prima del teletrasporto (es. saldo warp insufficiente al completamento) `villager.no`;
+  - negozio: click sulle schede `ui.button.click`, acquisto riuscito `player.levelup`, errore/offerta non disponibile `villager.no`; kit: riscatto `item.pickup`, acquisto `player.levelup`, errori `villager.no`;
+  - case: impostata/aggiornata `experience.orb.pickup`, eliminata `note_block.bass`, errori `villager.no`;
+  - warp (comandi admin): creato/aggiornato/prezzo `experience.orb.pickup`, eliminato `note_block.bass`, errori `villager.no`; uso warp: errori `villager.no`, teletrasporto gestito dal motore;
+  - TPA: richiesta inviata `experience.orb.pickup`, ricevuta `note_block.pling`, accettata (destinatario) `villager.yes`, rifiutata `note_block.bass`, annullata/scaduta `note_block.bass`, errori `villager.no`;
+  - moduli: enable/disable riuscito `player.levelup`, già nello stato `ui.button.click`, errori `villager.no`.
+- **Debug**: con `integration.debug=true` ogni suono viene loggato (`Suono: <player> -> <sound id> (vol=..., pitch=...)`) per verifica.
+
 ## [0.11.0] — 2026-12-29 — Teleportazione (Homes, Warps, TPA) e negozio generico
 
 ### Aggiunto

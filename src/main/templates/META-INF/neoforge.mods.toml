@@ -28,7 +28,8 @@ sottomoduli case, warp e TPA), dialog di benvenuto, prefisso personalizzabile, g
 per i nuovi player, restrizioni di interazione in survival, economia (saldo, guadagni per tempo
 giocato e kill), kit (creazione da inventario, riscatto, negozio GUI con kit gratuiti, sblocco
 permanente e acquisto singolo) e negozio generico (kit, sblocco case/TPA, potenziamenti),
-configurabili anche da comando. Testi ai player in italiano o inglese in base alla lingua del
+configurabili anche da comando. Feedback sonoro con suoni vanilla di Minecraft (teletrasporti,
+negozio, errori; configurabile). Testi ai player in italiano o inglese in base alla lingua del
 client. Nessuna registrazione lato client.
 '''
 

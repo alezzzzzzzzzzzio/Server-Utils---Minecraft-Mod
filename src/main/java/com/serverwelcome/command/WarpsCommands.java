@@ -12,6 +12,7 @@ import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.economy.EconomyManager;
 import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
+import com.serverwelcome.sound.SoundService;
 import com.serverwelcome.teleport.warps.Warp;
 import com.serverwelcome.teleport.warps.WarpManager;
 import com.serverwelcome.text.Lang;
@@ -130,10 +131,12 @@ public final class WarpsCommands {
         return switch (result.status()) {
             case OK_CREATED -> {
                 send(source, tr(source, "warps.set.created", result.warp().name()), ChatFormatting.GREEN);
+                SoundService.set(player);
                 yield Command.SINGLE_SUCCESS;
             }
             case OK_UPDATED -> {
                 send(source, tr(source, "warps.set.updated", result.warp().name()), ChatFormatting.GREEN);
+                SoundService.set(player);
                 yield Command.SINGLE_SUCCESS;
             }
             default -> warpAdminError(source, result.status(), name);
@@ -146,6 +149,7 @@ public final class WarpsCommands {
         WarpManager.AdminResult result = WarpManager.deleteWarp(name);
         if (result.status() == WarpManager.AdminStatus.OK_DELETED) {
             send(source, tr(source, "warps.del.ok", result.warp().name()), ChatFormatting.GREEN);
+            SoundService.delete(source.getPlayer());
             return Command.SINGLE_SUCCESS;
         }
         return warpAdminError(source, result.status(), name);
@@ -179,12 +183,14 @@ public final class WarpsCommands {
         if (result.status() == WarpManager.AdminStatus.OK_PRICE) {
             send(source, tr(source, "warps.admin.setprice.ok", result.warp().name(),
                     EconomyManager.format(result.warp().price())), ChatFormatting.GREEN);
+            SoundService.set(source.getPlayer());
             return Command.SINGLE_SUCCESS;
         }
         return warpAdminError(source, result.status(), id);
     }
 
     private static int warpAdminError(CommandSourceStack source, WarpManager.AdminStatus status, String name) {
+        SoundService.error(source.getPlayer());
         switch (status) {
             case INVALID_NAME -> send(source, tr(source, "warps.err.invalidName"), ChatFormatting.RED);
             case INVALID_PRICE -> send(source, tr(source, "warps.err.invalidPrice"), ChatFormatting.RED);

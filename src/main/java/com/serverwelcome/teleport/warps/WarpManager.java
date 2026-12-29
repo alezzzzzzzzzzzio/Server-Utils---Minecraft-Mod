@@ -8,6 +8,7 @@ import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
 import com.serverwelcome.perms.PermissionManager;
 import com.serverwelcome.perms.PermissionNodes;
+import com.serverwelcome.sound.SoundService;
 import com.serverwelcome.teleport.TeleportDestination;
 import com.serverwelcome.teleport.TeleportService;
 import com.serverwelcome.text.Lang;
@@ -281,10 +282,12 @@ public final class WarpManager {
     public static void sendWarpList(ServerPlayer player) {
         if (!ModuleManager.isActive(ModuleId.WARPS)) {
             msg(player, ChatFormatting.RED, "common.moduleDisabled");
+            SoundService.error(player);
             return;
         }
         if (!canUse(player)) {
             msg(player, ChatFormatting.RED, "warps.err.noPermission");
+            SoundService.error(player);
             return;
         }
         if (warps.isEmpty()) {
@@ -304,37 +307,44 @@ public final class WarpManager {
     public static boolean teleportWarp(ServerPlayer player, String rawName) {
         if (!ModuleManager.isActive(ModuleId.WARPS)) {
             msg(player, ChatFormatting.RED, "common.moduleDisabled");
+            SoundService.error(player);
             return false;
         }
         String name = normalizeName(rawName);
         if (name == null) {
             msg(player, ChatFormatting.RED, "warps.err.invalidName");
+            SoundService.error(player);
             return false;
         }
         Warp warp = find(name).orElse(null);
         if (warp == null) {
             msg(player, ChatFormatting.YELLOW, "warps.err.notFound", name);
+            SoundService.error(player);
             return false;
         }
         if (!canUse(player)) {
             msg(player, ChatFormatting.RED, "warps.err.noPermission");
+            SoundService.error(player);
             return false;
         }
         long remaining = cooldownRemainingSeconds(player);
         if (remaining > 0) {
             msg(player, ChatFormatting.YELLOW, "warps.tp.cooldown", String.valueOf(remaining));
+            SoundService.error(player);
             return false;
         }
         double price = EconomyManager.normalize(warp.price());
         if (price > 0.0) {
             if (!ModuleManager.isActive(ModuleId.ECONOMY)) {
                 msg(player, ChatFormatting.RED, "warps.tp.economyDisabled");
+                SoundService.error(player);
                 return false;
             }
             double balance = EconomyManager.getBalance(player);
             if (balance < price) {
                 msg(player, ChatFormatting.RED, "warps.tp.insufficient", warp.name(),
                         EconomyManager.format(price), EconomyManager.format(balance));
+                SoundService.error(player);
                 return false;
             }
         }

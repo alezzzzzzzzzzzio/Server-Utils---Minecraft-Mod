@@ -3,6 +3,7 @@ package com.serverwelcome.shop;
 import com.serverwelcome.economy.EconomyManager;
 import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
+import com.serverwelcome.sound.SoundService;
 import com.serverwelcome.text.Lang;
 import com.serverwelcome.text.Messages;
 import java.util.HashMap;
@@ -142,6 +143,7 @@ public final class ShopMenu extends ChestMenu {
             ShopCategory tab = tabBySlot.get(slotId);
             if (tab != null) {
                 currentCategory = tab;
+                SoundService.click(serverPlayer);
                 changed = true;
             } else {
                 ShopOffer offer = offerBySlot.get(slotId);

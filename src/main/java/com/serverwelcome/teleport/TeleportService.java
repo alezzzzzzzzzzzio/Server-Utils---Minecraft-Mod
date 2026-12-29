@@ -4,6 +4,7 @@ import com.serverwelcome.ServerWelcomeMod;
 import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
+import com.serverwelcome.sound.SoundService;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,6 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 /**
  * Motore condiviso dei teletrasporti ritardati (Homes, Warps, TPA).
@@ -122,6 +124,7 @@ public final class TeleportService {
             return complete(pending, player);
         }
         PENDING.put(player.getUUID(), pending);
+        SoundService.teleportStart(player);
         ConfigManager.debug("Teleport: schedulato teletrasporto per {} (modulo={}, delay={}s)",
                 player.getGameProfile().name(), module.id(), delaySeconds);
         return true;
@@ -244,6 +247,7 @@ public final class TeleportService {
     private static boolean complete(PendingTeleport pending, ServerPlayer player) {
         try {
             if (pending.beforeTeleport != null && !pending.beforeTeleport.test(player)) {
+                SoundService.error(player);
                 return false;
             }
             TeleportDestination destination = pending.destination.get();
@@ -265,6 +269,7 @@ public final class TeleportService {
             ConfigManager.debug("Teleport: {} teletrasportato in {} ({}, {}, {}) [modulo={}]",
                     player.getGameProfile().name(), destination.dimensionString(),
                     destination.x(), destination.y(), destination.z(), pending.module.id());
+            SoundService.teleportSuccess(player);
             if (pending.onSuccess != null) {
                 pending.onSuccess.accept(player);
             }
@@ -281,8 +286,22 @@ public final class TeleportService {
     }
 
     private static void notifyCancel(PendingTeleport pending, CancelReason reason) {
-        // Al logout il player è offline: nessun messaggio da inviare.
-        if (reason == CancelReason.LOGOUT || pending.onCancel == null) {
+        // Al logout il player è offline: nessun messaggio/suono da inviare.
+        if (reason == CancelReason.LOGOUT) {
+            return;
+        }
+        try {
+            MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+            if (server != null && server.getPlayerList() != null) {
+                ServerPlayer online = server.getPlayerList().getPlayer(pending.playerId);
+                if (online != null) {
+                    SoundService.teleportCancel(online);
+                }
+            }
+        } catch (RuntimeException e) {
+            ServerWelcomeMod.LOGGER.error("Errore nel suono di annullamento teletrasporto", e);
+        }
+        if (pending.onCancel == null) {
             return;
         }
         try {

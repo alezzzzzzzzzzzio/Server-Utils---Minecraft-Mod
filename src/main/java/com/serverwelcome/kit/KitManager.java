@@ -7,6 +7,7 @@ import com.serverwelcome.economy.EconomyManager;
 import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
 import com.serverwelcome.perms.InternalGroups;
+import com.serverwelcome.sound.SoundService;
 import com.serverwelcome.text.Lang;
 import com.serverwelcome.text.Messages;
 import java.nio.file.Path;
@@ -347,18 +348,21 @@ public final class KitManager {
     public static boolean useKit(ServerPlayer player, String rawId) {
         if (!ModuleManager.isEnabled(ModuleId.KITS)) {
             msg(player, ChatFormatting.RED, "kit.moduleDisabled");
+            SoundService.error(player);
             return false;
         }
         String wanted = rawId == null ? "" : rawId.trim().toLowerCase(Locale.ROOT);
         Kit kit = find(rawId).orElse(null);
         if (kit == null) {
             msg(player, ChatFormatting.RED, "kit.err.notFound", wanted);
+            SoundService.error(player);
             return false;
         }
         switch (kit.type()) {
             case FREE -> {
                 giveKitItems(player, kit);
                 msg(player, ChatFormatting.GREEN, "kit.claimed", kit.displayName());
+                SoundService.claim(player);
                 ConfigManager.debug("Kit: {} ha riscattato il kit gratuito '{}'", player.getGameProfile().name(), kit.id());
                 return true;
             }
@@ -366,6 +370,7 @@ public final class KitManager {
                 if (ownsPermanent(player, kit.id())) {
                     giveKitItems(player, kit);
                     msg(player, ChatFormatting.GREEN, "kit.claimed", kit.displayName());
+                    SoundService.claim(player);
                     ConfigManager.debug("Kit: {} ha riscattato il kit permanente '{}'", player.getGameProfile().name(), kit.id());
                     return true;
                 }
@@ -380,6 +385,7 @@ public final class KitManager {
                 double balance = EconomyManager.getBalance(player);
                 msg(player, ChatFormatting.GREEN, "kit.purchased.permanent", kit.displayName(),
                         EconomyManager.format(kit.price()), EconomyManager.format(balance));
+                SoundService.success(player);
                 ServerWelcomeMod.LOGGER.info("Kit: {} ha sbloccato definitivamente il kit '{}' per {} (saldo {})",
                         player.getGameProfile().name(), kit.id(), EconomyManager.format(kit.price()),
                         EconomyManager.format(balance));
@@ -396,6 +402,7 @@ public final class KitManager {
                 double balance = EconomyManager.getBalance(player);
                 msg(player, ChatFormatting.GREEN, "kit.purchased.single", kit.displayName(),
                         EconomyManager.format(kit.price()), EconomyManager.format(balance));
+                SoundService.success(player);
                 ServerWelcomeMod.LOGGER.info("Kit: {} ha acquistato il kit singolo '{}' per {} (saldo {})",
                         player.getGameProfile().name(), kit.id(), EconomyManager.format(kit.price()),
                         EconomyManager.format(balance));
@@ -413,18 +420,21 @@ public final class KitManager {
     public static boolean claimKit(ServerPlayer player, String rawId) {
         if (!ModuleManager.isEnabled(ModuleId.KITS)) {
             msg(player, ChatFormatting.RED, "kit.moduleDisabled");
+            SoundService.error(player);
             return false;
         }
         String wanted = rawId == null ? "" : rawId.trim().toLowerCase(Locale.ROOT);
         Kit kit = find(rawId).orElse(null);
         if (kit == null) {
             msg(player, ChatFormatting.RED, "kit.err.notFound", wanted);
+            SoundService.error(player);
             return false;
         }
         switch (kit.type()) {
             case FREE -> {
                 giveKitItems(player, kit);
                 msg(player, ChatFormatting.GREEN, "kit.claimed", kit.displayName());
+                SoundService.claim(player);
                 ConfigManager.debug("Kit: {} ha riscattato il kit gratuito '{}'", player.getGameProfile().name(), kit.id());
                 return true;
             }
@@ -434,15 +444,18 @@ public final class KitManager {
                         return false;
                     }
                     msg(player, ChatFormatting.YELLOW, "kit.claim.locked", kit.displayName(), kit.id());
+                    SoundService.error(player);
                     return false;
                 }
                 giveKitItems(player, kit);
                 msg(player, ChatFormatting.GREEN, "kit.claimed", kit.displayName());
+                SoundService.claim(player);
                 ConfigManager.debug("Kit: {} ha riscattato il kit permanente '{}'", player.getGameProfile().name(), kit.id());
                 return true;
             }
             case SINGLE -> {
                 msg(player, ChatFormatting.YELLOW, "kit.claim.singleOnly", kit.displayName(), kit.id());
+                SoundService.error(player);
                 return false;
             }
         }
@@ -459,6 +472,7 @@ public final class KitManager {
             return true;
         }
         msg(player, ChatFormatting.YELLOW, "kit.pay.economyDisabled");
+        SoundService.error(player);
         ConfigManager.debug("Kit: operazione a pagamento bloccata per {}: modulo economy non attivo",
                 player.getGameProfile().name());
         return false;
@@ -470,6 +484,7 @@ public final class KitManager {
         if (balance < price) {
             msg(player, ChatFormatting.RED, "kit.insufficient", kit.displayName(),
                     EconomyManager.format(price), EconomyManager.format(balance));
+            SoundService.error(player);
             return false;
         }
         EconomyManager.addBalance(player, -price);

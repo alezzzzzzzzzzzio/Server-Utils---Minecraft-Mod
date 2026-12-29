@@ -11,6 +11,7 @@ import com.serverwelcome.economy.EconomyManager;
 import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
 import com.serverwelcome.prefix.PrefixManager;
+import com.serverwelcome.sound.SoundService;
 import com.serverwelcome.teleport.TeleportService;
 import com.serverwelcome.text.Lang;
 import com.serverwelcome.text.Messages;
@@ -121,25 +122,30 @@ public final class ModuleCommands {
                 refreshCommandTrees(source.getServer());
                 send(source, tr(source, enable ? "module.enabled" : "module.disabled", module.id(),
                         tr(source, "module.name." + module.id())), ChatFormatting.GREEN);
+                SoundService.success(source.getPlayer());
                 return Command.SINGLE_SUCCESS;
             }
             case ALREADY -> {
                 send(source, tr(source, enable ? "module.alreadyOn" : "module.alreadyOff", module.id()),
                         ChatFormatting.GRAY);
+                SoundService.click(source.getPlayer());
                 return Command.SINGLE_SUCCESS;
             }
             case MISSING_DEPENDENCY -> {
                 send(source, tr(source, "module.err.missingDep", module.id(), ids(result.related())),
                         ChatFormatting.RED);
+                SoundService.error(source.getPlayer());
                 return 0;
             }
             case REQUIRED_BY -> {
                 send(source, tr(source, "module.err.requiredBy", module.id(), ids(result.related())),
                         ChatFormatting.RED);
+                SoundService.error(source.getPlayer());
                 return 0;
             }
             case SAVE_FAILED -> {
                 send(source, tr(source, "module.err.save"), ChatFormatting.RED);
+                SoundService.error(source.getPlayer());
                 return 0;
             }
             default -> {

@@ -121,6 +121,10 @@ public final class ServerWelcomeConfig {
     public static final ModConfigSpec.BooleanValue TPA_CANCEL_ON_DAMAGE;
     public static final ModConfigSpec.BooleanValue TPA_CANCEL_ON_LOGOUT;
 
+    // [sounds]
+    public static final ModConfigSpec.BooleanValue SOUNDS_ENABLED;
+    public static final ModConfigSpec.DoubleValue SOUNDS_VOLUME;
+
     // [integration]
     public static final ModConfigSpec.BooleanValue INTEGRATION_DEBUG;
 
@@ -418,6 +422,18 @@ public final class ServerWelcomeConfig {
                 .define("cancelOnLogout", true);
         builder.pop();
 
+        builder.pop();
+
+        // ------------------------------------------------------------------
+        // [sounds]
+        // ------------------------------------------------------------------
+        builder.comment("Suoni vanilla di Minecraft per feedback (teletrasporti, negozio, case, warp, TPA, errori).").push("sounds");
+        SOUNDS_ENABLED = builder
+                .comment("Attiva i suoni della mod (solo suoni vanilla, nessun asset lato client).")
+                .define("enabled", true);
+        SOUNDS_VOLUME = builder
+                .comment("Moltiplicatore del volume dei suoni (0 = muto, 1 = default, max 2).")
+                .defineInRange("volume", 1.0, 0.0, 2.0);
         builder.pop();
 
         // ------------------------------------------------------------------
