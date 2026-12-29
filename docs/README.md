@@ -2,9 +2,9 @@
 
 Documentazione di progetto per **Server Utils** (mod id interno `serverwelcome`, nome storico poi rinominato), una **mod solo lato server** (i player non devono installare *questa* mod) pensata per un server ibrido **ArcLight** su **Minecraft 1.21.11**. Comando principale `/utils` (alias `/serverutils`, `/serverwelcome`).
 
-Sono disponibili due progetti con la stessa versione (**0.21.0**) e lo stesso comportamento di gioco, organizzati nello stesso repository GitHub:
+Sono disponibili due progetti con la stessa versione (**0.22.0**) e lo stesso comportamento di gioco, organizzati nello stesso repository GitHub:
 - radice del repository (ex `server-welcome-mod/`) — versione **NeoForge 21.11.42** (riferimento, per ArcLight), vedi `NEOFORGE.md`;
-- `fabric/` (ex `server-welcome-fabric/`) — versione **Fabric** (Loader 0.20.1, Fabric API 0.141.7+1.21.11), stesso mod id/versione/artefatto `serverutils-0.21.0.jar`; dettagli e differenze strutturali in `PORTING_FABRIC.md` e `fabric/README.md`.
+- `fabric/` (ex `server-welcome-fabric/`) — versione **Fabric** (Loader 0.20.1, Fabric API 0.141.7+1.21.11), stesso mod id/versione/artefatto `serverutils-0.22.0.jar`; dettagli e differenze strutturali in `PORTING_FABRIC.md` e `fabric/README.md`.
 
 > **Percorsi in questa documentazione**: i documenti storici citano `server-welcome-mod/` e `server-welcome-fabric/` come cartelle locali; nel repository GitHub il progetto NeoForge è nella **radice** e il progetto Fabric è in **`fabric/`** (i file di configurazione e i percorsi interni come `run/config/...` o `build/libs/...` restano invariati nelle rispettive cartelle). La documentazione è in `docs/`, il sito in `website/`.
 
@@ -53,7 +53,7 @@ Sono disponibili due progetti con la stessa versione (**0.21.0**) e lo stesso co
 - **Attenzione**: in 1.21.11 i letti sono 16 blocchi separati (`white_bed` … `black_bed`), non esiste `minecraft:bed`. In config si usa il tag `#minecraft:beds` (oppure wildcard `*_bed`).
 - Gli item frame sono **entità** (`minecraft:item_frame`, `minecraft:glow_item_frame`), non blocchi.
 
-## Struttura repository (stato 0.21.0 — Server Utils: Fase 6 + economia + kit con cooldown e formati durata + help/info + moduli + teleportazione + negozio + suoni + permessi multi-gruppo + player management + messaggi automatici per-broadcast con suono + hardening sicurezza permessi)
+## Struttura repository (stato 0.22.0 — Server Utils: Fase 6 + economia + kit con cooldown e formati durata + help/info + moduli + teleportazione + negozio + suoni + permessi multi-gruppo + player management + messaggi automatici per-broadcast con suono + ShortCommands + hardening sicurezza permessi)
 
 ```
 server-welcome-mod/
@@ -69,7 +69,7 @@ server-welcome-mod/
 │  │  ├─ WarpsConfig.java                   # serverwelcome-warps.toml ([[warps]], prezzo per warp)
 │  │  └─ ConfigManager.java                 # stato runtime, validazione, debug, reload
 │  ├─ module/
-│  │  ├─ ModuleId.java                      # enum moduli (welcome, prefix, perms, interaction, economy, kits, teleportation con homes/warps/tpa, player, broadcast) + gerarchia/dipendenze
+│  │  ├─ ModuleId.java                      # enum moduli (welcome, prefix, perms, interaction, economy, kits, teleportation con homes/warps/tpa, player, broadcast, shortcommands) + gerarchia/dipendenze
 │  │  └─ ModuleManager.java                 # stato moduli (salvato/effettivo), padre/sottomoduli, enable/disable, persistenza, isEnabled/isActive
 │  ├─ join/
 │  │  ├─ JoinScheduler.java                 # coda join pendenti (ServerTickEvent.Post) + logout
@@ -128,14 +128,14 @@ server-welcome-mod/
 │     └─ BroadcastCommands.java             # /utils broadcast list|add|set|remove|interval|worlds|send
 ├─ run/                                     # server dev (ignorata da Git): eula, server.properties, config/
 ├─ run-client/                              # client dev (ignorata da Git), separata da run/
-├─ build/libs/serverutils-0.21.0.jar        # release candidata (Server Utils: ... + formati durata + cooldown kit + broadcast per-voce + hardening sicurezza)
+├─ build/libs/serverutils-0.22.0.jar        # release candidata (Server Utils: ... + ShortCommands + formati durata + cooldown kit + broadcast per-voce + hardening sicurezza)
 ├─ CHANGELOG.md
 └─ README.md
 ```
 
 Pianificati: estensione opzionale `optional-bridge-plugin/` (plugin Bukkit bridge, Fase 9).
 
-### Progetto Fabric (`server-welcome-fabric/`, 0.21.0)
+### Progetto Fabric (`server-welcome-fabric/`, 0.22.0)
 
 ```
 server-welcome-fabric/
@@ -152,7 +152,7 @@ server-welcome-fabric/
 │  ├─ mixin/ServerGamePacketListenerImplChatMixin.java   # events: corpo messaggio di chat
 │  └─ … (stessi package/classi di server-welcome-mod: config, module, join, dialog, economy, interaction, kit, sound, shop, teleport, perms, player, prefix, text, broadcast, command)
 ├─ run/ e run-client/                                    # ambienti dev Fabric (ignorati da Git)
-├─ build/libs/serverutils-0.21.0.jar                     # 789.887 byte, include META-INF/jars/{core,toml,fabric-permissions-api}
+├─ build/libs/serverutils-0.22.0.jar                     # 795.636 byte, include META-INF/jars/{core,toml,fabric-permissions-api}
 ├─ CHANGELOG.md
 └─ README.md
 ```
@@ -171,6 +171,12 @@ Differenze rispetto a NeoForge (solo strutturali): `fabric.mod.json`/`ModInitial
 ## Stato
 
 - Documentazione completa in questa root.
+- **Modulo ShortCommands 0.22.0** (NeoForge + Fabric; `ARCHITETTURA_TECNICA.md` §24, `VERIFICHE_TECNICHE.md` §32, `RISCHI_E_TEST.md` rischio 16, `CONFIGURAZIONE.md`, `CHANGELOG.md` [0.22.0] dei due progetti):
+  - **modulo `shortcommands`** (nome **ShortCommands**, 13° modulo, di primo livello, nessuna dipendenza, niente flag in `serverwelcome-common.toml`): attivo di default, disattivabile con `/utils module disable shortcommands`; un `serverwelcome-modules.toml` esistente viene migrato automaticamente con `shortcommands = true` (avviso `modulo 'shortcommands' mancante in [modules]: aggiunto con true`); `/utils help` aggiunge la riga delle scorciatoie se il modulo è attivo;
+  - **comandi** (`command/ShortCommands`, identico sui due loader): `/day` (1000 tick) e `/night` (13000 tick) con `ServerLevel.setDayTime` nella dimensione del chiamante (anche console/RCON e `execute in`); `/creative [player]`, `/survival [player]`, `/adventure [player]`, `/spectator [player]` con `ServerPlayer.setGameMode(GameType)` (senza argomento richiedono un player; con `[player]` funzionano anche da console/RCON e notificano il destinatario nella sua lingua);
+  - **permessi**: tutti con il gate `ModuleManager.isEnabled(SHORT_COMMANDS) && ServerWelcomeCommands.canAdmin(source)` (`canAdmin` reso pubblico, stessa logica di sicurezza della 0.18.0: chiamante reale via `PermissionManager.callerPlayer`, fail-closed; console/RCON/command block dal permesso del command source); con modulo disattivo i comandi non sono nell'albero e non sono eseguibili;
+  - **messaggi IT/EN**: `short.day.ok`, `short.night.ok`, `short.err.playerOnly`, `short.gamemode.self/other/target`, `short.gamemode.creative/survival/adventure/spectator`, `utils.help.admin.shortcommands`, `module.name.shortcommands`;
+  - **verificato (NeoForge 0.22.0 e Fabric 0.22.0, server + client reali)**: migrazione moduli 12→13 (`Moduli caricati (13/13 attivi): ..., shortcommands`), `/utils info` 13/13, `module list` e `help` aggiornati; `/day` → tempo ≈1000 (1005) e `/night` → ≈13000 (13005/13006); `/creative Dev`→1, `/survival Dev`→0, `/adventure Dev`→2, `/spectator Dev`→3, `/survival Dev`→0; `creative` da console senza argomenti → `Specifica un player...`; `execute as Dev run creative` → `Game mode set to Creative.` (client en_us) e `playerGameType` 1; modulo off → `Unknown or incomplete command` (12/13), on → operativo (13/13); `debug=false`, nessun errore.
 - **Formati durata per cooldown e intervalli 0.21.0** (NeoForge + Fabric; `ARCHITETTURA_TECNICA.md` §23, `VERIFICHE_TECNICHE.md` §31, `RISCHI_E_TEST.md` rischio 15, `CONFIGURAZIONE.md`, `CHANGELOG.md` [0.21.0] dei due progetti):
   - **sintassi** (`util/DurationParser`, identica sui due loader): numero intero = secondi (compatibilità), oppure una o più componenti `<intero><unità>` con `s` = secondi, `m` = minuti, `h` = ore, `d` = giorni, anche senza spazi o composte (`30s`, `15m`, `2h`, `1d`, `7d`, `1h30m`, `2m30s`, `1d12h`); con spazi serve la stringa tra virgolette (`"1h 30m"`); decimali/unità sconosciute/negativi/overflow rifiutati con errore e nessuna modifica; massimo 7 giorni (`7d` = 604800 s);
   - **comandi**: `/utils kit cooldown <id> <durata>` (0..604800), `/utils broadcast interval <indice> <durata>` (5..604800; max alzato da 86400 a 604800), `/utils economy interval <durata>` (0..604800; max alzato a 604800, `ECONOMY_PLAYTIME_INTERVAL_MAX_SECONDS`); suggerimenti `30s`/`5m`/`15m`/`1h`/`1d`; messaggi d'errore aggiornati (`kit.err.invalidCooldown`, `broadcast.err.interval`, nuovo `economy.err.interval`, help broadcast con `<durata>`); i valori restano salvati e mostrati in secondi;

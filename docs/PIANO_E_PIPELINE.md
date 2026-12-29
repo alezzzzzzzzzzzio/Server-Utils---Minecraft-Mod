@@ -319,6 +319,17 @@ Mod NeoForge **server-only** per ArcLight 1.21.11 che gestisce:
 
 **Deliverable**: cooldown e intervalli impostabili con `30s`, `15m`, `2h`, `1d`, `7d` (e forme composte) su NeoForge e Fabric (`serverutils-0.21.0.jar`: NeoForge 377.925 byte / 60 sorgenti, Fabric 789.887 byte / 66 sorgenti), con compatibilità con i secondi interi e supporto stringhe durata nei file kit e broadcast.
 
+### Fase 26 — Modulo ShortCommands: comandi abbreviati per i comandi più usati (richiesta utente, versione 0.22.0 su NeoForge e Fabric)
+
+- [x] **Modulo**: `ModuleId.SHORT_COMMANDS("shortcommands")` (13° modulo, nome `ShortCommands`, nessuna dipendenza, niente flag in common config), `ModuleManager.isActive` → true se attivo, `ModulesConfig.DESCRIPTIONS` per il file moduli, migrazione automatica dei file esistenti (`modulo 'shortcommands' mancante in [modules]: aggiunto con true`), `module.name.shortcommands`.
+- [x] **Comandi** (`command/ShortCommands`, identico sui due loader): `/day` (1000 tick), `/night` (13000 tick) via `ServerLevel.setDayTime`; `/creative [player]`, `/survival [player]`, `/adventure [player]`, `/spectator [player]` via `ServerPlayer.setGameMode(GameType)`; gate `ModuleManager.isEnabled(SHORT_COMMANDS) && ServerWelcomeCommands.canAdmin(source)` (canAdmin reso pubblico, identità reale, fail-closed); `EntityArgument.player()` opzionale; messaggi IT/EN `short.*`; help admin aggiornato.
+- [x] **Registrazione**: `ServerWelcomeCommands.register` chiama `ShortCommands.register(dispatcher)` su entrambi i loader; `/utils help` aggiunge la riga se il modulo è attivo; `/utils info` e `/utils module list` includono automaticamente `shortcommands` (13/13).
+- [x] **Test NeoForge 0.22.0** (server + client reali): migrazione moduli 12→13; `/utils info`/`module list`/`help`; `/day` (1005) e `/night` (13006) con `time query daytime`; `/creative`/`/survival`/`/adventure`/`/spectator` su Dev con `playerGameType` 1/0/2/3; console senza argomenti → messaggio dedicato; `execute as Dev run creative` → messaggio EN del client; modulo off → `Unknown or incomplete command`, on → operativo; `debug=false`.
+- [x] **Test Fabric 0.22.0** (server + client reali): stessi controlli (migrazione 13/13, `/day` 1005, `/night` 13005, modalità 1/0/2/3, console senza argomenti, self branch EN, modulo off/on 12/13↔13/13); stato finale pulito, `debug=false`, server+client attivi.
+- [x] **Docs, CI e release**: CHANGELOG/README dei due progetti, `docs/` (README, CONFIGURAZIONE, ARCHITETTURA_TECNICA §24, VERIFICHE_TECNICHE §32, RISCHI_E_TEST rischio 16 + checklist, PORTING_FABRIC §5.6, NEOFORGE), sito web aggiornato a 0.22.0, commit su `main` con CI verde, tag `v0.22.0` e release GitHub con jar NeoForge/Fabric.
+
+**Deliverable**: modulo ShortCommands con `/day`, `/night`, `/creative`, `/survival`, `/adventure`, `/spectator [player]` su NeoForge e Fabric (`serverutils-0.22.0.jar`: NeoForge 383.700 byte / 61 sorgenti, Fabric 795.636 byte / 67 sorgenti), disattivabile da `/utils module disable shortcommands`.
+
 ## Ordine di priorità (se il tempo è limitato)
 
 1. Gruppi/permessi interni (valore alto, rischio basso).

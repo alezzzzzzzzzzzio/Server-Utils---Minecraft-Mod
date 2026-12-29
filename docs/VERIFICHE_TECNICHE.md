@@ -1013,3 +1013,48 @@ Ambiente: NeoForge 21.11.42 (FML 10.0.36) / Minecraft 1.21.11 / Java 21.0.13.1. 
 - `m` significa sempre minuti (non mesi); non sono supportati decimali (`1.5m` va scritto `90s` o `1m30s`), né mesi/anni. Il massimo comune è 7 giorni (`7d` = 604800 s).
 - Nei comandi l'argomento è una singola parola (`1h30m`, `30s`); per inserire spazi tra le componenti serve racchiudere la durata tra virgolette (`"1h 30m"`), come in `/utils kit cooldown starter "1h 30m"`. Nei file TOML la stringa tra virgolette ammette già gli spazi (`"1h 30m"`).
 - Le visualizzazioni (liste, messaggi, lore) continuano a mostrare i secondi (es. `(120s)`, `cooldown: 60 s`, `Attendi ancora 60 secondi...`): il formato breve è un formato di input, non cambia i dati salvati né i messaggi esistenti.
+
+## 32. Modulo ShortCommands: comandi abbreviati per i comandi più usati (0.22.0, NeoForge + Fabric)
+
+### 32.1 Requisiti e comandi
+
+- Richiesta: comandi abbreviati per i comandi admin più usati (`/day` giorno, `/night` notte, `/creative` modalità creativa, ...), raccolti in un modulo chiamato **ShortCommands**.
+- **Modulo**: `shortcommands` (13° modulo, attivo di default, `module.name.shortcommands = "ShortCommands"`), disattivabile con `/utils module disable shortcommands`; nessun flag in `serverwelcome-common.toml` (come `kits`), nessun dato salvato.
+- **Comandi** (tutti con `requires(modulo attivo && canAdmin)`):
+  - `/day` → `ServerLevel.setDayTime(1000L)` (come `/time set day`), `/night` → `setDayTime(13000L)` (come `/time set night`), nella dimensione del chiamante; utilizzabili anche da console/RCON;
+  - `/creative [player]`, `/survival [player]`, `/adventure [player]`, `/spectator [player]` → `ServerPlayer.setGameMode(GameType)`; senza argomento richiedono un player (da console: `Specifica un player...`), con `[player]` funzionano anche da console/RCON e notificano il destinatario.
+- **Permessi**: stesso gate admin degli altri comandi di gestione (`ServerWelcomeCommands.canAdmin`: gruppo interno `serverwelcome.admin`, OP level 2, `PermissionAPI`; per console/RCON/command block il permesso del command source; identità reale del chiamante via `PermissionManager.callerPlayer`, non l'entity di `/execute as`). Con modulo disattivato i sei comandi non sono nell'albero (per nessuno) e non sono eseguibili.
+
+### 32.2 Implementazione
+
+- **`module/ModuleId`**: `SHORT_COMMANDS("shortcommands")`; `ModuleManager.isActive` → `true` quando il modulo è attivo (come `kits`); `ModulesConfig.DESCRIPTIONS` aggiunge la descrizione per `serverwelcome-modules.toml`; file esistenti senza chiave → migrazione automatica `true` con avviso.
+- **`command/ShortCommands`** (nuova classe, identica su NeoForge e Fabric): `register(CommandDispatcher)` registra i sei literal con `GATE = ModuleManager.isEnabled(ModuleId.SHORT_COMMANDS) && ServerWelcomeCommands.canAdmin(source)`; `/day`/`/night` chiamano `setDayTime` e inviano `short.day.ok`/`short.night.ok`; i quattro comandi di modalità usano `EntityArgument.player()` opzionale, `setGameMode`, messaggi `short.gamemode.self/other/target` e nomi modalità `short.gamemode.creative/survival/adventure/spectator`; debug `ShortCommands: ...` con `integration.debug=true`.
+- **`command/ServerWelcomeCommands`**: `canAdmin` reso `public static` e riusato da `ShortCommands`; `ShortCommands.register(dispatcher)` chiamato in `register` (NeoForge e Fabric); `/utils help` aggiunge `utils.help.admin.shortcommands` se il modulo è attivo.
+- **`text/Messages`** (IT/EN): `module.name.shortcommands`, `utils.help.admin.shortcommands`, `short.day.ok`, `short.night.ok`, `short.err.playerOnly`, `short.gamemode.self/other/target`, `short.gamemode.creative/survival/adventure/spectator`.
+- **Nessun'altra modifica**: niente config nuova in `serverwelcome-common.toml`, niente eventi o dati player; `ModuleCommands` aggiorna già l'albero comandi a enable/disable.
+
+### 32.3 Test runtime NeoForge 0.22.0 + client reale (`debug=true` durante i test poi `debug=false`)
+
+- Build: `build/libs/serverutils-0.22.0.jar` (383.700 byte; 61 sorgenti).
+- Migrazione moduli: file esistente senza `shortcommands` → avviso `[serverwelcome-modules.toml] modulo 'shortcommands' mancante in [modules]: aggiunto con true`, `Moduli caricati (13/13 attivi): ..., broadcast, shortcommands`, file riscritto con `shortcommands = true`.
+- `/utils info` → `Server Utils v0.22.0 ... (NeoForge 21.11.42)`, `Moduli: ..., shortcommands=on (13/13 attivi)`; `/utils module list` → `shortcommands (ShortCommands): attivo`; `/utils help` → `/day | /night | /creative | /survival | /adventure | /spectator [player] - scorciatoie admin (modulo shortcommands)`.
+- `/day` → `Orario impostato a giorno.`, `time query daytime` → 1005; `/night` → `Orario impostato a notte.`, `time query daytime` → 13006 (valore 1000/13000 più i tick trascorsi).
+- `/creative Dev` → `Modalità di gioco di Dev impostata su Creativa.`, `data get entity Dev playerGameType` → 1; `/survival Dev` → 0; `/adventure Dev` → 2; `/spectator Dev` → 3; `/survival Dev` → 0. Da console senza argomenti `/creative` → `Specifica un player: questo comando senza argomenti richiede un player.`; `execute as Dev run creative` → `Game mode set to Creative.` (messaggio nella lingua del client) e `playerGameType` 1 → poi riportato a 0 con `/survival Dev`.
+- Modulo off/on: `utils module disable shortcommands` → `Modulo 'shortcommands' (ShortCommands) disattivato.` (12/13 attivi), `day` → `Unknown or incomplete command`; `utils module enable shortcommands` → riattivato (13/13), `day` di nuovo operativo.
+- Log debug `ShortCommands:` (comandi, modalità, messaggi); al termine `debug=false`, nessun errore.
+
+### 32.4 Test runtime Fabric 0.22.0 + client reale (`debug=true` durante i test poi `debug=false`)
+
+- Build: `fabric/build/libs/serverutils-0.22.0.jar` (795.636 byte; 67 sorgenti).
+- Migrazione moduli: avviso `modulo 'shortcommands' mancante in [modules]: aggiunto con true`, `Moduli caricati (13/13 attivi): ..., shortcommands`, file aggiornato con `shortcommands = true`.
+- `/utils info` → `Server Utils v0.22.0 ... (Fabric 0.20.1)`, `Moduli: ..., shortcommands=on (13/13 attivi)`; `/utils module list` e `/utils help` con la riga ShortCommands.
+- `/day` → tempo 1005; `/night` → 13005; `/creative Dev` → 1; `/survival Dev` → 0; `/adventure Dev` → 2; `/spectator Dev` → 3; `/survival Dev` → 0; `creative` da console senza argomenti → messaggio `Specifica un player...`; `execute as Dev run creative` → `Game mode set to Creative.` (self, `playerGameType` 1) poi `/survival Dev`.
+- Modulo off/on: `utils module disable shortcommands` → `Modulo 'shortcommands' (ShortCommands) disattivato.` (12/13), `day` e `creative Dev` → `Unknown or incomplete command`; `utils module enable shortcommands` → 13/13 e `day` operativo.
+- Stato finale: server+client Fabric attivi con 0.22.0, Dev `[Admin] [VIP]` OP 4 in Sopravvivenza, `shortcommands = true`, `debug=false`, nessun ERROR/Exception.
+
+### 32.5 Limiti
+
+- I comandi abbreviati sono volutamente limitati ai più usati (tempo e modalità di gioco); non sostituiscono `/time`/`/gamemode` di vanilla né aggiungono scorciatoie per tutti i comandi.
+- `/day` e `/night` agiscono sulla dimensione del command source (come `/time set`): per un'altra dimensione usare `execute in <dimensione> run day`; non cambiano il meteo.
+- I comandi di modalità senza `[player]` richiedono un player; da console/RCON serve `[player]`. Il destinatario di una modalità impostata da altri riceve un messaggio nella propria lingua.
+- I nomi `/day`, `/night`, `/creative`, `/survival`, `/adventure`, `/spectator` possono sovrapporsi a comandi di altri plugin/mod: in caso di conflitto disattivare il modulo `shortcommands` o usare i comandi vanilla.

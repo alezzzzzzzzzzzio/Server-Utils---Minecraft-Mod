@@ -1,6 +1,6 @@
 # Server Utils — mod NeoForge server-side per ArcLight 1.21.11
 
-Progetto Gradle (ModDevGradle) per la mod **Server Utils** (mod id interno `serverwelcome`), versione **0.21.0** (release candidata, vedi `CHANGELOG.md`).
+Progetto Gradle (ModDevGradle) per la mod **Server Utils** (mod id interno `serverwelcome`), versione **0.22.0** (release candidata, vedi `CHANGELOG.md`).
 La documentazione di progetto è nella cartella `docs/` del repository: `README.md`, `ARCHITETTURA_TECNICA.md`, `CONFIGURAZIONE.md`, `PIANO_E_PIPELINE.md`, `RISCHI_E_TEST.md`, `VERIFICHE_TECNICHE.md`.
 
 ## Ambiente
@@ -67,4 +67,5 @@ La documentazione di progetto è nella cartella `docs/` del repository: `README.
 - Versione 0.19.0: messaggi automatici con intervallo, suono e testo per ogni broadcast (`[[broadcasts]]` in `serverwelcome-broadcasts.toml`; migrazione automatica dal formato 0.16-0.18; comandi `interval <indice> <secondi>` e `sound <indice> [on|off|set|volume|pitch]`; `list` con intervallo/suono per voce; timer basato sull'intervallo del prossimo broadcast).
 - Versione 0.20.0: cooldown per kit (`Kit.cooldownSeconds`, `KitsConfig` `cooldownSeconds` 0..604800 con lettura tollerante, `KitManager` scadenze in `PlayerPersisted` → `serverwelcome:kit_cooldowns`, controllo in `useKit`/`claimKit` prima di addebito/consegna e registrazione dopo ogni consegna; `give` admin esentato; comando `/utils kit cooldown <id> <secondi>`; `list`/lore negozio con cooldown e tempo rimanente; `Messages` IT/EN aggiornati).
 - Versione 0.21.0: formati durata per cooldown e intervalli (`util/DurationParser`: secondi interi oppure `30s`, `15m`, `2h`, `1d`, `7d`, `1h30m`, `2m30s`); `/utils kit cooldown <id> <durata>`, `/utils broadcast interval <indice> <durata>` (range 5..604800), `/utils economy interval <durata>` (range 0..604800); `cooldownSeconds` e `intervalSeconds` nei file kit/broadcast accettano anche stringhe durata; messaggi d'errore/help aggiornati.
+- Versione 0.22.0: modulo **ShortCommands** (`ModuleId.SHORT_COMMANDS("shortcommands")`, 13° modulo, `command/ShortCommands`): comandi abbreviati admin `/day`, `/night`, `/creative [player]`, `/survival [player]`, `/adventure [player]`, `/spectator [player]`; gate modulo + `ServerWelcomeCommands.canAdmin` (reso pubblico, identità reale); migrazione automatica dei file moduli; help/info/module list aggiornati.
 - Le fasi successive sono in `PIANO_E_PIPELINE.md`.

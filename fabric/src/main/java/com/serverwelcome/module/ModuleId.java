@@ -47,7 +47,8 @@ public enum ModuleId {
     WARPS("warps"),
     TPA("tpa"),
     PLAYER("player"),
-    BROADCAST("broadcast");
+    BROADCAST("broadcast"),
+    SHORT_COMMANDS("shortcommands");
 
     private final String id;
 

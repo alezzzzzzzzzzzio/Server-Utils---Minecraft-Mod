@@ -394,6 +394,21 @@ public final class Messages {
         put("module.list.dep.soft", "(dipende da: %s, opzionale)", "(depends on: %s, optional)");
         put("module.state.on", "attivo", "enabled");
         put("module.state.off", "disattivo", "disabled");
+
+        // ShortCommands (0.22.0): /day, /night, /creative, /survival, /adventure, /spectator [player]
+        put("short.day.ok", "Orario impostato a giorno.", "Time set to day.");
+        put("short.night.ok", "Orario impostato a notte.", "Time set to night.");
+        put("short.err.playerOnly",
+                "Specifica un player: questo comando senza argomenti richiede un player.",
+                "Specify a player: this command without arguments requires a player.");
+        put("short.gamemode.self", "Modalità di gioco impostata su %s.", "Game mode set to %s.");
+        put("short.gamemode.other", "Modalità di gioco di %s impostata su %s.", "%s's game mode set to %s.");
+        put("short.gamemode.target", "La tua modalità di gioco è stata impostata su %s.",
+                "Your game mode has been set to %s.");
+        put("short.gamemode.creative", "Creativa", "Creative");
+        put("short.gamemode.survival", "Sopravvivenza", "Survival");
+        put("short.gamemode.adventure", "Avventura", "Adventure");
+        put("short.gamemode.spectator", "Spettatore", "Spectator");
         put("module.name.welcome", "Benvenuto", "Welcome");
         put("module.name.prefix", "Prefisso", "Prefix");
         put("module.name.perms", "Gruppi e permessi", "Groups & permissions");
@@ -421,6 +436,7 @@ public final class Messages {
         put("module.name.tpa", "TPA", "TPA");
         put("module.name.player", "Player Management", "Player Management");
         put("module.name.broadcast", "Messaggi automatici", "Automatic broadcasts");
+        put("module.name.shortcommands", "ShortCommands", "ShortCommands");
 
         // Comuni e help/info aggiornati (teleportazione e negozio)
         put("common.playerOnly", "Solo un player può usare questo comando.",
@@ -441,6 +457,9 @@ public final class Messages {
         put("utils.help.admin.broadcast",
                 "/utils broadcast list | add <testo...> | set <indice> <testo...> | remove <indice> | interval <indice> <durata> (es. 30s, 5m, 1h, 1d) | worlds all|add|remove <dimensione> | send [indice] | sound <indice> [on|off|set <suono>|volume <v>|pitch <v>] — messaggi automatici",
                 "/utils broadcast list | add <text...> | set <index> <text...> | remove <index> | interval <index> <duration> (e.g. 30s, 5m, 1h, 1d) | worlds all|add|remove <dimension> | send [index] | sound <index> [on|off|set <sound>|volume <v>|pitch <v>] — automatic broadcasts");
+        put("utils.help.admin.shortcommands",
+                "/day | /night | /creative | /survival | /adventure | /spectator [player] — scorciatoie admin (modulo shortcommands)",
+                "/day | /night | /creative | /survival | /adventure | /spectator [player] — admin shortcuts (shortcommands module)");
         put("utils.info.features",
                 "Funzioni: benvenuto=%s, prefisso=%s (%s), gruppi=%s (%s gruppi), restrizioni=%s, economia=%s, kit=%s (%s kit), teleportazione=%s (case=%s, warp=%s, tpa=%s), player=%s (%s/12 comandi), broadcast=%s (%s messaggi)",
                 "Features: welcome=%s, prefix=%s (%s), groups=%s (%s groups), restrictions=%s, economy=%s, kits=%s (%s kits), teleportation=%s (homes=%s, warps=%s, tpa=%s), player=%s (%s/12 commands), broadcast=%s (%s messages)");

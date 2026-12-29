@@ -311,13 +311,31 @@ Ogni funzione principale di Server Utils è un **modulo** indipendente, attivo d
 | `tpa` | Richieste TPA (`/tpa`, `/tpaccept`, `/tpdeny`, `/tpcancel`) | Comandi TPA non disponibili; richieste e teletrasporti in attesa annullati; sblocco e potenziamenti salvati restano intatti |
 | `player` | Player Management (`/feed`, `/heal`, `/fly`, `/god`, `/enderchest`, `/workbench`, `/hat`, `/ping`, `/playtime`, `/invsee`, `/trash`, `/repair`, `/utils player enable\|disable`) | Comandi e suggerimenti non disponibili (nemmeno da console/`execute`), menu del modulo (cestino, invsee, ender chest, crafting) chiusi, volo/god rimossi dai player online, playtime in pausa; `serverwelcome:playtime`, `serverwelcome:fly`, `serverwelcome:god` restano intatti e tornano alla riattivazione |
 | `broadcast` | Messaggi automatici (`/utils broadcast ...`) | Timer fermo (nessun invio automatico), `/utils broadcast ...` non disponibile, `send` rifiutato; messaggi, intervallo e mondi restano in `serverwelcome-broadcasts.toml` e tornano alla riattivazione |
+| `shortcommands` | ShortCommands: scorciatoie `/day`, `/night`, `/creative`, `/survival`, `/adventure`, `/spectator [player]` | I comandi abbreviati spariscono dall'albero e non sono eseguibili (nemmeno da console/`execute`); nessun dato da salvare, alla riattivazione tornano disponibili subito |
 
-- **File**: `[modules]` con `welcome`, `prefix`, `perms`, `interaction`, `economy`, `kits`, `teleportation`, `homes`, `warps`, `tpa`, `player`, `broadcast` (tutti `true` di default). Il file viene creato al primo avvio e riscritto a ogni `/utils module enable|disable` (commenti per ogni modulo). **Migrazione automatica**: se il file esistente non contiene i moduli nuovi (es. `teleportation`/`homes`/`warps`/`tpa` dopo un aggiornamento, `player` o `broadcast`) vengono aggiunti con `true` e il file viene aggiornato. Modifiche manuali al file vengono lette con `/utils reload`; una chiave sconosciuta viene ignorata con un avviso, un file non valido viene ignorato mantenendo gli stati precedenti.
+- **File**: `[modules]` con `welcome`, `prefix`, `perms`, `interaction`, `economy`, `kits`, `teleportation`, `homes`, `warps`, `tpa`, `player`, `broadcast`, `shortcommands` (tutti `true` di default). Il file viene creato al primo avvio e riscritto a ogni `/utils module enable|disable` (commenti per ogni modulo). **Migrazione automatica**: se il file esistente non contiene i moduli nuovi (es. `teleportation`/`homes`/`warps`/`tpa` dopo un aggiornamento, `player`, `broadcast` o `shortcommands`) vengono aggiunti con `true` e il file viene aggiornato. Modifiche manuali al file vengono lette con `/utils reload`; una chiave sconosciuta viene ignorata con un avviso, un file non valido viene ignorato mantenendo gli stati precedenti.
 - **Gerarchia**: `teleportation` è il modulo padre di `homes`, `warps`, `tpa`. Disattivare il padre disattiva i sottomoduli senza perdere il loro stato; un sottomodulo non può essere attivato mentre il padre è disattivato (`Impossibile attivare 'homes': richiede i moduli teleportation`). Disattivare un sottomodulo non tocca gli altri. `/utils module list` mostra i sottomoduli indentati e la nota `(bloccato dal modulo principale teleportation)` quando il padre è spento.
 - **Doppio interruttore**: il modulo è l'interruttore principale; restano validi anche i flag `enabled` delle sezioni di `serverwelcome-common.toml` (es. `economy.enabled`, `teleportation.enabled`, `teleportation.homes.enabled`). Una funzione è operativa solo se il modulo (e il padre) è attivo **e** il flag di config è `true`; disattivare un modulo non modifica il file `serverwelcome-common.toml` (riattivandolo riparte con le stesse impostazioni). `/utils module list` segnala `[config: enabled=false]` se il modulo è attivo ma il flag di config lo tiene spento.
 - **Dipendenze**: i moduli possono dichiarare dipendenze obbligatorie (attivazione bloccata se mancano; disattivazione bloccata se un modulo attivo le richiede) e opzionali (il modulo si adatta). I moduli attuali non hanno dipendenze obbligatorie; `kits`, `homes`, `warps` e `tpa` dipendono in modo opzionale da `economy`.
 - **Comandi**: `/utils module list`, `/utils module enable <modulo>`, `/utils module disable <modulo>` (sempre disponibili per gli admin, anche con tutti i moduli disattivati). Per il modulo `player` esiste anche la scorciatoia `/utils player enable` e `/utils player disable` (stessa logica). Le modifiche sono applicate subito: prefisso rimosso/riapplicato, timer economia azzerato, stati di volo/god e menu del modulo Player Management gestiti, albero comandi dei player online aggiornato (`Commands.sendCommands`).
 - **Aggiungere un nuovo modulo** (per sviluppatori): aggiungere una costante in `module/ModuleId` (con eventuali dipendenze), usare `ModuleManager.isEnabled`/`isActive` nel punto della funzione e aggiungere le chiavi nome/messaggi in `text/Messages`; file di config, comando `module`, `/utils help` e `/utils info` lo includono automaticamente (per i comandi usare `adminGate`/`moduleGate` in `ServerWelcomeCommands`).
+
+### ShortCommands (`shortcommands`, 0.22.0)
+
+Modulo `shortcommands` (nome **ShortCommands**, attivo di default, disattivabile con `/utils module disable shortcommands`): scorciatoie per i comandi admin più usati. Tutti i comandi compaiono solo con il modulo attivo e richiedono lo stesso permesso admin degli altri comandi di gestione (`serverwelcome.admin`, OP level 2, `PermissionAPI`, oppure permesso del command source per console/RCON/command block; il controllo usa il chiamante reale, non l'entity di `/execute as`).
+
+| Comando | Effetto | Note |
+|---|---|---|
+| `/day` | Porta l'orario a giorno (1000 tick) nella dimensione del chiamante | Come `/time set day`; funziona anche da console/RCON e con `execute in <dimensione>` |
+| `/night` | Porta l'orario a notte (13000 tick) nella dimensione del chiamante | Come `/time set night` |
+| `/creative [player]` | Imposta la modalità di gioco Creativa (sé stessi o il player indicato) | Come `/gamemode creative [player]` |
+| `/survival [player]` | Imposta la modalità Sopravvivenza | Come `/gamemode survival [player]` |
+| `/adventure [player]` | Imposta la modalità Avventura | Come `/gamemode adventure [player]` |
+| `/spectator [player]` | Imposta la modalità Spettatore | Come `/gamemode spectator [player]` |
+
+- Senza `[player]` i comandi di modalità richiedono un player (da console: `Specifica un player: questo comando senza argomenti richiede un player.`); con `[player]` funzionano anche da console/RCON e il destinatario riceve un messaggio nella propria lingua.
+- Messaggi IT/EN (`short.day.ok`, `short.night.ok`, `short.gamemode.*`, `short.err.playerOnly`); `/utils help` aggiunge la riga delle scorciatoie quando il modulo è attivo.
+- Disattivando il modulo i sei comandi spariscono dall'albero dei comandi (aggiornato subito per i player online) e non sono più eseguibili; non ci sono dati o file dedicati da preservare.
 
 ### Teleportazione (`[teleportation]` in `serverwelcome-common.toml`)
 
@@ -549,7 +567,7 @@ Comando principale **`/utils`** (alias `/serverutils` e `/serverwelcome`). `/uti
 | `/utils help` | (pubblico) Elenco comandi pubblici; per gli admin anche i comandi admin e gli alias. IT/EN |
 | `/utils info` | (pubblico) Nome Server Utils, versione (da FML), versione NeoForge, stato di caricamento (mod/config/kit), stato delle funzioni, comandi principali. IT/EN |
 | `/utils reload` | Ricarica la config (inclusi gruppi, `serverwelcome-modules.toml`, `serverwelcome-warps.toml` e `serverwelcome-broadcasts.toml`), riapplica il prefisso ai player online e aggiorna l'albero comandi |
-| `/utils module list` | Elenca i 12 moduli con stato (attivo/disattivo), gerarchia (sottomoduli di `teleportation`), dipendenze e nota se il flag `enabled` di config li tiene spenti |
+| `/utils module list` | Elenca i 13 moduli con stato (attivo/disattivo), gerarchia (sottomoduli di `teleportation`), dipendenze e nota se il flag `enabled` di config li tiene spenti |
 | `/utils module enable <modulo>` | Attiva un modulo (verifica dipendenze obbligatorie e modulo padre), salva `serverwelcome-modules.toml` e applica subito gli effetti |
 | `/utils module disable <modulo>` | Disattiva un modulo (rifiuta se richiesto da un altro modulo attivo; il padre disattiva i sottomoduli preservandone lo stato), salva e applica subito gli effetti |
 | `/utils player enable` / `/utils player disable` | Scorciatoia per attivare/disattivare il modulo Player Management (equivale a `/utils module enable\|disable player`; sempre disponibile per gli admin) |
@@ -586,6 +604,8 @@ Comando principale **`/utils`** (alias `/serverutils` e `/serverwelcome`). `/uti
 | `/utils broadcast send [indice]` | Invia subito il prossimo broadcast (o quello indicato, 1-based) ai giocatori nei mondi selezionati |
 | `/utils broadcast sound <indice>` | Mostra il suono di notifica di quel broadcast (attivo/disattivo, id, volume, pitch) |
 | `/utils broadcast sound <indice> on\|off \| set <suono> \| volume <v> \| pitch <v>` | Attiva/disattiva il suono di quel broadcast o ne imposta id (registro, es. `minecraft:block.note_block.pling`), volume (0.1..2.0) e pitch (0.5..2.0) |
+| `/day`, `/night` | (modulo `shortcommands`; admin) Portano l'orario a giorno (1000 tick) o notte (13000 tick) nella dimensione del chiamante |
+| `/creative [player]`, `/survival [player]`, `/adventure [player]`, `/spectator [player]` | (modulo `shortcommands`; admin) Impostano la modalità di gioco del chiamante o del player indicato (come `/gamemode <modo> [player]`) |
 | `/serverkits` (`shop`, `list`, `claim <kit>`, `buy <kit>`) | Comandi pubblici dei kit; `shop` apre il negozio sulla scheda Kit |
 | `/shop` / `/shop buy <offerta>` | (pubblico) Apre il negozio generico (schede Kit, Case, TPA) / acquista un'offerta (`homes_slot`, `tpa_cooldown`, ...) con lo stesso percorso del click |
 | `/sethome [nome]`, `/home [nome]`, `/delhome [nome]`, `/homes` | (pubblici, modulo `homes`) Gestione e teletrasporto alle case del player |

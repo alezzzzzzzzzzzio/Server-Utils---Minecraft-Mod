@@ -5,14 +5,14 @@
 - **NeoForge 21.11.42** (pensato per server ibridi/ArcLight) — progetto nella radice del repository;
 - **Fabric** (Loader 0.20.1, Fabric API 0.141.7+1.21.11) — progetto nella cartella [`fabric/`](fabric/README.md).
 
-Versione corrente: **0.21.0** — changelog: [`CHANGELOG.md`](CHANGELOG.md) (NeoForge), [`fabric/CHANGELOG.md`](fabric/CHANGELOG.md) (Fabric).
+Versione corrente: **0.22.0** — changelog: [`CHANGELOG.md`](CHANGELOG.md) (NeoForge), [`fabric/CHANGELOG.md`](fabric/CHANGELOG.md) (Fabric).
 
 - Sito web (GitHub Pages): [alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod](https://alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod/)
-- Release: [v0.21.0](https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest)
+- Release: [v0.22.0](https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest)
 
 ## Funzionalità
 
-- **Moduli attivabili/disattivabili** (`serverwelcome-modules.toml`, `/utils module list|enable|disable`): `welcome`, `prefix`, `perms`, `interaction`, `economy`, `kits`, `teleportation` (`homes`, `warps`, `tpa`), `player`, `broadcast`. Disattivare un modulo non perde configurazione né dati.
+- **Moduli attivabili/disattivabili** (`serverwelcome-modules.toml`, `/utils module list|enable|disable`): `welcome`, `prefix`, `perms`, `interaction`, `economy`, `kits`, `teleportation` (`homes`, `warps`, `tpa`), `player`, `broadcast`, `shortcommands`. Disattivare un modulo non perde configurazione né dati.
 - **Benvenuto**: dialog vanilla in italiano/inglese al primo ingresso (nessuna mod client), con fallback in chat.
 - **Prefisso**: per gruppo e per giocatore, modalità `scoreboard` (tab list, nametag, chat) o `events`, placeholder `{player}`/`{rank}`/`{server}`, colori legacy `&`/`§`, gruppi principali e aggiuntivi (es. `[Admin] [VIP]`).
 - **Gruppi e permessi interni** senza LuckPerms (su Fabric LuckPerms è supportato in modo opzionale tramite `fabric-permissions-api`; su NeoForge tramite `PermissionNode`/`PermissionAPI`), comandi `/utils group ...`.
@@ -24,6 +24,7 @@ Versione corrente: **0.21.0** — changelog: [`CHANGELOG.md`](CHANGELOG.md) (Neo
 - **Player Management** (12 comandi): `/feed`, `/heal`, `/fly`, `/god`, `/enderchest`, `/workbench`, `/hat`, `/ping`, `/playtime`, `/invsee`, `/trash`, `/repair`, con permessi `serverutils.*`.
 - **Messaggi automatici** (`serverwelcome-broadcasts.toml`): per ogni broadcast testo, intervallo (`intervalSeconds`), suono di notifica (`soundEnabled`/`soundId`/`soundVolume`/`soundPitch`) indipendenti; `worlds` globale; migrazione automatica dei file 0.16-0.18; comandi `/utils broadcast ...`.
 - **Formati durata (0.21.0)**: cooldown e intervalli accettano secondi interi oppure durate brevi con unità: `s` secondi, `m` minuti, `h` ore, `d` giorni (es. `30s`, `15m`, `2h`, `1d`, `7d`, `1h30m`, `2m30s`); valgono per `/utils kit cooldown`, `/utils broadcast interval`, `/utils economy interval` e per i campi `cooldownSeconds`/`intervalSeconds` dei file kit e broadcast.
+- **ShortCommands (0.22.0)**: modulo `shortcommands` (nome **ShortCommands**, attivo di default, `/utils module disable shortcommands`) con scorciatoie admin: `/day` (1000 tick), `/night` (13000 tick), `/creative [player]`, `/survival [player]`, `/adventure [player]`, `/spectator [player]`; stessi permessi degli altri comandi admin (`serverwelcome.admin` / OP 2), nessun dato salvato.
 - **Sicurezza**: tutte le funzioni admin sotto `/utils` con permessi rivalutati lato server sul chiamante reale (`serverwelcome.admin` / OP level 2), config e dati solo lato server, nessun payload di rete non-optional.
 
 La guida completa a configurazione e comandi è in [`docs/CONFIGURAZIONE.md`](docs/CONFIGURAZIONE.md); l'architettura in [`docs/ARCHITETTURA_TECNICA.md`](docs/ARCHITETTURA_TECNICA.md).
@@ -33,7 +34,7 @@ La guida completa a configurazione e comandi è in [`docs/CONFIGURAZIONE.md`](do
 | Percorso | Contenuto |
 |---|---|
 | `src/`, `build.gradle`, `settings.gradle`, `gradle/`, `gradlew`, `gradlew.bat` | progetto **NeoForge 21.11.42** (radice) — dettagli in [`docs/NEOFORGE.md`](docs/NEOFORGE.md) |
-| `fabric/` | progetto **Fabric** (stessa versione 0.21.0, storia git preservata) — dettagli in [`fabric/README.md`](fabric/README.md) |
+| `fabric/` | progetto **Fabric** (stessa versione 0.22.0, storia git preservata) — dettagli in [`fabric/README.md`](fabric/README.md) |
 | `docs/` | documentazione di progetto: [`README.md`](docs/README.md) (indice e stato), [`CONFIGURAZIONE.md`](docs/CONFIGURAZIONE.md), [`ARCHITETTURA_TECNICA.md`](docs/ARCHITETTURA_TECNICA.md), [`VERIFICHE_TECNICHE.md`](docs/VERIFICHE_TECNICHE.md), [`RISCHI_E_TEST.md`](docs/RISCHI_E_TEST.md), [`PIANO_E_PIPELINE.md`](docs/PIANO_E_PIPELINE.md), [`PORTING_FABRIC.md`](docs/PORTING_FABRIC.md), [`NEOFORGE.md`](docs/NEOFORGE.md) |
 | `website/` | sito statico di documentazione (HTML/CSS/JS, nessuna build) |
 | `.github/workflows/build.yml` | CI: build Gradle di NeoForge e Fabric su ogni push/PR |
@@ -41,19 +42,19 @@ La guida completa a configurazione e comandi è in [`docs/CONFIGURAZIONE.md`](do
 
 ## Download e build
 
-Le release con i jar precompilati sono nella pagina **Releases** di GitHub: `serverutils-0.21.0-neoforge.jar` e `serverutils-0.21.0-fabric.jar` (il jar va in `mods/` sul server; **non** sul client).
+Le release con i jar precompilati sono nella pagina **Releases** di GitHub: `serverutils-0.22.0-neoforge.jar` e `serverutils-0.22.0-fabric.jar` (il jar va in `mods/` sul server; **non** sul client).
 
 Compilazione dal sorgente:
 
 ```powershell
 # NeoForge (radice) — richiede JDK 21
 .\gradlew.bat build
-# -> build/libs/serverutils-0.21.0.jar
+# -> build/libs/serverutils-0.22.0.jar
 
 # Fabric — Gradle gira con JDK 25, toolchain di compilazione Java 21
 cd fabric
 .\gradlew.bat build
-# -> fabric/build/libs/serverutils-0.21.0.jar
+# -> fabric/build/libs/serverutils-0.22.0.jar
 ```
 
 Ambienti di sviluppo: `.\gradlew.bat runServer` / `runClient` per NeoForge; `.\gradlew.bat runServer` / `runClient` dentro `fabric/` per Fabric (stessi file di config e formato dati compatibili tra i due loader).

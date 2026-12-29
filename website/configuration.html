@@ -13,7 +13,7 @@
     <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
     <div class="header-actions">
       <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod" class="btn">GitHub</a>
-      <a href="download.html" class="btn btn-primary">v0.21.0</a>
+      <a href="download.html" class="btn btn-primary">v0.22.0</a>
     </div>
   </header>
 
@@ -33,7 +33,7 @@
         </ul>
       </nav>
       <div class="sidebar-meta">
-        <strong>0.21.0</strong> · release candidata<br>
+        <strong>0.22.0</strong> · release candidata<br>
         NeoForge 21.11.42 · Fabric<br>Minecraft 1.21.11
       </div>
     </aside>
@@ -52,7 +52,7 @@
           <tr><td><code>serverwelcome-common.toml</code></td><td>Impostazioni generali: <code>[welcome]</code>, <code>[prefix]</code>, <code>[perms]</code>, <code>[interaction]</code>, <code>[economy]</code>, <code>[teleportation]</code> (con <code>homes</code>, <code>warps</code>, <code>tpa</code>), <code>[player]</code>, <code>[broadcast]</code>, <code>[sounds]</code>, <code>[integration]</code></td><td>Hot reload automatico (e <code>/utils reload</code>)</td></tr>
           <tr><td><code>serverwelcome-groups.toml</code></td><td>Array <code>[[perms.groups]]</code>: <code>id</code>, <code>displayName</code>, <code>type</code> (<code>primary</code>/<code>secondary</code>), <code>permissions</code></td><td><code>/utils group ...</code> o file + <code>/utils reload</code></td></tr>
           <tr><td><code>serverwelcome-kits.toml</code></td><td>Array <code>[[kits]]</code>: <code>id</code>, <code>displayName</code>, <code>type</code>, <code>price</code>, <code>cooldownSeconds</code>, <code>items</code> (SNBT)</td><td><code>/utils kit ...</code> (riscritto a ogni modifica)</td></tr>
-          <tr><td><code>serverwelcome-modules.toml</code></td><td>Tabella <code>[modules]</code> con un flag booleano per modulo</td><td><code>/utils module enable|disable</code> o file</td></tr>
+          <tr><td><code>serverwelcome-modules.toml</code></td><td>Tabella <code>[modules]</code> con un flag booleano per modulo (<code>welcome</code>, <code>prefix</code>, <code>perms</code>, <code>interaction</code>, <code>economy</code>, <code>kits</code>, <code>teleportation</code>, <code>homes</code>, <code>warps</code>, <code>tpa</code>, <code>player</code>, <code>broadcast</code>, <code>shortcommands</code>; tutti attivi di default)</td><td><code>/utils module enable|disable</code> o file</td></tr>
           <tr><td><code>serverwelcome-warps.toml</code></td><td>Array <code>[[warps]]</code>: <code>name</code>, <code>world</code>, coordinate, rotazione, <code>price</code></td><td><code>/setwarp</code>, <code>/delwarp</code>, <code>/utils warp ...</code></td></tr>
           <tr><td><code>serverwelcome-broadcasts.toml</code></td><td><code>worlds</code> globale e array <code>[[broadcasts]]</code> con testo, intervallo e suono per ogni broadcast</td><td><code>/utils broadcast ...</code> o <code>/utils reload</code></td></tr>
         </tbody>
@@ -142,7 +142,7 @@ debug = false         # log dettagliato (kit, broadcast, suono, permessi, ...)</
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.21.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.22.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

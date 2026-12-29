@@ -101,6 +101,14 @@
 - **Messaggi e liste restano in secondi**: l'input breve viene convertito in secondi e salvato cosi; liste, messaggi di successo e lore mostrano i secondi (es. `(120s)`, `cooldown: 60 s`). **Mitigazione**: comportamento documentato; nessuna modifica ai dati salvati o ai formati esistenti.
 - **Compatibilità comandi esistenti**: un numero intero senza unità continua a valere come secondi (`300`, `0`), quindi script e comandi precedenti restano validi. **Mitigazione**: testato su entrambi i loader; i valori limite (0, 5, 7d) sono verificati.
 
+### 16. Modulo ShortCommands (0.22.0)
+
+- **Conflitto con altri comandi**: `/day`, `/night`, `/creative`, `/survival`, `/adventure`, `/spectator` sono nomi brevi che altri plugin/mod potrebbero registrare; Brigadier unisce i nodi con lo stesso literal e potrebbero esserci comportamenti inattesi o duplicati. **Mitigazione**: il modulo è disattivabile con `/utils module disable shortcommands` (i comandi spariscono dall'albero, nessun dato coinvolto) e restano sempre disponibili `/time` e `/gamemode` vanilla.
+- **Uso improprio dei permessi**: le scorciatoie cambiano orario e modalità di gioco, quindi sono protette dallo stesso gate admin degli altri comandi di gestione (`serverwelcome.admin` / OP 2 / `PermissionAPI`, identità reale del chiamante via `PermissionManager.callerPlayer`); con modulo disattivo non sono nell'albero. **Mitigazione**: testato off/on su entrambi i loader; niente permessi nuovi o bypass.
+- **Dimensione sbagliata per `/day`/`/night`**: agiscono sulla dimensione del command source (di default quella del player o l'Overworld per console/RCON); per un'altra dimensione serve `execute in <dimensione> run day`. **Mitigazione**: documentato; è lo stesso comportamento di `/time set`.
+- **Meteo non incluso**: i comandi abbreviati coprono tempo e modalità di gioco, non il meteo (`/weather` resta il comando vanilla). **Mitigazione**: documentato nei limiti di `VERIFICHE_TECNICHE.md` §32.5.
+- **Migrazione moduli**: un `serverwelcome-modules.toml` esistente non contiene `shortcommands`: al primo avvio viene aggiunto con `true` e un avviso in console, senza toccare gli altri moduli. **Mitigazione**: migrazione automatica testata su NeoForge e Fabric.
+
 ## Piano di test
 
 ### Test unitari (logica pura)
@@ -314,6 +322,16 @@
 - [ ] Cooldown attivo dopo logout/riavvio server e riconnessione (scadenza in `PlayerPersisted` → `serverwelcome:kit_cooldowns`).
 - [ ] `replace`/`set`/`displayname` mantengono `cooldownSeconds`; `create` parte da 0; `cooldown <id> 0` disattiva subito (scadenze residue ignorate).
 - [ ] Parità NeoForge/Fabric: stessi file, messaggi, lore e persistenza; stato finale pulito (`debug=false`, saldo e kit utente ripristinati).
+
+## Checklist ShortCommands (0.22.0, NeoForge + Fabric)
+
+- [ ] Migrazione `serverwelcome-modules.toml`: avviso `modulo 'shortcommands' mancante in [modules]: aggiunto con true`, `Moduli caricati (13/13 attivi)` con `shortcommands`, file aggiornato con `shortcommands = true`.
+- [ ] `/utils module list` → `shortcommands (ShortCommands): attivo`; `/utils info` → `shortcommands=on (13/13 attivi)`; `/utils help` (admin) → riga `/day | /night | /creative | /survival | /adventure | /spectator [player]`.
+- [ ] `/day` → `Orario impostato a giorno.` e `time query daytime` ≈ 1000; `/night` → `Orario impostato a notte.` e ≈ 13000; funzionano anche da console/RCON e con `execute in <dimensione>`.
+- [ ] `/creative [player]`, `/survival [player]`, `/adventure [player]`, `/spectator [player]` impostano `playerGameType` 1/0/2/3; senza argomento da console → `Specifica un player...`; `execute as <player> run creative` → messaggio nella lingua del player; il destinatario di un cambio modalità da altri riceve il messaggio.
+- [ ] Modulo off (`/utils module disable shortcommands`): i sei comandi non sono nell'albero e restituiscono `Unknown or incomplete command`; modulo on: tornano subito disponibili (13/13).
+- [ ] Permessi: solo admin (`serverwelcome.admin`, OP 2, `PermissionAPI`) o console/RCON/command block; nessun nuovo permesso o dato salvato.
+- [ ] Parità NeoForge/Fabric (file, messaggi, comportamento); stato finale pulito (`debug=false`, Dev in Sopravvivenza, server+client Fabric attivi).
 
 ## Checklist formati durata (0.21.0, NeoForge + Fabric)
 

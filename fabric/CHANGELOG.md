@@ -4,6 +4,19 @@ Mod Fabric server-only per Minecraft 1.21.11 (Fabric Loader 0.20.1, Fabric API 0
 Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverutils-<version>.jar`.
 Port della versione NeoForge (progetto nella radice del repository): stesso mod id `serverwelcome`, stessa versione, stessi comandi/messaggi/config/GUI/suoni/dati.
 
+## [0.22.0] — 2026-12-29 — Modulo ShortCommands: comandi abbreviati per i comandi più usati
+
+### Aggiunto / Modificato
+- **Parità con NeoForge 0.22.0**: nuovo modulo `shortcommands` (**ShortCommands**, 13° modulo) in `ModuleId`, `ModuleManager.isActive`, `ModulesConfig` (descrizione + migrazione automatica dei file moduli esistenti con avviso), `module.name.shortcommands`.
+- **Nuova classe `command/ShortCommands`** (identica a NeoForge): `/day` (1000 tick), `/night` (13000 tick), `/creative [player]`, `/survival [player]`, `/adventure [player]`, `/spectator [player]` (`ServerPlayer.setGameMode(GameType)`), con gate `ModuleManager.isEnabled(ModuleId.SHORT_COMMANDS) && ServerWelcomeCommands.canAdmin(source)` (`canAdmin` pubblico, identità reale, fail-closed); messaggi IT/EN `short.*`; registrazione da `ServerWelcomeCommands.register`; help aggiornato.
+- **Build**: `serverutils-0.22.0.jar` (795.636 byte; 67 sorgenti; `META-INF/jars/{core-3.8.3,toml-3.8.3,fabric-permissions-api-0.6.1}.jar`).
+
+### Test (server Fabric 0.22.0 + client Fabric reale, `debug=true` durante i test poi `debug=false`)
+- Migrazione moduli: avviso `modulo 'shortcommands' mancante in [modules]: aggiunto con true`, `Moduli caricati (13/13 attivi): ..., shortcommands`, file aggiornato con `shortcommands = true`.
+- `/utils info` → `Server Utils v0.22.0 ... (Fabric 0.20.1)`, `shortcommands=on (13/13 attivi)`; `/utils module list` e `/utils help` aggiornati.
+- `/day` → tempo 1005; `/night` → 13005; `/creative Dev` → 1; `/survival Dev` → 0; `/adventure Dev` → 2; `/spectator Dev` → 3; `/survival Dev` → 0; `creative` da console senza argomenti → `Specifica un player...`; `execute as Dev run creative` → `Game mode set to Creative.` (self) con `playerGameType` 1, poi `/survival Dev`.
+- `utils module disable shortcommands` → 12/13 attivi, `day` e `creative Dev` → `Unknown or incomplete command`; `utils module enable shortcommands` → 13/13 e `day` operativo; `debug=false`, server+client Fabric attivi, nessun ERROR/Exception.
+
 ## [0.21.0] — 2026-12-29 — Formati durata per cooldown e intervalli (`1s`, `1m`, `1h`, `1d`, `7d`)
 
 ### Aggiunto / Modificato

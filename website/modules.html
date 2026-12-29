@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Moduli — Server Utils</title>
-  <meta name="description" content="Sistema modulare di Server Utils: 12 moduli attivabili/disattivabili senza perdere configurazione o dati.">
+  <meta name="description" content="Sistema modulare di Server Utils: 13 moduli attivabili/disattivabili senza perdere configurazione o dati.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -13,7 +13,7 @@
     <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
     <div class="header-actions">
       <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod" class="btn">GitHub</a>
-      <a href="download.html" class="btn btn-primary">v0.21.0</a>
+      <a href="download.html" class="btn btn-primary">v0.22.0</a>
     </div>
   </header>
 
@@ -33,7 +33,7 @@
         </ul>
       </nav>
       <div class="sidebar-meta">
-        <strong>0.21.0</strong> · release candidata<br>
+        <strong>0.22.0</strong> · release candidata<br>
         NeoForge 21.11.42 · Fabric<br>Minecraft 1.21.11
       </div>
     </aside>
@@ -48,7 +48,7 @@
 /utils module enable &lt;modulo&gt;
 /utils module disable &lt;modulo&gt;</code></pre>
 
-      <h2>Moduli disponibili (12)</h2>
+      <h2>Moduli disponibili (13)</h2>
       <div class="table-wrap">
       <table>
         <thead><tr><th>Modulo</th><th>Funzione</th><th>Dipendenze</th><th>Cosa succede se disattivato</th></tr></thead>
@@ -65,6 +65,7 @@
           <tr><td><code>tpa</code></td><td>Richieste di teletrasporto tra giocatori</td><td>padre <code>teleportation</code></td><td>Comandi TPA non disponibili; richieste attive scartate.</td></tr>
           <tr><td><code>player</code></td><td>Player Management (12 comandi)</td><td>—</td><td>Comandi <code>/feed</code>, <code>/heal</code>, ... non disponibili; flag e dati restano.</td></tr>
           <tr><td><code>broadcast</code></td><td>Messaggi automatici periodici</td><td>—</td><td>Timer fermo e comandi <code>/utils broadcast</code> nascosti; broadcast restano nel file.</td></tr>
+          <tr><td><code>shortcommands</code></td><td>ShortCommands: <code>/day</code>, <code>/night</code>, <code>/creative [player]</code>, <code>/survival [player]</code>, <code>/adventure [player]</code>, <code>/spectator [player]</code></td><td>—</td><td>I comandi abbreviati spariscono dall'albero e non sono eseguibili; nessun dato da preservare.</td></tr>
         </tbody>
       </table>
       </div>
@@ -84,7 +85,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.21.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.22.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

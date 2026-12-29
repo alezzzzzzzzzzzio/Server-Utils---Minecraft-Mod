@@ -157,6 +157,9 @@ public final class ServerWelcomeCommands {
 
         // Player Management: /feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair.
         PlayerCommands.registerPublic(dispatcher);
+
+        // ShortCommands (0.22.0): /day, /night, /creative, /survival, /adventure, /spectator [player].
+        ShortCommands.register(dispatcher);
     }
 
     /**
@@ -341,7 +344,7 @@ public final class ServerWelcomeCommands {
      * economia o kit. Nota: i permessi via gruppo interno restano attivi anche con il
      * modulo {@code perms} disattivato, così un admin senza OP non resta bloccato fuori.
      */
-    private static boolean canAdmin(CommandSourceStack source) {
+    public static boolean canAdmin(CommandSourceStack source) {
         // Identità reale: mai getPlayer(), che /execute as può sostituire con un altro player.
         ServerPlayer caller = PermissionManager.callerPlayer(source);
         if (caller != null) {
@@ -1206,6 +1209,9 @@ public final class ServerWelcomeCommands {
             }
             if (ModuleManager.isEnabled(ModuleId.BROADCAST)) {
                 keys.add("utils.help.admin.broadcast");
+            }
+            if (ModuleManager.isEnabled(ModuleId.SHORT_COMMANDS)) {
+                keys.add("utils.help.admin.shortcommands");
             }
             for (String key : keys) {
                 send(source, tr(source, key), ChatFormatting.GRAY);
