@@ -1,6 +1,7 @@
 package com.serverwelcome.command;
 
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -17,12 +18,15 @@ import com.serverwelcome.text.Lang;
 import com.serverwelcome.text.Messages;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.Level;
@@ -68,6 +72,14 @@ public final class BroadcastCommands {
         return SharedSuggestionProvider.suggest(indexes, builder);
     };
 
+    private static final SuggestionProvider<CommandSourceStack> SOUND_SUGGESTIONS = (context, builder) -> {
+        List<String> ids = new ArrayList<>();
+        for (Identifier id : BuiltInRegistries.SOUND_EVENT.keySet()) {
+            ids.add(id.toString());
+        }
+        return SharedSuggestionProvider.suggest(ids, builder);
+    };
+
     private BroadcastCommands() {}
 
     public static LiteralArgumentBuilder<CommandSourceStack> adminNode() {
@@ -105,7 +117,25 @@ public final class BroadcastCommands {
                         .executes(context -> send(context, -1))
                         .then(Commands.argument("indice", IntegerArgumentType.integer(1, BroadcastsConfig.MAX_MESSAGES))
                                 .suggests(INDEX_SUGGESTIONS)
-                                .executes(context -> send(context, IntegerArgumentType.getInteger(context, "indice")))));
+                                .executes(context -> send(context, IntegerArgumentType.getInteger(context, "indice")))))
+                .then(Commands.literal("sound")
+                        .executes(BroadcastCommands::soundShow)
+                        .then(Commands.literal("on")
+                                .executes(context -> soundToggle(context, true)))
+                        .then(Commands.literal("off")
+                                .executes(context -> soundToggle(context, false)))
+                        .then(Commands.literal("set")
+                                .then(Commands.argument("suono", IdentifierArgument.id())
+                                        .suggests(SOUND_SUGGESTIONS)
+                                        .executes(BroadcastCommands::soundSet)))
+                        .then(Commands.literal("volume")
+                                .then(Commands.argument("valore", DoubleArgumentType.doubleArg(
+                                                BroadcastsConfig.MIN_SOUND_VOLUME, BroadcastsConfig.MAX_SOUND_VOLUME))
+                                        .executes(BroadcastCommands::soundVolume)))
+                        .then(Commands.literal("pitch")
+                                .then(Commands.argument("valore", DoubleArgumentType.doubleArg(
+                                                BroadcastsConfig.MIN_SOUND_PITCH, BroadcastsConfig.MAX_SOUND_PITCH))
+                                        .executes(BroadcastCommands::soundPitch))));
     }
 
     // ------------------------------------------------------------------
@@ -121,6 +151,7 @@ public final class BroadcastCommands {
                 String.valueOf(BroadcastManager.intervalSeconds()),
                 worldsText(source, BroadcastManager.worlds()),
                 String.valueOf(messages.size())), ChatFormatting.AQUA);
+        send(source, soundInfo(source), ChatFormatting.GRAY);
         if (messages.isEmpty()) {
             send(source, tr(source, "broadcast.list.empty"), ChatFormatting.GRAY);
         } else {
@@ -315,6 +346,96 @@ public final class BroadcastCommands {
     }
 
     // ------------------------------------------------------------------
+    // /utils broadcast sound [on|off|set <suono>|volume <v>|pitch <v>]
+    // ------------------------------------------------------------------
+
+    private static int soundShow(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        send(source, soundInfo(source), ChatFormatting.AQUA);
+        ConfigManager.debug("Comando broadcast sound di {}: stato={}", source.getTextName(),
+                BroadcastManager.soundSummary());
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int soundToggle(CommandContext<CommandSourceStack> context, boolean enable) {
+        CommandSourceStack source = context.getSource();
+        BroadcastManager.Result result = BroadcastManager.setSoundEnabled(enable);
+        if (result.status() == BroadcastManager.AdminStatus.ALREADY) {
+            send(source, tr(source, enable ? "broadcast.sound.alreadyOn" : "broadcast.sound.alreadyOff"),
+                    ChatFormatting.GRAY);
+            SoundService.click(source.getPlayer());
+            return Command.SINGLE_SUCCESS;
+        }
+        if (result.status() != BroadcastManager.AdminStatus.OK) {
+            return adminError(source, result, 0);
+        }
+        if (enable) {
+            send(source, tr(source, "broadcast.sound.on.ok", BroadcastManager.soundId(),
+                    fmt(BroadcastManager.soundVolume()), fmt(BroadcastManager.soundPitch())), ChatFormatting.GREEN);
+            SoundService.set(source.getPlayer());
+        } else {
+            send(source, tr(source, "broadcast.sound.off.ok"), ChatFormatting.GREEN);
+            SoundService.delete(source.getPlayer());
+        }
+        ConfigManager.debug("Comando broadcast sound {} di {}", enable ? "on" : "off", source.getTextName());
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int soundSet(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        String sound = IdentifierArgument.getId(context, "suono").toString();
+        BroadcastManager.Result result = BroadcastManager.setSoundId(sound);
+        if (result.status() != BroadcastManager.AdminStatus.OK) {
+            return adminError(source, result, 0);
+        }
+        send(source, tr(source, "broadcast.sound.set.ok", result.world()), ChatFormatting.GREEN);
+        SoundService.set(source.getPlayer());
+        ConfigManager.debug("Comando broadcast sound set di {}: suono {}", source.getTextName(), result.world());
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int soundVolume(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        double value = DoubleArgumentType.getDouble(context, "valore");
+        BroadcastManager.Result result = BroadcastManager.setSoundVolume(value);
+        if (result.status() != BroadcastManager.AdminStatus.OK) {
+            return adminError(source, result, 0);
+        }
+        send(source, tr(source, "broadcast.sound.volume.ok", fmt(BroadcastManager.soundVolume())), ChatFormatting.GREEN);
+        SoundService.set(source.getPlayer());
+        ConfigManager.debug("Comando broadcast sound volume di {}: volume {}", source.getTextName(),
+                fmt(BroadcastManager.soundVolume()));
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int soundPitch(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        double value = DoubleArgumentType.getDouble(context, "valore");
+        BroadcastManager.Result result = BroadcastManager.setSoundPitch(value);
+        if (result.status() != BroadcastManager.AdminStatus.OK) {
+            return adminError(source, result, 0);
+        }
+        send(source, tr(source, "broadcast.sound.pitch.ok", fmt(BroadcastManager.soundPitch())), ChatFormatting.GREEN);
+        SoundService.set(source.getPlayer());
+        ConfigManager.debug("Comando broadcast sound pitch di {}: pitch {}", source.getTextName(),
+                fmt(BroadcastManager.soundPitch()));
+        return Command.SINGLE_SUCCESS;
+    }
+
+    /** Riga di stato del suono di notifica (usata da {@code broadcast list} e {@code broadcast sound}). */
+    private static String soundInfo(CommandSourceStack source) {
+        return tr(source, "broadcast.list.sound",
+                tr(source, BroadcastManager.soundEnabled() ? "module.state.on" : "module.state.off"),
+                BroadcastManager.soundId(),
+                fmt(BroadcastManager.soundVolume()),
+                fmt(BroadcastManager.soundPitch()));
+    }
+
+    private static String fmt(double value) {
+        return String.format(Locale.ROOT, "%.2f", value);
+    }
+
+    // ------------------------------------------------------------------
     // Helper
     // ------------------------------------------------------------------
 
@@ -338,6 +459,14 @@ public final class BroadcastCommands {
                     String.valueOf(BroadcastsConfig.MAX_INTERVAL_SECONDS)), ChatFormatting.RED);
             case INVALID_WORLD -> send(source, tr(source, "broadcast.err.invalidWorld",
                     result.world() == null ? "" : result.world()), ChatFormatting.RED);
+            case INVALID_SOUND -> send(source, tr(source, "broadcast.err.invalidSound",
+                    result.world() == null ? "" : result.world()), ChatFormatting.RED);
+            case INVALID_VOLUME -> send(source, tr(source, "broadcast.err.invalidVolume",
+                    fmt(BroadcastsConfig.MIN_SOUND_VOLUME), fmt(BroadcastsConfig.MAX_SOUND_VOLUME)),
+                    ChatFormatting.RED);
+            case INVALID_PITCH -> send(source, tr(source, "broadcast.err.invalidPitch",
+                    fmt(BroadcastsConfig.MIN_SOUND_PITCH), fmt(BroadcastsConfig.MAX_SOUND_PITCH)),
+                    ChatFormatting.RED);
             case SAVE_FAILED -> send(source, tr(source, "broadcast.err.save"), ChatFormatting.RED);
             default -> send(source, tr(source, "common.moduleDisabled"), ChatFormatting.RED);
         }

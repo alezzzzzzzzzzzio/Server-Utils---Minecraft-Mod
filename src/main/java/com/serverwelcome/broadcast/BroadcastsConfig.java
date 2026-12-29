@@ -21,9 +21,11 @@ import net.minecraft.resources.Identifier;
  * 5..86400, default 300), {@code worlds} (lista di dimensioni in cui inviare i
  * messaggi; {@code ["*"]} = tutti i mondi), {@code messages} (testi inviati a
  * rotazione, uno per intervallo; colori legacy {@code §}/{@code &} e placeholder
- * {@code {server}}). Il file viene creato con valori predefiniti se assente e
- * riscritto dal gestore a ogni modifica da comando; voci non valide vengono
- * ignorate con un avviso.</p>
+ * {@code {server}}), piu' il suono di notifica: {@code soundEnabled} (default true),
+ * {@code soundId} (suono vanilla del registro, default {@code minecraft:block.note_block.pling}),
+ * {@code soundVolume} (0.1..2.0, default 0.9) e {@code soundPitch} (0.5..2.0, default 1.4).
+ * Il file viene creato con valori predefiniti se assente e riscritto dal gestore a ogni
+ * modifica da comando; voci non valide vengono ignorate con un avviso.</p>
  */
 public final class BroadcastsConfig {
     public static final String FILE_NAME = "serverwelcome-broadcasts.toml";
@@ -34,6 +36,16 @@ public final class BroadcastsConfig {
     public static final int MAX_MESSAGE_LENGTH = 512;
     /** Valore speciale di {@code worlds}: invia in tutti i mondi. */
     public static final String ALL_WORLDS = "*";
+
+    public static final boolean DEFAULT_SOUND_ENABLED = true;
+    /** Suono di notifica predefinito: "ding" della note block (vanilla). */
+    public static final String DEFAULT_SOUND_ID = "minecraft:block.note_block.pling";
+    public static final double DEFAULT_SOUND_VOLUME = 0.9;
+    public static final double DEFAULT_SOUND_PITCH = 1.4;
+    public static final double MIN_SOUND_VOLUME = 0.1;
+    public static final double MAX_SOUND_VOLUME = 2.0;
+    public static final double MIN_SOUND_PITCH = 0.5;
+    public static final double MAX_SOUND_PITCH = 2.0;
 
     private static final List<String> DEFAULT_MESSAGES = List.of(
             "&6[Server Utils] &fBenvenuto su &e{server}&f!",
@@ -48,15 +60,23 @@ public final class BroadcastsConfig {
             #                     elenco di dimensioni (es. ["minecraft:overworld", "minecraft:the_nether"])
             #   messages        = testi dei messaggi; colori legacy con § o &;
             #                     {server} viene sostituito con welcome.serverName di serverwelcome-common.toml
+            #   soundEnabled    = true/false: suono di notifica a ogni destinatario del messaggio
+            #   soundId         = suono vanilla del registro (default "minecraft:block.note_block.pling", tipo ding)
+            #   soundVolume     = volume del suono (0.1..2.0; moltiplicato per [sounds] volume; default 0.9)
+            #   soundPitch      = pitch del suono (0.5..2.0; default 1.4)
             #
-            # Modificabili da comando: /utils broadcast list|add|set|remove|interval|worlds|send
+            # Modificabili da comando: /utils broadcast list|add|set|remove|interval|worlds|send|sound
             # (lo stato del modulo e' in serverwelcome-modules.toml: /utils module enable|disable broadcast).
             """;
 
     private BroadcastsConfig() {}
 
-    /** Contenuto del file: intervallo in secondi, mondi destinatari e messaggi in rotazione. */
-    public record Data(int intervalSeconds, List<String> worlds, List<String> messages) {
+    /**
+     * Contenuto del file: intervallo in secondi, mondi destinatari, messaggi in rotazione
+     * e suono di notifica (attivo/disattivo, id registro, volume, pitch).
+     */
+    public record Data(int intervalSeconds, List<String> worlds, List<String> messages,
+            boolean soundEnabled, String soundId, double soundVolume, double soundPitch) {
         public boolean sendsToAllWorlds() {
             return worlds.contains(ALL_WORLDS);
         }
@@ -64,9 +84,22 @@ public final class BroadcastsConfig {
 
     public record LoadResult(Data data, boolean created, List<String> warnings) {}
 
+    public static Data defaults() {
+        return new Data(DEFAULT_INTERVAL_SECONDS, List.of(ALL_WORLDS), DEFAULT_MESSAGES,
+                DEFAULT_SOUND_ENABLED, DEFAULT_SOUND_ID, DEFAULT_SOUND_VOLUME, DEFAULT_SOUND_PITCH);
+    }
+
+    /** Arrotonda volume/pitch a 2 decimali (stessa precisione di comandi e messaggi). */
+    public static double round2(double value) {
+        if (Double.isNaN(value) || Double.isInfinite(value)) {
+            return value;
+        }
+        return Math.round(value * 100.0) / 100.0;
+    }
+
     public static LoadResult loadOrCreate(Path file) throws IOException {
         if (!Files.exists(file)) {
-            Data defaults = new Data(DEFAULT_INTERVAL_SECONDS, List.of(ALL_WORLDS), DEFAULT_MESSAGES);
+            Data defaults = defaults();
             writeFile(file, defaults);
             return new LoadResult(defaults, true, List.of());
         }
@@ -96,7 +129,61 @@ public final class BroadcastsConfig {
 
         List<String> worlds = loadWorlds(root, warnings);
         List<String> messages = loadMessages(root, warnings);
-        return new LoadResult(new Data(interval, worlds, messages), false, List.copyOf(warnings));
+        boolean soundEnabled = loadSoundEnabled(root, warnings);
+        String soundId = loadSoundId(root, warnings);
+        double soundVolume = loadRangedDouble(root, warnings, "soundVolume", DEFAULT_SOUND_VOLUME,
+                MIN_SOUND_VOLUME, MAX_SOUND_VOLUME);
+        double soundPitch = loadRangedDouble(root, warnings, "soundPitch", DEFAULT_SOUND_PITCH,
+                MIN_SOUND_PITCH, MAX_SOUND_PITCH);
+        return new LoadResult(new Data(interval, worlds, messages, soundEnabled, soundId, soundVolume, soundPitch),
+                false, List.copyOf(warnings));
+    }
+
+    private static boolean loadSoundEnabled(CommentedConfig root, List<String> warnings) {
+        Object raw = root == null ? null : root.get("soundEnabled");
+        if (raw == null) {
+            return DEFAULT_SOUND_ENABLED;
+        }
+        if (raw instanceof Boolean value) {
+            return value;
+        }
+        warnings.add("soundEnabled non booleano: uso " + DEFAULT_SOUND_ENABLED);
+        return DEFAULT_SOUND_ENABLED;
+    }
+
+    private static String loadSoundId(CommentedConfig root, List<String> warnings) {
+        Object raw = root == null ? null : root.get("soundId");
+        if (raw == null) {
+            return DEFAULT_SOUND_ID;
+        }
+        if (!(raw instanceof String s)) {
+            warnings.add("soundId non testuale: uso " + DEFAULT_SOUND_ID);
+            return DEFAULT_SOUND_ID;
+        }
+        Identifier id = Identifier.tryParse(s.trim());
+        if (id == null) {
+            warnings.add("soundId non valido '" + s + "': uso " + DEFAULT_SOUND_ID);
+            return DEFAULT_SOUND_ID;
+        }
+        return id.toString();
+    }
+
+    private static double loadRangedDouble(CommentedConfig root, List<String> warnings, String key,
+            double fallback, double min, double max) {
+        Object raw = root == null ? null : root.get(key);
+        if (raw == null) {
+            return fallback;
+        }
+        if (!(raw instanceof Number number)) {
+            warnings.add(key + " non numerico: uso " + fallback);
+            return fallback;
+        }
+        double value = number.doubleValue();
+        if (Double.isNaN(value) || Double.isInfinite(value) || value < min || value > max) {
+            warnings.add(key + "=" + value + " fuori intervallo (" + min + ".." + max + "): uso " + fallback);
+            return fallback;
+        }
+        return round2(value);
     }
 
     private static List<String> loadWorlds(CommentedConfig root, List<String> warnings) {
@@ -194,6 +281,10 @@ public final class BroadcastsConfig {
             sb.append(quote(data.worlds().get(i)));
         }
         sb.append("]\n");
+        sb.append("soundEnabled = ").append(data.soundEnabled()).append('\n');
+        sb.append("soundId = ").append(quote(data.soundId())).append('\n');
+        sb.append("soundVolume = ").append(Double.toString(round2(data.soundVolume()))).append('\n');
+        sb.append("soundPitch = ").append(Double.toString(round2(data.soundPitch()))).append('\n');
         if (data.messages().isEmpty()) {
             sb.append("messages = []\n");
         } else {

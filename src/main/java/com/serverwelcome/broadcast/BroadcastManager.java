@@ -7,10 +7,13 @@ import com.serverwelcome.config.ServerWelcomeConfig;
 import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
 import com.serverwelcome.prefix.TextParser;
+import com.serverwelcome.sound.SoundService;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -19,7 +22,8 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * Messaggi automatici (modulo {@code broadcast}): invia un messaggio a rotazione ogni
  * {@code intervalSeconds} secondi ai player che si trovano nei mondi selezionati
- * ({@code worlds = ["*"]} = tutti i mondi, altrimenti solo le dimensioni elencate).
+ * ({@code worlds = ["*"]} = tutti i mondi, altrimenti solo le dimensioni elencate) e,
+ * se attivo, un suono di notifica a ogni destinatario.
  *
  * <p>Dati e impostazioni sono in {@code config/serverwelcome-broadcasts.toml}
  * ({@link BroadcastsConfig}); si modificano da comando ({@code /utils broadcast ...})
@@ -37,6 +41,10 @@ public final class BroadcastManager {
     private static volatile int intervalSeconds = BroadcastsConfig.DEFAULT_INTERVAL_SECONDS;
     private static volatile List<String> worlds = List.of(BroadcastsConfig.ALL_WORLDS);
     private static volatile List<String> messages = List.of();
+    private static volatile boolean soundEnabled = BroadcastsConfig.DEFAULT_SOUND_ENABLED;
+    private static volatile String soundId = BroadcastsConfig.DEFAULT_SOUND_ID;
+    private static volatile double soundVolume = BroadcastsConfig.DEFAULT_SOUND_VOLUME;
+    private static volatile double soundPitch = BroadcastsConfig.DEFAULT_SOUND_PITCH;
     /** Prossimo messaggio da inviare (0-based) nella rotazione. */
     private static volatile int nextIndex = 0;
     /** Tick rimanenti al prossimo invio automatico; -1 = da inizializzare. */
@@ -60,14 +68,14 @@ public final class BroadcastManager {
                 ServerWelcomeMod.LOGGER.warn("[{}] {}", BroadcastsConfig.FILE_NAME, warning);
             }
             apply(load.data());
-            ServerWelcomeMod.LOGGER.info("Messaggi automatici caricati ({} messaggi, intervallo {}s, mondi: {})",
-                    messages.size(), intervalSeconds, worldsDisplay());
+            logLoaded("caricati");
         } catch (Exception e) {
             ServerWelcomeMod.LOGGER.error(
                     "Impossibile leggere {}: uso i valori predefiniti in memoria (il file non viene modificato). Causa: {}",
                     filePath, compactMessage(e));
             apply(new BroadcastsConfig.Data(BroadcastsConfig.DEFAULT_INTERVAL_SECONDS, List.of(BroadcastsConfig.ALL_WORLDS),
-                    List.of()));
+                    List.of(), BroadcastsConfig.DEFAULT_SOUND_ENABLED, BroadcastsConfig.DEFAULT_SOUND_ID,
+                    BroadcastsConfig.DEFAULT_SOUND_VOLUME, BroadcastsConfig.DEFAULT_SOUND_PITCH));
         }
     }
 
@@ -86,8 +94,7 @@ public final class BroadcastManager {
                 ServerWelcomeMod.LOGGER.warn("[{}] {}", BroadcastsConfig.FILE_NAME, warning);
             }
             apply(load.data());
-            ServerWelcomeMod.LOGGER.info("Messaggi automatici ricaricati ({} messaggi, intervallo {}s, mondi: {})",
-                    messages.size(), intervalSeconds, worldsDisplay());
+            logLoaded("ricaricati");
             return load.warnings();
         } catch (Exception e) {
             String message = compactMessage(e);
@@ -98,10 +105,19 @@ public final class BroadcastManager {
         }
     }
 
+    private static void logLoaded(String action) {
+        ServerWelcomeMod.LOGGER.info("Messaggi automatici {} ({} messaggi, intervallo {}s, mondi: {}, suono: {})",
+                action, messages.size(), intervalSeconds, worldsDisplay(), soundSummary());
+    }
+
     private static void apply(BroadcastsConfig.Data data) {
         intervalSeconds = data.intervalSeconds();
         worlds = data.worlds();
         messages = data.messages();
+        soundEnabled = data.soundEnabled();
+        soundId = data.soundId();
+        soundVolume = data.soundVolume();
+        soundPitch = data.soundPitch();
         nextIndex = 0;
         resetTimer();
     }
@@ -129,6 +145,22 @@ public final class BroadcastManager {
         return messages;
     }
 
+    public static boolean soundEnabled() {
+        return soundEnabled;
+    }
+
+    public static String soundId() {
+        return soundId;
+    }
+
+    public static double soundVolume() {
+        return soundVolume;
+    }
+
+    public static double soundPitch() {
+        return soundPitch;
+    }
+
     public static boolean sendsToAllWorlds() {
         return worlds.contains(BroadcastsConfig.ALL_WORLDS);
     }
@@ -136,6 +168,18 @@ public final class BroadcastManager {
     /** Mondi per log e feedback: {@code *} oppure elenco separato da virgole. */
     public static String worldsDisplay() {
         return String.join(", ", worlds);
+    }
+
+    /** Riepilogo del suono per log e messaggi: {@code on (id, vol 0.90, pitch 1.40)} oppure {@code off}. */
+    public static String soundSummary() {
+        if (!soundEnabled) {
+            return "off";
+        }
+        return "on (" + soundId + ", vol " + fmt(soundVolume) + ", pitch " + fmt(soundPitch) + ")";
+    }
+
+    public static String fmt(double value) {
+        return String.format(Locale.ROOT, "%.2f", value);
     }
 
     /** {@code true} se il player si trova in un mondo scelto per i messaggi automatici. */
@@ -214,15 +258,22 @@ public final class BroadcastManager {
         }
         String raw = snapshot.get(safeIndex);
         Component message = buildComponent(raw);
+        boolean ding = soundEnabled;
+        Identifier sound = ding ? Identifier.tryParse(soundId) : null;
+        float volume = (float) soundVolume;
+        float pitch = (float) soundPitch;
         for (ServerPlayer player : recipients) {
             player.sendSystemMessage(message);
+            if (ding && sound != null) {
+                SoundService.notification(player, sound, volume, pitch);
+            }
         }
         if (advance) {
             nextIndex = (safeIndex + 1) % snapshot.size();
         }
         ServerWelcomeMod.LOGGER.info("Messaggi automatici: inviato messaggio {}/{} a {} player (mondi: {})",
                 safeIndex + 1, snapshot.size(), recipients.size(), worldsDisplay());
-        ConfigManager.debug("Broadcast: testo inviato: '{}'", TextParser.toLogText(raw));
+        ConfigManager.debug("Broadcast: testo inviato: '{}' (suono={})", TextParser.toLogText(raw), soundSummary());
         return recipients.size();
     }
 
@@ -293,6 +344,9 @@ public final class BroadcastManager {
         INVALID_WORLD,
         ALL_WORLDS,
         WORLD_NOT_FOUND,
+        INVALID_SOUND,
+        INVALID_VOLUME,
+        INVALID_PITCH,
         SAVE_FAILED
     }
 
@@ -324,7 +378,8 @@ public final class BroadcastManager {
         }
         List<String> next = new ArrayList<>(current);
         next.add(text);
-        if (!saveState(intervalSeconds, worlds, next)) {
+        if (!saveState(new BroadcastsConfig.Data(intervalSeconds, worlds, next,
+                soundEnabled, soundId, soundVolume, soundPitch))) {
             return new Result(AdminStatus.SAVE_FAILED, 0, null);
         }
         messages = List.copyOf(next);
@@ -353,7 +408,8 @@ public final class BroadcastManager {
         }
         List<String> next = new ArrayList<>(current);
         next.set(oneBased - 1, text);
-        if (!saveState(intervalSeconds, worlds, next)) {
+        if (!saveState(new BroadcastsConfig.Data(intervalSeconds, worlds, next,
+                soundEnabled, soundId, soundVolume, soundPitch))) {
             return new Result(AdminStatus.SAVE_FAILED, oneBased, null);
         }
         messages = List.copyOf(next);
@@ -371,7 +427,8 @@ public final class BroadcastManager {
         String removed = current.get(oneBased - 1);
         List<String> next = new ArrayList<>(current);
         next.remove(oneBased - 1);
-        if (!saveState(intervalSeconds, worlds, next)) {
+        if (!saveState(new BroadcastsConfig.Data(intervalSeconds, worlds, next,
+                soundEnabled, soundId, soundVolume, soundPitch))) {
             return new Result(AdminStatus.SAVE_FAILED, oneBased, null);
         }
         messages = List.copyOf(next);
@@ -391,7 +448,8 @@ public final class BroadcastManager {
             resetTimer();
             return new Result(AdminStatus.OK, seconds, null);
         }
-        if (!saveState(seconds, worlds, messages)) {
+        if (!saveState(new BroadcastsConfig.Data(seconds, worlds, messages,
+                soundEnabled, soundId, soundVolume, soundPitch))) {
             return new Result(AdminStatus.SAVE_FAILED, seconds, null);
         }
         intervalSeconds = seconds;
@@ -404,7 +462,8 @@ public final class BroadcastManager {
         if (worlds.contains(BroadcastsConfig.ALL_WORLDS)) {
             return new Result(AdminStatus.ALREADY, 0, BroadcastsConfig.ALL_WORLDS);
         }
-        if (!saveState(intervalSeconds, List.of(BroadcastsConfig.ALL_WORLDS), messages)) {
+        if (!saveState(new BroadcastsConfig.Data(intervalSeconds, List.of(BroadcastsConfig.ALL_WORLDS), messages,
+                soundEnabled, soundId, soundVolume, soundPitch))) {
             return new Result(AdminStatus.SAVE_FAILED, 0, null);
         }
         worlds = List.of(BroadcastsConfig.ALL_WORLDS);
@@ -432,7 +491,8 @@ public final class BroadcastManager {
             next.addAll(current);
         }
         next.add(dimension);
-        if (!saveState(intervalSeconds, next, messages)) {
+        if (!saveState(new BroadcastsConfig.Data(intervalSeconds, next, messages,
+                soundEnabled, soundId, soundVolume, soundPitch))) {
             return new Result(AdminStatus.SAVE_FAILED, 0, dimension);
         }
         worlds = List.copyOf(next);
@@ -466,7 +526,8 @@ public final class BroadcastManager {
         if (next.isEmpty()) {
             next.add(BroadcastsConfig.ALL_WORLDS);
         }
-        if (!saveState(intervalSeconds, next, messages)) {
+        if (!saveState(new BroadcastsConfig.Data(intervalSeconds, next, messages,
+                soundEnabled, soundId, soundVolume, soundPitch))) {
             return new Result(AdminStatus.SAVE_FAILED, 0, dimension);
         }
         worlds = List.copyOf(next);
@@ -476,10 +537,89 @@ public final class BroadcastManager {
         return new Result(AdminStatus.OK, 0, dimension);
     }
 
-    private static boolean saveState(int interval, List<String> worldsList, List<String> msgs) {
+    // ------------------------------------------------------------------
+    // Suono di notifica (da comando)
+    // ------------------------------------------------------------------
+
+    public static synchronized Result setSoundEnabled(boolean enabled) {
+        if (soundEnabled == enabled) {
+            return new Result(AdminStatus.ALREADY, 0, soundId);
+        }
+        if (!saveState(new BroadcastsConfig.Data(intervalSeconds, worlds, messages,
+                enabled, soundId, soundVolume, soundPitch))) {
+            return new Result(AdminStatus.SAVE_FAILED, 0, null);
+        }
+        soundEnabled = enabled;
+        ServerWelcomeMod.LOGGER.info("Messaggi automatici: suono di notifica {} (suono '{}', vol {}, pitch {})",
+                enabled ? "attivato" : "disattivato", soundId, fmt(soundVolume), fmt(soundPitch));
+        return new Result(AdminStatus.OK, 0, soundId);
+    }
+
+    public static synchronized Result setSoundId(String rawSound) {
+        String token = rawSound == null ? "" : rawSound.trim();
+        Identifier id = Identifier.tryParse(token);
+        if (id == null || !BuiltInRegistries.SOUND_EVENT.containsKey(id)) {
+            return new Result(AdminStatus.INVALID_SOUND, 0, token);
+        }
+        String normalized = id.toString();
+        String previous = soundId;
+        if (previous.equals(normalized)) {
+            return new Result(AdminStatus.OK, 0, normalized);
+        }
+        if (!saveState(new BroadcastsConfig.Data(intervalSeconds, worlds, messages,
+                soundEnabled, normalized, soundVolume, soundPitch))) {
+            return new Result(AdminStatus.SAVE_FAILED, 0, normalized);
+        }
+        soundId = normalized;
+        ServerWelcomeMod.LOGGER.info("Messaggi automatici: suono di notifica cambiato da '{}' a '{}'",
+                previous, normalized);
+        return new Result(AdminStatus.OK, 0, normalized);
+    }
+
+    public static synchronized Result setSoundVolume(double value) {
+        double rounded = BroadcastsConfig.round2(value);
+        if (Double.isNaN(rounded) || Double.isInfinite(rounded)
+                || rounded < BroadcastsConfig.MIN_SOUND_VOLUME || rounded > BroadcastsConfig.MAX_SOUND_VOLUME) {
+            return new Result(AdminStatus.INVALID_VOLUME, 0, null);
+        }
+        double previous = soundVolume;
+        if (Math.abs(previous - rounded) < 1e-9) {
+            return new Result(AdminStatus.OK, 0, null);
+        }
+        if (!saveState(new BroadcastsConfig.Data(intervalSeconds, worlds, messages,
+                soundEnabled, soundId, rounded, soundPitch))) {
+            return new Result(AdminStatus.SAVE_FAILED, 0, null);
+        }
+        soundVolume = rounded;
+        ServerWelcomeMod.LOGGER.info("Messaggi automatici: volume suono di notifica cambiato da {} a {}",
+                fmt(previous), fmt(rounded));
+        return new Result(AdminStatus.OK, 0, null);
+    }
+
+    public static synchronized Result setSoundPitch(double value) {
+        double rounded = BroadcastsConfig.round2(value);
+        if (Double.isNaN(rounded) || Double.isInfinite(rounded)
+                || rounded < BroadcastsConfig.MIN_SOUND_PITCH || rounded > BroadcastsConfig.MAX_SOUND_PITCH) {
+            return new Result(AdminStatus.INVALID_PITCH, 0, null);
+        }
+        double previous = soundPitch;
+        if (Math.abs(previous - rounded) < 1e-9) {
+            return new Result(AdminStatus.OK, 0, null);
+        }
+        if (!saveState(new BroadcastsConfig.Data(intervalSeconds, worlds, messages,
+                soundEnabled, soundId, soundVolume, rounded))) {
+            return new Result(AdminStatus.SAVE_FAILED, 0, null);
+        }
+        soundPitch = rounded;
+        ServerWelcomeMod.LOGGER.info("Messaggi automatici: pitch suono di notifica cambiato da {} a {}",
+                fmt(previous), fmt(rounded));
+        return new Result(AdminStatus.OK, 0, null);
+    }
+
+    private static boolean saveState(BroadcastsConfig.Data data) {
         ensurePath();
         try {
-            BroadcastsConfig.save(filePath, new BroadcastsConfig.Data(interval, worldsList, msgs));
+            BroadcastsConfig.save(filePath, data);
             return true;
         } catch (Exception e) {
             ServerWelcomeMod.LOGGER.error("Salvataggio di {} fallito: {}", filePath, compactMessage(e));

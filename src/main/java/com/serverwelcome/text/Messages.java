@@ -421,8 +421,8 @@ public final class Messages {
         put("utils.help.admin.warp", "/utils warp list | setprice <warp> <prezzo> — gestione warp",
                 "/utils warp list | setprice <warp> <price> — warp management");
         put("utils.help.admin.broadcast",
-                "/utils broadcast list | add <testo...> | set <indice> <testo...> | remove <indice> | interval <secondi> | worlds all|add|remove <dimensione> | send [indice] — messaggi automatici",
-                "/utils broadcast list | add <text...> | set <index> <text...> | remove <index> | interval <seconds> | worlds all|add|remove <dimension> | send [index] — automatic broadcasts");
+                "/utils broadcast list | add <testo...> | set <indice> <testo...> | remove <indice> | interval <secondi> | worlds all|add|remove <dimensione> | send [indice] | sound [on|off|set <suono>|volume <v>|pitch <v>] — messaggi automatici",
+                "/utils broadcast list | add <text...> | set <index> <text...> | remove <index> | interval <seconds> | worlds all|add|remove <dimension> | send [index] | sound [on|off|set <sound>|volume <v>|pitch <v>] — automatic broadcasts");
         put("utils.info.features",
                 "Funzioni: benvenuto=%s, prefisso=%s (%s), gruppi=%s (%s gruppi), restrizioni=%s, economia=%s, kit=%s (%s kit), teleportazione=%s (case=%s, warp=%s, tpa=%s), player=%s (%s/12 comandi), broadcast=%s (%s messaggi, %ss)",
                 "Features: welcome=%s, prefix=%s (%s), groups=%s (%s groups), restrictions=%s, economy=%s, kits=%s (%s kits), teleportation=%s (homes=%s, warps=%s, tpa=%s), player=%s (%s/12 commands), broadcast=%s (%s messages, %ss)");
@@ -742,5 +742,30 @@ public final class Messages {
                 "Invalid dimension: '%s' (example: minecraft:overworld).");
         put("broadcast.err.save", "Salvataggio di serverwelcome-broadcasts.toml fallito (dettagli in console).",
                 "Saving serverwelcome-broadcasts.toml failed (details in console).");
+
+        // Messaggi automatici: suono di notifica
+        put("broadcast.list.sound", "Suono di notifica: %s (suono %s, volume %s, pitch %s)",
+                "Notification sound: %s (sound %s, volume %s, pitch %s)");
+        put("broadcast.sound.on.ok", "Suono di notifica dei messaggi automatici attivato (suono %s, volume %s, pitch %s).",
+                "Automatic message notification sound enabled (sound %s, volume %s, pitch %s).");
+        put("broadcast.sound.off.ok", "Suono di notifica dei messaggi automatici disattivato.",
+                "Automatic message notification sound disabled.");
+        put("broadcast.sound.alreadyOn", "Il suono di notifica è già attivo.",
+                "Notification sound is already enabled.");
+        put("broadcast.sound.alreadyOff", "Il suono di notifica è già disattivato.",
+                "Notification sound is already disabled.");
+        put("broadcast.sound.set.ok", "Suono di notifica impostato su '%s'.",
+                "Notification sound set to '%s'.");
+        put("broadcast.sound.volume.ok", "Volume del suono di notifica impostato a %s.",
+                "Notification sound volume set to %s.");
+        put("broadcast.sound.pitch.ok", "Pitch del suono di notifica impostato a %s.",
+                "Notification sound pitch set to %s.");
+        put("broadcast.err.invalidSound",
+                "Suono non valido: '%s' (esempio: minecraft:block.note_block.pling).",
+                "Invalid sound: '%s' (example: minecraft:block.note_block.pling).");
+        put("broadcast.err.invalidVolume", "Volume non valido: usa un valore tra %s e %s.",
+                "Invalid volume: use a value between %s and %s.");
+        put("broadcast.err.invalidPitch", "Pitch non valido: usa un valore tra %s e %s.",
+                "Invalid pitch: use a value between %s and %s.");
     }
 }

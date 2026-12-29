@@ -4,6 +4,24 @@ Mod Fabric server-only per Minecraft 1.21.11 (Fabric Loader 0.20.1, Fabric API 0
 Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverutils-<version>.jar`.
 Port della versione NeoForge (`../server-welcome-mod/`): stesso mod id `serverwelcome`, stessa versione, stessi comandi/messaggi/config/GUI/suoni/dati.
 
+## [0.17.0] — 2026-12-29 — Suono di notifica per i messaggi automatici (ding, attivabile da comando)
+
+### Aggiunto
+- **Suono di notifica dei messaggi automatici** (parità con NeoForge 0.17.0): `soundEnabled` (default `true`), `soundId` (default `minecraft:block.note_block.pling`, il "ding" della note block), `soundVolume` (0.1..2.0, default 0.9), `soundPitch` (0.5..2.0, default 1.4) in `serverwelcome-broadcasts.toml` (stesso formato e stessi default di NeoForge; chiavi mancanti → default senza avviso, valori non validi → default con avviso); `BroadcastsConfig`, `BroadcastCommands`, `SoundService` e `Messages` sono identici a NeoForge; `BroadcastManager` usa `ServerContext.configDir()` e il timer in `ServerTickEvents.END_SERVER_TICK`.
+- **`SoundService.notification`**: `ClientboundSoundPacket` inviato con `player.connection.send(...)` al solo destinatario (ogni player nei mondi selezionati sente il ding una volta, alla propria posizione, a qualsiasi distanza); rispetta `[sounds] enabled/volume`.
+- **Comandi**: `/utils broadcast sound` (stato), `sound on|off`, `sound set <suono>` (registro `BuiltInRegistries.SOUND_EVENT`, suggerimenti, rifiuto id inesistenti), `sound volume <0.1..2.0>`, `sound pitch <0.5..2.0>`; `broadcast list`/`sound` mostrano la riga del suono; help aggiornato; log di caricamento/reload con `suono: on (<id>, vol ..., pitch ...)` / `suono: off`.
+
+### Test (server Fabric 0.17.0 + client Fabric reale, `debug=true` durante i test poi `debug=false`)
+- Build `BUILD SUCCESSFUL`: `build/libs/serverutils-0.17.0.jar` (776.844 byte; 64 sorgenti; 3 jar-in-jar). File `serverwelcome-broadcasts.toml` di default copiato da NeoForge (con chiavi sound) identico byte per byte; avvio: `Messaggi automatici caricati (2 messaggi, intervallo 300s, mondi: *, suono: on (minecraft:block.note_block.pling, vol 0.90, pitch 1.40))`; `/utils info` → `Server Utils v0.17.0 ... (Fabric 0.20.1)`, `broadcast=on (2 messaggi, 300s)`, 12/12 moduli; `broadcast list`/`broadcast sound` con riga suono.
+- Invio con suono attivo: `[debug] Suono: Dev -> minecraft:block.note_block.pling (vol=0.90, pitch=1.4)` + messaggio in chat; `sound off` → `disattivato` (secondo `off` → già disattivato), `send` senza riga `Suono:` e debug `(suono=off)`; `sound on` → suono di nuovo loggato; `sound set minecraft:entity.experience_orb.pickup` → `Suono: Dev -> minecraft:entity.experience_orb.pickup`; `sound set minecraft:non_esiste` → `Suono non valido: 'minecraft:non_esiste' ...`; ritorno a `note_block.pling`.
+- `sound volume 0.5` / `sound pitch 0.8` → `Suono: ... (vol=0.50, pitch=0.8)`; range volume 0.1..2.0 e pitch 0.5..2.0 applicati da Brigadier; ripristino 0.9/1.4.
+- `[sounds] enabled=false` via hot reload polling → 0 suoni di notifica, messaggio regolare; ripristino `true` → 1 suono; filtro mondi: `worlds add minecraft:the_nether` con Dev in Overworld → nessun destinatario e nessun suono; Dev nel Nether → messaggio + suono; ritorno `worlds all`.
+- Automatico (intervallo 5s): `[debug] Suono: Dev -> ...pling`, `inviato messaggio 1/2 a 1 player (mondi: *)`, `[debug] Broadcast: testo inviato: '...' (suono=on (...))`.
+- `/utils reload` con file contenente `soundEnabled = "yes"`, `soundId = "non valido!!"`, `soundVolume = 5`, `soundPitch = 0.1` → 4 avvisi (`soundEnabled non booleano: uso true`, `soundId non valido ...: uso minecraft:block.note_block.pling`, `soundVolume=5.0 fuori intervallo (0.1..2.0): uso 0.9`, `soundPitch=0.1 fuori intervallo (0.5..2.0): uso 1.4`) e valori di default; ripristinato il file default via reload.
+- Persistenza: impostati via comando `experience_orb.pickup`, volume 0.6, pitch 1.2, suono off; restart Fabric → log `... suono: off` e `broadcast list` `disattivo (suono minecraft:entity.experience_orb.pickup, volume 0.60, pitch 1.20)`; ripristinati i default (on, `note_block.pling`, 0.9, 1.4) e file identico a NeoForge.
+- Stato finale Fabric: server+client attivi, Dev `[Admin] [VIP]` OP 4 Creativa in Overworld (-89.5, 73, -49.5), inventario vuoto, vita/fame 20, difficulty Easy, `debug=false`, 12/12 moduli; nessun ERROR/Exception della mod.
+- Limiti: resa audio non ascoltabile dall'ambiente di test (verificati pacchetto al singolo destinatario e log debug); invio con più client reali in mondi diversi non provato.
+
 ## [0.16.0] — 2026-12-29 — Messaggi automatici: modulo `broadcast`, messaggi/intervallo/mondi da comando
 
 ### Aggiunto
