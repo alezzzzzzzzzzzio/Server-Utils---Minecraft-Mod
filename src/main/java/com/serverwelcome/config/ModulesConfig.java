@@ -54,6 +54,14 @@ public final class ModulesConfig {
                 "Economia: saldo, guadagni, /balance, /utils economy. Se disattivata, i kit a pagamento non sono acquistabili.");
         DESCRIPTIONS.put(ModuleId.KITS,
                 "Kit: /serverkits e /utils kit. Senza economia restano attivi solo i kit gratuiti e i permanenti gia' sbloccati.");
+        DESCRIPTIONS.put(ModuleId.TELEPORTATION,
+                "Teleportazione: modulo principale con i sottomoduli homes, warps e tpa (disattivandolo si disattivano tutti).");
+        DESCRIPTIONS.put(ModuleId.HOMES,
+                "Case (/sethome, /home, /delhome, /homes). Sottomodulo di teleportation.");
+        DESCRIPTIONS.put(ModuleId.WARPS,
+                "Warp globali (/warp, /warps, /setwarp, /delwarp). Sottomodulo di teleportation.");
+        DESCRIPTIONS.put(ModuleId.TPA,
+                "Richieste di teletrasporto (/tpa, /tpaccept, /tpdeny, /tpcancel). Sottomodulo di teleportation.");
     }
 
     private ModulesConfig() {}
@@ -102,20 +110,32 @@ public final class ModulesConfig {
             return new LoadResult(states, false, List.copyOf(warnings));
         }
 
+        boolean missingKeys = false;
         for (ModuleId module : ModuleId.values()) {
             Object raw = table.get(module.id());
             if (raw == null) {
-                warnings.add("modulo '" + module.id() + "' mancante in [modules]: uso true");
+                warnings.add("modulo '" + module.id() + "' mancante in [modules]: aggiunto con true");
+                missingKeys = true;
             } else if (raw instanceof Boolean value) {
                 states.put(module, value);
             } else {
                 warnings.add("modulo '" + module.id() + "': atteso true/false, uso true");
+                missingKeys = true;
             }
         }
         for (UnmodifiableConfig.Entry entry : table.entrySet()) {
             String key = entry.getKey();
             if (ModuleId.byId(key).isEmpty()) {
                 warnings.add("chiave sconosciuta in [modules]: '" + key + "' ignorata");
+            }
+        }
+        if (missingKeys) {
+            // Migrazione automatica: aggiunge al file i moduli nuovi (es. teleportation/homes/warps/tpa)
+            // e corregge i valori non booleani, preservando gli stati gia' configurati.
+            try {
+                Files.writeString(file, render(states), StandardCharsets.UTF_8);
+            } catch (IOException e) {
+                warnings.add("impossibile aggiornare il file con i nuovi moduli: " + e.getMessage());
             }
         }
         return new LoadResult(states, false, List.copyOf(warnings));

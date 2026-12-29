@@ -10,6 +10,8 @@ import com.serverwelcome.join.JoinScheduler;
 import com.serverwelcome.kit.KitManager;
 import com.serverwelcome.perms.PermissionNodes;
 import com.serverwelcome.prefix.PrefixManager;
+import com.serverwelcome.teleport.TeleportService;
+import com.serverwelcome.teleport.tpa.TpaManager;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -57,7 +59,11 @@ public class ServerWelcomeMod {
         NeoForge.EVENT_BUS.addListener(EconomyManager::onLivingDeath);
         NeoForge.EVENT_BUS.addListener(EconomyManager::onServerTick);
         NeoForge.EVENT_BUS.addListener(KitManager::onServerStarted);
+        NeoForge.EVENT_BUS.addListener(TeleportService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(TeleportService::onPlayerLoggedOut);
+        NeoForge.EVENT_BUS.addListener(TpaManager::onServerTick);
+        NeoForge.EVENT_BUS.addListener(TpaManager::onPlayerLoggedOut);
 
-        LOGGER.info("Server Utils caricato (mod server-only: moduli, config, gruppi, prefisso, dialog, restrizioni, economia e kit pronti).");
+        LOGGER.info("Server Utils caricato (mod server-only: moduli, config, gruppi, prefisso, dialog, restrizioni, economia, kit e teleportazione pronti).");
     }
 }

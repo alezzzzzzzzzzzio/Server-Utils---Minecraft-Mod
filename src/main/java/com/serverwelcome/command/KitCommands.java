@@ -13,10 +13,11 @@ import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.economy.EconomyManager;
 import com.serverwelcome.kit.Kit;
 import com.serverwelcome.kit.KitManager;
-import com.serverwelcome.kit.KitShopMenu;
 import com.serverwelcome.kit.KitType;
 import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
+import com.serverwelcome.shop.ShopCategory;
+import com.serverwelcome.shop.ShopMenu;
 import com.serverwelcome.text.Lang;
 import com.serverwelcome.text.Messages;
 import java.util.List;
@@ -79,8 +80,8 @@ public final class KitCommands {
             send(source, tr(source, "kit.actions.playerOnly"), ChatFormatting.RED);
             return 0;
         }
-        KitShopMenu.open(player);
-        ConfigManager.debug("Comando /serverkits shop di {}: negozio aperto ({} kit)",
+        ShopMenu.open(player, ShopCategory.KITS);
+        ConfigManager.debug("Comando /serverkits shop di {}: negozio aperto sulla scheda Kit ({} kit)",
                 player.getGameProfile().name(), KitManager.kits().size());
         return Command.SINGLE_SUCCESS;
     }

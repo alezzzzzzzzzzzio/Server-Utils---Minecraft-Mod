@@ -30,7 +30,7 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 /**
  * Gestore dei kit: caricamento/salvataggio in {@code config/serverwelcome-kits.toml},
  * creazione/modifica da comando, riscatto e acquisto (con l'economia esistente),
- * negozio GUI ({@link KitShopMenu}).
+ * negozio GUI ({@link com.serverwelcome.shop.ShopMenu}, scheda Kit).
  *
  * <p>Tipi di kit ({@link KitType}): {@code free} (gratis, riscattabile sempre),
  * {@code permanent} (si paga una volta e resta sbloccato per sempre; stato salvato in

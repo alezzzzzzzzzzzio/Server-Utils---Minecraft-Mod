@@ -78,6 +78,49 @@ public final class ServerWelcomeConfig {
     public static final ModConfigSpec.DoubleValue ECONOMY_PLAYER_KILL_REWARD;
     public static final ModConfigSpec.BooleanValue ECONOMY_NOTIFY_EARNINGS;
 
+    // [teleportation]
+    public static final ModConfigSpec.BooleanValue TELEPORTATION_ENABLED;
+
+    // [teleportation.homes]
+    public static final ModConfigSpec.BooleanValue HOMES_ENABLED;
+    public static final ModConfigSpec.BooleanValue HOMES_DEFAULT_AVAILABLE;
+    public static final ModConfigSpec.IntValue HOMES_INITIAL_HOMES;
+    public static final ModConfigSpec.IntValue HOMES_MAX_HOMES;
+    public static final ModConfigSpec.DoubleValue HOMES_UNLOCK_COST;
+    public static final ModConfigSpec.DoubleValue HOMES_SLOT_UPGRADE_COST;
+    public static final ModConfigSpec.DoubleValue HOMES_SLOT_UPGRADE_COST_STEP;
+    public static final ModConfigSpec.IntValue HOMES_TELEPORT_DELAY_SECONDS;
+    public static final ModConfigSpec.IntValue HOMES_TELEPORT_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.BooleanValue HOMES_CANCEL_ON_MOVE;
+    public static final ModConfigSpec.BooleanValue HOMES_CANCEL_ON_DAMAGE;
+    public static final ModConfigSpec.BooleanValue HOMES_CANCEL_ON_LOGOUT;
+    public static final ModConfigSpec.BooleanValue HOMES_CROSS_DIMENSION;
+
+    // [teleportation.warps]
+    public static final ModConfigSpec.BooleanValue WARPS_ENABLED;
+    public static final ModConfigSpec.BooleanValue WARPS_DEFAULT_AVAILABLE;
+    public static final ModConfigSpec.IntValue WARPS_TELEPORT_DELAY_SECONDS;
+    public static final ModConfigSpec.IntValue WARPS_TELEPORT_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.BooleanValue WARPS_CANCEL_ON_MOVE;
+    public static final ModConfigSpec.BooleanValue WARPS_CANCEL_ON_DAMAGE;
+    public static final ModConfigSpec.BooleanValue WARPS_CANCEL_ON_LOGOUT;
+
+    // [teleportation.tpa]
+    public static final ModConfigSpec.BooleanValue TPA_ENABLED;
+    public static final ModConfigSpec.BooleanValue TPA_DEFAULT_AVAILABLE;
+    public static final ModConfigSpec.DoubleValue TPA_UNLOCK_COST;
+    public static final ModConfigSpec.IntValue TPA_BASE_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.DoubleValue TPA_COOLDOWN_UPGRADE_COST;
+    public static final ModConfigSpec.DoubleValue TPA_COOLDOWN_UPGRADE_COST_STEP;
+    public static final ModConfigSpec.IntValue TPA_COOLDOWN_UPGRADE_STEP_SECONDS;
+    public static final ModConfigSpec.IntValue TPA_MAX_COOLDOWN_UPGRADES;
+    public static final ModConfigSpec.IntValue TPA_MIN_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.IntValue TPA_TELEPORT_DELAY_SECONDS;
+    public static final ModConfigSpec.IntValue TPA_REQUEST_EXPIRE_SECONDS;
+    public static final ModConfigSpec.BooleanValue TPA_CANCEL_ON_MOVE;
+    public static final ModConfigSpec.BooleanValue TPA_CANCEL_ON_DAMAGE;
+    public static final ModConfigSpec.BooleanValue TPA_CANCEL_ON_LOGOUT;
+
     // [integration]
     public static final ModConfigSpec.BooleanValue INTEGRATION_DEBUG;
 
@@ -255,6 +298,129 @@ public final class ServerWelcomeConfig {
         builder.pop();
 
         // ------------------------------------------------------------------
+        // [teleportation] (modulo Teleportazione: Homes, Warps, TPA)
+        // ------------------------------------------------------------------
+        builder.comment("Teleportazione: modulo principale con i sottomoduli homes, warps e tpa.",
+                "Gli stati on/off dei moduli sono in serverwelcome-modules.toml; questi flag sono l'interruttore di config.",
+                "I costi usano l'economia esistente (/balance): se il modulo economy e' disattivato, gli acquisti a pagamento sono bloccati.").push("teleportation");
+        TELEPORTATION_ENABLED = builder
+                .comment("Attiva il modulo Teleportazione (interruttore principale; i sottomoduli hanno il proprio enabled).")
+                .define("enabled", true);
+
+        builder.comment("Case del player: /sethome, /home, /delhome, /homes.").push("homes");
+        HOMES_ENABLED = builder
+                .comment("Attiva il sottomodulo Homes.")
+                .define("enabled", true);
+        HOMES_DEFAULT_AVAILABLE = builder
+                .comment("true = tutti i player hanno accesso alle case; false = serve l'acquisto dello sblocco nel negozio (/shop).")
+                .define("defaultAvailable", true);
+        HOMES_INITIAL_HOMES = builder
+                .comment("Numero di case disponibili all'inizio per i player con accesso (0 = nessuna).")
+                .defineInRange("initialHomes", 1, 0, 100);
+        HOMES_MAX_HOMES = builder
+                .comment("Numero massimo di case ottenibili (iniziali + slot acquistati nel negozio).")
+                .defineInRange("maxHomes", 5, 0, 100);
+        HOMES_UNLOCK_COST = builder
+                .comment("Costo per sbloccare il sistema Case (usato se defaultAvailable=false).")
+                .defineInRange("unlockCost", 100.0, 0.0, 1000000000.0);
+        HOMES_SLOT_UPGRADE_COST = builder
+                .comment("Costo del primo slot casa aggiuntivo acquistabile nel negozio.")
+                .defineInRange("slotUpgradeCost", 50.0, 0.0, 1000000000.0);
+        HOMES_SLOT_UPGRADE_COST_STEP = builder
+                .comment("Incremento del costo per ogni slot casa gia' acquistato (0 = costo fisso).")
+                .defineInRange("slotUpgradeCostStep", 25.0, 0.0, 1000000000.0);
+        HOMES_TELEPORT_DELAY_SECONDS = builder
+                .comment("Attesa in secondi prima del teletrasporto a una casa (0 = immediato).")
+                .defineInRange("teleportDelaySeconds", 3, 0, 300);
+        HOMES_TELEPORT_COOLDOWN_SECONDS = builder
+                .comment("Cooldown in secondi dopo un teletrasporto a una casa (0 = nessuno).")
+                .defineInRange("teleportCooldownSeconds", 5, 0, 86400);
+        HOMES_CANCEL_ON_MOVE = builder
+                .comment("true = annulla il teletrasporto se il player si muove durante l'attesa.")
+                .define("cancelOnMove", true);
+        HOMES_CANCEL_ON_DAMAGE = builder
+                .comment("true = annulla il teletrasporto se il player subisce danno durante l'attesa.")
+                .define("cancelOnDamage", true);
+        HOMES_CANCEL_ON_LOGOUT = builder
+                .comment("true = annulla il teletrasporto se il player si disconnette durante l'attesa.")
+                .define("cancelOnLogout", true);
+        HOMES_CROSS_DIMENSION = builder
+                .comment("true = /home funziona anche verso case in altre dimensioni; false = solo stessa dimensione.")
+                .define("crossDimension", true);
+        builder.pop();
+
+        builder.comment("Warp globali: /warp, /warps, /setwarp, /delwarp.").push("warps");
+        WARPS_ENABLED = builder
+                .comment("Attiva il sottomodulo Warps.")
+                .define("enabled", true);
+        WARPS_DEFAULT_AVAILABLE = builder
+                .comment("true = tutti i player possono usare i warp; false = serve il permesso serverwelcome.warps.use (o admin).")
+                .define("defaultAvailable", true);
+        WARPS_TELEPORT_DELAY_SECONDS = builder
+                .comment("Attesa in secondi prima del teletrasporto a un warp (0 = immediato).")
+                .defineInRange("teleportDelaySeconds", 3, 0, 300);
+        WARPS_TELEPORT_COOLDOWN_SECONDS = builder
+                .comment("Cooldown in secondi dopo un teletrasporto a un warp (0 = nessuno).")
+                .defineInRange("teleportCooldownSeconds", 5, 0, 86400);
+        WARPS_CANCEL_ON_MOVE = builder
+                .comment("true = annulla il teletrasporto se il player si muove durante l'attesa.")
+                .define("cancelOnMove", true);
+        WARPS_CANCEL_ON_DAMAGE = builder
+                .comment("true = annulla il teletrasporto se il player subisce danno durante l'attesa.")
+                .define("cancelOnDamage", true);
+        WARPS_CANCEL_ON_LOGOUT = builder
+                .comment("true = annulla il teletrasporto se il player si disconnette durante l'attesa.")
+                .define("cancelOnLogout", true);
+        builder.pop();
+
+        builder.comment("Richieste di teletrasporto tra player: /tpa, /tpaccept, /tpdeny, /tpcancel.").push("tpa");
+        TPA_ENABLED = builder
+                .comment("Attiva il sottomodulo TPA.")
+                .define("enabled", true);
+        TPA_DEFAULT_AVAILABLE = builder
+                .comment("true = tutti hanno accesso al TPA; false = serve l'acquisto dello sblocco nel negozio (/shop).")
+                .define("defaultAvailable", true);
+        TPA_UNLOCK_COST = builder
+                .comment("Costo per sbloccare il TPA (usato se defaultAvailable=false).")
+                .defineInRange("unlockCost", 100.0, 0.0, 1000000000.0);
+        TPA_BASE_COOLDOWN_SECONDS = builder
+                .comment("Cooldown base in secondi dopo un teletrasporto TPA riuscito.")
+                .defineInRange("baseCooldownSeconds", 30, 0, 86400);
+        TPA_COOLDOWN_UPGRADE_COST = builder
+                .comment("Costo del primo potenziamento del cooldown TPA nel negozio.")
+                .defineInRange("cooldownUpgradeCost", 75.0, 0.0, 1000000000.0);
+        TPA_COOLDOWN_UPGRADE_COST_STEP = builder
+                .comment("Incremento del costo per ogni potenziamento gia' acquistato (0 = costo fisso).")
+                .defineInRange("cooldownUpgradeCostStep", 50.0, 0.0, 1000000000.0);
+        TPA_COOLDOWN_UPGRADE_STEP_SECONDS = builder
+                .comment("Quanti secondi di cooldown toglie ogni potenziamento (0 = potenziamenti disattivati).")
+                .defineInRange("cooldownUpgradeStepSeconds", 10, 0, 3600);
+        TPA_MAX_COOLDOWN_UPGRADES = builder
+                .comment("Numero massimo di potenziamenti del cooldown acquistabili.")
+                .defineInRange("maxCooldownUpgrades", 3, 0, 100);
+        TPA_MIN_COOLDOWN_SECONDS = builder
+                .comment("Cooldown minimo raggiungibile con i potenziamenti.")
+                .defineInRange("minCooldownSeconds", 5, 0, 86400);
+        TPA_TELEPORT_DELAY_SECONDS = builder
+                .comment("Attesa in secondi, dopo l'accettazione, prima del teletrasporto del richiedente.")
+                .defineInRange("teleportDelaySeconds", 3, 0, 300);
+        TPA_REQUEST_EXPIRE_SECONDS = builder
+                .comment("Dopo quanti secondi scade una richiesta TPA non accettata.")
+                .defineInRange("requestExpireSeconds", 60, 5, 3600);
+        TPA_CANCEL_ON_MOVE = builder
+                .comment("true = annulla il teletrasporto se il richiedente si muove durante l'attesa.")
+                .define("cancelOnMove", true);
+        TPA_CANCEL_ON_DAMAGE = builder
+                .comment("true = annulla il teletrasporto se il richiedente subisce danno durante l'attesa.")
+                .define("cancelOnDamage", true);
+        TPA_CANCEL_ON_LOGOUT = builder
+                .comment("true = annulla il teletrasporto se il richiedente si disconnette durante l'attesa.")
+                .define("cancelOnLogout", true);
+        builder.pop();
+
+        builder.pop();
+
+        // ------------------------------------------------------------------
         // [integration]
         // ------------------------------------------------------------------
         builder.comment("Opzioni diagnostiche.").push("integration");
@@ -315,6 +481,23 @@ public final class ServerWelcomeConfig {
             if (ECONOMY_PLAYTIME_INTERVAL_SECONDS.get() > 0 && ECONOMY_PLAYTIME_REWARD.get() <= 0.0) {
                 warnings.add("economy.playtimeRewardAmount è 0 con intervallo "
                         + ECONOMY_PLAYTIME_INTERVAL_SECONDS.get() + "s: la ricompensa per il tempo giocato non accredita nulla");
+            }
+        }
+
+        if (TELEPORTATION_ENABLED.get() && HOMES_ENABLED.get()
+                && HOMES_INITIAL_HOMES.get() > HOMES_MAX_HOMES.get()) {
+            warnings.add("teleportation.homes.initialHomes (" + HOMES_INITIAL_HOMES.get()
+                    + ") > maxHomes (" + HOMES_MAX_HOMES.get() + "): le case iniziali verranno limitate a maxHomes");
+        }
+        if (TELEPORTATION_ENABLED.get() && TPA_ENABLED.get()) {
+            if (TPA_MIN_COOLDOWN_SECONDS.get() > TPA_BASE_COOLDOWN_SECONDS.get()) {
+                warnings.add("teleportation.tpa.minCooldownSeconds (" + TPA_MIN_COOLDOWN_SECONDS.get()
+                        + ") > baseCooldownSeconds (" + TPA_BASE_COOLDOWN_SECONDS.get()
+                        + "): il cooldown minimo effettivo sarà baseCooldownSeconds");
+            }
+            if (TPA_MAX_COOLDOWN_UPGRADES.get() > 0 && TPA_COOLDOWN_UPGRADE_STEP_SECONDS.get() <= 0) {
+                warnings.add("teleportation.tpa.cooldownUpgradeStepSeconds è 0 con maxCooldownUpgrades="
+                        + TPA_MAX_COOLDOWN_UPGRADES.get() + ": i potenziamenti del cooldown non riducono il cooldown");
             }
         }
 

@@ -24,6 +24,7 @@ import com.serverwelcome.perms.InternalGroups;
 import com.serverwelcome.perms.PermissionManager;
 import com.serverwelcome.prefix.PrefixManager;
 import com.serverwelcome.prefix.TextParser;
+import com.serverwelcome.shop.ShopCatalog;
 import com.serverwelcome.text.Lang;
 import com.serverwelcome.text.Messages;
 import java.util.ArrayList;
@@ -110,6 +111,12 @@ public final class ServerWelcomeCommands {
 
         // Comandi pubblici dei kit: /serverkits (nome distinto da /kit per evitare conflitti con altri mod).
         KitCommands.registerPublic(dispatcher);
+
+        // Teleportazione: Homes, Warps, TPA e negozio generico (/shop).
+        HomesCommands.registerPublic(dispatcher);
+        WarpsCommands.registerPublic(dispatcher);
+        TpaCommands.registerPublic(dispatcher);
+        ShopCommands.registerPublic(dispatcher);
     }
 
     /**
@@ -205,6 +212,7 @@ public final class ServerWelcomeCommands {
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .then(Commands.argument("importo", DoubleArgumentType.doubleArg(0.0, 1000000.0))
                                                 .executes(context -> economyAdjust(context, EconomyAction.SET))))))
+                .then(WarpsCommands.adminNode().requires(adminGate(ModuleId.WARPS)))
                 .then(KitCommands.adminNode().requires(adminGate(ModuleId.KITS)));
     }
 
@@ -785,6 +793,18 @@ public final class ServerWelcomeCommands {
         if (ModuleManager.isEnabled(ModuleId.KITS)) {
             send(source, tr(source, "utils.help.public.kits"), ChatFormatting.GRAY);
         }
+        if (ModuleManager.isEnabled(ModuleId.HOMES)) {
+            send(source, tr(source, "utils.help.public.homes"), ChatFormatting.GRAY);
+        }
+        if (ModuleManager.isEnabled(ModuleId.WARPS)) {
+            send(source, tr(source, "utils.help.public.warps"), ChatFormatting.GRAY);
+        }
+        if (ModuleManager.isEnabled(ModuleId.TPA)) {
+            send(source, tr(source, "utils.help.public.tpa"), ChatFormatting.GRAY);
+        }
+        if (ShopCatalog.shopAvailable()) {
+            send(source, tr(source, "utils.help.public.shop"), ChatFormatting.GRAY);
+        }
         if (canAdmin(source)) {
             send(source, tr(source, "utils.help.admin.header"), ChatFormatting.GOLD);
             List<String> keys = new ArrayList<>();
@@ -806,6 +826,9 @@ public final class ServerWelcomeCommands {
             }
             if (ModuleManager.isEnabled(ModuleId.ECONOMY)) {
                 keys.add("utils.help.admin.economy");
+            }
+            if (ModuleManager.isEnabled(ModuleId.WARPS)) {
+                keys.add("utils.help.admin.warp");
             }
             if (ModuleManager.isEnabled(ModuleId.KITS)) {
                 keys.add("utils.help.admin.kit");
@@ -842,7 +865,11 @@ public final class ServerWelcomeCommands {
                 onOff(ModuleManager.isActive(ModuleId.PERMS)), String.valueOf(ConfigManager.groups().size()),
                 onOff(ModuleManager.isActive(ModuleId.INTERACTION)),
                 onOff(ModuleManager.isActive(ModuleId.ECONOMY)),
-                onOff(kitsLoaded && ModuleManager.isActive(ModuleId.KITS)), String.valueOf(KitManager.kits().size())),
+                onOff(kitsLoaded && ModuleManager.isActive(ModuleId.KITS)), String.valueOf(KitManager.kits().size()),
+                onOff(ModuleManager.isActive(ModuleId.TELEPORTATION)),
+                onOff(ModuleManager.isActive(ModuleId.HOMES)),
+                onOff(ModuleManager.isActive(ModuleId.WARPS)),
+                onOff(ModuleManager.isActive(ModuleId.TPA))),
                 ChatFormatting.GRAY);
         send(source, tr(source, "utils.info.modules", modulesSummary(),
                 String.valueOf(ModuleManager.countEnabled()), String.valueOf(ModuleId.values().length)),

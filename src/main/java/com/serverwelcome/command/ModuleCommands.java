@@ -11,6 +11,7 @@ import com.serverwelcome.economy.EconomyManager;
 import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
 import com.serverwelcome.prefix.PrefixManager;
+import com.serverwelcome.teleport.TeleportService;
 import com.serverwelcome.text.Lang;
 import com.serverwelcome.text.Messages;
 import java.util.List;
@@ -70,8 +71,14 @@ public final class ModuleCommands {
         for (ModuleId module : ModuleId.values()) {
             boolean on = ModuleManager.isEnabled(module);
             StringBuilder extra = new StringBuilder();
-            if (on && !ModuleManager.isActive(module)) {
+            ModuleId parent = module.parent();
+            if (parent != null && ModuleManager.isStoredEnabled(module) && !ModuleManager.isEnabled(parent)) {
+                extra.append(' ').append(tr(source, "module.list.parentOff", parent.id()));
+            } else if (on && !ModuleManager.isActive(module)) {
                 extra.append(' ').append(tr(source, "module.list.configOff"));
+            }
+            if (!module.submodules().isEmpty()) {
+                extra.append(' ').append(tr(source, "module.list.submodules", ids(module.submodules())));
             }
             if (!module.hardDependencies().isEmpty()) {
                 extra.append(' ').append(tr(source, "module.list.dep.hard", ids(module.hardDependencies())));
@@ -81,7 +88,8 @@ public final class ModuleCommands {
             }
             String name = tr(source, "module.name." + module.id());
             String state = tr(source, on ? "module.state.on" : "module.state.off");
-            send(source, tr(source, "module.list.entry", module.id(), name, state, extra.toString()),
+            String prefix = module.isSubmodule() ? "  " : "";
+            send(source, prefix + tr(source, "module.list.entry", module.id(), name, state, extra.toString()),
                     on ? ChatFormatting.GREEN : ChatFormatting.GRAY);
         }
         ConfigManager.debug("Comando module list di {}: {}/{} moduli attivi",
@@ -152,6 +160,7 @@ public final class ModuleCommands {
                     EconomyManager.resetPlaytimeTimer();
                 }
             }
+            case TELEPORTATION, HOMES, WARPS, TPA -> TeleportService.onModuleStateChanged();
             default -> {
             }
         }

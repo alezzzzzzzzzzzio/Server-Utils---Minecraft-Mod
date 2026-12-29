@@ -28,6 +28,14 @@ public final class PermissionNodes {
     public static final PermissionNode<Boolean> BYPASS_INTERACTION =
             create("bypass.interaction", "Bypass restrizioni di interazione");
 
+    /** Gestione warp: crea/elimina/modifica warp ({@code serverwelcome.warps.admin}). */
+    public static final PermissionNode<Boolean> WARPS_ADMIN =
+            create("warps.admin", "Gestione warp (setwarp, delwarp, prezzo)");
+
+    /** Uso dei warp quando non sono disponibili a tutti ({@code serverwelcome.warps.use}). */
+    public static final PermissionNode<Boolean> WARPS_USE =
+            create("warps.use", "Uso dei warp non disponibili a tutti");
+
     private PermissionNodes() {}
 
     // Il costruttore di PermissionNode ha varargs generici (PermissionDynamicContextKey...):
@@ -45,8 +53,9 @@ public final class PermissionNodes {
     }
 
     public static void onGatherNodes(PermissionGatherEvent.Nodes event) {
-        event.addNodes(ADMIN, BYPASS_INTERACTION);
-        ServerWelcomeMod.LOGGER.info("PermissionNode registrati: {}, {}",
-                ADMIN.getNodeName(), BYPASS_INTERACTION.getNodeName());
+        event.addNodes(ADMIN, BYPASS_INTERACTION, WARPS_ADMIN, WARPS_USE);
+        ServerWelcomeMod.LOGGER.info("PermissionNode registrati: {}, {}, {}, {}",
+                ADMIN.getNodeName(), BYPASS_INTERACTION.getNodeName(),
+                WARPS_ADMIN.getNodeName(), WARPS_USE.getNodeName());
     }
 }

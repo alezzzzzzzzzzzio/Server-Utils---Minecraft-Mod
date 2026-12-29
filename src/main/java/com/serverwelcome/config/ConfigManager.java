@@ -4,6 +4,7 @@ import com.serverwelcome.ServerWelcomeMod;
 import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
 import com.serverwelcome.prefix.PrefixManager;
+import com.serverwelcome.teleport.warps.WarpManager;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -53,6 +54,9 @@ public final class ConfigManager {
             ServerWelcomeMod.LOGGER.warn("[{}] {}", GroupsConfig.FILE_NAME, warning);
         }
         ServerWelcomeMod.LOGGER.info("Gruppi caricati ({}): {}", groups.size(), String.join(", ", groups.ids()));
+
+        // Warp globali (serverwelcome-warps.toml): crea il file predefinito se assente.
+        WarpManager.initialize();
     }
 
     // ------------------------------------------------------------------
@@ -144,6 +148,8 @@ public final class ConfigManager {
         List<String> warnings = new ArrayList<>(load.warnings());
         // Rilegge anche serverwelcome-modules.toml (in caso di errore mantiene gli stati precedenti).
         warnings.addAll(ModuleManager.reloadFromDisk());
+        // Rilegge anche serverwelcome-warps.toml (in caso di errore mantiene i warp precedenti).
+        warnings.addAll(WarpManager.reloadFromDisk());
         if (ServerWelcomeConfig.SPEC.isLoaded()) {
             refreshFromMainConfig();
             warnings.addAll(ServerWelcomeConfig.validate(groups));
@@ -152,9 +158,9 @@ public final class ConfigManager {
             ServerWelcomeMod.LOGGER.warn("Reload: {}", warning);
         }
 
-        ServerWelcomeMod.LOGGER.info("Configurazione ricaricata: {} gruppi ({}); moduli={}/{}; debug={}",
+        ServerWelcomeMod.LOGGER.info("Configurazione ricaricata: {} gruppi ({}); moduli={}/{}; warp={}; debug={}",
                 groups.size(), String.join(", ", groups.ids()), ModuleManager.countEnabled(),
-                ModuleId.values().length, debug);
+                ModuleId.values().length, WarpManager.warps().size(), debug);
         // Il refresh del prefisso ai player online viene eseguito dal comando (thread server) con PrefixManager.refreshAll.
         return new ReloadOutcome(true, load.created(), null, List.copyOf(warnings), groups.size(), groups.ids());
     }

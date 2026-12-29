@@ -314,11 +314,6 @@ public final class Messages {
         put("utils.info.status.ok", "caricata correttamente", "loaded correctly");
         put("utils.info.status.problem", "attenzione: configurazione non caricata",
                 "warning: configuration not loaded");
-        put("utils.info.features",
-                "Funzioni: benvenuto=%s, prefisso=%s (%s), gruppi=%s (%s gruppi), restrizioni=%s, economia=%s, kit=%s (%s kit)",
-                "Features: welcome=%s, prefix=%s (%s), groups=%s (%s groups), restrictions=%s, economy=%s, kits=%s (%s kits)");
-        put("utils.info.commands", "Comandi: /utils help, /utils info | player: /balance, /serverkits",
-                "Commands: /utils help, /utils info | players: /balance, /serverkits");
         put("utils.info.modules", "Moduli: %s (%s/%s attivi)",
                 "Modules: %s (%s/%s enabled)");
 
@@ -349,5 +344,232 @@ public final class Messages {
                 "Cannot disable '%s': required by enabled modules %s.");
         put("module.err.save", "Salvataggio di serverwelcome-modules.toml fallito (dettagli in console).",
                 "Saving serverwelcome-modules.toml failed (details in console).");
+        put("module.list.parentOff", "(bloccato dal modulo principale %s)",
+                "(blocked by parent module %s)");
+        put("module.list.submodules", "(sottomoduli: %s)", "(submodules: %s)");
+        put("module.name.teleportation", "Teleportazione", "Teleportation");
+        put("module.name.homes", "Case", "Homes");
+        put("module.name.warps", "Warp", "Warps");
+        put("module.name.tpa", "TPA", "TPA");
+
+        // Comuni e help/info aggiornati (teleportazione e negozio)
+        put("common.playerOnly", "Solo un player può usare questo comando.",
+                "Only a player can use this command.");
+        put("common.moduleDisabled", "Questa funzione è disattivata.", "This feature is disabled.");
+        put("utils.help.public.homes", "/sethome [nome] | /home [nome] | /delhome [nome] | /homes — case",
+                "/sethome [name] | /home [name] | /delhome [name] | /homes — homes");
+        put("utils.help.public.warps",
+                "/warp [nome] | /warps — warp globali (/setwarp e /delwarp per chi è autorizzato)",
+                "/warp [name] | /warps — global warps (/setwarp and /delwarp for authorized players)");
+        put("utils.help.public.tpa",
+                "/tpa <player> | /tpaccept [player] | /tpdeny [player] | /tpcancel — richieste di teletrasporto",
+                "/tpa <player> | /tpaccept [player] | /tpdeny [player] | /tpcancel — teleport requests");
+        put("utils.help.public.shop", "/shop [buy <offerta>] — negozio (kit, case, TPA)",
+                "/shop [buy <offer>] — shop (kits, homes, TPA)");
+        put("utils.help.admin.warp", "/utils warp list | setprice <warp> <prezzo> — gestione warp",
+                "/utils warp list | setprice <warp> <price> — warp management");
+        put("utils.info.features",
+                "Funzioni: benvenuto=%s, prefisso=%s (%s), gruppi=%s (%s gruppi), restrizioni=%s, economia=%s, kit=%s (%s kit), teleportazione=%s (case=%s, warp=%s, tpa=%s)",
+                "Features: welcome=%s, prefix=%s (%s), groups=%s (%s groups), restrictions=%s, economy=%s, kits=%s (%s kits), teleportation=%s (homes=%s, warps=%s, tpa=%s)");
+        put("utils.info.commands",
+                "Comandi: /utils help, /utils info | player: /balance, /serverkits, /shop, /home, /warp, /tpa",
+                "Commands: /utils help, /utils info | players: /balance, /serverkits, /shop, /home, /warp, /tpa");
+
+        // Negozio generico (categorie, offerte, acquisti)
+        put("shop.title", "Negozio Server Utils", "Server Utils Shop");
+        put("shop.balance", "Saldo: %s", "Balance: %s");
+        put("shop.balanceHint", "Clicca una categoria in alto per cambiare reparto; clicca un'offerta per acquistarla o riscattarla.",
+                "Click a category at the top to switch section; click an offer to buy or claim it.");
+        put("shop.economyDisabled", "Economia disattivata", "Economy disabled");
+        put("shop.economyDisabledHint", "Le funzioni a pagamento non sono disponibili.",
+                "Paid features are unavailable.");
+        put("shop.tab.selected", "Categoria selezionata", "Selected category");
+        put("shop.tab.click", "Clicca per aprire questa categoria", "Click to open this category");
+        put("shop.category.kits", "Kit", "Kits");
+        put("shop.category.homes", "Case", "Homes");
+        put("shop.category.tpa", "TPA", "TPA");
+        put("shop.icon.unavailable", "Non disponibile: economia disattivata", "Unavailable: economy disabled");
+        put("shop.icon.price", "Prezzo: %s", "Price: %s");
+        put("shop.icon.free", "Gratis", "Free");
+        put("shop.icon.clickBuy", "Clicca per acquistare", "Click to buy");
+        put("shop.homes.unlock.name", "Sblocca Case", "Unlock Homes");
+        put("shop.homes.unlock.lore", "Sblocca il sistema delle case (%s case iniziali).",
+                "Unlocks the homes system (%s initial homes).");
+        put("shop.homes.slot.name", "Slot casa aggiuntivo", "Extra home slot");
+        put("shop.homes.slot.lore", "Case attuali: %s/%s", "Current homes: %s/%s");
+        put("shop.homes.slot.next", "Dopo l'acquisto: %s/%s", "After purchase: %s/%s");
+        put("shop.homes.max.name", "Case", "Homes");
+        put("shop.homes.max.lore", "Numero massimo di case raggiunto (%s/%s).",
+                "Maximum number of homes reached (%s/%s).");
+        put("shop.homes.maxInfo", "Numero massimo di case raggiunto (%s/%s).",
+                "Maximum number of homes reached (%s/%s).");
+        put("shop.tpa.unlock.name", "Sblocca TPA", "Unlock TPA");
+        put("shop.tpa.unlock.lore", "Sblocca le richieste di teletrasporto (/tpa).",
+                "Unlocks teleport requests (/tpa).");
+        put("shop.tpa.cooldown.name", "Riduci cooldown TPA", "Reduce TPA cooldown");
+        put("shop.tpa.cooldown.lore", "Cooldown attuale: %s secondi", "Current cooldown: %s seconds");
+        put("shop.tpa.cooldown.next", "Dopo l'acquisto: %s secondi", "After purchase: %s seconds");
+        put("shop.tpa.min.name", "TPA", "TPA");
+        put("shop.tpa.maxed.lore", "Cooldown minimo raggiunto (%s secondi).",
+                "Minimum cooldown reached (%s seconds).");
+        put("shop.tpa.minInfo", "Cooldown TPA già al minimo (%s secondi).",
+                "TPA cooldown is already at the minimum (%s seconds).");
+        put("shop.buy.homes.unlocked", "Hai sbloccato le Case per %s. Saldo: %s.",
+                "You unlocked Homes for %s. Balance: %s.");
+        put("shop.buy.homes.slot", "Hai acquistato uno slot casa (%s/%s) per %s. Saldo: %s.",
+                "You bought an extra home slot (%s/%s) for %s. Balance: %s.");
+        put("shop.buy.tpa.unlocked", "Hai sbloccato il TPA per %s. Saldo: %s.",
+                "You unlocked TPA for %s. Balance: %s.");
+        put("shop.buy.tpa.cooldown", "Cooldown TPA ridotto a %s secondi per %s. Saldo: %s.",
+                "TPA cooldown reduced to %s seconds for %s. Balance: %s.");
+        put("shop.err.alreadyOwned", "Hai già sbloccato questa funzione.",
+                "You already own this feature.");
+        put("shop.err.noAccess", "Devi prima sbloccare questa funzione.",
+                "You need to unlock this feature first.");
+        put("shop.err.maxReached", "Hai già raggiunto il livello massimo.",
+                "You have already reached the maximum level.");
+        put("shop.err.economyDisabled",
+                "Il modulo Economia è disattivato: gli acquisti non sono disponibili.",
+                "The Economy module is disabled: purchases are unavailable.");
+        put("shop.err.insufficient", "Saldo insufficiente: costa %s, hai %s.",
+                "Insufficient balance: it costs %s, you have %s.");
+        put("shop.err.moduleDisabled", "Questa funzione è disattivata.", "This feature is disabled.");
+        put("shop.err.saveFailed", "Salvataggio dei dati fallito (dettagli in console).",
+                "Saving data failed (details in console).");
+        put("shop.err.unknownOffer", "Offerta '%s' non disponibile. Offerte: %s.",
+                "Offer '%s' is not available. Offers: %s.");
+        put("shop.err.unavailable", "Il negozio non è disponibile (nessuna categoria attiva).",
+                "The shop is unavailable (no active category).");
+
+        // Homes
+        put("homes.err.invalidName", "Nome casa non valido: usa solo lettere minuscole, numeri, '_' e '-' (max 32 caratteri).",
+                "Invalid home name: use only lowercase letters, digits, '_' and '-' (max 32 characters).");
+        put("homes.err.noAccess", "Non hai accesso alle case: sbloccalo dal negozio (/shop).",
+                "You don't have access to homes: unlock it in the shop (/shop).");
+        put("homes.err.noSlots", "Non hai slot casa disponibili: acquistane uno dal negozio (/shop).",
+                "You have no home slots available: buy one in the shop (/shop).");
+        put("homes.err.limit", "Limite case raggiunto (%s/%s): acquista uno slot dal negozio (/shop) o elimina una casa con /delhome.",
+                "Home limit reached (%s/%s): buy a slot in the shop (/shop) or delete a home with /delhome.");
+        put("homes.err.notFound", "Casa '%s' inesistente. Usa /homes per l'elenco.",
+                "Home '%s' does not exist. Use /homes for the list.");
+        put("homes.set.ok", "Casa '%s' impostata.", "Home '%s' set.");
+        put("homes.set.updated", "Casa '%s' aggiornata.", "Home '%s' updated.");
+        put("homes.del.ok", "Casa '%s' eliminata.", "Home '%s' deleted.");
+        put("homes.list.header", "Le tue case (%s/%s):", "Your homes (%s/%s):");
+        put("homes.list.empty", "Non hai case salvate: usa /sethome [nome].", "No saved homes: use /sethome [name].");
+        put("homes.list.entry", "- %s: %s (%s, %s, %s)", "- %s: %s (%s, %s, %s)");
+        put("homes.tp.started", "Teletrasporto a casa '%s' tra %s secondi...",
+                "Teleporting to home '%s' in %s seconds...");
+        put("homes.tp.success", "Teletrasporto a casa '%s' completato.", "Teleported to home '%s'.");
+        put("homes.tp.cooldown", "Attendi ancora %s secondi prima di usare /home.",
+                "Wait %s more seconds before using /home.");
+        put("homes.tp.crossDimension", "Non puoi teletrasportarti in un'altra dimensione (crossDimension=false).",
+                "You cannot teleport to another dimension (crossDimension=false).");
+        put("homes.tp.destinationUnavailable", "Destinazione non disponibile (mondo della casa non caricato).",
+                "Destination unavailable (home world not loaded).");
+        put("homes.tp.cancel.move", "Teletrasporto annullato: ti sei mosso.",
+                "Teleport cancelled: you moved.");
+        put("homes.tp.cancel.damage", "Teletrasporto annullato: hai subito danno.",
+                "Teleport cancelled: you took damage.");
+        put("homes.tp.cancel.module", "Teletrasporto annullato: modulo Case disattivato.",
+                "Teleport cancelled: Homes module disabled.");
+        put("homes.tp.cancel.cancelled", "Teletrasporto annullato.", "Teleport cancelled.");
+
+        // Warps
+        put("warps.err.invalidName", "Nome warp non valido: usa solo lettere minuscole, numeri, '_' e '-' (max 32 caratteri).",
+                "Invalid warp name: use only lowercase letters, digits, '_' and '-' (max 32 characters).");
+        put("warps.err.notFound", "Warp '%s' inesistente. Usa /warps per l'elenco.",
+                "Warp '%s' does not exist. Use /warps for the list.");
+        put("warps.err.noPermission", "Non hai il permesso di usare i warp.",
+                "You don't have permission to use warps.");
+        put("warps.err.invalidPrice", "Prezzo non valido.", "Invalid price.");
+        put("warps.err.save", "Salvataggio di serverwelcome-warps.toml fallito (dettagli in console).",
+                "Saving serverwelcome-warps.toml failed (details in console).");
+        put("warps.err.generic", "Operazione sul warp non riuscita.", "Warp operation failed.");
+        put("warps.set.created", "Warp '%s' creato.", "Warp '%s' created.");
+        put("warps.set.updated", "Warp '%s' aggiornato.", "Warp '%s' updated.");
+        put("warps.del.ok", "Warp '%s' eliminato.", "Warp '%s' deleted.");
+        put("warps.list.header", "Warp disponibili (%s):", "Available warps (%s):");
+        put("warps.list.empty", "Nessun warp configurato.", "No warps configured.");
+        put("warps.list.entry", "- %s: %s (%s, %s, %s)%s", "- %s: %s (%s, %s, %s)%s");
+        put("warps.list.price", "— prezzo: %s", "— price: %s");
+        put("warps.admin.list.header", "Warp configurati (%s):", "Configured warps (%s):");
+        put("warps.admin.list.entry", "- %s: %s (%s, %s, %s), prezzo %s",
+                "- %s: %s (%s, %s, %s), price %s");
+        put("warps.admin.setprice.ok", "Prezzo del warp '%s' impostato: %s.",
+                "Warp '%s' price set: %s.");
+        put("warps.tp.started", "Teletrasporto al warp '%s' tra %s secondi...",
+                "Teleporting to warp '%s' in %s seconds...");
+        put("warps.tp.success", "Teletrasporto al warp '%s' completato.", "Teleported to warp '%s'.");
+        put("warps.tp.successPaid", "Teletrasporto al warp '%s' completato (pagato %s, saldo %s).",
+                "Teleported to warp '%s' (paid %s, balance %s).");
+        put("warps.tp.cooldown", "Attendi ancora %s secondi prima di usare un warp.",
+                "Wait %s more seconds before using a warp.");
+        put("warps.tp.economyDisabled",
+                "Il modulo Economia è disattivato: questo warp a pagamento non è disponibile.",
+                "The Economy module is disabled: this paid warp is unavailable.");
+        put("warps.tp.insufficient", "Saldo insufficiente: il warp %s costa %s, hai %s.",
+                "Insufficient balance: the warp %s costs %s, you have %s.");
+        put("warps.tp.destinationUnavailable", "Destinazione del warp non disponibile.",
+                "Warp destination unavailable.");
+        put("warps.tp.cancel.move", "Teletrasporto annullato: ti sei mosso.",
+                "Teleport cancelled: you moved.");
+        put("warps.tp.cancel.damage", "Teletrasporto annullato: hai subito danno.",
+                "Teleport cancelled: you took damage.");
+        put("warps.tp.cancel.module", "Teletrasporto annullato: modulo Warp disattivato.",
+                "Teleport cancelled: Warps module disabled.");
+        put("warps.tp.cancel.cancelled", "Teletrasporto annullato.", "Teleport cancelled.");
+
+        // TPA
+        put("tpa.err.self", "Non puoi inviare una richiesta TPA a te stesso.",
+                "You cannot send a TPA request to yourself.");
+        put("tpa.err.locked", "Non hai accesso al TPA: sbloccalo dal negozio (/shop).",
+                "You don't have access to TPA: unlock it in the shop (/shop).");
+        put("tpa.err.cooldown", "Sei in cooldown: potrai inviare un'altra richiesta tra %s secondi.",
+                "You are on cooldown: you can send another request in %s seconds.");
+        put("tpa.err.alreadyOutgoing", "Hai già una richiesta in sospeso verso %s: usa /tpcancel per annullarla.",
+                "You already have a pending request to %s: use /tpcancel to cancel it.");
+        put("tpa.err.noIncoming", "Non hai richieste TPA in arrivo.", "You have no incoming TPA requests.");
+        put("tpa.err.noIncomingFrom", "Non hai richieste TPA in arrivo da %s.",
+                "You have no incoming TPA requests from %s.");
+        put("tpa.err.senderOffline", "Il player %s non è più online.", "Player %s is no longer online.");
+        put("tpa.err.senderLocked", "Il player %s non ha più accesso al TPA.",
+                "Player %s no longer has access to TPA.");
+        put("tpa.err.senderCooldown", "Il player %s è in cooldown (%s secondi).",
+                "Player %s is on cooldown (%s seconds).");
+        put("tpa.err.nothingToCancel", "Non hai richieste in uscita o teletrasporti in corso da annullare.",
+                "You have no outgoing requests or ongoing teleports to cancel.");
+        put("tpa.request.sent", "Richiesta TPA inviata a %s (scade tra %s secondi).",
+                "TPA request sent to %s (expires in %s seconds).");
+        put("tpa.request.received", "%s vuole teletrasportarsi da te. Usa /tpaccept per accettare o /tpdeny per rifiutare (scade tra %s secondi).",
+                "%s wants to teleport to you. Use /tpaccept to accept or /tpdeny to deny (expires in %s seconds).");
+        put("tpa.request.expired", "La tua richiesta TPA a %s è scaduta.",
+                "Your TPA request to %s has expired.");
+        put("tpa.request.cancelledOffline", "La richiesta TPA con %s è stata annullata (player disconnesso).",
+                "The TPA request with %s was cancelled (player disconnected).");
+        put("tpa.denied.target", "Hai rifiutato la richiesta TPA di %s.",
+                "You denied the TPA request from %s.");
+        put("tpa.denied.sender", "%s ha rifiutato la tua richiesta TPA.",
+                "%s denied your TPA request.");
+        put("tpa.cancel.request", "Richiesta TPA verso %s annullata.", "TPA request to %s cancelled.");
+        put("tpa.cancel.teleport", "Teletrasporto TPA annullato.", "TPA teleport cancelled.");
+        put("tpa.teleport.delayed", "Teletrasporto da %s tra %s secondi...",
+                "Teleporting to %s in %s seconds...");
+        put("tpa.teleport.acceptTarget", "%s ha accettato: verrà teletrasportato qui tra %s secondi.",
+                "%s accepted: they will teleport here in %s seconds.");
+        put("tpa.teleport.success", "Teletrasporto completato da %s. Cooldown TPA: %s secondi.",
+                "Teleported to %s. TPA cooldown: %s seconds.");
+        put("tpa.teleport.successTarget", "%s è stato teletrasportato da te.",
+                "%s has been teleported to you.");
+        put("tpa.teleport.cancel.move", "Teletrasporto TPA annullato: ti sei mosso.",
+                "TPA teleport cancelled: you moved.");
+        put("tpa.teleport.cancel.damage", "Teletrasporto TPA annullato: hai subito danno.",
+                "TPA teleport cancelled: you took damage.");
+        put("tpa.teleport.cancel.targetOffline", "Teletrasporto TPA annullato: %s non è più online.",
+                "TPA teleport cancelled: %s is no longer online.");
+        put("tpa.teleport.cancel.module", "Teletrasporto TPA annullato: modulo TPA disattivato.",
+                "TPA teleport cancelled: TPA module disabled.");
+        put("tpa.teleport.cancelledTarget", "Il teletrasporto TPA di %s è stato annullato.",
+                "The TPA teleport of %s was cancelled.");
     }
 }

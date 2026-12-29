@@ -113,15 +113,32 @@ public final class ModuleManager {
     // Stato dei moduli
     // ------------------------------------------------------------------
 
-    /** {@code true} se il modulo è attivo (solo stato del modulo, senza guardare la config legacy). */
-    public static boolean isEnabled(ModuleId module) {
+    /**
+     * {@code true} se il modulo è attivo nello stato salvato (senza considerare il
+     * modulo principale né la config legacy). Per i sottomoduli usare {@link #isEnabled}.
+     */
+    public static boolean isStoredEnabled(ModuleId module) {
         return module != null && Boolean.TRUE.equals(enabled.get(module));
+    }
+
+    /**
+     * {@code true} se il modulo è attivo: stato salvato attivo e, per un sottomodulo,
+     * anche il modulo principale attivo. Base per l'albero comandi.
+     */
+    public static boolean isEnabled(ModuleId module) {
+        if (!isStoredEnabled(module)) {
+            return false;
+        }
+        ModuleId parent = module.parent();
+        return parent == null || isEnabled(parent);
     }
 
     /**
      * {@code true} se la funzione del modulo è operativa: modulo attivo e, per i moduli
      * che hanno un flag {@code enabled} in {@code serverwelcome-common.toml}, anche quel
      * flag attivo. {@code KITS} non ha un flag legacy: dipende solo dal modulo.
+     * {@code TELEPORTATION} usa {@code teleportation.enabled}; i sottomoduli sommano
+     * anche il proprio {@code enabled} (es. {@code teleportation.homes.enabled}).
      */
     public static boolean isActive(ModuleId module) {
         if (!isEnabled(module)) {
@@ -140,6 +157,13 @@ public final class ModuleManager {
             case INTERACTION -> ServerWelcomeConfig.INTERACTION_ENABLED.get();
             case ECONOMY -> ServerWelcomeConfig.ECONOMY_ENABLED.get();
             case KITS -> true;
+            case TELEPORTATION -> ServerWelcomeConfig.TELEPORTATION_ENABLED.get();
+            case HOMES -> ServerWelcomeConfig.TELEPORTATION_ENABLED.get()
+                    && ServerWelcomeConfig.HOMES_ENABLED.get();
+            case WARPS -> ServerWelcomeConfig.TELEPORTATION_ENABLED.get()
+                    && ServerWelcomeConfig.WARPS_ENABLED.get();
+            case TPA -> ServerWelcomeConfig.TELEPORTATION_ENABLED.get()
+                    && ServerWelcomeConfig.TPA_ENABLED.get();
         };
     }
 
@@ -203,6 +227,10 @@ public final class ModuleManager {
             return new ToggleResult(ToggleStatus.ALREADY, module, List.of());
         }
         List<ModuleId> missing = new ArrayList<>();
+        ModuleId parent = module.parent();
+        if (parent != null && !isEnabled(parent)) {
+            missing.add(parent);
+        }
         for (ModuleId dependency : module.hardDependencies()) {
             if (!isEnabled(dependency)) {
                 missing.add(dependency);
@@ -227,7 +255,9 @@ public final class ModuleManager {
         if (module == null) {
             return new ToggleResult(ToggleStatus.SAVE_FAILED, null, List.of());
         }
-        if (!isEnabled(module)) {
+        // Per i sottomoduli guardo lo stato salvato: posso disattivarli anche se il modulo
+        // principale è già spento (lo stato resterà off alla riattivazione del padre).
+        if (!isStoredEnabled(module)) {
             return new ToggleResult(ToggleStatus.ALREADY, module, List.of());
         }
         List<ModuleId> dependents = new ArrayList<>();

@@ -15,16 +15,24 @@ import java.util.Optional;
  * nei punti della funzione: il file di configurazione, i comandi e {@code /utils info}
  * lo includono automaticamente.</p>
  *
+ * <p><b>Gerarchia</b> ({@link #parent()}): {@code teleportation} è il modulo principale
+ * che contiene i sottomoduli indipendenti {@code homes}, {@code warps} e {@code tpa}.
+ * Disattivare {@code teleportation} disattiva tutti i sottomoduli (senza perdere il loro
+ * stato, che torna attivo riattivandolo); disattivare un sottomodulo non tocca gli altri.
+ * Un sottomodulo non può essere attivato mentre il modulo principale è disattivato.</p>
+ *
  * <p><b>Dipendenze</b>:</p>
  * <ul>
  *   <li><b>obbligatorie</b> ({@link #hardDependencies()}): il modulo può essere attivato
  *       solo se sono attive; non può essere disattivato un modulo richiesto da un altro
- *       modulo attivo. Tra i moduli attuali non ce ne sono: ognuno resta indipendente.</li>
+ *       modulo attivo. Tra i moduli attuali non ce ne sono: ognuno resta indipendente
+ *       (la gerarchia padre/sottomodulo è gestita a parte).</li>
  *   <li><b>opzionali</b> ({@link #softDependencies()}): il modulo funziona anche se la
- *       dipendenza è disattivata, ma adatta le proprie funzioni. {@code kits} dipende in
- *       modo opzionale da {@code economy}: senza economia restano disponibili i kit
- *       gratuiti e i permanenti già sbloccati, mentre acquisti e prezzi si disattivano
- *       automaticamente e si riattivano quando l'economia torna attiva.</li>
+ *       dipendenza è disattivata, ma adatta le proprie funzioni. {@code kits},
+ *       {@code homes}, {@code warps} e {@code tpa} dipendono in modo opzionale da
+ *       {@code economy}: senza economia restano attive le funzioni gratuite o già
+ *       sbloccate, mentre acquisti e costi a pagamento si disattivano automaticamente
+ *       e si riattivano quando l'economia torna attiva.</li>
  * </ul>
  */
 public enum ModuleId {
@@ -33,7 +41,11 @@ public enum ModuleId {
     PERMS("perms"),
     INTERACTION("interaction"),
     ECONOMY("economy"),
-    KITS("kits");
+    KITS("kits"),
+    TELEPORTATION("teleportation"),
+    HOMES("homes"),
+    WARPS("warps"),
+    TPA("tpa");
 
     private final String id;
 
@@ -61,6 +73,33 @@ public enum ModuleId {
     }
 
     /**
+     * Modulo principale di questo modulo (es. {@code homes} → {@code teleportation}),
+     * {@code null} per i moduli di primo livello.
+     */
+    public ModuleId parent() {
+        return switch (this) {
+            case HOMES, WARPS, TPA -> TELEPORTATION;
+            default -> null;
+        };
+    }
+
+    /** {@code true} se questo modulo è un sottomodulo di un altro modulo. */
+    public boolean isSubmodule() {
+        return parent() != null;
+    }
+
+    /** Sottomoduli diretti di questo modulo (vuoto se non ne ha). */
+    public List<ModuleId> submodules() {
+        List<ModuleId> children = new java.util.ArrayList<>();
+        for (ModuleId module : values()) {
+            if (module.parent() == this) {
+                children.add(module);
+            }
+        }
+        return List.copyOf(children);
+    }
+
+    /**
      * Dipendenze obbligatorie: il modulo può essere attivato solo se tutti questi moduli
      * sono attivi e nessuno di essi può essere disattivato mentre questo modulo è attivo.
      */
@@ -74,7 +113,7 @@ public enum ModuleId {
      */
     public List<ModuleId> softDependencies() {
         return switch (this) {
-            case KITS -> List.of(ECONOMY);
+            case KITS, HOMES, WARPS, TPA -> List.of(ECONOMY);
             default -> List.of();
         };
     }
