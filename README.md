@@ -33,4 +33,5 @@ La documentazione di progetto è nella cartella superiore: `../README.md`, `../A
 
 - Fase 0 completata: scheletro del progetto, entry point `@Mod(value = "serverwelcome", dist = Dist.DEDICATED_SERVER)`, build funzionante.
 - Fase 1 completata: config (`ServerWelcomeConfig`, `GroupsConfig`, `ConfigManager`), `/serverwelcome reload` + scheletro sottocomandi (`ServerWelcomeCommands`), join con task ritardato (`JoinScheduler`, `JoinPipeline`).
+- Fase 2 completata: gruppi interni e permessi (`InternalGroups`, `PermissionManager`, `PermissionNodes`), assegnazione del gruppo al join (`serverwelcome:group`, `serverwelcome:initialized`), comandi `group get/set`, controllo admin gruppo interno → OP level 2 → `PermissionAPI`.
 - Le fasi successive sono in `../PIANO_E_PIPELINE.md`.

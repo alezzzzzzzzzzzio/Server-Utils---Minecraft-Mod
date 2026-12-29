@@ -3,6 +3,7 @@ package com.serverwelcome.join;
 import com.serverwelcome.ServerWelcomeMod;
 import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.config.ServerWelcomeConfig;
+import com.serverwelcome.perms.PermissionManager;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -29,8 +30,19 @@ public final class JoinPipeline {
         }
 
         // Fase 2: assegnazione del gruppo interno (serverwelcome:group / serverwelcome:initialized).
+        if (ServerWelcomeConfig.PERMS_ENABLED.get()) {
+            PermissionManager.applyOnJoin(player);
+        } else {
+            ConfigManager.debug("Join {}: perms.enabled=false, gruppo interno non valutato", name);
+        }
+
+        if (ConfigManager.isDebug()) {
+            // Verifica dei fallback di autorizzazione (gruppo interno -> OP level 2 -> PermissionAPI).
+            ConfigManager.debug("Join {}: permessi effettivi -> admin={}, bypassInteraction={}",
+                    name, PermissionManager.canAdmin(player), PermissionManager.canBypassInteraction(player));
+        }
+
         // Fase 3: applicazione/aggiornamento del prefisso.
         // Fase 4: invio del dialog di benvenuto.
-        ConfigManager.debug("Join {}: nessuna azione di gioco in Fase 1 (scheletro pipeline)", name);
     }
 }

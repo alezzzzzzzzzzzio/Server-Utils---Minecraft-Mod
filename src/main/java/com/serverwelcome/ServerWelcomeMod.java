@@ -5,6 +5,7 @@ import com.serverwelcome.command.ServerWelcomeCommands;
 import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.config.ServerWelcomeConfig;
 import com.serverwelcome.join.JoinScheduler;
+import com.serverwelcome.perms.PermissionNodes;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -39,7 +40,8 @@ public class ServerWelcomeMod {
         NeoForge.EVENT_BUS.addListener(JoinScheduler::onPlayerLoggedOut);
         NeoForge.EVENT_BUS.addListener(JoinScheduler::onServerTick);
         NeoForge.EVENT_BUS.addListener(ServerWelcomeCommands::register);
+        NeoForge.EVENT_BUS.addListener(PermissionNodes::onGatherNodes);
 
-        LOGGER.info("ServerWelcome caricato (mod server-only, config e comandi base pronti).");
+        LOGGER.info("ServerWelcome caricato (mod server-only, config, gruppi interni e comandi pronti).");
     }
 }
