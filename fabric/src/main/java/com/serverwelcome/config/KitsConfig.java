@@ -5,6 +5,7 @@ import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import com.electronwill.nightconfig.toml.TomlParser;
 import com.serverwelcome.kit.Kit;
 import com.serverwelcome.kit.KitType;
+import com.serverwelcome.util.DurationParser;
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.regex.Pattern;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -54,7 +56,8 @@ public final class KitsConfig {
             #                     single    = si paga ogni volta: ogni acquisto consegna il kit una volta
             #   price           = prezzo (0 per i kit gratuiti, maggiore di 0 per permanent/single)
             #   cooldownSeconds = secondi di attesa tra un riscatto/acquisto e il successivo
-            #                     (0 = nessun cooldown; max 604800). Vale per tutti i tipi di kit.
+            #                     (0 = nessun cooldown; max 604800 = 7 giorni). Vale per tutti i tipi di kit.
+            #                     Accetta anche durate brevi come stringa: "30s", "15m", "2h", "1d", "1h 30m".
             #   items           = oggetti del kit in formato SNBT (creati con /utils kit create)
             #
             # I kit si gestiscono da comando:
@@ -192,11 +195,22 @@ public final class KitsConfig {
 
     /**
      * Legge {@code cooldownSeconds} con validazione tollerante: campo assente = 0
-     * (compatibile con i file 0.8-0.19), valore non valido = 0 con avviso.
+     * (compatibile con i file 0.8-0.19), numero intero di secondi oppure stringa con durata
+     * breve ({@code "30s"}, {@code "15m"}, {@code "2h"}, {@code "1d"}, {@code "1h 30m"});
+     * valore non valido o fuori 0..604800 = 0 con avviso.
      */
     private static int readCooldown(Object raw, String label, List<String> warnings) {
         if (raw == null) {
             return DEFAULT_COOLDOWN_SECONDS;
+        }
+        if (raw instanceof String text) {
+            OptionalLong parsed = DurationParser.parse(text);
+            if (parsed.isEmpty() || parsed.getAsLong() > MAX_COOLDOWN_SECONDS) {
+                warnings.add(label + "='" + text + "' non valido (usa secondi oppure s/m/h/d, 0.."
+                        + MAX_COOLDOWN_SECONDS + "): uso " + DEFAULT_COOLDOWN_SECONDS);
+                return DEFAULT_COOLDOWN_SECONDS;
+            }
+            return (int) parsed.getAsLong();
         }
         if (!(raw instanceof Number number)) {
             warnings.add(label + " non numerico: uso " + DEFAULT_COOLDOWN_SECONDS);

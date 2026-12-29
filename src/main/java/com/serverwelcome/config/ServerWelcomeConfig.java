@@ -19,6 +19,8 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  */
 public final class ServerWelcomeConfig {
     public static final String FILE_NAME = "serverwelcome-common.toml";
+    /** Limite massimo (secondi) dell'intervallo playtime: 7 giorni. */
+    public static final int ECONOMY_PLAYTIME_INTERVAL_MAX_SECONDS = 604800;
 
     // Nota: NON usare List.of con defineInList. In NeoForge 21.11.42 defineInList
     // valida con acceptableValues::contains e, quando la chiave manca nel file,
@@ -315,8 +317,8 @@ public final class ServerWelcomeConfig {
                 .comment("Saldo iniziale assegnato al primo join (0 = nessun saldo iniziale).")
                 .defineInRange("startingBalance", 0.0, 0.0, 1000000000.0);
         ECONOMY_PLAYTIME_INTERVAL_SECONDS = builder
-                .comment("Ogni quanti secondi accreditare la ricompensa per il tempo giocato (0 = disattivata).")
-                .defineInRange("playtimeRewardIntervalSeconds", 300, 0, 86400);
+                .comment("Ogni quanti secondi accreditare la ricompensa per il tempo giocato (0 = disattivata; max 604800 = 7 giorni).")
+                .defineInRange("playtimeRewardIntervalSeconds", 300, 0, ECONOMY_PLAYTIME_INTERVAL_MAX_SECONDS);
         ECONOMY_PLAYTIME_REWARD = builder
                 .comment("Quanto accreditare a ogni player online per ogni intervallo di gioco.")
                 .defineInRange("playtimeRewardAmount", 10.0, 0.0, 1000000000.0);

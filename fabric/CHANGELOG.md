@@ -4,6 +4,19 @@ Mod Fabric server-only per Minecraft 1.21.11 (Fabric Loader 0.20.1, Fabric API 0
 Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverutils-<version>.jar`.
 Port della versione NeoForge (progetto nella radice del repository): stesso mod id `serverwelcome`, stessa versione, stessi comandi/messaggi/config/GUI/suoni/dati.
 
+## [0.21.0] — 2026-12-29 — Formati durata per cooldown e intervalli (`1s`, `1m`, `1h`, `1d`, `7d`)
+
+### Aggiunto / Modificato
+- **Parità con NeoForge 0.21.0**: nuova utility `util/DurationParser` (secondi interi oppure `s`/`m`/`h`/`d` anche composti, es. `30s`, `15m`, `2h`, `1d`, `1h30m`; decimali/negativi/unità sconosciute/overflow rifiutati), comandi `/utils kit cooldown <id> <durata>` (0..604800), `/utils broadcast interval <indice> <durata>` (5..604800), `/utils economy interval <durata>` (0..604800), suggerimenti `EXAMPLES`; messaggi d'errore e help aggiornati (`kit.err.invalidCooldown`, `broadcast.err.interval`, `utils.help.admin.broadcast`, nuovo `economy.err.interval`).
+- **Config**: `KitsConfig` (`cooldownSeconds`) e `BroadcastsConfig` (`intervalSeconds`, anche legacy) accettano numero o stringa durata; stringhe invalide/fuori range → default con avviso; scrittura numerica in secondi; header aggiornati; `ServerWelcomeConfig.ECONOMY_PLAYTIME_INTERVAL_MAX_SECONDS = 604800` e `playtimeRewardIntervalSeconds` con max 604800.
+- **Build**: `serverutils-0.21.0.jar` (789.887 byte; 66 sorgenti; `META-INF/jars/{core-3.8.3,toml-3.8.3,fabric-permissions-api-0.6.1}.jar`).
+
+### Test (server Fabric 0.21.0 + client Fabric reale, `debug=true` durante i test poi `debug=false`)
+- Kit cooldown: `2m30s`→150 s, `1d`→86400 s, `7d`→604800 s, `8d`/`abc` → errore aggiornato; cooldown `1m` + `claim` di Dev → secondo `claim` immediato `Wait 60 more seconds before claiming the kit Capppella.` (log `Dev in cooldown per 'starter' (60s rimanenti)`); `0`→0.
+- Broadcast interval: `2m`→120 s, `1d`→86400 s, `2d`→172800 s, `4s`/`abc`/`1x` → errore, `5`→5 s; file `intervalSeconds = "10m"` + `/utils reload` → `Messaggi automatici ricaricati (1 messaggi, intervalli: 600s, mondi: *)`; `"boh"` → avviso `broadcasts[0].intervalSeconds='boh' non valido (usa secondi oppure s/m/h/d): uso 300`; ripristinato file utente (5 s) e header canonico 0.21.
+- Economia: `30m`→1800 s (`economy list` aggiornato), `abc` → errore, `1d`→86400 s; ripristinato `104` (file `playtimeRewardIntervalSeconds = 104`).
+- Kit file con stringhe durata + riavvio: `starter="1d"`, `vip="bogus"`, `boom="90s"`, `succhia=0` → avviso `kits['vip'].cooldownSeconds='bogus' ... uso 0`; lista starter 86400 s, boom 90 s, vip/succhia nessuno; reset a 0 da comando, `debug=false`; file kit canonico 0.21 identico a NeoForge (SHA-256 `3815C8CC525027B63DDD98C47A93E6E445CC735D37F88195B9129BEE5AD8DA7F`); `/utils info` → `Server Utils v0.21.0 ... (Fabric 0.20.1)`, 12/12 moduli, nessun ERROR/Exception.
+
 ## [0.20.0] — 2026-12-29 — Cooldown dei kit: attesa configurabile per ogni kit
 
 ### Aggiunto / Modificato

@@ -201,6 +201,9 @@ public final class Messages {
         put("economy.set.interval",
                 "Intervallo della ricompensa per il tempo giocato impostato: %s secondi (0 = disattivata).",
                 "Playtime reward interval set: %s seconds (0 = disabled).");
+        put("economy.err.interval",
+                "Intervallo non valido: usa un valore tra 0 e %s secondi (0 = disattivata) oppure s/m/h/d (es. 30s, 15m, 2h, 1d).",
+                "Invalid interval: use a value between 0 and %s seconds (0 = disabled) or s/m/h/d (e.g. 30s, 15m, 2h, 1d).");
         put("economy.set.playreward", "Ricompensa per il tempo giocato impostata: %s ogni %s secondi.",
                 "Playtime reward set: %s every %s seconds.");
         put("economy.set.mobreward", "Ricompensa per kill di mob impostata: %s.", "Mob kill reward set: %s.");
@@ -291,8 +294,8 @@ public final class Messages {
         put("kit.err.invalidName", "Il nome visualizzato non può essere vuoto (max 64 caratteri).",
                 "The display name cannot be empty (max 64 characters).");
         put("kit.err.invalidCooldown",
-                "Cooldown non valido: usa un numero intero tra 0 e %s secondi (0 = nessun cooldown).",
-                "Invalid cooldown: use an integer between 0 and %s seconds (0 = no cooldown).");
+                "Cooldown non valido: usa un valore tra 0 e %s secondi (0 = nessun cooldown) oppure s/m/h/d (es. 30s, 15m, 2h, 1d, 7d).",
+                "Invalid cooldown: use a value between 0 and %s seconds (0 = no cooldown) or s/m/h/d (e.g. 30s, 15m, 2h, 1d, 7d).");
         put("kit.err.save", "Salvataggio di serverwelcome-kits.toml fallito (dettagli in console).",
                 "Saving serverwelcome-kits.toml failed (details in console).");
         put("kit.err.playerOnly",
@@ -436,8 +439,8 @@ public final class Messages {
         put("utils.help.admin.warp", "/utils warp list | setprice <warp> <prezzo> — gestione warp",
                 "/utils warp list | setprice <warp> <price> — warp management");
         put("utils.help.admin.broadcast",
-                "/utils broadcast list | add <testo...> | set <indice> <testo...> | remove <indice> | interval <indice> <secondi> | worlds all|add|remove <dimensione> | send [indice] | sound <indice> [on|off|set <suono>|volume <v>|pitch <v>] — messaggi automatici",
-                "/utils broadcast list | add <text...> | set <index> <text...> | remove <index> | interval <index> <seconds> | worlds all|add|remove <dimension> | send [index] | sound <index> [on|off|set <sound>|volume <v>|pitch <v>] — automatic broadcasts");
+                "/utils broadcast list | add <testo...> | set <indice> <testo...> | remove <indice> | interval <indice> <durata> (es. 30s, 5m, 1h, 1d) | worlds all|add|remove <dimensione> | send [indice] | sound <indice> [on|off|set <suono>|volume <v>|pitch <v>] — messaggi automatici",
+                "/utils broadcast list | add <text...> | set <index> <text...> | remove <index> | interval <index> <duration> (e.g. 30s, 5m, 1h, 1d) | worlds all|add|remove <dimension> | send [index] | sound <index> [on|off|set <sound>|volume <v>|pitch <v>] — automatic broadcasts");
         put("utils.info.features",
                 "Funzioni: benvenuto=%s, prefisso=%s (%s), gruppi=%s (%s gruppi), restrizioni=%s, economia=%s, kit=%s (%s kit), teleportazione=%s (case=%s, warp=%s, tpa=%s), player=%s (%s/12 comandi), broadcast=%s (%s messaggi)",
                 "Features: welcome=%s, prefix=%s (%s), groups=%s (%s groups), restrictions=%s, economy=%s, kits=%s (%s kits), teleportation=%s (homes=%s, warps=%s, tpa=%s), player=%s (%s/12 commands), broadcast=%s (%s messages)");
@@ -751,8 +754,8 @@ public final class Messages {
                 "Maximum number of messages reached (%s): remove one before adding more.");
         put("broadcast.err.index", "Indice non valido: %s (messaggi configurati: %s).",
                 "Invalid index: %s (configured messages: %s).");
-        put("broadcast.err.interval", "Intervallo non valido: usa un valore tra %s e %s secondi.",
-                "Invalid interval: use a value between %s and %s seconds.");
+        put("broadcast.err.interval", "Intervallo non valido: usa un valore tra %s e %s secondi oppure s/m/h/d (es. 30s, 15m, 2h, 1d).",
+                "Invalid interval: use a value between %s and %s seconds or s/m/h/d (e.g. 30s, 15m, 2h, 1d).");
         put("broadcast.err.invalidWorld", "Dimensione non valida: '%s' (esempio: minecraft:overworld).",
                 "Invalid dimension: '%s' (example: minecraft:overworld).");
         put("broadcast.err.save", "Salvataggio di serverwelcome-broadcasts.toml fallito (dettagli in console).",

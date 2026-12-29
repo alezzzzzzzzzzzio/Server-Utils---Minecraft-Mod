@@ -3,7 +3,6 @@ package com.serverwelcome.command;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -22,7 +21,9 @@ import com.serverwelcome.shop.ShopCategory;
 import com.serverwelcome.shop.ShopMenu;
 import com.serverwelcome.text.Lang;
 import com.serverwelcome.text.Messages;
+import com.serverwelcome.util.DurationParser;
 import java.util.List;
+import java.util.OptionalLong;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -46,11 +47,14 @@ import net.minecraft.server.level.ServerPlayer;
  * <p>Comandi admin (sotto {@code /utils kit ...}, alias {@code /serverutils} e
  * {@code /serverwelcome}, protetti da {@code canAdmin}): {@code create}, {@code replace},
  * {@code delete}, {@code displayname}, {@code set <id> free|permanent <prezzo>|single <prezzo>},
- * {@code cooldown <id> <secondi>}, {@code list}, {@code give <player> <kit>}.</p>
+ * {@code cooldown <id> <durata>} (secondi oppure s/m/h/d, es. {@code 30m}, {@code 1d}),
+ * {@code list}, {@code give <player> <kit>}.</p>
  */
 public final class KitCommands {
     private static final SuggestionProvider<CommandSourceStack> KIT_SUGGESTIONS =
             (context, builder) -> SharedSuggestionProvider.suggest(KitManager.ids(), builder);
+    private static final SuggestionProvider<CommandSourceStack> DURATION_SUGGESTIONS =
+            (context, builder) -> SharedSuggestionProvider.suggest(DurationParser.EXAMPLES, builder);
 
     private KitCommands() {}
 
@@ -183,8 +187,8 @@ public final class KitCommands {
                 .then(Commands.literal("cooldown")
                         .then(Commands.argument("id", StringArgumentType.word())
                                 .suggests(KIT_SUGGESTIONS)
-                                .then(Commands.argument("seconds",
-                                                IntegerArgumentType.integer(0, KitsConfig.MAX_COOLDOWN_SECONDS))
+                                .then(Commands.argument("durata", StringArgumentType.string())
+                                        .suggests(DURATION_SUGGESTIONS)
                                         .executes(KitCommands::setCooldown))))
                 .then(Commands.literal("list").executes(KitCommands::adminList))
                 .then(Commands.literal("give")
@@ -286,7 +290,16 @@ public final class KitCommands {
     private static int setCooldown(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
         String id = StringArgumentType.getString(context, "id");
-        int seconds = IntegerArgumentType.getInteger(context, "seconds");
+        String rawDuration = StringArgumentType.getString(context, "durata");
+        OptionalLong parsed = DurationParser.parse(rawDuration);
+        if (parsed.isEmpty() || parsed.getAsLong() > KitsConfig.MAX_COOLDOWN_SECONDS) {
+            send(source, tr(source, "kit.err.invalidCooldown",
+                    String.valueOf(KitsConfig.MAX_COOLDOWN_SECONDS)), ChatFormatting.RED);
+            ConfigManager.debug("Comando kit cooldown di {}: durata non valida '{}'",
+                    source.getTextName(), rawDuration);
+            return 0;
+        }
+        int seconds = (int) parsed.getAsLong();
         KitManager.AdminResult result = KitManager.setCooldown(id, seconds);
         if (result.status() != KitManager.AdminStatus.OK) {
             return adminError(source, result.status(), id);

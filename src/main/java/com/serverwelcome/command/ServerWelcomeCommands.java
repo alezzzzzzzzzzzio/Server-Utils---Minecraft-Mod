@@ -31,11 +31,13 @@ import com.serverwelcome.prefix.TextParser;
 import com.serverwelcome.shop.ShopCatalog;
 import com.serverwelcome.text.Lang;
 import com.serverwelcome.text.Messages;
+import com.serverwelcome.util.DurationParser;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
@@ -276,7 +278,9 @@ public final class ServerWelcomeCommands {
                         .then(Commands.literal("list")
                                 .executes(ServerWelcomeCommands::economyList))
                         .then(Commands.literal("interval")
-                                .then(Commands.argument("secondi", IntegerArgumentType.integer(0, 86400))
+                                .then(Commands.argument("durata", StringArgumentType.string())
+                                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(
+                                                DurationParser.EXAMPLES, builder))
                                         .executes(ServerWelcomeCommands::economyInterval)))
                         .then(Commands.literal("playreward")
                                 .then(Commands.argument("importo", DoubleArgumentType.doubleArg(0.0, 1000000.0))
@@ -1035,14 +1039,24 @@ public final class ServerWelcomeCommands {
 
     private static int economyInterval(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
-        int seconds = IntegerArgumentType.getInteger(context, "secondi");
+        String rawDuration = StringArgumentType.getString(context, "durata");
+        OptionalLong parsed = DurationParser.parse(rawDuration);
+        if (parsed.isEmpty() || parsed.getAsLong() > ServerWelcomeConfig.ECONOMY_PLAYTIME_INTERVAL_MAX_SECONDS) {
+            send(source, Component.literal(tr(source, "economy.err.interval",
+                    String.valueOf(ServerWelcomeConfig.ECONOMY_PLAYTIME_INTERVAL_MAX_SECONDS)))
+                    .withStyle(ChatFormatting.RED));
+            ConfigManager.debug("Comando economy interval di {}: durata non valida '{}'",
+                    source.getTextName(), rawDuration);
+            return 0;
+        }
+        int seconds = (int) parsed.getAsLong();
         ServerWelcomeConfig.ECONOMY_PLAYTIME_INTERVAL_SECONDS.set(seconds);
         ServerWelcomeConfig.SPEC.save();
         EconomyManager.resetPlaytimeTimer();
         send(source, Component.literal(tr(source, "economy.set.interval", String.valueOf(seconds)))
                 .withStyle(ChatFormatting.GREEN));
-        ServerWelcomeMod.LOGGER.info("Comando economy interval di {}: intervallo gioco impostato a {}s",
-                source.getTextName(), seconds);
+        ServerWelcomeMod.LOGGER.info("Comando economy interval di {}: intervallo gioco impostato a {}s (input '{}')",
+                source.getTextName(), seconds, rawDuration);
         return Command.SINGLE_SUCCESS;
     }
 

@@ -13,7 +13,7 @@
     <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
     <div class="header-actions">
       <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod" class="btn">GitHub</a>
-      <a href="download.html" class="btn btn-primary">v0.20.0</a>
+      <a href="download.html" class="btn btn-primary">v0.21.0</a>
     </div>
   </header>
 
@@ -33,7 +33,7 @@
         </ul>
       </nav>
       <div class="sidebar-meta">
-        <strong>0.20.0</strong> · release candidata<br>
+        <strong>0.21.0</strong> · release candidata<br>
         NeoForge 21.11.42 · Fabric<br>Minecraft 1.21.11
       </div>
     </aside>
@@ -60,13 +60,13 @@
       </div>
 
       <h2>Kit e cooldown (<code>serverwelcome-kits.toml</code>)</h2>
-      <p>Ogni kit è una tabella <code>[[kits]]</code>. <code>cooldownSeconds</code> è l'attesa tra un riscatto/acquisto riuscito e il successivo dello stesso kit (intero 0..604800; <code>0</code> = nessun cooldown; campo mancante = 0 nei file esistenti):</p>
+      <p>Ogni kit è una tabella <code>[[kits]]</code>. <code>cooldownSeconds</code> è l'attesa tra un riscatto/acquisto riuscito e il successivo dello stesso kit (0..604800 secondi; <code>0</code> = nessun cooldown; campo mancante = 0 nei file esistenti). Dalla 0.21.0 accetta anche una stringa durata: <code>"30s"</code>, <code>"15m"</code>, <code>"2h"</code>, <code>"1d"</code>, <code>"1h 30m"</code>.</p>
       <pre><code>[[kits]]
 id = "starter"
 displayName = "Kit iniziale"
 type = "free"          # free | permanent | single
 price = 0.0
-cooldownSeconds = 3600 # 1 ora tra un riscatto e il successivo
+cooldownSeconds = "1h" # 3600 s: 1 ora tra un riscatto e il successivo (oppure 3600)
 items = [
     "{count:1,id:\"minecraft:diamond_sword\"}",
 ]
@@ -76,13 +76,13 @@ id = "vip"
 displayName = "VIP Kit"
 type = "permanent"
 price = 50.0
-cooldownSeconds = 600
+cooldownSeconds = "10m" # 600 s
 items = [ ... ]</code></pre>
       <ul>
         <li>Il cooldown vale per tutti i tipi di kit; <code>/utils kit give</code> non lo controlla e non lo imposta; <code>replace</code>, <code>set</code>, <code>displayname</code> mantengono il valore.</li>
         <li>La scadenza è salvata in <code>PlayerPersisted</code> → <code>serverwelcome:kit_cooldowns</code> (kitId → epoch millis): sopravvive a logout, morte e riavvio del server.</li>
         <li><code>/serverkits list</code> e <code>/utils kit list</code> mostrano <code>cooldown: &lt;Xs|nessuno&gt;</code> (con <code>(disponibile tra N s)</code> per il giocatore); la lore del negozio mostra <code>Cooldown: N s</code> e <code>Disponibile tra: N s</code>.</li>
-        <li>Valori non numerici, non interi o fuori range vengono corretti a 0 con un avviso in console (<code>kits['&lt;id&gt;'].cooldownSeconds ... uso 0</code>).</li>
+        <li>Valori non numerici, non interi, stringhe durata non valide o fuori range vengono corretti a 0 con un avviso in console (<code>kits['&lt;id&gt;'].cooldownSeconds ... uso 0</code>). Il file viene riscritto con i secondi numerici.</li>
       </ul>
 
       <h2>Messaggi automatici (<code>serverwelcome-broadcasts.toml</code>)</h2>
@@ -91,7 +91,7 @@ items = [ ... ]</code></pre>
 
 [[broadcasts]]
 text = "&amp;6[Server Utils] &amp;fBenvenuto su &amp;e{server}&amp;f!"
-intervalSeconds = 300    # attesa PRIMA di questo broadcast (5..86400)
+intervalSeconds = "5m"   # 300 s: attesa PRIMA di questo broadcast (5..604800 = 7 giorni; anche 30s, 2h, 1d)
 soundEnabled = true
 soundId = "minecraft:block.note_block.pling"
 soundVolume = 0.9        # 0.1..2.0
@@ -99,7 +99,7 @@ soundPitch = 1.4         # 0.5..2.0
 
 [[broadcasts]]
 text = "&amp;bUsa &amp;e/utils help &amp;bper vedere i comandi disponibili."
-intervalSeconds = 120
+intervalSeconds = 2m     # 120 s (oppure 120)
 soundEnabled = false
 soundId = "minecraft:block.note_block.pling"
 soundVolume = 0.9
@@ -107,6 +107,7 @@ soundPitch = 1.4</code></pre>
       <ul>
         <li>Dopo l'invio di un broadcast si aspetta l'intervallo del broadcast successivo; se nessun giocatore è nei mondi scelti l'indice non avanza e si riprova dopo lo stesso intervallo.</li>
         <li>I file 0.16-0.18 (intervallo e suono globali + <code>messages</code>) vengono migrati automaticamente in <code>[[broadcasts]]</code> e riscritti, con log <code>File messaggi automatici in formato 0.16-0.18: convertito a [[broadcasts]] (N broadcast)</code>.</li>
+        <li><strong>Formati durata (0.21.0)</strong>: <code>intervalSeconds</code>, <code>cooldownSeconds</code> e i comandi <code>/utils kit cooldown</code>, <code>/utils broadcast interval</code>, <code>/utils economy interval</code> accettano secondi interi oppure <code>s</code>/<code>m</code>/<code>h</code>/<code>d</code> (es. <code>30s</code>, <code>15m</code>, <code>2h</code>, <code>1d</code>, <code>7d</code>, <code>1h30m</code>; con spazi tra componenti <code>"1h 30m"</code>). Stringhe non valide → default con avviso.</li>
         <li>Default alla prima creazione: 2 broadcast con 300 s, suono ding attivo (<code>minecraft:block.note_block.pling</code>, volume 0.9, pitch 1.4).</li>
       </ul>
 
@@ -141,7 +142,7 @@ debug = false         # log dettagliato (kit, broadcast, suono, permessi, ...)</
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.20.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.21.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

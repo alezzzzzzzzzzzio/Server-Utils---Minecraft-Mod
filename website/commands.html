@@ -13,7 +13,7 @@
     <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
     <div class="header-actions">
       <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod" class="btn">GitHub</a>
-      <a href="download.html" class="btn btn-primary">v0.20.0</a>
+      <a href="download.html" class="btn btn-primary">v0.21.0</a>
     </div>
   </header>
 
@@ -33,7 +33,7 @@
         </ul>
       </nav>
       <div class="sidebar-meta">
-        <strong>0.20.0</strong> · release candidata<br>
+        <strong>0.21.0</strong> · release candidata<br>
         NeoForge 21.11.42 · Fabric<br>Minecraft 1.21.11
       </div>
     </aside>
@@ -76,11 +76,11 @@
           <tr><td><code>/utils prefix set &lt;player&gt; &lt;testo...&gt;</code> / <code>clear &lt;player&gt;</code></td><td>Imposta o rimuove il prefisso personalizzato di un giocatore.</td></tr>
           <tr><td><code>/utils group list|get|create|delete|set|add|remove|type|displayname|perm add|remove ...</code></td><td>Gestione gruppi principali/aggiuntivi e permessi.</td></tr>
           <tr><td><code>/utils interaction list</code> / <code>block|entity add|remove &lt;valore&gt;</code></td><td>Blocchi ed entità vietati in survival.</td></tr>
-          <tr><td><code>/utils economy list|interval|playreward|mobreward|playerreward|give|take|set ...</code></td><td>Impostazioni economia e gestione saldi.</td></tr>
+          <tr><td><code>/utils economy list|interval|playreward|mobreward|playerreward|give|take|set ...</code></td><td>Impostazioni economia e gestione saldi; <code>interval &lt;durata&gt;</code> accetta 0..604800 secondi oppure <code>30s</code>, <code>15m</code>, <code>2h</code>, <code>1d</code> (0 = disattivata).</td></tr>
           <tr><td><code>/utils kit create &lt;id&gt; [nome...]</code> / <code>replace &lt;id&gt;</code> / <code>delete &lt;id&gt;</code></td><td>Crea un kit dall'inventario, ne sostituisce gli oggetti o lo elimina.</td></tr>
           <tr><td><code>/utils kit displayname &lt;id&gt; &lt;nome...&gt;</code></td><td>Cambia il nome mostrato del kit.</td></tr>
           <tr><td><code>/utils kit set &lt;id&gt; free | permanent &lt;prezzo&gt; | single &lt;prezzo&gt;</code></td><td>Tipo e prezzo del kit (mantiene il cooldown).</td></tr>
-          <tr><td><code>/utils kit cooldown &lt;id&gt; &lt;secondi&gt;</code></td><td><strong>Dalla 0.20.0:</strong> cooldown del kit (0 = nessuno, max 604800).</td></tr>
+          <tr><td><code>/utils kit cooldown &lt;id&gt; &lt;durata&gt;</code></td><td><strong>Dalla 0.20.0:</strong> cooldown del kit (0 = nessuno, max 604800). <strong>0.21.0:</strong> secondi interi oppure <code>30s</code>, <code>15m</code>, <code>2h</code>, <code>1d</code>, <code>7d</code>, <code>1h30m</code> (<code>"1h 30m"</code> tra virgolette).</td></tr>
           <tr><td><code>/utils kit list</code></td><td>Elenca i kit configurati con tipo, prezzo, oggetti e cooldown.</td></tr>
           <tr><td><code>/utils kit give &lt;player&gt; &lt;id&gt;</code></td><td>Consegna il kit senza costi, sblocchi o cooldown.</td></tr>
           <tr><td><code>/utils warp list | setprice &lt;warp&gt; &lt;prezzo&gt;</code></td><td>Warp configurati e prezzo di utilizzo.</td></tr>
@@ -88,7 +88,7 @@
           <tr><td><code>/utils player enable | disable [comando]</code></td><td>Abilita/disabilita i comandi Player Management.</td></tr>
           <tr><td><code>/utils broadcast list</code></td><td>Mostra stato, mondi e per ogni broadcast <code>[i] (Xs) testo</code> + suono di notifica.</td></tr>
           <tr><td><code>/utils broadcast add &lt;testo...&gt;</code> / <code>set &lt;indice&gt; &lt;testo...&gt;</code> / <code>remove &lt;indice&gt;</code></td><td>Aggiunge (300 s + ding), aggiorna o rimuove un broadcast.</td></tr>
-          <tr><td><code>/utils broadcast interval &lt;indice&gt; &lt;secondi&gt;</code></td><td>Intervallo di attesa prima di quel broadcast (5..86400).</td></tr>
+          <tr><td><code>/utils broadcast interval &lt;indice&gt; &lt;durata&gt;</code></td><td>Intervallo di attesa prima di quel broadcast (5..604800 = 7 giorni; secondi oppure <code>30s</code>, <code>5m</code>, <code>1h</code>, <code>1d</code>, <code>1h30m</code>).</td></tr>
           <tr><td><code>/utils broadcast sound &lt;indice&gt; [on|off|set &lt;suono&gt;|volume &lt;v&gt;|pitch &lt;v&gt;]</code></td><td>Stato, attivazione, suono, volume e pitch del singolo broadcast.</td></tr>
           <tr><td><code>/utils broadcast worlds all | add &lt;dimensione&gt; | remove &lt;dimensione&gt;</code></td><td>Mondi destinatari (globali per tutti i broadcast).</td></tr>
           <tr><td><code>/utils broadcast send [indice]</code></td><td>Invia subito il prossimo broadcast o quello indicato.</td></tr>
@@ -104,7 +104,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.20.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.21.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Funzionalità — Server Utils</title>
-  <meta name="description" content="Dettaglio delle funzionalità di Server Utils 0.20.0: moduli, benvenuto, prefissi, gruppi, economia, kit con cooldown, teleportazione, negozio, suoni, Player Management, messaggi automatici.">
+  <meta name="description" content="Dettaglio delle funzionalità di Server Utils 0.21.0: moduli, benvenuto, prefissi, gruppi, economia, kit con cooldown, teleportazione, negozio, suoni, Player Management, messaggi automatici.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -13,7 +13,7 @@
     <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
     <div class="header-actions">
       <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod" class="btn">GitHub</a>
-      <a href="download.html" class="btn btn-primary">v0.20.0</a>
+      <a href="download.html" class="btn btn-primary">v0.21.0</a>
     </div>
   </header>
 
@@ -33,7 +33,7 @@
         </ul>
       </nav>
       <div class="sidebar-meta">
-        <strong>0.20.0</strong> · release candidata<br>
+        <strong>0.21.0</strong> · release candidata<br>
         NeoForge 21.11.42 · Fabric<br>Minecraft 1.21.11
       </div>
     </aside>
@@ -45,7 +45,11 @@
       </div>
 
       <div class="note">
-        <strong>Novità 0.20.0 — cooldown dei kit.</strong> Ogni kit può avere un <code>cooldownSeconds</code> proprio (0 = nessun cooldown, max 604800): dopo ogni riscatto/acquisto riuscito il giocatore deve attendere il cooldown del kit prima di riusarlo. La scadenza è salvata in <code>PlayerPersisted</code> (<code>serverwelcome:kit_cooldowns</code>) e sopravvive a logout e riavvii. Comando: <code>/utils kit cooldown &lt;id&gt; &lt;secondi&gt;</code>.
+        <strong>Novità 0.21.0 — formati durata.</strong> Cooldown e intervalli si possono impostare anche con unità brevi: <code>1s</code> (secondi), <code>1m</code> (minuti), <code>1h</code> (ore), <code>1d</code> (giorni), anche composti (<code>2m30s</code>, <code>1h30m</code>, <code>1d12h</code>, <code>7d</code> = 604800 s). Valgono per <code>/utils kit cooldown &lt;id&gt; &lt;durata&gt;</code>, <code>/utils broadcast interval &lt;indice&gt; &lt;durata&gt;</code>, <code>/utils economy interval &lt;durata&gt;</code> e per i campi <code>cooldownSeconds</code>/<code>intervalSeconds</code> dei file kit e broadcast (es. <code>"15m"</code>, <code>"1d"</code>, <code>"1h 30m"</code>). Un numero intero senza unità resta in secondi.
+      </div>
+
+      <div class="note">
+        <strong>Cooldown dei kit (0.20.0).</strong> Ogni kit può avere un <code>cooldownSeconds</code> proprio (0 = nessun cooldown, max 604800): dopo ogni riscatto/acquisto riuscito il giocatore deve attendere il cooldown del kit prima di riusarlo. La scadenza è salvata in <code>PlayerPersisted</code> (<code>serverwelcome:kit_cooldowns</code>) e sopravvive a logout e riavvii. Comando: <code>/utils kit cooldown &lt;id&gt; &lt;durata&gt;</code>.
       </div>
 
       <h2>Moduli attivabili</h2>
@@ -89,15 +93,15 @@
       <ul>
         <li>Saldo in <code>PlayerPersisted</code> (<code>serverwelcome:balance</code>), arrotondato a due decimali, mai negativo; simbolo configurabile.</li>
         <li>Guadagni per tempo giocato (<code>playtimeRewardIntervalSeconds</code>/<code>playtimeRewardAmount</code>) e per kill di mob/giocatori, con notifica privata al giocatore.</li>
-        <li><code>/balance</code> (alias <code>/bal</code>, <code>/money</code>) e <code>/utils economy list|interval|playreward|mobreward|playerreward|give|take|set</code>.</li>
+        <li><code>/balance</code> (alias <code>/bal</code>, <code>/money</code>) e <code>/utils economy list|interval|playreward|mobreward|playerreward|give|take|set</code>; <code>/utils economy interval &lt;durata&gt;</code> accetta secondi (0..604800) oppure <code>30s</code>, <code>15m</code>, <code>2h</code>, <code>1d</code>.</li>
       </ul>
 
-      <h2>Kit e cooldown (0.20.0)</h2>
+      <h2>Kit e cooldown (0.20.0, formati durata dalla 0.21.0)</h2>
       <ul>
         <li>Tipi: <code>free</code> (sempre riscattabile), <code>permanent</code> (si paga una volta e resta sbloccato in <code>serverwelcome:kits</code>), <code>single</code> (si paga ogni volta).</li>
         <li>Comandi pubblici: <code>/serverkits</code> (negozio GUI 9×6 con icona, prezzo, stato, cooldown e saldo), <code>/serverkits list</code>, <code>/serverkits claim &lt;kit&gt;</code>, <code>/serverkits buy &lt;kit&gt;</code>. Il comando <code>/kit</code> non viene usato per evitare conflitti.</li>
-        <li>Cooldown per kit: campo <code>cooldownSeconds</code> in <code>serverwelcome-kits.toml</code> (0 = nessun cooldown, range 0..604800; campo mancante = 0 nei file esistenti; valori invalidi → 0 con avviso). Dopo ogni consegna riuscita parte il timer; un secondo tentativo immediato viene rifiutato con <code>Attendi ancora N secondi prima di riscattare il kit &lt;nome&gt;.</code> (IT/EN) senza addebiti.</li>
-        <li><code>/utils kit cooldown &lt;id&gt; &lt;secondi&gt;</code>; <code>give</code> admin non applica né imposta il cooldown; <code>replace</code>, <code>set</code>, <code>displayname</code> mantengono il valore.</li>
+        <li>Cooldown per kit: campo <code>cooldownSeconds</code> in <code>serverwelcome-kits.toml</code> (0 = nessun cooldown, range 0..604800; dalla 0.21.0 anche stringa durata <code>"30s"</code>, <code>"15m"</code>, <code>"2h"</code>, <code>"1d"</code>, <code>"1h 30m"</code>; campo mancante = 0 nei file esistenti; valori invalidi → 0 con avviso). Dopo ogni consegna riuscita parte il timer; un secondo tentativo immediato viene rifiutato con <code>Attendi ancora N secondi prima di riscattare il kit &lt;nome&gt;.</code> (IT/EN) senza addebiti.</li>
+        <li><code>/utils kit cooldown &lt;id&gt; &lt;durata&gt;</code> (es. <code>30m</code>, <code>1h</code>, <code>1d</code>, <code>7d</code>, <code>1h30m</code> oppure secondi interi); <code>give</code> admin non applica né imposta il cooldown; <code>replace</code>, <code>set</code>, <code>displayname</code> mantengono il valore.</li>
         <li>Persistenza: scadenze in <code>PlayerPersisted</code> → <code>serverwelcome:kit_cooldowns</code> (kitId → epoch millis), sopravvivono a logout, morte e riavvio del server. <code>list</code> e lore del negozio mostrano <code>cooldown: ...</code> e il tempo rimanente.</li>
       </ul>
 
@@ -123,9 +127,9 @@
 
       <h2>Messaggi automatici (broadcast)</h2>
       <ul>
-        <li>File <code>serverwelcome-broadcasts.toml</code> formato 0.19+: <code>worlds</code> globale e una tabella <code>[[broadcasts]]</code> per ogni broadcast con <code>text</code>, <code>intervalSeconds</code> (5..86400, attesa <strong>prima</strong> di quel broadcast), <code>soundEnabled</code>, <code>soundId</code>, <code>soundVolume</code> (0.1..2.0), <code>soundPitch</code> (0.5..2.0).</li>
+        <li>File <code>serverwelcome-broadcasts.toml</code> formato 0.19+: <code>worlds</code> globale e una tabella <code>[[broadcasts]]</code> per ogni broadcast con <code>text</code>, <code>intervalSeconds</code> (5..604800 = 7 giorni, attesa <strong>prima</strong> di quel broadcast; dalla 0.21.0 anche stringa durata <code>"15m"</code>/<code>"1d"</code>/<code>"1h 30m"</code>), <code>soundEnabled</code>, <code>soundId</code>, <code>soundVolume</code> (0.1..2.0), <code>soundPitch</code> (0.5..2.0).</li>
         <li>I file 0.16-0.18 (intervallo/suono globali + <code>messages</code>) vengono migrati automaticamente al primo avvio o <code>/utils reload</code>; il file viene riscritto nel nuovo formato.</li>
-        <li>Comandi: <code>/utils broadcast list | add &lt;testo...&gt; | set &lt;indice&gt; &lt;testo...&gt; | remove &lt;indice&gt; | interval &lt;indice&gt; &lt;secondi&gt; | worlds all|add|remove &lt;dimensione&gt; | send [indice] | sound &lt;indice&gt; [on|off|set &lt;suono&gt;|volume &lt;v&gt;|pitch &lt;v&gt;]</code>.</li>
+        <li>Comandi: <code>/utils broadcast list | add &lt;testo...&gt; | set &lt;indice&gt; &lt;testo...&gt; | remove &lt;indice&gt; | interval &lt;indice&gt; &lt;durata&gt; (es. 30s, 5m, 1h, 1d) | worlds all|add|remove &lt;dimensione&gt; | send [indice] | sound &lt;indice&gt; [on|off|set &lt;suono&gt;|volume &lt;v&gt;|pitch &lt;v&gt;]</code>.</li>
         <li>Suono per destinatario con pacchetto dedicato (<code>ClientboundSoundPacket</code>), rispetta <code>[sounds] enabled/volume</code>; timer basato sull'intervallo del prossimo broadcast.</li>
       </ul>
     </main>
@@ -133,7 +137,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.20.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.21.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

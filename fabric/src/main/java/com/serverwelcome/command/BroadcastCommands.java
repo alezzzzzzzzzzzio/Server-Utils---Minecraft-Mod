@@ -16,8 +16,10 @@ import com.serverwelcome.prefix.TextParser;
 import com.serverwelcome.sound.SoundService;
 import com.serverwelcome.text.Lang;
 import com.serverwelcome.text.Messages;
+import com.serverwelcome.util.DurationParser;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalLong;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -40,8 +42,8 @@ import net.minecraft.world.level.Level;
  *   <li>{@code list}: stato, mondi e per ogni broadcast intervallo, suono e testo;</li>
  *   <li>{@code add <testo...>} / {@code set <indice> <testo...>} / {@code remove <indice>}:
  *       gestione dei broadcast (i nuovi nascono con intervallo 300 s e suono ding);</li>
- *   <li>{@code interval <indice> <secondi>}: intervallo di attesa prima di quel broadcast
- *       (5..86400 secondi);</li>
+ *   <li>{@code interval <indice> <durata>}: intervallo di attesa prima di quel broadcast
+ *       (5..604800 secondi = 7 giorni; accetta anche {@code 30s}, {@code 5m}, {@code 2h}, {@code 1d});</li>
  *   <li>{@code worlds all | add <dimensione> | remove <dimensione>}: mondi destinatari
  *       globali ({@code *} = tutti i mondi);</li>
  *   <li>{@code send [indice]}: invia subito il prossimo broadcast (o quello indicato) ai
@@ -76,6 +78,9 @@ public final class BroadcastCommands {
         return SharedSuggestionProvider.suggest(indexes, builder);
     };
 
+    private static final SuggestionProvider<CommandSourceStack> DURATION_SUGGESTIONS =
+            (context, builder) -> SharedSuggestionProvider.suggest(DurationParser.EXAMPLES, builder);
+
     private static final SuggestionProvider<CommandSourceStack> SOUND_SUGGESTIONS = (context, builder) -> {
         List<String> ids = new ArrayList<>();
         for (Identifier id : BuiltInRegistries.SOUND_EVENT.keySet()) {
@@ -105,8 +110,8 @@ public final class BroadcastCommands {
                 .then(Commands.literal("interval")
                         .then(Commands.argument("indice", IntegerArgumentType.integer(1, BroadcastsConfig.MAX_BROADCASTS))
                                 .suggests(INDEX_SUGGESTIONS)
-                                .then(Commands.argument("secondi", IntegerArgumentType.integer(
-                                                BroadcastsConfig.MIN_INTERVAL_SECONDS, BroadcastsConfig.MAX_INTERVAL_SECONDS))
+                                .then(Commands.argument("durata", StringArgumentType.string())
+                                        .suggests(DURATION_SUGGESTIONS)
                                         .executes(BroadcastCommands::interval))))
                 .then(Commands.literal("worlds")
                         .then(Commands.literal("all")
@@ -225,13 +230,24 @@ public final class BroadcastCommands {
     }
 
     // ------------------------------------------------------------------
-    // /utils broadcast interval <indice> <secondi>
+    // /utils broadcast interval <indice> <durata>
     // ------------------------------------------------------------------
 
     private static int interval(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
         int index = IntegerArgumentType.getInteger(context, "indice");
-        int seconds = IntegerArgumentType.getInteger(context, "secondi");
+        String rawDuration = StringArgumentType.getString(context, "durata");
+        OptionalLong parsed = DurationParser.parse(rawDuration);
+        if (parsed.isEmpty() || parsed.getAsLong() < BroadcastsConfig.MIN_INTERVAL_SECONDS
+                || parsed.getAsLong() > BroadcastsConfig.MAX_INTERVAL_SECONDS) {
+            send(source, tr(source, "broadcast.err.interval",
+                    String.valueOf(BroadcastsConfig.MIN_INTERVAL_SECONDS),
+                    String.valueOf(BroadcastsConfig.MAX_INTERVAL_SECONDS)), ChatFormatting.RED);
+            ConfigManager.debug("Comando broadcast interval di {}: durata non valida '{}'",
+                    source.getTextName(), rawDuration);
+            return 0;
+        }
+        int seconds = (int) parsed.getAsLong();
         BroadcastManager.Result result = BroadcastManager.setBroadcastInterval(index, seconds);
         if (result.status() != BroadcastManager.AdminStatus.OK) {
             return adminError(source, result, 0);
@@ -239,8 +255,8 @@ public final class BroadcastCommands {
         send(source, tr(source, "broadcast.interval.ok", String.valueOf(index), String.valueOf(seconds)),
                 ChatFormatting.GREEN);
         SoundService.set(source.getPlayer());
-        ConfigManager.debug("Comando broadcast interval di {}: broadcast #{} intervallo {}s",
-                source.getTextName(), index, seconds);
+        ConfigManager.debug("Comando broadcast interval di {}: broadcast #{} intervallo {}s (input '{}')",
+                source.getTextName(), index, seconds, rawDuration);
         return Command.SINGLE_SUCCESS;
     }
 
@@ -490,6 +506,7 @@ public final class BroadcastCommands {
             case INVALID_INTERVAL -> send(source, tr(source, "broadcast.err.interval",
                     String.valueOf(BroadcastsConfig.MIN_INTERVAL_SECONDS),
                     String.valueOf(BroadcastsConfig.MAX_INTERVAL_SECONDS)), ChatFormatting.RED);
+            // (la validazione della durata avviene in interval() prima di chiamare il manager)
             case INVALID_WORLD -> send(source, tr(source, "broadcast.err.invalidWorld",
                     result.world() == null ? "" : result.world()), ChatFormatting.RED);
             case INVALID_SOUND -> send(source, tr(source, "broadcast.err.invalidSound",

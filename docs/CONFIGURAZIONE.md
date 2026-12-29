@@ -9,7 +9,7 @@ Le opzioni sono divise in sei file nella cartella `config/` (nome storico `serve
 - **`config/serverwelcome-kits.toml`** (kit, letto/scritto con NightConfig). Contiene gli array di tabelle `[[kits]]` con `id`, `displayName`, `type`, `price`, `cooldownSeconds` (0.20.0; 0 = nessun cooldown) e gli oggetti in SNBT; viene creato vuoto (`kits = []`) al primo avvio e si gestisce da comando (vedi sezione Kit). I file senza `cooldownSeconds` restano validi (vale 0).
 - **`config/serverwelcome-modules.toml`** (stati on/off dei moduli, letto/scritto con NightConfig). Contiene la tabella `[modules]` con una chiave booleana per ogni modulo (`welcome`, `prefix`, `perms`, `interaction`, `economy`, `kits`, `teleportation`, `homes`, `warps`, `tpa`, `player`, `broadcast`); viene creato con tutti i moduli attivi al primo avvio e si gestisce da comando (vedi sezione Moduli).
 - **`config/serverwelcome-warps.toml`** (warp globali, letto/scritto con NightConfig). Contiene gli array di tabelle `[[warps]]` (`name`, `world`, `x`, `y`, `z`, `yaw`, `pitch`, `price`); viene creato vuoto (`warps = []`) al primo avvio e si gestisce da comando (vedi sezione Warp).
-- **`config/serverwelcome-broadcasts.toml`** (messaggi automatici, 0.16.0; per-broadcast 0.19.0; letto/scritto con NightConfig, stesso formato su NeoForge e Fabric). Contiene `worlds` (globale) e le tabelle `[[broadcasts]]` con `text`, `intervalSeconds`, `soundEnabled`, `soundId`, `soundVolume`, `soundPitch` per ogni broadcast; viene creato con 2 broadcast predefiniti (300 s, suono ding attivo) e `["*"]` al primo avvio, si gestisce da comando (vedi sezione Messaggi automatici) e migra automaticamente i file 0.16-0.18.
+- **`config/serverwelcome-broadcasts.toml`** (messaggi automatici, 0.16.0; per-broadcast 0.19.0; letto/scritto con NightConfig, stesso formato su NeoForge e Fabric). Contiene `worlds` (globale) e le tabelle `[[broadcasts]]` con `text`, `intervalSeconds` (secondi oppure, dalla 0.21.0, durata breve `"15m"`/`"1d"`), `soundEnabled`, `soundId`, `soundVolume`, `soundPitch` per ogni broadcast; viene creato con 2 broadcast predefiniti (300 s, suono ding attivo) e `["*"]` al primo avvio, si gestisce da comando (vedi sezione Messaggi automatici) e migra automaticamente i file 0.16-0.18.
 
 Tutti i file sono creati automaticamente al primo avvio.
 
@@ -206,7 +206,7 @@ Senza aprire i file:
 | `enabled` | Attiva l'economia (guadagni automatici e saldo iniziale). Con `false` non si guadagna nulla; il saldo salvato resta visibile con `/balance` |
 | `currencySymbol` | Simbolo mostrato prima degli importi (default `$`) |
 | `startingBalance` | Saldo iniziale assegnato al primo join (default `0.0`) |
-| `playtimeRewardIntervalSeconds` | Ogni quanti secondi accreditare la ricompensa per il tempo giocato (default `300`; `0` = disattivata) |
+| `playtimeRewardIntervalSeconds` | Ogni quanti secondi accreditare la ricompensa per il tempo giocato (default `300`; `0` = disattivata; max `604800` = 7 giorni; da comando accetta anche `30s`, `15m`, `2h`, `1d`) |
 | `playtimeRewardAmount` | Quanto accreditare a ogni player online per ogni intervallo (default `10.0`) |
 | `mobKillReward` | Ricompensa per ogni mob ucciso da un player — qualsiasi mob, vanilla o moddato (default `2.0`) |
 | `playerKillReward` | Ricompensa per ogni player ucciso da un altro player (default `25.0`) |
@@ -225,17 +225,17 @@ Come funziona:
 
 - `/balance` (alias `/bal`, `/money`) — mostra il proprio saldo (`Il tuo saldo: $10.00`). `/balance <player>` mostra quello di un altro player (richiede il permesso admin).
 - `/utils economy list` — mostra `enabled`, simbolo, saldo iniziale, intervallo e importi correnti.
-- `/utils economy interval <secondi>` — ogni quanto dare la ricompensa per il tempo giocato (`0`–`86400`, `0` = disattivata).
+- `/utils economy interval <durata>` — ogni quanto dare la ricompensa per il tempo giocato (`0`–`604800` secondi, `0` = disattivata; dalla 0.21.0 accetta anche durate brevi: `30s`, `15m`, `2h`, `1d`, `7d`, oppure `1h30m`).
 - `/utils economy playreward <importo>` — quanto dare a ogni intervallo di gioco.
 - `/utils economy mobreward <importo>` — ricompensa per kill di mob.
 - `/utils economy playerreward <importo>` — ricompensa per kill di player.
 - `/utils economy give <player> <importo>` / `take` / `set` — gestione manuale del saldo (`take` rifiuta se il saldo non basta).
 - Tutte le modifiche vengono salvate subito in `config/serverwelcome-common.toml` (commenti preservati) e applicate immediatamente; `interval`/`playreward` azzerano il contatore dell'intervallo in corso.
-- Esempio: `/utils economy interval 120`, `/utils economy playreward 5`, `/utils economy mobreward 3`, `/utils economy playerreward 50`.
+- Esempio: `/utils economy interval 2m` (oppure `120`), `/utils economy playreward 5`, `/utils economy mobreward 3`, `/utils economy playerreward 50`.
 
 ### Kit (`config/serverwelcome-kits.toml`)
 
-I kit hanno un file dedicato (creato vuoto al primo avvio): ogni kit è una tabella `[[kits]]` con `id`, `displayName`, `type` (`free` | `permanent` | `single`), `price`, `cooldownSeconds` (0..604800, default 0 = nessun cooldown; dalla 0.20.0) e `items` (oggetti in formato SNBT, generati da `/utils kit create`). Si gestiscono da comando; il file viene riscritto a ogni modifica.
+I kit hanno un file dedicato (creato vuoto al primo avvio): ogni kit è una tabella `[[kits]]` con `id`, `displayName`, `type` (`free` | `permanent` | `single`), `price`, `cooldownSeconds` (0..604800, default 0 = nessun cooldown; dalla 0.20.0; dalla 0.21.0 anche come stringa `"30s"`, `"15m"`, `"2h"`, `"1d"`, `"1h 30m"`) e `items` (oggetti in formato SNBT, generati da `/utils kit create`). Si gestiscono da comando; il file viene riscritto a ogni modifica (con `cooldownSeconds` numerico in secondi).
 
 ```toml
 # serverwelcome-kits.toml — esempio
@@ -244,7 +244,7 @@ id = "starter"
 displayName = "Kit iniziale"
 type = "free"
 price = 0.0
-cooldownSeconds = 3600
+cooldownSeconds = "1h"   # equivalente a 3600 (secondi)
 items = [
     "{count:1,id:\"minecraft:diamond_sword\"}",
 ]
@@ -258,10 +258,10 @@ items = [
 
 **Cooldown (0.20.0)**
 
-- Ogni kit può avere un `cooldownSeconds` proprio (0 = nessun cooldown; max 604800 = 7 giorni, intero): è l'attesa tra un riscatto/acquisto riuscito e il successivo dello stesso kit.
+- Ogni kit può avere un `cooldownSeconds` proprio (0 = nessun cooldown; max 604800 = 7 giorni): è l'attesa tra un riscatto/acquisto riuscito e il successivo dello stesso kit. **Formati durata (0.21.0)**: numero intero di secondi (`3600`) oppure stringa con unità `s` = secondi, `m` = minuti, `h` = ore, `d` = giorni, anche composte (`"30s"`, `"15m"`, `"2h"`, `"1d"`, `"1d 12h"`, `"1h30m"`).
 - Il cooldown vale per tutti i tipi di kit (free, permanent, single) e parte dopo ogni consegna riuscita (riscatto o acquisto); `give` admin non applica né imposta cooldown. Se il kit è in cooldown, riscatto e acquisto vengono rifiutati con `Attendi ancora N secondi prima di riscattare il kit <nome>.` / `Wait N more seconds...`, senza addebiti.
 - La scadenza è salvata per player in `PlayerPersisted` (`serverwelcome:kit_cooldowns`: id kit → epoch millis), quindi sopravvive a logout, morte/respawn e riavvii del server. I kit con cooldown 0 non scrivono nulla; cambiare `cooldownSeconds` non azzera i timer già attivi (scadono naturalmente).
-- `list` (`/serverkits list`, `/utils kit list`) mostra `cooldown: <Xs|nessuno>` e, per il player, anche `(disponibile tra N s)` se attivo; il negozio GUI aggiunge alla lore `Cooldown: N s` e `Disponibile tra: N s`. Nei file esistenti senza `cooldownSeconds` vale 0; valori non interi/fuori range → 0 con avviso in console.
+- `list` (`/serverkits list`, `/utils kit list`) mostra `cooldown: <Xs|nessuno>` e, per il player, anche `(disponibile tra N s)` se attivo; il negozio GUI aggiunge alla lore `Cooldown: N s` e `Disponibile tra: N s`. Nei file esistenti senza `cooldownSeconds` vale 0; valori non interi/fuori range o stringhe durata non valide → 0 con avviso in console.
 
 **Comandi pubblici (nessun permesso; `/kit` non viene usato per evitare conflitti con altri mod)**
 
@@ -281,7 +281,7 @@ items = [
 | `/utils kit set <id> free` | Rende il kit gratuito (mantiene il cooldown). |
 | `/utils kit set <id> permanent <prezzo>` | Kit a sblocco permanente con il prezzo indicato (`> 0`, mantiene il cooldown). |
 | `/utils kit set <id> single <prezzo>` | Kit ad acquisto singolo con il prezzo indicato (`> 0`, mantiene il cooldown). |
-| `/utils kit cooldown <id> <secondi>` | Imposta il cooldown del kit in secondi (intero 0..604800; `0` = nessun cooldown); salvato in `serverwelcome-kits.toml`. |
+| `/utils kit cooldown <id> <durata>` | Imposta il cooldown del kit (0..604800 secondi; `0` = nessun cooldown); accetta secondi (`3600`) oppure durate brevi `30s`, `15m`, `2h`, `1d`, `7d`, `1h30m` (stringhe con spazi tra virgolette: `"1h 30m"`); salvato in `serverwelcome-kits.toml` come secondi. |
 | `/utils kit displayname <id> <nome...>` | Cambia il nome mostrato (colori legacy `&`/`§` supportati). |
 | `/utils kit delete <id>` | Elimina il kit. |
 | `/utils kit list` | Elenca i kit configurati con tipo, prezzo, numero oggetti e cooldown. |
@@ -447,7 +447,7 @@ soundPitch = 1.4
 
 [[broadcasts]]
 text = "&6[Server Utils] &fUsa &e/utils help &fper vedere i comandi disponibili."
-intervalSeconds = 300
+intervalSeconds = "5m"   # 300 s: dalla 0.21.0 anche "30s", "15m", "2h", "1d"
 soundEnabled = true
 soundId = "minecraft:block.note_block.pling"
 soundVolume = 0.9
@@ -459,7 +459,7 @@ soundPitch = 1.4
 | `broadcast.enabled` (common) | `true` | Interruttore di config del modulo (insieme allo stato in `serverwelcome-modules.toml`: `/utils module enable\|disable broadcast`). Con `false` il timer si ferma e `send` risponde "Questa funzione è disattivata"; i broadcast restano modificabili e il file intatto |
 | `worlds` (globale) | `["*"]` | Mondi destinatari per tutti i broadcast: `["*"]` = tutti i mondi (anche dimensioni moddate); altrimenti elenco di dimensioni (es. `["minecraft:overworld", "minecraft:the_nether"]`). Con `*` presente vale solo `*`; voci non valide ignorate con avviso; rimuovendo l'ultima dimensione da comando si torna a `*` |
 | `[[broadcasts]].text` | 2 testi predefiniti | Testo del broadcast (max 512 caratteri, niente a capo). Colori legacy `§`/`&`; `{server}` sostituito con `welcome.serverName`. Broadcast senza text / vuoto / troppo lungo / con a capo → ignorato con avviso |
-| `[[broadcasts]].intervalSeconds` | `300` | Secondi di attesa **prima** di questo broadcast (5..86400): dopo il broadcast precedente (o dall'avvio) si aspetta questo valore prima di inviarlo; fuori range/non numerico → default 300 con avviso (`/utils broadcast interval <indice> <secondi>`) |
+| `[[broadcasts]].intervalSeconds` | `300` | Attesa **prima** di questo broadcast (5..604800 secondi = 7 giorni; dalla 0.21.0 anche stringa durata `"30s"`, `"15m"`, `"2h"`, `"1d"`, `"1h 30m"`): dopo il broadcast precedente (o dall'avvio) si aspetta questo valore prima di inviarlo; fuori range/non valido → default 300 con avviso (`/utils broadcast interval <indice> <durata>`) |
 | `[[broadcasts]].soundEnabled` | `true` | Attiva/disattiva il suono di notifica per questo broadcast (`/utils broadcast sound <indice> on\|off`) |
 | `[[broadcasts]].soundId` | `"minecraft:block.note_block.pling"` | Suono di notifica di questo broadcast: qualsiasi suono vanilla del registro (`BuiltInRegistries.SOUND_EVENT`, es. `minecraft:entity.experience_orb.pickup`, `minecraft:block.note_block.bell`); `/utils broadcast sound <indice> set <suono>`; id non valido nel file → default con avviso |
 | `[[broadcasts]].soundVolume` | `0.9` | Volume del suono (0.1..2.0; moltiplicato per `[sounds] volume`; fuori range → default con avviso; `/utils broadcast sound <indice> volume <v>`) |
@@ -468,7 +468,7 @@ soundPitch = 1.4
 - **Migrazione automatica** dal formato 0.16-0.18 (`intervalSeconds`/`soundEnabled`/`soundId`/`soundVolume`/`soundPitch` globali + `messages` come lista di stringhe): all'avvio o a `/utils reload` ogni vecchio messaggio diventa un `[[broadcasts]]` con l'intervallo e il suono globali del file; log `File messaggi automatici in formato 0.16-0.18: convertito a [[broadcasts]] (N broadcast)` e file riscritto nel nuovo formato. Max 100 broadcast; lista vuota = `broadcasts = []`.
 - **Timer**: a ogni tick del server viene scalato il conto alla rovescia; allo scadere dell'intervallo del prossimo broadcast lo invia ai soli giocatori nei mondi selezionati, passa al successivo e ricarica il timer con l'intervallo di quel broadcast. All'avvio, dopo modifiche a testo/intervallo/struttura, reload o riattivazione si riparte con l'intervallo del prossimo broadcast (quello puntato dalla rotazione). Se non c'è nessun giocatore nei mondi scelti il broadcast non viene inviato, l'indice non avanza e si riprova dopo l'intervallo dello stesso broadcast. Le modifiche al solo suono non azzerano il timer. Log: `Messaggi automatici: inviato messaggio i/n a k player (mondi: ...)`; debug `Broadcast: testo inviato: '...' (intervallo=Xs, suono=...)`.
 - **Suono di notifica** (0.17.0, per broadcast dalla 0.19.0): quando attivo per quel broadcast, per ogni destinatario (player nei mondi selezionati) il server invia un `ClientboundSoundPacket` con `player.connection.send(...)`: ogni giocatore lo sente una volta sola, alla propria posizione, indipendentemente dalla distanza dagli altri o dalla dimensione; i player fuori dai mondi scelti non ricevono né messaggio né suono. Usa `SoundSource.MASTER` e rispetta `[sounds] enabled` e `[sounds] volume` come gli altri suoni della mod; con `integration.debug = true` logga `[debug] Suono: <player> -> <id> (vol=..., pitch=...)` per ogni destinatario.
-- **Comandi admin** (sotto `/utils`, modulo attivo): `/utils broadcast list` (per ogni broadcast `[i] (Xs) testo` e riga `Suono di notifica: attivo/disattivo (suono <id>, volume <v>, pitch <p>)`), `add <testo...>` (nuovo broadcast con intervallo 300 s e suono ding), `set <indice> <testo...>`, `remove <indice>` (indici 1-based), `interval <indice> <secondi>`, `worlds all | add <dimensione> | remove <dimensione>` (dimensione con identificatore vanilla, es. `minecraft:the_nether`; `worlds add` da `*` passa a solo quella dimensione; suggerimenti dalle dimensioni del server), `send [indice]` (invia subito il prossimo broadcast della rotazione e azzera il timer, oppure quello indicato senza avanzare la rotazione), `sound <indice> [on|off|set <suono>|volume <v>|pitch <v>]` (stato del suono di quel broadcast, attivazione/disattivazione, scelta del suono con suggerimenti dai suoni del registro, volume, pitch).
+- **Comandi admin** (sotto `/utils`, modulo attivo): `/utils broadcast list` (per ogni broadcast `[i] (Xs) testo` e riga `Suono di notifica: attivo/disattivo (suono <id>, volume <v>, pitch <p>)`), `add <testo...>` (nuovo broadcast con intervallo 300 s e suono ding), `set <indice> <testo...>`, `remove <indice>` (indici 1-based), `interval <indice> <durata>` (secondi oppure `30s`, `5m`, `1h`, `1d`), `worlds all | add <dimensione> | remove <dimensione>` (dimensione con identificatore vanilla, es. `minecraft:the_nether`; `worlds add` da `*` passa a solo quella dimensione; suggerimenti dalle dimensioni del server), `send [indice]` (invia subito il prossimo broadcast della rotazione e azzera il timer, oppure quello indicato senza avanzare la rotazione), `sound <indice> [on|off|set <suono>|volume <v>|pitch <v>]` (stato del suono di quel broadcast, attivazione/disattivazione, scelta del suono con suggerimenti dai suoni del registro, volume, pitch).
 - **File**: ogni modifica da comando riscrive `serverwelcome-broadcasts.toml` nel formato 0.19 (stringhe con escape di `"`/`\`); `/utils reload` rilegge anche i broadcast (`broadcast=N` nel log; log `Messaggi automatici caricati/ricaricati (N messaggi, intervalli: ..., mondi: ...)`) e in caso di TOML non valido mantiene i dati precedenti con un avviso. Il file è interscambiabile tra NeoForge e Fabric.
 
 ### `[sounds]` - suoni vanilla di feedback
@@ -571,17 +571,17 @@ Comando principale **`/utils`** (alias `/serverutils` e `/serverwelcome`). `/uti
 | `/utils interaction entity add\|remove <valore>` | Aggiunge/rimuove un'entità o wildcard da `interaction.blockedEntities` (salvato in `serverwelcome-common.toml`, attivo subito) |
 | `/balance` (alias `/bal`, `/money`) | Mostra il proprio saldo a tutti i player; `/balance <player>` (permesso admin) mostra quello di un altro player |
 | `/utils economy list` | Mostra le impostazioni dell'economia |
-| `/utils economy interval <secondi>` | Ogni quanto dare la ricompensa per il tempo giocato (`0` = disattivata) |
+| `/utils economy interval <durata>` | Ogni quanto dare la ricompensa per il tempo giocato (`0`–`604800` secondi, `0` = disattivata; accetta anche `30s`, `15m`, `2h`, `1d`) |
 | `/utils economy playreward <importo>` | Importo della ricompensa per il tempo giocato |
 | `/utils economy mobreward <importo>` | Importo della ricompensa per kill di mob |
 | `/utils economy playerreward <importo>` | Importo della ricompensa per kill di player |
 | `/utils economy give\|take\|set <player> <importo>` | Gestisce manualmente il saldo di un player |
 | `/utils warp list` | Elenca i warp configurati con coordinate e prezzo (admin, modulo `warps` attivo) |
 | `/utils warp setprice <warp> <prezzo>` | Imposta il prezzo di utilizzo di un warp (0 = gratuito), salvato in `serverwelcome-warps.toml` |
-| `/utils kit create\|replace\|delete\|displayname\|set\|cooldown\|list\|give ...` | Gestione kit, incluso il cooldown per kit (`/utils kit cooldown <id> <secondi>`, 0 = nessuno; vedi sezione Kit) |
+| `/utils kit create\|replace\|delete\|displayname\|set\|cooldown\|list\|give ...` | Gestione kit, incluso il cooldown per kit (`/utils kit cooldown <id> <durata>`, 0 = nessuno, es. `30m`, `1d`; vedi sezione Kit) |
 | `/utils broadcast list` | (modulo `broadcast`) Mostra stato, mondi e per ogni broadcast `[i] (Xs) testo` + riga del suono di notifica |
 | `/utils broadcast add <testo...>` / `set <indice> <testo...>` / `remove <indice>` | Aggiunge un broadcast (default intervallo 300 s e suono ding), ne aggiorna il testo o lo rimuove (indici 1-based); salva `serverwelcome-broadcasts.toml` |
-| `/utils broadcast interval <indice> <secondi>` | Imposta l'intervallo di attesa prima di quel broadcast (5..86400 secondi) |
+| `/utils broadcast interval <indice> <durata>` | Imposta l'intervallo di attesa prima di quel broadcast (5..604800 secondi; secondi oppure `30s`, `5m`, `1h`, `1d`, `1h30m`) |
 | `/utils broadcast worlds all \| add <dimensione> \| remove <dimensione>` | Sceglie i mondi destinatari (globali): `all` = tutti (`*`), `add` aggiunge una dimensione (da `*` passa a solo quella), `remove` la toglie (l'ultima rimossa riporta a tutti i mondi) |
 | `/utils broadcast send [indice]` | Invia subito il prossimo broadcast (o quello indicato, 1-based) ai giocatori nei mondi selezionati |
 | `/utils broadcast sound <indice>` | Mostra il suono di notifica di quel broadcast (attivo/disattivo, id, volume, pitch) |
@@ -685,10 +685,10 @@ applyToChat = false          # non sommarlo anche al corpo del messaggio
 
 ```text
 /utils broadcast add &6[Annuncio] &fServer in manutenzione stasera alle 21:00.
-/utils broadcast interval 1 120
+/utils broadcast interval 1 2m
 /utils broadcast sound 1 set minecraft:block.note_block.bell
 /utils broadcast add &b[Tip] &fUsa &e/warp cappella &bper teletrasportarti alla cappella.
-/utils broadcast interval 2 30
+/utils broadcast interval 2 30s
 /utils broadcast sound 2 off
 /utils broadcast send 2
 /utils broadcast worlds add minecraft:overworld
@@ -697,16 +697,16 @@ applyToChat = false          # non sommarlo anche al corpo del messaggio
 
 Risultato: il broadcast #1 (annuncio) viene inviato 120 s dopo il #2 e suona la campanella (`note_block.bell`); il broadcast #2 (tip) viene inviato 30 s dopo il #1 e non ha suono; entrambi vanno solo ai giocatori nell'Overworld. `send 2` invia subito il #2 per prova. Per tornare a tutti i mondi: `/utils broadcast worlds all` (oppure `/utils broadcast worlds remove minecraft:overworld`).
 
-### Kit: cooldown per kit (dalla 0.20.0)
+### Kit: cooldown per kit (dalla 0.20.0) e durate brevi (0.21.0)
 
 ```text
-/utils kit cooldown starter 3600
-/utils kit cooldown vip 600
-/utils kit cooldown boom 30
+/utils kit cooldown starter 1h
+/utils kit cooldown vip 10m
+/utils kit cooldown boom 30s
 /utils kit list
 ```
 
-Risultato: il kit `starter` (anche gratuito) potrà essere riscattato al massimo una volta all'ora; `vip` (permanente) una volta ogni 10 minuti; `boom` (acquisto singolo) una volta ogni 30 secondi. Un secondo tentativo immediato viene rifiutato con il tempo restante (`Attendi ancora N secondi...`), senza addebiti; `serverkits list` e la lore del negozio mostrano il cooldown e il tempo rimanente. Per disattivare il cooldown di un kit: `/utils kit cooldown <id> 0`.
+Risultato: il kit `starter` (anche gratuito) potrà essere riscattato al massimo una volta all'ora (3600 s); `vip` (permanente) una volta ogni 10 minuti (600 s); `boom` (acquisto singolo) una volta ogni 30 secondi. Un secondo tentativo immediato viene rifiutato con il tempo restante (`Attendi ancora N secondi...`), senza addebiti; `serverkits list` e la lore del negozio mostrano il cooldown e il tempo rimanente. Per disattivare il cooldown di un kit: `/utils kit cooldown <id> 0`. **Formati durata (0.21.0)**: valgono per kit, broadcast ed economia: numero intero = secondi (`3600`), altrimenti `s` secondi, `m` minuti, `h` ore, `d` giorni, anche composti (`2m30s`, `1h30m`, `1d12h`; con spazi tra virgolette: `"1h 30m"`); massimo 604800 secondi = `7d`.
 
 ## Note operative su ArcLight
 
@@ -727,7 +727,7 @@ La versione Fabric 1.21.11 (`server-welcome-fabric/`) usa **gli stessi file e le
 - **Hot reload**: `serverwelcome-common.toml` viene controllato ogni 20 tick (circa 1 s) tramite data/dimensione del file; alla modifica vengono applicati gli stessi effetti del reload FML (validazione, log, riapplicazione prefisso, `PlayerManager.onConfigReloadScheduled`) e, con `debug=true`, il log riporta `Configurazione ricaricata (file modificato)`. `/utils reload` funziona allo stesso modo e rilegge anche il common da disco.
 - **`prefix.mode = "events"`**: su Fabric non esistono `NameFormat`/`TabListNameFormat`/`ServerChatEvent`; il prefisso arriva da 3 mixin (`Player.getDisplayName`, `ServerPlayer.getTabListDisplayName`, `ServerGamePacketListenerImpl.broadcastChatMessage`). Stesso comportamento e stessi limiti: il nametag resta scoperto, `applyToDisplayName` mette il prefisso davanti al nome in chat/messaggi, `applyToChat` davanti al solo corpo del messaggio (non attivarli insieme). Il cambio prefisso aggiorna subito la tab list con `ClientboundPlayerInfoUpdatePacket(UPDATE_DISPLAY_NAME)`.
 - **Dati player**: stesso contenuto di `PlayerPersisted` ma sotto Data Attachment Fabric: nel playerdata `fabric:attachments` → `serverwelcome:persisted` → chiavi `serverwelcome:*`. Si ispezionano in gioco con `/data get entity <player> fabric:attachments` (incluso `serverwelcome:playtime`, `serverwelcome:balance`, `serverwelcome:group`, `serverwelcome:addon_groups`, `serverwelcome:kits`, `serverwelcome:kit_cooldowns`, `serverwelcome:fly`, `serverwelcome:god`, ecc.). Il playtime offline viene letto dallo stesso percorso.
-- **Cooldown kit**: stesso file e stessi dati (`cooldownSeconds` in `serverwelcome-kits.toml`, scadenze in `PlayerPersisted` → `serverwelcome:kit_cooldowns`), stessi comandi (`/utils kit cooldown <id> <secondi>`), stessi messaggi e lore nel negozio; nessuna differenza tra i due loader.
+- **Cooldown kit e durate brevi**: stesso file e stessi dati (`cooldownSeconds` in `serverwelcome-kits.toml`, scadenze in `PlayerPersisted` → `serverwelcome:kit_cooldowns`, `intervalSeconds` in `serverwelcome-broadcasts.toml`), stessi comandi (`/utils kit cooldown <id> <durata>`, `/utils broadcast interval <indice> <durata>`, `/utils economy interval <durata>`) con gli stessi formati durata (`30s`, `15m`, `2h`, `1d`), stessi messaggi e lore nel negozio; nessuna differenza tra i due loader.
 - **Permessi**: catena invariata (console/OP level 2 del source → gruppo interno → OP level 2 → provider esterno); su Fabric il provider esterno è LuckPerms tramite `fabric-permissions-api` (`Permissions.check` sui nodi `serverwelcome.*` e `serverutils.*`). Senza LuckPerms il controllo restituisce `false` e valgono gruppi interni/OP, esattamente come su NeoForge senza handler `PermissionAPI`.
 - **`/fly`**: su Fabric il permesso di volo usa `abilities.mayfly` + `abilities.flying` vanilla (visibili in `/data get entity <player> abilities`) e il danno da caduta viene annullato mentre il player è in volo; nessun attributo `neoforge:creative_flight`.
 - **Interazione**: stessi blocchi/entità predefiniti e stesse chiavi `[interaction]`; i callback sono quelli di Fabric API (`UseBlockCallback`, `UseEntityCallback`, `PlayerBlockBreakEvents.BEFORE`, `AttackEntityCallback`).

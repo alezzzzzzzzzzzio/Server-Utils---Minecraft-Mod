@@ -307,6 +307,18 @@ Mod NeoForge **server-only** per ArcLight 1.21.11 che gestisce:
 
 **Deliverable**: cooldown configurabile per ogni kit su NeoForge e Fabric (`serverutils-0.20.0.jar`: NeoForge 373.761 byte / 59 sorgenti, Fabric 785.685 byte / 65 sorgenti), comando `/utils kit cooldown <id> <secondi>`, persistenza in `PlayerPersisted` e visualizzazione in liste/negozio.
 
+### Fase 25 — Formati durata per cooldown e intervalli (`1s`, `1m`, `1h`, `1d`) (richiesta utente, versione 0.21.0 su NeoForge e Fabric)
+
+- [x] **Parser condiviso**: nuova utility `util/DurationParser` (identica su NeoForge e Fabric): `parse(String) → OptionalLong` con numero intero = secondi oppure componenti `<intero><unità>` (`s`=1, `m`=60, `h`=3600, `d`=86400; anche composte `2m30s`, `1h30m`, `1d 12h`; spazi opzionali; decimali/negativi/unità sconosciute/overflow rifiutati); `format(long)` e `EXAMPLES` per i suggerimenti.
+- [x] **Comandi**: `/utils kit cooldown <id> <durata>` (0..604800; `kit.err.invalidCooldown` aggiornato con esempi), `/utils broadcast interval <indice> <durata>` (5..604800; max alzato da 86400 a 604800), `/utils economy interval <durata>` (0..604800; max alzato a 604800 con `ECONOMY_PLAYTIME_INTERVAL_MAX_SECONDS`). Argomento `StringArgumentType.string()` con suggerimenti `30s`/`5m`/`15m`/`1h`/`1d`; errori con esempi; successi restano in secondi; numero semplice = secondi (compatibilità).
+- [x] **Config**: `KitsConfig.readCooldown` e `BroadcastsConfig.readInterval` (anche ramo legacy/migrazione) accettano numero oppure stringa durata (`"2d"`, `"1h 30m"`); stringa non valida/fuori range → default con avviso in console; header aggiornati; scrittura numerica in secondi.
+- [x] **Messaggi IT/EN e help**: `kit.err.invalidCooldown`, `broadcast.err.interval`, nuovo `economy.err.interval`, `utils.help.admin.broadcast` con `<durata>` ed esempi.
+- [x] **Test NeoForge 0.21.0** (server + client reali): kit `1m`/`2m30s`/`1h`/`1d`/`7d`/`1d12h`/`1h30m`/`450`/`0s`; claim con `1m` → `Wait 60 more seconds...`; errori `abc`/`1x`/`1.5m`/`-1d`/`8d`/`604801`; broadcast `2m`/`1h`/`1d`/`2d`/`7d`/`5s`/`300` ed errori `4s`/`0`/`abc`/`1.5m`/`8d`/`1x`; reload con `"15m"`/`"1d 12h"` (900 s/129600 s) e `"boh"`/`"8d"` (avvisi + 300); economy `30m`/`1d`/`7d`/`0`/`1h30m` ed errori; kit file `"2d"`/`"1h 30m"`/`"bogus"`/`"8d"` con avvisi; ripristino config e `debug=false`.
+- [x] **Test Fabric 0.21.0** (server + client reali): kit `2m30s`/`1d`/`7d`/errori e claim con `1m`; broadcast `2m`/`1d`/`2d`/`4s`/`abc`/`1x`/`5`; reload `"10m"` (600 s) e `"boh"` (avviso + 300); economy `30m`/`1d`/`abc`; kit file `"1d"`/`"bogus"`/`"90s"`/`0` con avviso; file kit canonico identico a NeoForge; `debug=false`, stato pulito.
+- [x] **Docs, CI e release**: CHANGELOG/README, `docs/` (README, CONFIGURAZIONE, ARCHITETTURA_TECNICA §23, VERIFICHE_TECNICHE §31, RISCHI_E_TEST rischio 15 + checklist, PORTING_FABRIC §5.5), sito web aggiornato a 0.21.0, commit su `main` con CI verde, tag `v0.21.0` e release GitHub con jar NeoForge/Fabric.
+
+**Deliverable**: cooldown e intervalli impostabili con `30s`, `15m`, `2h`, `1d`, `7d` (e forme composte) su NeoForge e Fabric (`serverutils-0.21.0.jar`: NeoForge 377.925 byte / 60 sorgenti, Fabric 789.887 byte / 66 sorgenti), con compatibilità con i secondi interi e supporto stringhe durata nei file kit e broadcast.
+
 ## Ordine di priorità (se il tempo è limitato)
 
 1. Gruppi/permessi interni (valore alto, rischio basso).

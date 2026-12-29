@@ -3,6 +3,7 @@ package com.serverwelcome.broadcast;
 import com.electronwill.nightconfig.core.CommentedConfig;
 import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import com.electronwill.nightconfig.toml.TomlParser;
+import com.serverwelcome.util.DurationParser;
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
@@ -12,6 +13,7 @@ import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.OptionalLong;
 import java.util.Set;
 import net.minecraft.resources.Identifier;
 
@@ -21,7 +23,7 @@ import net.minecraft.resources.Identifier;
  * <p>Schema: {@code worlds} (globale: {@code ["*"]} = tutti i mondi, altrimenti elenco di
  * dimensioni) e una lista di tabelle {@code [[broadcasts]]}; ogni broadcast ha:
  * {@code text} (colori legacy {@code §}/{@code &}, placeholder {@code {server}}),
- * {@code intervalSeconds} (5..86400, default 300: secondi di attesa <b>prima</b> di questo
+ * {@code intervalSeconds} (5..604800 = 7 giorni, default 300: secondi di attesa <b>prima</b> di questo
  * broadcast), {@code soundEnabled} (default true), {@code soundId} (suono vanilla del
  * registro, default {@code minecraft:block.note_block.pling}), {@code soundVolume}
  * (0.1..2.0, default 0.9) e {@code soundPitch} (0.5..2.0, default 1.4).</p>
@@ -36,7 +38,7 @@ public final class BroadcastsConfig {
     public static final String FILE_NAME = "serverwelcome-broadcasts.toml";
     public static final int DEFAULT_INTERVAL_SECONDS = 300;
     public static final int MIN_INTERVAL_SECONDS = 5;
-    public static final int MAX_INTERVAL_SECONDS = 86400;
+    public static final int MAX_INTERVAL_SECONDS = 604800;
     public static final int MAX_BROADCASTS = 100;
     public static final int MAX_TEXT_LENGTH = 512;
     /** Valore speciale di {@code worlds}: invia in tutti i mondi. */
@@ -61,8 +63,9 @@ public final class BroadcastsConfig {
             # Ogni broadcast ([[broadcasts]]) ha le proprie impostazioni:
             #   text            = testo del messaggio; colori legacy con § o &;
             #                     {server} viene sostituito con welcome.serverName di serverwelcome-common.toml
-            #   intervalSeconds = secondi di attesa PRIMA di questo broadcast (5..86400; default 300):
-            #                     dopo il broadcast precedente (o dall'avvio) si aspetta questo intervallo
+            #   intervalSeconds = secondi di attesa PRIMA di questo broadcast (5..604800 = 7 giorni; default 300):
+            #                     dopo il broadcast precedente (o dall'avvio) si aspetta questo intervallo.
+            #                     Accetta anche durate brevi come stringa: "30s", "15m", "2h", "1d", "1h 30m".
             #   soundEnabled    = true/false: suono di notifica per questo broadcast
             #   soundId         = suono vanilla del registro (default "minecraft:block.note_block.pling", tipo ding)
             #   soundVolume     = volume del suono (0.1..2.0; moltiplicato per [sounds] volume; default 0.9)
@@ -263,6 +266,22 @@ public final class BroadcastsConfig {
     private static int readInterval(Object raw, String label, List<String> warnings) {
         if (raw == null) {
             return DEFAULT_INTERVAL_SECONDS;
+        }
+        if (raw instanceof String text) {
+            OptionalLong parsed = DurationParser.parse(text);
+            if (parsed.isEmpty()) {
+                warnings.add(label + "='" + text + "' non valido (usa secondi oppure s/m/h/d): uso "
+                        + DEFAULT_INTERVAL_SECONDS);
+                return DEFAULT_INTERVAL_SECONDS;
+            }
+            long value = parsed.getAsLong();
+            if (value < MIN_INTERVAL_SECONDS || value > MAX_INTERVAL_SECONDS) {
+                warnings.add(label + "=" + value + " fuori intervallo ("
+                        + MIN_INTERVAL_SECONDS + ".." + MAX_INTERVAL_SECONDS + "): uso "
+                        + DEFAULT_INTERVAL_SECONDS);
+                return DEFAULT_INTERVAL_SECONDS;
+            }
+            return (int) value;
         }
         if (raw instanceof Number number) {
             int value = number.intValue();

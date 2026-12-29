@@ -61,7 +61,7 @@
 
 ### 11. Messaggi automatici (`broadcast`, 0.16.0)
 
-- **Spam / intervallo troppo basso**: un intervallo minimo di 5 s e un massimo di 100 messaggi limitano l'abuso, ma un admin può comunque inviare messaggi molto frequenti. **Mitigazione**: range Brigadier 5..86400 s, validazione anche in lettura del file, modulo disattivabile con `/utils module disable broadcast` o `[broadcast] enabled = false`, `send` per prove controllate.
+- **Spam / intervallo troppo basso**: un intervallo minimo di 5 s e un massimo di 100 messaggi limitano l'abuso, ma un admin può comunque inviare messaggi molto frequenti. **Mitigazione**: range 5..604800 s (7 giorni; dalla 0.21.0), validazione anche in lettura del file, modulo disattivabile con `/utils module disable broadcast` o `[broadcast] enabled = false`, `send` per prove controllate.
 - **Mondi sbagliati nel file**: con `worlds` vuoto o con sole voci non valide il caricamento ricade su `["*"]` (tutti i mondi) con un avviso in console; un refuso in una dimensione valida per sintassi (es. `minecraft:overwrold`) viene accettato e semplicemente non trova giocatori. **Mitigazione**: usare i comandi con i suggerimenti delle dimensioni del server (`/utils broadcast worlds add <dimensione>`), controllare `broadcast list` e il log `Messaggi automatici caricati ... mondi: ...`.
 - **File TOML modificato a mano**: errori di sintassi su `/utils reload` mantengono i messaggi precedenti con un avviso; i comandi riscrivono il file in formato canonico (commenti del file manuale non preservati). **Mitigazione**: modificare da comando oppure usare `/utils broadcast list` per verificare; le stringhe con `"`/`\` vengono escapate in scrittura.
 - **Timer dopo reload/modifiche**: ogni modifica da comando (testo, intervallo, aggiunta/rimozione, mondi), `/utils reload` e cambio di `broadcast.enabled` azzera il conto alla rovescia (il prossimo broadcast arriva dopo il proprio `intervalSeconds`); se nessun giocatore è nei mondi scelti il messaggio non viene inviato e la rotazione non avanza. Dalla 0.19.0 ogni broadcast ha il proprio `intervalSeconds` (5..86400, default 300) e il timer usa l'intervallo del prossimo broadcast; le modifiche al solo suono non azzerano il timer. **Mitigazione**: comportamento documentato; usare `send` per un invio immediato.
@@ -92,6 +92,14 @@
 - **Cambio cooldown con timer attivi**: modificare `cooldownSeconds` non azzera le scadenze già registrate: se il kit torna ad avere un cooldown > 0, eventuali timer ancora in corso tornano validi; con cooldown 0 le scadenze residue sono ignorate e non bloccano. **Mitigazione**: comportamento documentato; usare `/utils kit cooldown <id> 0` per disattivare (effetto immediato).
 - **Doppio click/acquisto rapido**: il controllo del cooldown avviene in `useKit`/`claimKit` prima di addebito e consegna e `markCooldown` scrive la nuova scadenza subito dopo la consegna, sulla stessa thread del server; due acquisti nello stesso tick vedono il primo già registrato (verificato: secondo `buy` rifiutato e saldo invariato). **Mitigazione**: nessuna azione client necessaria; il click nel negozio passa dallo stesso percorso.
 - **Cooldown sui kit a pagamento**: il blocco avviene prima di `charge`, quindi nessun addebito se il kit è in cooldown; il primo acquisto di un permanente non ancora sbloccato imposta il cooldown come gli altri (dal secondo uso si attende il cooldown del kit). **Mitigazione**: verificato su kit single e permanent (acquisto + claim) con saldo ripristinato.
+
+### 15. Formati durata (`1s`, `1m`, `1h`, `1d`) (0.21.0)
+
+- **Input ambigui**: `m` = minuti (non mesi), `s` = secondi, `h` = ore, `d` = giorni; gli spazi tra più componenti sono accettati solo tra virgolette nei comandi (`"1h 30m"`) o nelle stringhe TOML; decimali (`1.5m`), unità sconosciute (`1x`), negativi (`-1d`) e overflow vengono rifiutati con il messaggio d'errore del comando e nessuna modifica. **Mitigazione**: parser unico `DurationParser`, suggerimenti `30s`/`5m`/`15m`/`1h`/`1d`, messaggi d'errore con esempi, test su tutti i formati e casi invalidi su NeoForge e Fabric.
+- **Range e valori estremi**: il massimo comune è 604800 s = 7 giorni (`7d`); broadcast interval ed economy interval sono passati da un massimo di 1 giorno a 7 giorni (valori esistenti <= 86400 restano validi). Valori oltre il massimo o sotto il minimo (broadcast 5 s, kit 0, economy 0) → errore/avviso con default. **Mitigazione**: validazione sia nei comandi sia in lettura dei file (`KitsConfig`, `BroadcastsConfig`) con avvisi in console; i file vengono riscritti in secondi numerici.
+- **Config comuni non testuali**: i campi di `serverwelcome-common.toml` (cooldown/delay teleportazione, scadenza TPA, ecc.) restano numerici in secondi perché legati a `ModConfigSpec`/`TomlConfigSpec`: scrivere `"1d"` in quei campi non è supportato. **Mitigazione**: documentato in `CONFIGURAZIONE.md` e `ARCHITETTURA_TECNICA.md` §23; i formati brevi valgono per i tre comandi (`/utils kit cooldown`, `/utils broadcast interval`, `/utils economy interval`) e per `serverwelcome-kits.toml`/`serverwelcome-broadcasts.toml`.
+- **Messaggi e liste restano in secondi**: l'input breve viene convertito in secondi e salvato cosi; liste, messaggi di successo e lore mostrano i secondi (es. `(120s)`, `cooldown: 60 s`). **Mitigazione**: comportamento documentato; nessuna modifica ai dati salvati o ai formati esistenti.
+- **Compatibilità comandi esistenti**: un numero intero senza unità continua a valere come secondi (`300`, `0`), quindi script e comandi precedenti restano validi. **Mitigazione**: testato su entrambi i loader; i valori limite (0, 5, 7d) sono verificati.
 
 ## Piano di test
 
@@ -298,7 +306,7 @@
 ## Checklist cooldown kit (0.20.0, NeoForge + Fabric)
 
 - [ ] File `serverwelcome-kits.toml`: campo `cooldownSeconds` per ogni `[[kits]]` (0 = nessun cooldown, max 604800); file esistenti senza campo caricati con 0; valori non numerici/non interi/fuori range → avviso `kits['<id>'].cooldownSeconds ... uso 0`; salvataggio da comando riscrive tutti i kit in formato canonico.
-- [ ] `/utils kit cooldown <id> <secondi>`: messaggio `Cooldown del kit '<id>' impostato a N secondi (0 = nessun cooldown).`; errori kit inesistente (`Kit '<id>' inesistente.`) e range Brigadier (`Integer must not be less than 0` / `must not be more than 604800`).
+- [ ] `/utils kit cooldown <id> <durata>`: messaggio `Cooldown del kit '<id>' impostato a N secondi (0 = nessun cooldown).`; errori kit inesistente (`Kit '<id>' inesistente.`) e durata non valida/fuori range (0..604800; dalla 0.21.0 anche `30s`, `15m`, `2h`, `1d`, `7d`, `1h30m`).
 - [ ] `/utils kit list` e `/serverkits list`: `cooldown: <Xs|nessuno>` per ogni kit; come player in cooldown `(disponibile tra N s)`.
 - [ ] Negozio GUI (`/serverkits`): lore con `Cooldown: N s` e `Disponibile tra: N s` per il kit in cooldown; click bloccato con messaggio e nessun addebito.
 - [ ] Claim/buy ripetuto immediato rifiutato con `Attendi ancora N secondi prima di riscattare il kit <nome>.` per: kit gratuito, permanente già sbloccato, permanenti in acquisto, kit singolo; dopo la scadenza torna disponibile.
@@ -306,6 +314,15 @@
 - [ ] Cooldown attivo dopo logout/riavvio server e riconnessione (scadenza in `PlayerPersisted` → `serverwelcome:kit_cooldowns`).
 - [ ] `replace`/`set`/`displayname` mantengono `cooldownSeconds`; `create` parte da 0; `cooldown <id> 0` disattiva subito (scadenze residue ignorate).
 - [ ] Parità NeoForge/Fabric: stessi file, messaggi, lore e persistenza; stato finale pulito (`debug=false`, saldo e kit utente ripristinati).
+
+## Checklist formati durata (0.21.0, NeoForge + Fabric)
+
+- [ ] `/utils kit cooldown <id> <durata>`: `1m`=60 s, `2m30s`=150 s, `1h`=3600 s, `1d`=86400 s, `7d`=604800 s, `1d12h`=129600 s, `1h30m`=5400 s, `450`=450 s, `0s`=0; errori per `abc`, `1x`, `1.5m`, `-1d`, `8d`, `604801` con messaggio che cita `s/m/h/d`; claim con cooldown `1m` → `Attendi/Wait 60 ...`.
+- [ ] `/utils broadcast interval <indice> <durata>`: `2m`=120 s, `1h`=3600 s, `1d`=86400 s, `2d`=172800 s, `7d`=604800 s, `5s`=5 s, `300`=300 s; errori per `4s`, `0`, `abc`, `1.5m`, `8d`, `1x` con messaggio `5..604800 ... s/m/h/d`; indice non valido invariato.
+- [ ] `/utils economy interval <durata>`: `30m`=1800 s, `1d`=86400 s, `7d`=604800 s, `0`=0, `1h30m`=5400 s; errori `abc`/`8d` con messaggio `0..604800 ... s/m/h/d`; `economy list` aggiornato; valore originale ripristinato.
+- [ ] File `serverwelcome-broadcasts.toml`: `intervalSeconds = "15m"` e `"1d 12h"` caricati da `/utils reload` (900 s, 129600 s); `"boh"` e `"8d"` → avvisi in console e default 300; scrittura da comando in secondi numerici con header 0.21.
+- [ ] File `serverwelcome-kits.toml`: `cooldownSeconds = "2d"`/`"1h 30m"` caricati al riavvio (172800 s, 5400 s); `"bogus"`/`"8d"` → avvisi e 0; valori numerici invariati; file canonico 0.21 identico tra NeoForge e Fabric.
+- [ ] Comandi con numero semplice (`300`, `0`) invariati; stato finale pulito (`debug=false`, config utente ripristinate), nessun ERROR/Exception; build CI e release 0.21.0.
 
 ## Checklist sicurezza permessi (0.18.0, NeoForge + Fabric)
 

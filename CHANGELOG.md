@@ -3,6 +3,25 @@
 Mod NeoForge server-only per ArcLight 1.21.11 (Minecraft 1.21.11, NeoForge 21.11.42, Java 21).
 Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverutils-<version>.jar`.
 
+## [0.21.0] — 2026-12-29 — Formati durata per cooldown e intervalli (`1s`, `1m`, `1h`, `1d`, `7d`)
+
+### Aggiunto / Modificato
+- **`util/DurationParser`** (nuova utility condivisa, identica su NeoForge e Fabric): `parse(String) → OptionalLong` converte in secondi un numero intero (secondi, compatibile con i comandi precedenti) oppure una o più componenti `<intero><unità>` (`s`=1 s, `m`=60 s minuti, `h`=3600 s ore, `d`=86400 s giorni), anche senza spazi o composte (`1d12h`, `2m30s`, `1h30m`, `1h 30m`); rifiutati decimali, unità sconosciute, negativi, unità mancante, overflow. `format(long)` per etichette compatte (`1d 12h 30m 5s`, `0s`); `EXAMPLES = ["30s","5m","15m","1h","1d"]` per i suggerimenti.
+- **Comandi** (argomento `<durata>` di tipo `StringArgumentType.string()` con suggerimenti; i valori restano salvati/mostrati in secondi):
+  - `/utils kit cooldown <id> <durata>`: range 0..604800 (0 = nessun cooldown), es. `1m`=60, `2m30s`=150, `1h`=3600, `1d`=86400, `7d`=604800, `1d12h`=129600, `1h30m`=5400; errore `kit.err.invalidCooldown` aggiornato con esempi `s/m/h/d`;
+  - `/utils broadcast interval <indice> <durata>`: range 5..604800 (max alzato da 86400 a 604800 = 7 giorni), es. `2m`=120, `1h`=3600, `2d`=172800, `7d`=604800; errore `broadcast.err.interval` aggiornato; help aggiornato;
+  - `/utils economy interval <durata>`: range 0..604800 (max alzato da 86400 a 604800; nuovo `ServerWelcomeConfig.ECONOMY_PLAYTIME_INTERVAL_MAX_SECONDS = 604800`), es. `30m`=1800, `1h30m`=5400; nuovo errore `economy.err.interval`.
+- **Config file**: `KitsConfig.readCooldown` (`serverwelcome-kits.toml` → `cooldownSeconds`) e `BroadcastsConfig.readInterval` (`serverwelcome-broadcasts.toml` → `intervalSeconds`, anche nel ramo di migrazione 0.16-0.18) accettano numero intero (secondi) oppure stringa durata (`"2d"`, `"1h 30m"`, `"15m"`); stringa non valida/fuori range → default con avviso in console (`... non valido (usa secondi oppure s/m/h/d): uso ...` / `... fuori intervallo (...): uso ...`); la scrittura resta numerica in secondi; header aggiornati.
+- **Messaggi IT/EN**: aggiornati `kit.err.invalidCooldown`, `broadcast.err.interval`, `utils.help.admin.broadcast` (`interval <indice> <durata> (es. 30s, 5m, 1h, 1d)`); nuovo `economy.err.interval`.
+- **Build**: `serverutils-0.21.0.jar` (377.925 byte; 60 sorgenti).
+
+### Test (NeoForge 0.21.0 + client reale, `debug=true` durante i test poi `debug=false`)
+- Kit cooldown: `1m`→60 s, `2m30s`→150 s, `1h`→3600 s, `1d`→86400 s, `7d`→604800 s, `1d12h`→129600 s, `1h30m`→5400 s, `450`→450 s, `0s`→0 s; errori `abc`, `1x`, `1.5m`, `-1d`, `8d`, `604801` con messaggio aggiornato; `nope 1m` → kit inesistente. Cooldown `1m` + `claim` di Dev: secondo `claim` immediato → `Wait 60 more seconds before claiming the kit Capppella.` (log `Dev in cooldown per 'starter' (60s rimanenti)`).
+- Broadcast interval: `2m`→120 s, `1h`→3600 s, `1d`→86400 s, `2d`→172800 s, `7d`→604800 s, `5s`→5 s, `300`→300 s; errori `4s`, `0`, `abc`, `1.5m`, `8d`, `1x`; indice 99 → `Indice non valido: 99 (messaggi configurati: 2)`.
+- Broadcast file con stringhe durata + `/utils reload`: `intervalSeconds = "15m"` e `"1d 12h"` → `[1] (900s)`, `[2] (129600s)`; `"boh"` e `"8d"` → avvisi `broadcasts[0].intervalSeconds='boh' non valido (usa secondi oppure s/m/h/d): uso 300` e `broadcasts[1].intervalSeconds=691200 fuori intervallo (5..604800): uso 300`, lista 300 s; ripristinato il file originale.
+- Economia: `30m`→1800 s (`economy list` aggiornato), `1d`→86400 s, `7d`→604800 s, `0`→0, `1h30m`→5400 s; errori `abc`/`8d` → `Intervallo non valido: usa un valore tra 0 e 604800 secondi (0 = disattivata) oppure s/m/h/d ...`; ripristinato `104` (file `playtimeRewardIntervalSeconds = 104`).
+- Kit file con stringhe durata + riavvio: `starter="2d"`, `vip="1h 30m"`, `boom="bogus"`, `succhia="8d"` → avvisi per boom/succhia, lista starter 172800 s / vip 5400 s / boom e succhia nessuno; reset a 0 da comando, file canonico 0.21 identico al backup, `debug=false`, nessun errore.
+
 ## [0.20.0] — 2026-12-29 — Cooldown dei kit: attesa configurabile per ogni kit
 
 ### Aggiunto / Modificato

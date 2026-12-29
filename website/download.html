@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Download — Server Utils</title>
-  <meta name="description" content="Download di Server Utils 0.20.0 per NeoForge 21.11.42 e Fabric 1.21.11: release GitHub, compilazione dal sorgente e note di versione.">
+  <meta name="description" content="Download di Server Utils 0.21.0 per NeoForge 21.11.42 e Fabric 1.21.11: release GitHub, compilazione dal sorgente e note di versione.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -13,7 +13,7 @@
     <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
     <div class="header-actions">
       <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod" class="btn">GitHub</a>
-      <a href="download.html" class="btn btn-primary">v0.20.0</a>
+      <a href="download.html" class="btn btn-primary">v0.21.0</a>
     </div>
   </header>
 
@@ -33,7 +33,7 @@
         </ul>
       </nav>
       <div class="sidebar-meta">
-        <strong>0.20.0</strong> · release candidata<br>
+        <strong>0.21.0</strong> · release candidata<br>
         NeoForge 21.11.42 · Fabric<br>Minecraft 1.21.11
       </div>
     </aside>
@@ -41,20 +41,20 @@
     <main class="content">
       <div class="page-head">
         <h1>Download</h1>
-        <p>Versione <strong>0.20.0</strong> per Minecraft 1.21.11 — mod id <code>serverwelcome</code>, solo lato server. Scegli il jar in base al loader del tuo server.</p>
+        <p>Versione <strong>0.21.0</strong> per Minecraft 1.21.11 — mod id <code>serverwelcome</code>, solo lato server. Scegli il jar in base al loader del tuo server.</p>
       </div>
 
       <div class="note">
-        <strong>Release GitHub.</strong> I jar precompilati sono allegati alla release <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest">v0.20.0</a>:
-        <code>serverutils-0.20.0-neoforge.jar</code> (NeoForge 21.11.42) e <code>serverutils-0.20.0-fabric.jar</code> (Fabric Loader 0.20.1+, Fabric API 0.141.7+1.21.11).
+        <strong>Release GitHub.</strong> I jar precompilati sono allegati alla release <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest">v0.21.0</a>:
+        <code>serverutils-0.21.0-neoforge.jar</code> (NeoForge 21.11.42) e <code>serverutils-0.21.0-fabric.jar</code> (Fabric Loader 0.20.1+, Fabric API 0.141.7+1.21.11).
       </div>
 
       <h2>Quale jar scaricare</h2>
       <table>
         <thead><tr><th>Server</th><th>File</th><th>Requisiti</th></tr></thead>
         <tbody>
-          <tr><td>NeoForge / ArcLight</td><td><code>serverutils-0.20.0-neoforge.jar</code></td><td>Minecraft 1.21.11, NeoForge 21.11.42, Java 21</td></tr>
-          <tr><td>Fabric</td><td><code>serverutils-0.20.0-fabric.jar</code></td><td>Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
+          <tr><td>NeoForge / ArcLight</td><td><code>serverutils-0.21.0-neoforge.jar</code></td><td>Minecraft 1.21.11, NeoForge 21.11.42, Java 21</td></tr>
+          <tr><td>Fabric</td><td><code>serverutils-0.21.0-fabric.jar</code></td><td>Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
         </tbody>
       </table>
       <p>Metti il jar in <code>mods/</code> sul server e riavvia. Al primo avvio vengono creati i file <code>config/serverwelcome-*.toml</code>.</p>
@@ -63,17 +63,24 @@
       <p>Il repository GitHub contiene entrambi i progetti: NeoForge nella radice e Fabric in <code>fabric/</code>.</p>
       <pre><code># NeoForge (richiede JDK 21)
 .\gradlew.bat build
-# -> build/libs/serverutils-0.20.0.jar
+# -> build/libs/serverutils-0.21.0.jar
 
 # Fabric (Gradle con JDK 25, toolchain Java 21)
 cd fabric
 .\gradlew.bat build
-# -> fabric/build/libs/serverutils-0.20.0.jar</code></pre>
+# -> fabric/build/libs/serverutils-0.21.0.jar</code></pre>
       <p>La CI GitHub Actions (<code>.github/workflows/build.yml</code>) compila entrambi i progetti a ogni push e carica i jar come artefatti.</p>
 
-      <h2>Novità della 0.20.0</h2>
+      <h2>Novità della 0.21.0 — formati durata</h2>
       <ul>
-        <li><strong>Cooldown dei kit</strong>: <code>cooldownSeconds</code> per ogni kit in <code>serverwelcome-kits.toml</code> (0 = nessuno, max 604800), comando <code>/utils kit cooldown &lt;id&gt; &lt;secondi&gt;</code>, blocco di riscatto/acquisto con tempo rimanente, salvataggio della scadenza in <code>PlayerPersisted</code> → <code>serverwelcome:kit_cooldowns</code>, visualizzazione in <code>/serverkits list</code>, <code>/utils kit list</code> e lore del negozio.</li>
+        <li><strong>Durate brevi</strong>: <code>s</code> secondi, <code>m</code> minuti, <code>h</code> ore, <code>d</code> giorni (<code>1s</code>, <code>15m</code>, <code>2h</code>, <code>1d</code>, <code>7d</code>, composti come <code>2m30s</code>, <code>1h30m</code>, <code>1d12h</code>; con spazi <code>"1h 30m"</code>). Un numero intero senza unità resta in secondi; decimali, negativi e unità sconosciute vengono rifiutati con un messaggio d'errore.</li>
+        <li><strong>Comandi</strong>: <code>/utils kit cooldown &lt;id&gt; &lt;durata&gt;</code> (0..604800), <code>/utils broadcast interval &lt;indice&gt; &lt;durata&gt;</code> (5..604800 = 7 giorni, max alzato da 1 a 7 giorni), <code>/utils economy interval &lt;durata&gt;</code> (0..604800), con suggerimenti <code>30s</code>/<code>5m</code>/<code>15m</code>/<code>1h</code>/<code>1d</code>.</li>
+        <li><strong>Config</strong>: <code>cooldownSeconds</code> in <code>serverwelcome-kits.toml</code> e <code>intervalSeconds</code> in <code>serverwelcome-broadcasts.toml</code> accettano anche stringhe durata; valori invalidi → default con avviso in console; scrittura numerica in secondi.</li>
+      </ul>
+
+      <h2>Novità della 0.20.0 — cooldown dei kit</h2>
+      <ul>
+        <li><strong>Cooldown dei kit</strong>: <code>cooldownSeconds</code> per ogni kit in <code>serverwelcome-kits.toml</code> (0 = nessuno, max 604800), comando <code>/utils kit cooldown &lt;id&gt; &lt;durata&gt;</code>, blocco di riscatto/acquisto con tempo rimanente, salvataggio della scadenza in <code>PlayerPersisted</code> → <code>serverwelcome:kit_cooldowns</code>, visualizzazione in <code>/serverkits list</code>, <code>/utils kit list</code> e lore del negozio.</li>
         <li>Parità NeoForge + Fabric: stessi file di configurazione, comandi, messaggi IT/EN e dati; CI che compila entrambi i progetti.</li>
       </ul>
       <p>Le novità delle versioni precedenti (0.19.0 messaggi automatici per-broadcast, 0.18.0 hardening sicurezza permessi, 0.17.0 suono di notifica, 0.16.0 messaggi automatici, 0.15.0 Player Management e port Fabric, 0.14.0 restyling negozio, 0.13.0 permessi multi-gruppo, 0.12.0 suoni, 0.11.0 teleportazione e negozio) sono nei changelog: <code>CHANGELOG.md</code> (NeoForge) e <code>fabric/CHANGELOG.md</code> (Fabric).</p>
@@ -86,7 +93,7 @@ cd fabric
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.20.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.21.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

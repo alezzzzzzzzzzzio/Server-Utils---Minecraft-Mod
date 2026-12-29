@@ -13,7 +13,7 @@
     <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
     <div class="header-actions">
       <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod" class="btn">GitHub</a>
-      <a href="download.html" class="btn btn-primary">v0.20.0</a>
+      <a href="download.html" class="btn btn-primary">v0.21.0</a>
     </div>
   </header>
 
@@ -33,7 +33,7 @@
         </ul>
       </nav>
       <div class="sidebar-meta">
-        <strong>0.20.0</strong> · release candidata<br>
+        <strong>0.21.0</strong> · release candidata<br>
         NeoForge 21.11.42 · Fabric<br>Minecraft 1.21.11
       </div>
     </aside>
@@ -66,7 +66,12 @@
 
       <div class="qa">
         <h3>Come funziona il cooldown dei kit (0.20.0)?</h3>
-        <p>Ogni kit ha <code>cooldownSeconds</code> in <code>serverwelcome-kits.toml</code> (0 = nessun cooldown; default 0). Dopo un riscatto o acquisto riuscito, un nuovo tentativo prima della scadenza viene rifiutato con il tempo rimanente e senza addebiti. La scadenza è salvata in <code>PlayerPersisted</code> → <code>serverwelcome:kit_cooldowns</code>, quindi sopravvive a logout e riavvii. Si imposta con <code>/utils kit cooldown &lt;id&gt; &lt;secondi&gt;</code>; il comando <code>/utils kit give</code> non applica né imposta il cooldown.</p>
+        <p>Ogni kit ha <code>cooldownSeconds</code> in <code>serverwelcome-kits.toml</code> (0 = nessun cooldown; default 0). Dopo un riscatto o acquisto riuscito, un nuovo tentativo prima della scadenza viene rifiutato con il tempo rimanente e senza addebiti. La scadenza è salvata in <code>PlayerPersisted</code> → <code>serverwelcome:kit_cooldowns</code>, quindi sopravvive a logout e riavvii. Si imposta con <code>/utils kit cooldown &lt;id&gt; &lt;durata&gt;</code>; il comando <code>/utils kit give</code> non applica né imposta il cooldown.</p>
+      </div>
+
+      <div class="qa">
+        <h3>Posso scrivere i tempi in giorni o minuti (0.21.0)?</h3>
+        <p>Sì. Cooldown e intervalli accettano un numero intero (secondi) oppure durate brevi: <code>s</code> = secondi, <code>m</code> = minuti, <code>h</code> = ore, <code>d</code> = giorni, anche composte senza spazi (<code>30s</code>, <code>15m</code>, <code>2h</code>, <code>1d</code>, <code>7d</code>, <code>1h30m</code>, <code>2m30s</code>); con spazi tra più componenti serve racchiudere tra virgolette (<code>"1h 30m"</code>). Valgono per <code>/utils kit cooldown</code>, <code>/utils broadcast interval</code>, <code>/utils economy interval</code> e per i campi <code>cooldownSeconds</code>/<code>intervalSeconds</code> dei file kit e broadcast (es. <code>"15m"</code>). Il valore massimo è 7 giorni (<code>7d</code> = 604800 s); decimali e unità sconosciute vengono rifiutati con un messaggio d'errore. Nei file <code>serverwelcome-common.toml</code> i campi numerici restano in secondi.</p>
       </div>
 
       <div class="qa">
@@ -98,7 +103,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.20.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.21.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>
