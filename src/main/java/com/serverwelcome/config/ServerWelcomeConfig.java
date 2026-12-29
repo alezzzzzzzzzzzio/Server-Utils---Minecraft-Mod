@@ -1,0 +1,239 @@
+package com.serverwelcome.config;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/**
+ * Configurazione principale ({@code config/serverwelcome-common.toml}).
+ *
+ * <p>I gruppi interni (permessi) sono in {@code config/serverwelcome-groups.toml}
+ * (vedi {@link GroupsConfig}): {@link ModConfigSpec} non supporta gli array di
+ * tabelle {@code [[perms.groups]]}.</p>
+ */
+public final class ServerWelcomeConfig {
+    public static final String FILE_NAME = "serverwelcome-common.toml";
+
+    // Nota: NON usare List.of con defineInList. In NeoForge 21.11.42 defineInList
+    // valida con acceptableValues::contains e, quando la chiave manca nel file,
+    // il valore è null: List.of(...).contains(null) lancia NullPointerException.
+    public static final List<String> PREFIX_MODES =
+            Collections.unmodifiableList(Arrays.asList("scoreboard", "events"));
+
+    private static final String DEFAULT_PREFIX_FORMAT = "\u00A76[{rank}] \u00A7f";
+
+    public static final ModConfigSpec SPEC;
+
+    // [welcome]
+    public static final ModConfigSpec.BooleanValue WELCOME_ENABLED;
+    public static final ModConfigSpec.ConfigValue<String> WELCOME_SERVER_NAME;
+    public static final ModConfigSpec.ConfigValue<String> WELCOME_TITLE;
+    public static final ModConfigSpec.ConfigValue<String> WELCOME_BODY;
+    public static final ModConfigSpec.ConfigValue<String> WELCOME_BUTTON;
+    public static final ModConfigSpec.IntValue WELCOME_DELAY_TICKS;
+    public static final ModConfigSpec.BooleanValue WELCOME_FIRST_JOIN_ONLY;
+    public static final ModConfigSpec.BooleanValue WELCOME_FALLBACK_TO_CHAT;
+
+    // [prefix]
+    public static final ModConfigSpec.BooleanValue PREFIX_ENABLED;
+    public static final ModConfigSpec.ConfigValue<String> PREFIX_MODE;
+    public static final ModConfigSpec.ConfigValue<String> PREFIX_FORMAT;
+    public static final ModConfigSpec.BooleanValue PREFIX_APPLY_TO_TAB_LIST;
+    public static final ModConfigSpec.BooleanValue PREFIX_APPLY_TO_DISPLAY_NAME;
+    public static final ModConfigSpec.BooleanValue PREFIX_APPLY_TO_CHAT;
+    public static final ModConfigSpec.BooleanValue PREFIX_CUSTOM_OVERRIDES_ENABLED;
+
+    // [perms]
+    public static final ModConfigSpec.BooleanValue PERMS_ENABLED;
+    public static final ModConfigSpec.ConfigValue<String> PERMS_DEFAULT_GROUP;
+    public static final ModConfigSpec.BooleanValue PERMS_FIRST_JOIN_ONLY;
+
+    // [interaction]
+    public static final ModConfigSpec.BooleanValue INTERACTION_ENABLED;
+    public static final ModConfigSpec.BooleanValue INTERACTION_SURVIVAL_ONLY;
+    public static final ModConfigSpec.BooleanValue INTERACTION_BLOCK_ADVENTURE;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> INTERACTION_BLOCKED_BLOCKS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> INTERACTION_BLOCKED_ENTITIES;
+    public static final ModConfigSpec.BooleanValue INTERACTION_PREVENT_BREAKING_BLOCKED_BLOCKS;
+    public static final ModConfigSpec.BooleanValue INTERACTION_PREVENT_ATTACKING_BLOCKED_ENTITIES;
+    public static final ModConfigSpec.ConfigValue<String> INTERACTION_MESSAGE;
+    public static final ModConfigSpec.BooleanValue INTERACTION_ACTION_BAR;
+
+    // [integration]
+    public static final ModConfigSpec.BooleanValue INTEGRATION_DEBUG;
+
+    static {
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+
+        builder.comment(
+                "Configurazione principale di ServerWelcome (mod server-side per ArcLight 1.21.11).",
+                "I gruppi interni (permessi) sono in serverwelcome-groups.toml.");
+
+        // ------------------------------------------------------------------
+        // [welcome]
+        // ------------------------------------------------------------------
+        builder.comment("Messaggio di benvenuto mostrato con il dialog vanilla di Minecraft 1.21.11.").push("welcome");
+        WELCOME_ENABLED = builder
+                .comment("Attiva il dialog di benvenuto al join.")
+                .define("enabled", true);
+        WELCOME_SERVER_NAME = builder
+                .comment("Valore del placeholder {server} nei testi del dialog.")
+                .define("serverName", "Server ArcLight");
+        WELCOME_TITLE = builder
+                .comment("Titolo del dialog. Placeholder: {player}, {server}.")
+                .define("title", "Benvenuto su {server}!");
+        WELCOME_BODY = builder
+                .comment("Corpo del dialog. Placeholder: {player}, {server}.")
+                .define("body", "Ciao {player}, buona avventura!");
+        WELCOME_BUTTON = builder
+                .comment("Testo del pulsante di chiusura del dialog.")
+                .define("button", "Continua");
+        WELCOME_DELAY_TICKS = builder
+                .comment("Tick di attesa dopo il join prima della sequenza gruppo -> prefisso -> dialog.",
+                        "0 = prossimo tick utile; 20 = 1 secondo.")
+                .defineInRange("delayTicks", 20, 0, 72000);
+        WELCOME_FIRST_JOIN_ONLY = builder
+                .comment("true = dialog solo al primo ingresso (flag serverwelcome:welcomed assente).",
+                        "false = dialog a ogni join.")
+                .define("firstJoinOnly", true);
+        WELCOME_FALLBACK_TO_CHAT = builder
+                .comment("Se l'apertura del dialog fallisce, invia gli stessi testi in chat.")
+                .define("fallbackToChat", true);
+        builder.pop();
+
+        // ------------------------------------------------------------------
+        // [prefix]
+        // ------------------------------------------------------------------
+        builder.comment("Prefisso davanti al nome del player.").push("prefix");
+        PREFIX_ENABLED = builder
+                .comment("Attiva il prefisso.")
+                .define("enabled", true);
+        PREFIX_MODE = builder
+                .comment("scoreboard = team prefix vanilla (tab list + nametag + chat vanilla).",
+                        "events = eventi NeoForge granulari (tab list e nome in chat/messaggi; il nametag resta scoperto).")
+                .defineInList("mode", "scoreboard", PREFIX_MODES);
+        PREFIX_FORMAT = builder
+                .comment("Formato con {rank} (displayName del gruppo) e {player}. Colori con il codice legacy sezione (§).")
+                .define("format", DEFAULT_PREFIX_FORMAT);
+        PREFIX_APPLY_TO_TAB_LIST = builder
+                .comment("Solo mode = \"events\": prefisso in tab list (PlayerEvent.TabListNameFormat).")
+                .define("applyToTabList", true);
+        PREFIX_APPLY_TO_DISPLAY_NAME = builder
+                .comment("Solo mode = \"events\": prefisso nel display name lato server (PlayerEvent.NameFormat):",
+                        "nome mittente in chat, join, morti, comandi. NON copre il nametag sopra la testa.")
+                .define("applyToDisplayName", true);
+        PREFIX_APPLY_TO_CHAT = builder
+                .comment("Solo mode = \"events\": ServerChatEvent decora il corpo del messaggio, non il nome.",
+                        "Non attivare insieme a applyToDisplayName: il prefisso comparirebbe due volte in chat.")
+                .define("applyToChat", false);
+        PREFIX_CUSTOM_OVERRIDES_ENABLED = builder
+                .comment("Abilita gli override per player tramite /serverwelcome prefix set|clear.")
+                .define("customOverridesEnabled", true);
+        builder.pop();
+
+        // ------------------------------------------------------------------
+        // [perms]
+        // ------------------------------------------------------------------
+        builder.comment("Gruppo interno assegnato ai nuovi player (nessuna dipendenza da LuckPerms).",
+                "I gruppi sono definiti in serverwelcome-groups.toml ([[perms.groups]]).").push("perms");
+        PERMS_ENABLED = builder
+                .comment("Attiva l'assegnazione del gruppo interno al join.")
+                .define("enabled", true);
+        PERMS_DEFAULT_GROUP = builder
+                .comment("Gruppo assegnato ai nuovi player; deve esistere in serverwelcome-groups.toml.")
+                .define("defaultGroup", "member");
+        PERMS_FIRST_JOIN_ONLY = builder
+                .comment("true = assegna il default solo se serverwelcome:initialized non è true (vero primo ingresso).",
+                        "false = assegna il default a ogni join in cui manca serverwelcome:group.")
+                .define("firstJoinOnly", true);
+        builder.pop();
+
+        // ------------------------------------------------------------------
+        // [interaction]
+        // ------------------------------------------------------------------
+        builder.comment("Restrizioni di interazione in survival (blocchi ed entità).").push("interaction");
+        INTERACTION_ENABLED = builder
+                .comment("Attiva il blocco delle interazioni.")
+                .define("enabled", true);
+        INTERACTION_SURVIVAL_ONLY = builder
+                .comment("true = blocca solo i player in survival (creative/spectator esclusi).")
+                .define("survivalOnly", true);
+        INTERACTION_BLOCK_ADVENTURE = builder
+                .comment("Se true, include anche la modalità adventure tra quelle bloccate.")
+                .define("blockAdventure", false);
+        INTERACTION_BLOCKED_BLOCKS = builder
+                .comment("Blocchi bloccati: ID (minecraft:barrel), tag (#minecraft:beds) o wildcard (*_bed).",
+                        "In 1.21.11 non esiste minecraft:bed: i letti sono 16 ID distinti coperti da #minecraft:beds.")
+                .defineListAllowEmpty("blockedBlocks",
+                        List.of("minecraft:barrel", "#minecraft:beds"),
+                        () -> "minecraft:barrel",
+                        ServerWelcomeConfig::isNonBlankString);
+        INTERACTION_BLOCKED_ENTITIES = builder
+                .comment("Entità bloccate (es. item frame e glow item frame).")
+                .defineListAllowEmpty("blockedEntities",
+                        List.of("minecraft:item_frame", "minecraft:glow_item_frame"),
+                        () -> "minecraft:item_frame",
+                        ServerWelcomeConfig::isNonBlankString);
+        INTERACTION_PREVENT_BREAKING_BLOCKED_BLOCKS = builder
+                .comment("Opzionale: impedisce anche di rompere i blocchi bloccati (BlockEvent.BreakEvent).")
+                .define("preventBreakingBlockedBlocks", false);
+        INTERACTION_PREVENT_ATTACKING_BLOCKED_ENTITIES = builder
+                .comment("Opzionale: impedisce anche di colpire/rompere le entità bloccate (AttackEntityEvent).")
+                .define("preventAttackingBlockedEntities", false);
+        INTERACTION_MESSAGE = builder
+                .comment("Messaggio mostrato quando l'interazione viene negata.")
+                .define("message", "Non puoi interagire con questo.");
+        INTERACTION_ACTION_BAR = builder
+                .comment("true = messaggio in action bar; false = in chat.")
+                .define("actionBar", true);
+        builder.pop();
+
+        // ------------------------------------------------------------------
+        // [integration]
+        // ------------------------------------------------------------------
+        builder.comment("Opzioni diagnostiche.").push("integration");
+        INTEGRATION_DEBUG = builder
+                .comment("Log dettagliato delle decisioni (join, prefisso, interazioni, reload).")
+                .define("debug", false);
+        builder.pop();
+
+        SPEC = builder.build();
+    }
+
+    private ServerWelcomeConfig() {}
+
+    private static boolean isNonBlankString(Object value) {
+        return value instanceof String s && !s.isBlank();
+    }
+
+    /**
+     * Controlli di coerenza tra config principale e gruppi.
+     *
+     * <p>Da chiamare solo quando {@link #SPEC} è caricata ({@code SPEC.isLoaded()}).</p>
+     *
+     * @return elenco di avvisi da loggare (vuoto se tutto coerente)
+     */
+    public static List<String> validate(GroupsConfig groups) {
+        List<String> warnings = new ArrayList<>();
+
+        String defaultGroup = PERMS_DEFAULT_GROUP.get();
+        if (PERMS_ENABLED.get() && groups.find(defaultGroup).isEmpty()) {
+            warnings.add("perms.defaultGroup='" + defaultGroup + "' non esiste in " + GroupsConfig.FILE_NAME
+                    + " (gruppi definiti: " + (groups.ids().isEmpty() ? "nessuno" : String.join(", ", groups.ids())) + ")");
+        }
+
+        if (PREFIX_ENABLED.get()) {
+            if (PREFIX_FORMAT.get().isBlank()) {
+                warnings.add("prefix.format è vuoto: nessun prefisso verrà mostrato");
+            }
+            if ("events".equals(PREFIX_MODE.get()) && PREFIX_APPLY_TO_DISPLAY_NAME.get() && PREFIX_APPLY_TO_CHAT.get()) {
+                warnings.add("prefix.applyToDisplayName e prefix.applyToChat sono entrambi true con mode='events':"
+                        + " il prefisso comparirà due volte nella chat");
+            }
+        }
+
+        return warnings;
+    }
+}

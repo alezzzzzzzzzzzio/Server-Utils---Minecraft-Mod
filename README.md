@@ -15,10 +15,14 @@ La documentazione di progetto è nella cartella superiore: `../README.md`, `../A
 
 ```powershell
 .\gradlew.bat build        # compila e crea build/libs/serverwelcome-<version>.jar
-.\gradlew.bat runServer    # server di sviluppo NeoForge (richiede run/eula.txt)
+.\gradlew.bat runServer    # server di sviluppo NeoForge in run/ (richiede run/eula.txt)
+.\gradlew.bat runClient    # client di sviluppo in run-client/, si connette da solo a 127.0.0.1:25565
 ```
 
-La mod è solo server-side: non registra nulla lato client e non registra payload di rete non-optional.
+- `runServer` usa la cartella `run/` (`eula.txt`, `server.properties` con porta `25565`, `online-mode=false`, `enable-rcon=true`, `rcon.port=25576`). I config generati sono in `run/config/serverwelcome-common.toml` e `run/config/serverwelcome-groups.toml`.
+- `runClient` usa la cartella separata `run-client/` (così client e server possono restare aperti insieme) e passa `--quickPlayMultiplayer 127.0.0.1:25565`: all'avvio si connette direttamente al server dev locale. Se il server non è attivo il client resta aperto e si può tornare al menu.
+- La mod è solo server-side: il client dev non la carica (`@Mod(dist = DEDICATED_SERVER)`), non registra nulla lato client e non registra payload di rete non-optional.
+- Per test di comando da console/RCON: `/serverwelcome reload` ricarica `serverwelcome-groups.toml` e rivalida; gli altri sottocomandi sono scheletro in Fase 1.
 
 ## Convenzioni Git
 
@@ -27,5 +31,6 @@ La mod è solo server-side: non registra nulla lato client e non registra payloa
 
 ## Stato
 
-Fase 0 completata: scheletro del progetto, entry point `@Mod(value = "serverwelcome", dist = Dist.DEDICATED_SERVER)`, build funzionante.
-Le fasi successive sono in `../PIANO_E_PIPELINE.md`.
+- Fase 0 completata: scheletro del progetto, entry point `@Mod(value = "serverwelcome", dist = Dist.DEDICATED_SERVER)`, build funzionante.
+- Fase 1 completata: config (`ServerWelcomeConfig`, `GroupsConfig`, `ConfigManager`), `/serverwelcome reload` + scheletro sottocomandi (`ServerWelcomeCommands`), join con task ritardato (`JoinScheduler`, `JoinPipeline`).
+- Le fasi successive sono in `../PIANO_E_PIPELINE.md`.

@@ -1,10 +1,16 @@
 package com.serverwelcome;
 
 import com.mojang.logging.LogUtils;
+import com.serverwelcome.command.ServerWelcomeCommands;
+import com.serverwelcome.config.ConfigManager;
+import com.serverwelcome.config.ServerWelcomeConfig;
+import com.serverwelcome.join.JoinScheduler;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
 /**
@@ -20,9 +26,20 @@ public class ServerWelcomeMod {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public ServerWelcomeMod(IEventBus modBus, ModContainer container) {
-        // Fase 0: solo scheletro.
-        // Le funzionalità vengono aggiunte nelle fasi successive (PIANO_E_PIPELINE.md):
-        // config/gruppi/permessi, prefisso, dialog di benvenuto, restrizioni interazione.
-        LOGGER.info("ServerWelcome caricato (mod server-only, nessuna registrazione client/payload).");
+        // Config principale (serverwelcome-common.toml) gestita da FML.
+        container.registerConfig(ModConfig.Type.COMMON, ServerWelcomeConfig.SPEC, ServerWelcomeConfig.FILE_NAME);
+        modBus.addListener(ConfigManager::onConfigLoading);
+        modBus.addListener(ConfigManager::onConfigReloading);
+
+        // Gruppi interni (serverwelcome-groups.toml): crea il file predefinito se assente.
+        ConfigManager.initialize();
+
+        // Eventi di gioco (game bus).
+        NeoForge.EVENT_BUS.addListener(JoinScheduler::onPlayerLoggedIn);
+        NeoForge.EVENT_BUS.addListener(JoinScheduler::onPlayerLoggedOut);
+        NeoForge.EVENT_BUS.addListener(JoinScheduler::onServerTick);
+        NeoForge.EVENT_BUS.addListener(ServerWelcomeCommands::register);
+
+        LOGGER.info("ServerWelcome caricato (mod server-only, config e comandi base pronti).");
     }
 }

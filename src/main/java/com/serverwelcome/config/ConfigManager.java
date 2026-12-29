@@ -1,0 +1,193 @@
+package com.serverwelcome.config;
+
+import com.serverwelcome.ServerWelcomeMod;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.fml.loading.FMLPaths;
+
+/**
+ * Stato di configurazione a runtime: gruppi caricati, flag debug e validazione.
+ *
+ * <p>{@code serverwelcome-common.toml} è gestito da FML ({@link ModConfigEvent}):
+ * NeoForge lo ricarica automaticamente quando il file cambia.
+ * {@code serverwelcome-groups.toml} è letto da {@link GroupsConfig} e viene
+ * riletto anche da {@code /serverwelcome reload}.</p>
+ */
+public final class ConfigManager {
+    private static volatile GroupsConfig groups = GroupsConfig.builtinDefaults();
+    private static volatile boolean debug = false;
+    private static volatile Path groupsPath;
+
+    private ConfigManager() {}
+
+    /**
+     * Da chiamare una sola volta nel costruttore della mod: crea/legge il file dei
+     * gruppi e imposta i percorsi. Non dipende dai valori di {@link ServerWelcomeConfig},
+     * che FML carica dopo la costruzione delle mod.
+     */
+    public static synchronized void initialize() {
+        groupsPath = FMLPaths.CONFIGDIR.get().resolve(GroupsConfig.FILE_NAME);
+        GroupsLoad load = loadGroupsFromDisk();
+        if (!load.ok()) {
+            ServerWelcomeMod.LOGGER.error("Impossibile leggere {}: uso i gruppi predefiniti in memoria (il file non viene modificato). Causa: {}",
+                    groupsPath, load.error());
+            groups = GroupsConfig.builtinDefaults();
+            return;
+        }
+        groups = load.config();
+        if (load.created()) {
+            ServerWelcomeMod.LOGGER.info("Creato file gruppi predefinito: {}", groupsPath);
+        }
+        for (String warning : load.warnings()) {
+            ServerWelcomeMod.LOGGER.warn("[{}] {}", GroupsConfig.FILE_NAME, warning);
+        }
+        ServerWelcomeMod.LOGGER.info("Gruppi caricati ({}): {}", groups.size(), String.join(", ", groups.ids()));
+    }
+
+    // ------------------------------------------------------------------
+    // Eventi FML per serverwelcome-common.toml
+    // ------------------------------------------------------------------
+
+    public static void onConfigLoading(ModConfigEvent.Loading event) {
+        if (!isOurMainConfig(event.getConfig())) {
+            return;
+        }
+        refreshFromMainConfig();
+        logConfigSummary("caricata");
+        validateAndLog("Config");
+    }
+
+    public static void onConfigReloading(ModConfigEvent.Reloading event) {
+        if (!isOurMainConfig(event.getConfig())) {
+            return;
+        }
+        // Nota: questo evento può arrivare dal thread del watcher di FML, non dal thread server.
+        // Fase 3: riapplicare il prefisso ai player online schedulando il lavoro sul thread server.
+        refreshFromMainConfig();
+        logConfigSummary("ricaricata");
+        validateAndLog("Config");
+    }
+
+    private static boolean isOurMainConfig(ModConfig config) {
+        return ServerWelcomeMod.MOD_ID.equals(config.getModId())
+                && ServerWelcomeConfig.FILE_NAME.equals(config.getFileName());
+    }
+
+    private static void refreshFromMainConfig() {
+        debug = ServerWelcomeConfig.INTEGRATION_DEBUG.get();
+    }
+
+    private static void logConfigSummary(String action) {
+        ServerWelcomeMod.LOGGER.info(
+                "Configurazione {}: welcome={}, prefix={} (mode={}), perms={} (defaultGroup={}), interaction={}, debug={}",
+                action,
+                ServerWelcomeConfig.WELCOME_ENABLED.get(),
+                ServerWelcomeConfig.PREFIX_ENABLED.get(),
+                ServerWelcomeConfig.PREFIX_MODE.get(),
+                ServerWelcomeConfig.PERMS_ENABLED.get(),
+                ServerWelcomeConfig.PERMS_DEFAULT_GROUP.get(),
+                ServerWelcomeConfig.INTERACTION_ENABLED.get(),
+                debug);
+    }
+
+    private static void validateAndLog(String context) {
+        if (!ServerWelcomeConfig.SPEC.isLoaded()) {
+            return;
+        }
+        for (String warning : ServerWelcomeConfig.validate(groups)) {
+            ServerWelcomeMod.LOGGER.warn("{}: {}", context, warning);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Reload da comando (/serverwelcome reload)
+    // ------------------------------------------------------------------
+
+    public record ReloadOutcome(boolean success, boolean created, String error, List<String> warnings,
+            int groupCount, List<String> groupIds) {}
+
+    /**
+     * Rilegge {@code serverwelcome-groups.toml}, rivalida la config principale
+     * (i cui valori sono già tenuti aggiornati da FML) e aggiorna il flag debug.
+     * In caso di errore sul file dei gruppi mantiene i gruppi precedenti.
+     */
+    public static synchronized ReloadOutcome reloadFromCommand() {
+        if (groupsPath == null) {
+            groupsPath = FMLPaths.CONFIGDIR.get().resolve(GroupsConfig.FILE_NAME);
+        }
+
+        GroupsLoad load = loadGroupsFromDisk();
+        if (!load.ok()) {
+            ServerWelcomeMod.LOGGER.error("Reload gruppi fallita ({}): mantengo i gruppi precedenti ({})", groupsPath, load.error());
+            return new ReloadOutcome(false, false, load.error(), List.of(), groups.size(), groups.ids());
+        }
+
+        groups = load.config();
+        if (load.created()) {
+            ServerWelcomeMod.LOGGER.info("Creato file gruppi predefinito: {}", groupsPath);
+        }
+
+        List<String> warnings = new ArrayList<>(load.warnings());
+        if (ServerWelcomeConfig.SPEC.isLoaded()) {
+            refreshFromMainConfig();
+            warnings.addAll(ServerWelcomeConfig.validate(groups));
+        }
+        for (String warning : warnings) {
+            ServerWelcomeMod.LOGGER.warn("Reload: {}", warning);
+        }
+
+        ServerWelcomeMod.LOGGER.info("Configurazione ricaricata: {} gruppi ({}); debug={}",
+                groups.size(), String.join(", ", groups.ids()), debug);
+        // Fase 3: riapplicare il prefisso ai player online.
+        return new ReloadOutcome(true, load.created(), null, List.copyOf(warnings), groups.size(), groups.ids());
+    }
+
+    // ------------------------------------------------------------------
+    // Accessori runtime
+    // ------------------------------------------------------------------
+
+    public static GroupsConfig groups() {
+        return groups;
+    }
+
+    public static boolean isDebug() {
+        return debug;
+    }
+
+    public static Path groupsPath() {
+        return groupsPath;
+    }
+
+    /** Log di dettaglio, attivo solo con {@code integration.debug = true}. */
+    public static void debug(String format, Object... args) {
+        if (debug) {
+            ServerWelcomeMod.LOGGER.info("[debug] " + format, args);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Interni
+    // ------------------------------------------------------------------
+
+    private record GroupsLoad(GroupsConfig config, boolean created, List<String> warnings, String error) {
+        boolean ok() {
+            return error == null;
+        }
+    }
+
+    private static GroupsLoad loadGroupsFromDisk() {
+        try {
+            GroupsConfig.LoadResult result = GroupsConfig.loadOrCreate(groupsPath);
+            return new GroupsLoad(result.config(), result.created(), result.warnings(), null);
+        } catch (Exception e) {
+            String message = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+            // Gli errori di parsing TOML sono su più righe: su una sola riga per log e chat.
+            message = message.replace('\r', ' ').replace('\n', ' ').replaceAll(" {2,}", " ").trim();
+            ServerWelcomeMod.LOGGER.debug("Dettaglio errore lettura {}: {}", groupsPath, e.toString());
+            return new GroupsLoad(null, false, List.of(), message);
+        }
+    }
+}

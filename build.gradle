@@ -54,6 +54,10 @@ neoForge {
     runs {
         client {
             client()
+            // Cartella separata da run/ del server: client e server possono restare aperti insieme.
+            gameDirectory = project.file('run-client')
+            // Connessione diretta al server di sviluppo locale (server.properties: 127.0.0.1:25565).
+            programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25565'
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
