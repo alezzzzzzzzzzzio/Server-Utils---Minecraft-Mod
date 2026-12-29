@@ -1,6 +1,6 @@
 # Server Utils — mod NeoForge server-side per ArcLight 1.21.11
 
-Progetto Gradle (ModDevGradle) per la mod **Server Utils** (mod id interno `serverwelcome`), versione **0.17.0** (release candidata, vedi `CHANGELOG.md`).
+Progetto Gradle (ModDevGradle) per la mod **Server Utils** (mod id interno `serverwelcome`), versione **0.18.0** (release candidata, vedi `CHANGELOG.md`).
 La documentazione di progetto è nella cartella superiore: `../README.md`, `../ARCHITETTURA_TECNICA.md`, `../CONFIGURAZIONE.md`, `../PIANO_E_PIPELINE.md`, `../RISCHI_E_TEST.md`, `../VERIFICHE_TECNICHE.md`.
 
 ## Ambiente
@@ -63,4 +63,5 @@ La documentazione di progetto è nella cartella superiore: `../README.md`, `../A
 - Versione 0.15.0: modulo Player Management (`ModuleId.PLAYER`, `player/PlayerCommand|PlayerPermissions|PlayerConfig|PlayerManager|PlayerMenus|InvseeMenu|ReadOnlySnapshotMenu|TrashMenu|PlayerModuleMenu`, `command/PlayerCommands`, config `[player]` in `ServerWelcomeConfig`, nuovi listener in `ServerWelcomeMod`, `/utils player enable|disable` via `ModuleCommands.toggleModule`); `PlayerManager.onConfigReloadScheduled` richiamato da `ConfigManager.onConfigReloading`; backup in `../backup-pre-player-20261229-1725/` e tag `backup/pre-player-0.14.0`.
 - Versione 0.16.0: modulo Messaggi automatici (`ModuleId.BROADCAST`, `broadcast/BroadcastsConfig|BroadcastManager`, `command/BroadcastCommands`, file `serverwelcome-broadcasts.toml`, chiave `[broadcast] enabled` in `ServerWelcomeConfig`, listener tick in `ServerWelcomeMod`, ricarica in `ConfigManager`/`ModuleCommands`, messaggi in `Messages`); §21 di `../ARCHITETTURA_TECNICA.md`.
 - Versione 0.17.0: suono di notifica dei messaggi automatici (`SoundService.notification` con `ClientboundSoundPacket` al singolo destinatario; chiavi `soundEnabled`/`soundId`/`soundVolume`/`soundPitch` in `serverwelcome-broadcasts.toml`; comandi `/utils broadcast sound [on|off|set|volume|pitch]`; messaggi IT/EN; log caricamento/reload con `suono: ...`).
+- Versione 0.18.0: hardening sicurezza dei permessi (`PermissionManager.callerPlayer` con Mixin `CommandSourceStackAccessor` sul campo `source` di `CommandSourceStack`: i permessi dei comandi sono valutati sul vero chiamante e non sull'entity di `execute as`; applicato a `canAdmin`, `PlayerPermissions.has`, `WarpsCommands.canManageFromSource`; fail-closed; mixin NeoForge `serverwelcome.mixins.json` + `[[mixins]]` in `neoforge.mods.toml`; log debug `Chiamante comando`).
 - Le fasi successive sono in `../PIANO_E_PIPELINE.md`.

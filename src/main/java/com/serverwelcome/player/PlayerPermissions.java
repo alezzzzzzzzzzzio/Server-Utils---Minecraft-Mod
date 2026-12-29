@@ -158,10 +158,11 @@ public final class PlayerPermissions {
         if (source == null || node == null) {
             return false;
         }
-        if (source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
-            return true;
+        // Permessi valutati sul chiamante reale (non sull'entity, che /execute as può cambiare).
+        ServerPlayer caller = PermissionManager.callerPlayer(source);
+        if (caller != null) {
+            return PermissionManager.hasPermission(caller, node);
         }
-        ServerPlayer player = source.getPlayer();
-        return player != null && PermissionManager.hasPermission(player, node);
+        return source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
     }
 }

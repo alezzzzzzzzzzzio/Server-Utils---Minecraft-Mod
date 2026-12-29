@@ -48,3 +48,8 @@ client. Nessuna registrazione lato client.
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
+
+# Mixin di sicurezza: accessor sul campo privato CommandSourceStack.source per
+# identificare il vero chiamante di un comando (immune a execute as).
+[[mixins]]
+    config = "serverwelcome.mixins.json"

@@ -12,6 +12,7 @@ import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.economy.EconomyManager;
 import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
+import com.serverwelcome.perms.PermissionManager;
 import com.serverwelcome.sound.SoundService;
 import com.serverwelcome.teleport.warps.Warp;
 import com.serverwelcome.teleport.warps.WarpManager;
@@ -85,7 +86,8 @@ public final class WarpsCommands {
         if (!ModuleManager.isEnabled(ModuleId.WARPS)) {
             return false;
         }
-        ServerPlayer player = source.getPlayer();
+        // Identità reale del chiamante (mai getPlayer(): /execute as può sostituirlo).
+        ServerPlayer player = PermissionManager.callerPlayer(source);
         if (player == null) {
             return source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
         }

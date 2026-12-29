@@ -3,6 +3,23 @@
 Mod NeoForge server-only per ArcLight 1.21.11 (Minecraft 1.21.11, NeoForge 21.11.42, Java 21).
 Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverutils-<version>.jar`.
 
+## [0.18.0] — 2026-12-29 — Hardening sicurezza: identità reale del chiamante dei comandi (anti execute-as), fail-closed
+
+### Sicurezza
+- **Audit dei permessi**: verificati tutti i punti di autorizzazione (comandi `/utils ...`, comandi pubblici con argomento `player`, `/setwarp`/`/delwarp`, `PlayerPermissions.has`, catena gruppo interno → OP level 2 → `PermissionAPI`, controlli modulo, validazione di nomi/argomenti). Nessun comando admin o funzione amministrativa è raggiungibile senza `serverwelcome.admin`/OP level 2 (requisiti Brigadier rivalutati lato server) o senza il permesso specifico.
+- **Problema risolto (entity spoofing con `execute as`)**: i controlli usavano `source.getPlayer()`, che restituisce l'entity corrente dello stack: `/execute as <player> run ...` sostituisce l'entity ma conserva il vero chiamante nel campo privato `CommandSourceStack.source`. Un chiamante non-admin che riusciva a usare `/execute` (richiede OP level 2 in vanilla, ma può essere concesso da altri mod/plugin) poteva far valutare i permessi sull'entity sostituita invece che su di sé.
+- **`PermissionManager.callerPlayer(CommandSourceStack)`**: nuovo metodo centrale che legge il campo `source` originale (via Mixin `CommandSourceStackAccessor`, `@Accessor("source")`) e risale al `ServerPlayer` reale confrontando per identità con `ServerPlayer#commandSource()` dei giocatori online (in 1.21.11 i comandi di un player nascono da `createCommandSourceStack()` con `source` = istanza interna unica del player; `source` non cambia con `withEntity`). Console, RCON, command block, funzioni → `null` (si usa il permesso del command source, OP level 2+). In caso di errore → `null` (fail-closed). Log debug `Chiamante comando: player=<x> (entity=<y>)` / `sorgente non-player (entity=<y>)`.
+- **Applicato a**: `ServerWelcomeCommands.canAdmin` (tutti i comandi admin `/utils`: help, reload, module, player, welcome, prefix, group, interaction, economy, warp, kit, broadcast), `PlayerPermissions.has` (tutti i comandi Player Management e relativi `.others`), `WarpsCommands.canManageFromSource` (`/setwarp`, `/delwarp`). Per un chiamante player i permessi sono valutati sul player reale (gruppo interno → OP → PermissionAPI); per le sorgenti non-player vale `source.permissions().hasPermission(COMMANDS_GAMEMASTER)`.
+- **Mixin su NeoForge** (primo mixin della mod): `src/main/resources/serverwelcome.mixins.json` + `[[mixins]] config = "serverwelcome.mixins.json"` in `neoforge.mods.toml`; `com.serverwelcome.mixin.CommandSourceStackAccessor`.
+
+### Test (NeoForge 0.18.0 + client reale, `debug=true` durante i test poi `debug=false`)
+- Avvio: log Mixin `Mixing CommandSourceStackAccessor from serverwelcome.mixins.json into net.minecraft.commands.CommandSourceStack`; nessun errore mixin; `/utils info` → `Server Utils v0.18.0`, 12/12.
+- **Dev deoppato + gruppo `member` (OP 0), chat client**: `/utils broadcast list`, `/utils broadcast sound off`, `/utils reload`, `/utils group set Dev admin`, `/utils module disable broadcast`, `/utils player disable` → `Incorrect argument for command`; `/feed`, `/fly`, `/god`, `/setwarp evil` → `Unknown or incomplete command`; `/warps` e `/balance` (pubblici) funzionano; log `[debug] Chiamante comando: player=Dev (entity=Dev)` + `Permesso serverwelcome.admin per Dev: PermissionAPI -> false`; il tentativo di `sound off` non cambia il suono (ancora attivo).
+- **RCON `execute as Dev run ...` con Dev member/OP 0**: `utils help` mostra la sezione `Admin commands` (chiamante reale = RCON, livello 4), log `Chiamante comando: sorgente non-player (entity=Dev)`; `utils broadcast list`, `utils reload`, `feed Dev`, `setwarp securitytest` funzionano (poi warp eliminato).
+- **Admin interno senza OP (Dev deoppato, gruppo `admin`)**: chat `/utils broadcast list` e `/utils help` (sezione admin) funzionano, log `Chiamante comando: player=Dev (entity=Dev)` + `Permesso serverwelcome.admin per Dev: concesso dal gruppo interno 'admin'`; `/setwarp secwarp` e `/delwarp secwarp` da chat funzionano.
+- **Player Management**: Dev member OP 0 + `utils group perm add member serverutils.feed` → chat `/feed` → `Hunger restored.`; rimosso il permesso → `/feed` → `Unknown or incomplete command`.
+- Ripristino: `group set Dev admin`, `group add Dev vip`, `op Dev`, `debug=false`; stato e broadcast invariati; nessun ERROR/Exception.
+
 ## [0.17.0] — 2026-12-29 — Suono di notifica per i messaggi automatici (ding, attivabile da comando)
 
 ### Aggiunto

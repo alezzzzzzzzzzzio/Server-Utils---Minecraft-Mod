@@ -338,11 +338,13 @@ public final class ServerWelcomeCommands {
      * modulo {@code perms} disattivato, così un admin senza OP non resta bloccato fuori.
      */
     private static boolean canAdmin(CommandSourceStack source) {
-        if (source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
-            return true;
+        // Identità reale: mai getPlayer(), che /execute as può sostituire con un altro player.
+        ServerPlayer caller = PermissionManager.callerPlayer(source);
+        if (caller != null) {
+            return PermissionManager.canAdmin(caller);
         }
-        ServerPlayer player = source.getPlayer();
-        return player != null && PermissionManager.canAdmin(player);
+        // Console, RCON, command block, funzioni: vale il permesso del command source.
+        return source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
     }
 
     // ------------------------------------------------------------------
