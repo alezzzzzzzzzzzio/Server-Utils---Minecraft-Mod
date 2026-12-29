@@ -66,6 +66,15 @@ public final class ServerWelcomeConfig {
     public static final ModConfigSpec.ConfigValue<String> INTERACTION_MESSAGE_ENGLISH;
     public static final ModConfigSpec.BooleanValue INTERACTION_ACTION_BAR;
 
+    // [economy]
+    public static final ModConfigSpec.BooleanValue ECONOMY_ENABLED;
+    public static final ModConfigSpec.ConfigValue<String> ECONOMY_CURRENCY_SYMBOL;
+    public static final ModConfigSpec.DoubleValue ECONOMY_STARTING_BALANCE;
+    public static final ModConfigSpec.IntValue ECONOMY_PLAYTIME_INTERVAL_SECONDS;
+    public static final ModConfigSpec.DoubleValue ECONOMY_PLAYTIME_REWARD;
+    public static final ModConfigSpec.DoubleValue ECONOMY_MOB_KILL_REWARD;
+    public static final ModConfigSpec.DoubleValue ECONOMY_PLAYER_KILL_REWARD;
+
     // [integration]
     public static final ModConfigSpec.BooleanValue INTEGRATION_DEBUG;
 
@@ -210,6 +219,35 @@ public final class ServerWelcomeConfig {
         builder.pop();
 
         // ------------------------------------------------------------------
+        // [economy]
+        // ------------------------------------------------------------------
+        builder.comment("Economia: saldo per player, guadagni giocando e con le kill (simile a EssentialsX).",
+                "Il saldo e' salvato nel playerdata (PlayerPersisted); /balance mostra il proprio saldo.").push("economy");
+        ECONOMY_ENABLED = builder
+                .comment("Attiva il sistema di soldi (guadagni automatici e saldo iniziale).",
+                        "Con false non si guadagna nulla; il saldo salvato resta visibile con /balance.")
+                .define("enabled", true);
+        ECONOMY_CURRENCY_SYMBOL = builder
+                .comment("Simbolo mostrato prima degli importi (es. \"$\").")
+                .define("currencySymbol", "$");
+        ECONOMY_STARTING_BALANCE = builder
+                .comment("Saldo iniziale assegnato al primo join (0 = nessun saldo iniziale).")
+                .defineInRange("startingBalance", 0.0, 0.0, 1000000000.0);
+        ECONOMY_PLAYTIME_INTERVAL_SECONDS = builder
+                .comment("Ogni quanti secondi accreditare la ricompensa per il tempo giocato (0 = disattivata).")
+                .defineInRange("playtimeRewardIntervalSeconds", 300, 0, 86400);
+        ECONOMY_PLAYTIME_REWARD = builder
+                .comment("Quanto accreditare a ogni player online per ogni intervallo di gioco.")
+                .defineInRange("playtimeRewardAmount", 10.0, 0.0, 1000000000.0);
+        ECONOMY_MOB_KILL_REWARD = builder
+                .comment("Ricompensa per ogni mob ucciso da un player (qualsiasi mob: vanilla e moddati).")
+                .defineInRange("mobKillReward", 2.0, 0.0, 1000000000.0);
+        ECONOMY_PLAYER_KILL_REWARD = builder
+                .comment("Ricompensa per ogni player ucciso da un altro player.")
+                .defineInRange("playerKillReward", 25.0, 0.0, 1000000000.0);
+        builder.pop();
+
+        // ------------------------------------------------------------------
         // [integration]
         // ------------------------------------------------------------------
         builder.comment("Opzioni diagnostiche.").push("integration");
@@ -263,6 +301,13 @@ public final class ServerWelcomeConfig {
                 if (InteractionRules.normalizeEntityPattern(raw).isEmpty()) {
                     warnings.add("interaction.blockedEntities: voce non valida ignorata: '" + raw + "'");
                 }
+            }
+        }
+
+        if (ECONOMY_ENABLED.get()) {
+            if (ECONOMY_PLAYTIME_INTERVAL_SECONDS.get() > 0 && ECONOMY_PLAYTIME_REWARD.get() <= 0.0) {
+                warnings.add("economy.playtimeRewardAmount è 0 con intervallo "
+                        + ECONOMY_PLAYTIME_INTERVAL_SECONDS.get() + "s: la ricompensa per il tempo giocato non accredita nulla");
             }
         }
 

@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import com.serverwelcome.command.ServerWelcomeCommands;
 import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.config.ServerWelcomeConfig;
+import com.serverwelcome.economy.EconomyManager;
 import com.serverwelcome.interaction.InteractionManager;
 import com.serverwelcome.join.JoinScheduler;
 import com.serverwelcome.perms.PermissionNodes;
@@ -52,7 +53,9 @@ public class ServerWelcomeMod {
         NeoForge.EVENT_BUS.addListener(InteractionManager::onEntityInteractSpecific);
         NeoForge.EVENT_BUS.addListener(InteractionManager::onBlockBreak);
         NeoForge.EVENT_BUS.addListener(InteractionManager::onAttackEntity);
+        NeoForge.EVENT_BUS.addListener(EconomyManager::onLivingDeath);
+        NeoForge.EVENT_BUS.addListener(EconomyManager::onServerTick);
 
-        LOGGER.info("ServerWelcome caricato (mod server-only: config, gruppi, prefisso, dialog e restrizioni pronti).");
+        LOGGER.info("ServerWelcome caricato (mod server-only: config, gruppi, prefisso, dialog, restrizioni ed economia pronti).");
     }
 }

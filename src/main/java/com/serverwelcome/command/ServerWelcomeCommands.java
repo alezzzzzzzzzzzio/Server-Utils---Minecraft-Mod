@@ -2,6 +2,8 @@ package com.serverwelcome.command;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -12,6 +14,7 @@ import com.serverwelcome.config.GroupsConfig;
 import com.serverwelcome.config.GroupsConfig.Group;
 import com.serverwelcome.config.ServerWelcomeConfig;
 import com.serverwelcome.dialog.WelcomeDialog;
+import com.serverwelcome.economy.EconomyManager;
 import com.serverwelcome.interaction.InteractionRules;
 import com.serverwelcome.perms.InternalGroups;
 import com.serverwelcome.perms.PermissionManager;
@@ -126,7 +129,49 @@ public final class ServerWelcomeCommands {
                                 .then(Commands.literal("remove")
                                         .then(Commands.argument("valore", StringArgumentType.greedyString())
                                                 .suggests(ENTITY_REMOVE_SUGGESTIONS)
-                                                .executes(context -> interactionRemove(context, false)))))));
+                                                .executes(context -> interactionRemove(context, false))))))
+                .then(Commands.literal("economy")
+                        .then(Commands.literal("list")
+                                .executes(ServerWelcomeCommands::economyList))
+                        .then(Commands.literal("interval")
+                                .then(Commands.argument("secondi", IntegerArgumentType.integer(0, 86400))
+                                        .executes(ServerWelcomeCommands::economyInterval)))
+                        .then(Commands.literal("playreward")
+                                .then(Commands.argument("importo", DoubleArgumentType.doubleArg(0.0, 1000000.0))
+                                        .executes(ServerWelcomeCommands::economyPlayReward)))
+                        .then(Commands.literal("mobreward")
+                                .then(Commands.argument("importo", DoubleArgumentType.doubleArg(0.0, 1000000.0))
+                                        .executes(ServerWelcomeCommands::economyMobReward)))
+                        .then(Commands.literal("playerreward")
+                                .then(Commands.argument("importo", DoubleArgumentType.doubleArg(0.0, 1000000.0))
+                                        .executes(ServerWelcomeCommands::economyPlayerReward)))
+                        .then(Commands.literal("give")
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .then(Commands.argument("importo", DoubleArgumentType.doubleArg(0.01, 1000000.0))
+                                                .executes(context -> economyAdjust(context, EconomyAction.GIVE)))))
+                        .then(Commands.literal("take")
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .then(Commands.argument("importo", DoubleArgumentType.doubleArg(0.01, 1000000.0))
+                                                .executes(context -> economyAdjust(context, EconomyAction.TAKE)))))
+                        .then(Commands.literal("set")
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .then(Commands.argument("importo", DoubleArgumentType.doubleArg(0.0, 1000000.0))
+                                                .executes(context -> economyAdjust(context, EconomyAction.SET)))))));
+
+        // /balance (alias /bal, /money): il proprio saldo per tutti; quello di un altro player richiede il permesso admin.
+        for (String alias : List.of("balance", "bal", "money")) {
+            dispatcher.register(Commands.literal(alias)
+                    .executes(ServerWelcomeCommands::balanceSelf)
+                    .then(Commands.argument("player", EntityArgument.player())
+                            .requires(ServerWelcomeCommands::canAdmin)
+                            .executes(ServerWelcomeCommands::balanceOther)));
+        }
+    }
+
+    private enum EconomyAction {
+        GIVE,
+        TAKE,
+        SET
     }
 
     /**
@@ -520,6 +565,143 @@ public final class ServerWelcomeCommands {
                 .append(PrefixManager.buildPrefix(target));
         send(source, message);
         ServerWelcomeMod.LOGGER.info("Comando prefix clear di {}: override prefisso di {} rimosso", caller, targetName);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    // ------------------------------------------------------------------
+    // /balance (alias /bal, /money)
+    // ------------------------------------------------------------------
+
+    private static int balanceSelf(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            send(source, Component.literal(tr(source, "balance.console")).withStyle(ChatFormatting.YELLOW));
+            return 0;
+        }
+        String balance = EconomyManager.format(EconomyManager.getBalance(player));
+        send(source, Component.literal(tr(source, "balance.self", balance)).withStyle(ChatFormatting.GREEN));
+        ConfigManager.debug("Comando balance di {}: saldo {}", player.getGameProfile().name(), balance);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int balanceOther(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer target = EntityArgument.getPlayer(context, "player");
+        String targetName = target.getGameProfile().name();
+        String balance = EconomyManager.format(EconomyManager.getBalance(target));
+        send(source, Component.literal(tr(source, "balance.other", targetName, balance)).withStyle(ChatFormatting.GREEN));
+        ConfigManager.debug("Comando balance di {} per {}: saldo {}", source.getTextName(), targetName, balance);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    // ------------------------------------------------------------------
+    // /serverwelcome economy list|interval|playreward|mobreward|playerreward|give|take|set
+    // ------------------------------------------------------------------
+
+    private static int economyList(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        send(source, Component.literal(tr(source, "economy.list.header",
+                ServerWelcomeConfig.ECONOMY_ENABLED.get(),
+                ServerWelcomeConfig.ECONOMY_CURRENCY_SYMBOL.get(),
+                EconomyManager.format(ServerWelcomeConfig.ECONOMY_STARTING_BALANCE.get()),
+                String.valueOf(ServerWelcomeConfig.ECONOMY_PLAYTIME_INTERVAL_SECONDS.get()),
+                EconomyManager.format(ServerWelcomeConfig.ECONOMY_PLAYTIME_REWARD.get()),
+                EconomyManager.format(ServerWelcomeConfig.ECONOMY_MOB_KILL_REWARD.get()),
+                EconomyManager.format(ServerWelcomeConfig.ECONOMY_PLAYER_KILL_REWARD.get()))).withStyle(ChatFormatting.GRAY));
+        ConfigManager.debug("Comando economy list di {}", source.getTextName());
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int economyInterval(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        int seconds = IntegerArgumentType.getInteger(context, "secondi");
+        ServerWelcomeConfig.ECONOMY_PLAYTIME_INTERVAL_SECONDS.set(seconds);
+        ServerWelcomeConfig.SPEC.save();
+        EconomyManager.resetPlaytimeTimer();
+        send(source, Component.literal(tr(source, "economy.set.interval", String.valueOf(seconds)))
+                .withStyle(ChatFormatting.GREEN));
+        ServerWelcomeMod.LOGGER.info("Comando economy interval di {}: intervallo gioco impostato a {}s",
+                source.getTextName(), seconds);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int economyPlayReward(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        double amount = EconomyManager.normalize(DoubleArgumentType.getDouble(context, "importo"));
+        ServerWelcomeConfig.ECONOMY_PLAYTIME_REWARD.set(amount);
+        ServerWelcomeConfig.SPEC.save();
+        EconomyManager.resetPlaytimeTimer();
+        send(source, Component.literal(tr(source, "economy.set.playreward", EconomyManager.format(amount),
+                String.valueOf(ServerWelcomeConfig.ECONOMY_PLAYTIME_INTERVAL_SECONDS.get())))
+                .withStyle(ChatFormatting.GREEN));
+        ServerWelcomeMod.LOGGER.info("Comando economy playreward di {}: ricompensa gioco impostata a {}",
+                source.getTextName(), EconomyManager.format(amount));
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int economyMobReward(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        double amount = EconomyManager.normalize(DoubleArgumentType.getDouble(context, "importo"));
+        ServerWelcomeConfig.ECONOMY_MOB_KILL_REWARD.set(amount);
+        ServerWelcomeConfig.SPEC.save();
+        send(source, Component.literal(tr(source, "economy.set.mobreward", EconomyManager.format(amount)))
+                .withStyle(ChatFormatting.GREEN));
+        ServerWelcomeMod.LOGGER.info("Comando economy mobreward di {}: ricompensa kill mob impostata a {}",
+                source.getTextName(), EconomyManager.format(amount));
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int economyPlayerReward(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        double amount = EconomyManager.normalize(DoubleArgumentType.getDouble(context, "importo"));
+        ServerWelcomeConfig.ECONOMY_PLAYER_KILL_REWARD.set(amount);
+        ServerWelcomeConfig.SPEC.save();
+        send(source, Component.literal(tr(source, "economy.set.playerreward", EconomyManager.format(amount)))
+                .withStyle(ChatFormatting.GREEN));
+        ServerWelcomeMod.LOGGER.info("Comando economy playerreward di {}: ricompensa kill player impostata a {}",
+                source.getTextName(), EconomyManager.format(amount));
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int economyAdjust(CommandContext<CommandSourceStack> context, EconomyAction action)
+            throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer target = EntityArgument.getPlayer(context, "player");
+        String targetName = target.getGameProfile().name();
+        double amount = EconomyManager.normalize(DoubleArgumentType.getDouble(context, "importo"));
+        String caller = source.getTextName();
+
+        switch (action) {
+            case GIVE -> {
+                double next = EconomyManager.addBalance(target, amount);
+                send(source, Component.literal(tr(source, "economy.give", EconomyManager.format(amount), targetName,
+                        EconomyManager.format(next))).withStyle(ChatFormatting.GREEN));
+                ServerWelcomeMod.LOGGER.info("Comando economy give di {}: +{} a {} (saldo {})",
+                        caller, EconomyManager.format(amount), targetName, EconomyManager.format(next));
+            }
+            case TAKE -> {
+                double current = EconomyManager.getBalance(target);
+                if (current < amount) {
+                    send(source, Component.literal(tr(source, "economy.take.insufficient", targetName,
+                            EconomyManager.format(current), EconomyManager.format(amount))).withStyle(ChatFormatting.RED));
+                    return 0;
+                }
+                double next = EconomyManager.addBalance(target, -amount);
+                send(source, Component.literal(tr(source, "economy.take", EconomyManager.format(amount), targetName,
+                        EconomyManager.format(next))).withStyle(ChatFormatting.GREEN));
+                ServerWelcomeMod.LOGGER.info("Comando economy take di {}: -{} a {} (saldo {})",
+                        caller, EconomyManager.format(amount), targetName, EconomyManager.format(next));
+            }
+            case SET -> {
+                double previous = EconomyManager.getBalance(target);
+                EconomyManager.setBalance(target, amount);
+                send(source, Component.literal(tr(source, "economy.set", targetName, EconomyManager.format(amount),
+                        EconomyManager.format(previous))).withStyle(ChatFormatting.GREEN));
+                ServerWelcomeMod.LOGGER.info("Comando economy set di {}: saldo di {} impostato a {} (prima {})",
+                        caller, targetName, EconomyManager.format(amount), EconomyManager.format(previous));
+            }
+        }
         return Command.SINGLE_SUCCESS;
     }
 

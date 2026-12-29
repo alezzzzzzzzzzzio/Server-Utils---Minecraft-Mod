@@ -134,5 +134,32 @@ public final class Messages {
                 "Block removed from blocked blocks: '%s'. List (%s): %s.");
         put("interaction.remove.ok.entity", "Entità rimossa dalle bloccate: '%s'. Lista (%s): %s.",
                 "Entity removed from blocked entities: '%s'. List (%s): %s.");
+
+        // balance (/balance)
+        put("balance.self", "Il tuo saldo: %s", "Your balance: %s");
+        put("balance.other", "Saldo di %s: %s", "Balance of %s: %s");
+        put("balance.console",
+                "Solo un player può usare /balance senza argomenti (per un altro player: /balance <player>).",
+                "Only a player can use /balance without arguments (for another player: /balance <player>).");
+
+        // economy (admin)
+        put("economy.list.header",
+                "Economia: enabled=%s, simbolo='%s', saldo iniziale=%s, intervallo gioco=%ss, "
+                        + "ricompensa gioco=%s, kill mob=%s, kill player=%s.",
+                "Economy: enabled=%s, symbol='%s', starting balance=%s, playtime interval=%ss, "
+                        + "playtime reward=%s, mob kill=%s, player kill=%s.");
+        put("economy.set.interval",
+                "Intervallo della ricompensa per il tempo giocato impostato: %s secondi (0 = disattivata).",
+                "Playtime reward interval set: %s seconds (0 = disabled).");
+        put("economy.set.playreward", "Ricompensa per il tempo giocato impostata: %s ogni %s secondi.",
+                "Playtime reward set: %s every %s seconds.");
+        put("economy.set.mobreward", "Ricompensa per kill di mob impostata: %s.", "Mob kill reward set: %s.");
+        put("economy.set.playerreward", "Ricompensa per kill di player impostata: %s.",
+                "Player kill reward set: %s.");
+        put("economy.give", "Accreditati %s a %s (nuovo saldo: %s).", "Gave %s to %s (new balance: %s).");
+        put("economy.take", "Rimossi %s a %s (nuovo saldo: %s).", "Took %s from %s (new balance: %s).");
+        put("economy.take.insufficient", "Saldo insufficiente: %s ha %s, non può essere ridotto di %s.",
+                "Insufficient balance: %s has %s, cannot take %s.");
+        put("economy.set", "Saldo di %s impostato: %s (prima: %s).", "Balance of %s set: %s (was %s).");
     }
 }

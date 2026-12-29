@@ -4,6 +4,7 @@ import com.serverwelcome.ServerWelcomeMod;
 import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.config.ServerWelcomeConfig;
 import com.serverwelcome.dialog.WelcomeDialog;
+import com.serverwelcome.economy.EconomyManager;
 import com.serverwelcome.perms.PermissionManager;
 import com.serverwelcome.prefix.PrefixManager;
 import net.minecraft.server.level.ServerPlayer;
@@ -56,6 +57,11 @@ public final class JoinPipeline {
             WelcomeDialog.sendOnJoin(player);
         } else {
             ConfigManager.debug("Join {}: welcome.enabled=false, dialog non inviato", name);
+        }
+
+        // Economia: saldo iniziale al primo join (economy.startingBalance, se economy.enabled).
+        if (ServerWelcomeConfig.ECONOMY_ENABLED.get()) {
+            EconomyManager.applyOnJoin(player);
         }
     }
 }

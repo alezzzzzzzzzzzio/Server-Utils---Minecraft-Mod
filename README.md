@@ -1,6 +1,6 @@
 # Server Welcome — mod NeoForge server-side per ArcLight 1.21.11
 
-Progetto Gradle (ModDevGradle) per la mod `serverwelcome`, versione **0.6.0** (release candidata, vedi `CHANGELOG.md`).
+Progetto Gradle (ModDevGradle) per la mod `serverwelcome`, versione **0.7.0** (release candidata, vedi `CHANGELOG.md`).
 La documentazione di progetto è nella cartella superiore: `../README.md`, `../ARCHITETTURA_TECNICA.md`, `../CONFIGURAZIONE.md`, `../PIANO_E_PIPELINE.md`, `../RISCHI_E_TEST.md`, `../VERIFICHE_TECNICHE.md`.
 
 ## Ambiente
@@ -24,7 +24,8 @@ La documentazione di progetto è nella cartella superiore: `../README.md`, `../A
 - La mod è solo server-side: il client dev non la carica (`@Mod(dist = DEDICATED_SERVER)`), non registra nulla lato client e non registra payload di rete non-optional.
 - Comandi admin (console/RCON o player OP / con `serverwelcome.admin`): `/serverwelcome reload`, `welcome <player>`, `group get/set/displayname`, `prefix set/clear`, `interaction list` e `interaction block|entity add|remove <valore>` (Fasi 2-5). In chat usare `&` per i colori (es. `/serverwelcome prefix set Dev &6[Capo] &f` o `/serverwelcome group displayname member &6Membro`); nei file di configurazione funziona anche `§`.
 - Restrizioni interazione: barili, letti (`#minecraft:beds`), item frame/glow item frame sono bloccati in survival (cancel + `InteractionResult.FAIL`, messaggio in action bar). I blocchi/entità bloccati si modificano da comando (`/serverwelcome interaction block add minecraft:chest`, `... remove #minecraft:beds`, `... entity add minecraft:armor_stand`, `... list`) oppure in `run/config/serverwelcome-common.toml` (`[interaction]`). Il bypass richiede `serverwelcome.bypass.interaction` (gruppo `vip`) o OP; per usare i comandi senza bypassare le restrizioni usare un gruppo con solo `serverwelcome.admin`.
-- **Lingua dei testi**: i testi mostrati ai player sono in inglese se il client è impostato in inglese (`en`, `en_us`, ...), altrimenti in italiano: dialog (`titleEnglish`, `bodyEnglish`, `buttonEnglish`), messaggio restrizioni (`messageEnglish`) e risposte dei comandi. Console e log del server restano in italiano.
+- **Economia (0.7.0)**: `/balance` (alias `/bal`, `/money`) mostra il proprio saldo; `/balance <player>` e `/serverwelcome economy list|interval <s>|playreward <x>|mobreward <x>|playerreward <x>|give|take|set <player> <importo>` sono i comandi admin. I soldi si guadagnano ogni `playtimeRewardIntervalSeconds` secondi di gioco (`playtimeRewardAmount`) e per kill: qualsiasi mob (`mobKillReward`, vanilla e moddati), player (`playerKillReward`, più alta). Config in `[economy]` di `run/config/serverwelcome-common.toml`; saldo in `serverwelcome:balance` (`PlayerPersisted`).
+- **Lingua dei testi**: i testi mostrati ai player sono in inglese se il client è impostato in inglese (`en`, `en_us`, ...), altrimenti in italiano: dialog (`titleEnglish`, `bodyEnglish`, `buttonEnglish`), messaggio restrizioni (`messageEnglish`), `/balance` e risposte dei comandi. Console e log del server restano in italiano.
 - **Permessi**: tutti i comandi `/serverwelcome ...` richiedono `serverwelcome.admin` (o OP level 2; console/command block dal permesso del command source); i gruppi predefiniti `member`/`vip` non ce l'hanno. In chat i comandi sono disponibili solo per chi è autorizzato (il comando non compare nel command tree degli altri).
 
 ## Convenzioni Git
@@ -40,5 +41,6 @@ La documentazione di progetto è nella cartella superiore: `../README.md`, `../A
 - Fase 3 completata: prefisso (`prefix/PrefixManager`, `prefix/TextParser`) in modalità `scoreboard` o `events`, placeholder `{player}`/`{rank}`, colori legacy `§`/`&`, override per player (`/serverwelcome prefix set/clear`), refresh su join, comandi, reload e hot reload.
 - Fase 4 completata: dialog di benvenuto (`dialog/WelcomeDialog`: `NoticeDialog`, flag `serverwelcome:welcomed`, fallback chat, comando `/serverwelcome welcome`), comando `/serverwelcome group displayname <group> <nome...>` per cambiare la parola del prefisso standard (scrive `serverwelcome-groups.toml` e riapplica il prefisso).
 - Fase 5 completata: restrizioni interazione (`interaction/InteractionManager`, `interaction/InteractionRules`) per barili/letti/item frame configurabili, con comandi `/serverwelcome interaction list`, `block add|remove`, `entity add|remove` (salvataggio in `serverwelcome-common.toml`).
-- Fase 6 completata: localizzazione IT/EN dei testi ai player (`text/Lang`, `text/Messages`, chiavi `...English` in config), audit sicurezza comandi (tutto sotto `canAdmin`), guardie/gestione errori nei listener, versione 0.6.0 e `CHANGELOG.md`.
+- Fase 6 completata: localizzazione IT/EN dei testi ai player (`text/Lang`, `text/Messages`, chiavi `...English` in config), audit sicurezza comandi (tutto sotto `canAdmin`), guardie/gestione errori nei listener, `CHANGELOG.md`.
+- Estensione 0.7.0: economia (`economy/EconomyManager`): `/balance`, guadagno per tempo giocato e per kill di mob/player, comandi `/serverwelcome economy ...` per configurare intervallo e importi e gestire i saldi.
 - Le fasi successive sono in `../PIANO_E_PIPELINE.md`.

@@ -3,6 +3,24 @@
 Mod NeoForge server-only per ArcLight 1.21.11 (Minecraft 1.21.11, NeoForge 21.11.42, Java 21).
 Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverwelcome-<version>.jar`.
 
+## [0.7.0] — 2026-12-29 — Economia (estensione richiesta)
+
+### Aggiunto
+- **Economia** (`economy/EconomyManager`, sezione `[economy]` di `serverwelcome-common.toml`):
+  - saldo per player salvato in `PlayerPersisted` (`serverwelcome:balance`), arrotondato a 2 decimali, mai sotto 0; simbolo configurabile (`currencySymbol`, default `$`); saldo iniziale al primo join (`startingBalance`, default `0`).
+  - **Guadagno per tempo giocato**: ogni `playtimeRewardIntervalSeconds` secondi (default 300, `0` = disattivato) accredita `playtimeRewardAmount` (default `10.0`) a tutti i player online.
+  - **Guadagno per kill**: `LivingDeathEvent`; qualsiasi mob (`Mob`, vanilla o moddato) ucciso da un player dà `mobKillReward` (default `2.0`); un player ucciso da un altro player dà `playerKillReward` (default `25.0`); le entità viventi non-mob (es. armor stand) e l'auto-kill non danno nulla; funziona anche con proiettili/frecce (entità causante = shooter).
+- **Comando `/balance`** (alias `/bal`, `/money`) per tutti: mostra il proprio saldo; `/balance <player>` (permesso admin) mostra quello di un altro player. Testi in italiano/inglese in base alla lingua del client.
+- **Comandi admin** sotto `/serverwelcome economy` (permesso `serverwelcome.admin`):
+  - `list` — mostra le impostazioni correnti;
+  - `interval <secondi>` — ogni quanto dare la ricompensa per il tempo giocato (0–86400, 0 = disattivata);
+  - `playreward <importo>` — quanto dare per ogni intervallo di gioco;
+  - `mobreward <importo>` — ricompensa per kill di mob;
+  - `playerreward <importo>` — ricompensa per kill di player;
+  - `give|take|set <player> <importo>` — gestione manuale del saldo (con controllo saldo sufficiente per `take`).
+  - Le modifiche vengono salvate subito in `serverwelcome-common.toml` (commenti preservati) e applicate immediatamente.
+- Localizzazione IT/EN anche per `/balance` e per le risposte dei comandi economia.
+
 ## [0.6.0] — 2026-12-29 — Release candidata per test ArcLight (Fase 6)
 
 ### Aggiunto
