@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import com.serverwelcome.command.ServerWelcomeCommands;
 import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.config.ServerWelcomeConfig;
+import com.serverwelcome.interaction.InteractionManager;
 import com.serverwelcome.join.JoinScheduler;
 import com.serverwelcome.perms.PermissionNodes;
 import com.serverwelcome.prefix.PrefixManager;
@@ -46,7 +47,12 @@ public class ServerWelcomeMod {
         NeoForge.EVENT_BUS.addListener(PrefixManager::onTabListNameFormat);
         NeoForge.EVENT_BUS.addListener(PrefixManager::onNameFormat);
         NeoForge.EVENT_BUS.addListener(PrefixManager::onServerChat);
+        NeoForge.EVENT_BUS.addListener(InteractionManager::onRightClickBlock);
+        NeoForge.EVENT_BUS.addListener(InteractionManager::onEntityInteract);
+        NeoForge.EVENT_BUS.addListener(InteractionManager::onEntityInteractSpecific);
+        NeoForge.EVENT_BUS.addListener(InteractionManager::onBlockBreak);
+        NeoForge.EVENT_BUS.addListener(InteractionManager::onAttackEntity);
 
-        LOGGER.info("ServerWelcome caricato (mod server-only, config, gruppi interni e comandi pronti).");
+        LOGGER.info("ServerWelcome caricato (mod server-only: config, gruppi, prefisso, dialog e restrizioni pronti).");
     }
 }

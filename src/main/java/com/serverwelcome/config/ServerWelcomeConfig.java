@@ -1,5 +1,6 @@
 package com.serverwelcome.config;
 
+import com.serverwelcome.interaction.InteractionRules;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -231,6 +232,19 @@ public final class ServerWelcomeConfig {
             if ("events".equals(PREFIX_MODE.get()) && PREFIX_APPLY_TO_DISPLAY_NAME.get() && PREFIX_APPLY_TO_CHAT.get()) {
                 warnings.add("prefix.applyToDisplayName e prefix.applyToChat sono entrambi true con mode='events':"
                         + " il prefisso comparirà due volte nella chat");
+            }
+        }
+
+        if (INTERACTION_ENABLED.get()) {
+            for (String raw : INTERACTION_BLOCKED_BLOCKS.get()) {
+                if (InteractionRules.normalizeBlockPattern(raw).isEmpty()) {
+                    warnings.add("interaction.blockedBlocks: voce non valida ignorata: '" + raw + "'");
+                }
+            }
+            for (String raw : INTERACTION_BLOCKED_ENTITIES.get()) {
+                if (InteractionRules.normalizeEntityPattern(raw).isEmpty()) {
+                    warnings.add("interaction.blockedEntities: voce non valida ignorata: '" + raw + "'");
+                }
             }
         }
 

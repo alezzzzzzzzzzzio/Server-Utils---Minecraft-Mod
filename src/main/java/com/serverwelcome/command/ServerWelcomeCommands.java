@@ -12,10 +12,15 @@ import com.serverwelcome.config.GroupsConfig;
 import com.serverwelcome.config.GroupsConfig.Group;
 import com.serverwelcome.config.ServerWelcomeConfig;
 import com.serverwelcome.dialog.WelcomeDialog;
+import com.serverwelcome.interaction.InteractionRules;
 import com.serverwelcome.perms.InternalGroups;
 import com.serverwelcome.perms.PermissionManager;
 import com.serverwelcome.prefix.PrefixManager;
 import com.serverwelcome.prefix.TextParser;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -31,8 +36,9 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 /**
  * Comandi admin di ServerWelcome.
  *
- * <p>Fase 4: tutti i sottocomandi sono funzionanti: {@code reload}, {@code welcome},
- * {@code group get/set/displayname}, {@code prefix set/clear}.</p>
+ * <p>Fase 5: tutti i sottocomandi sono funzionanti: {@code reload}, {@code welcome},
+ * {@code group get/set/displayname}, {@code prefix set/clear},
+ * {@code interaction list/block/entity add|remove}.</p>
  */
 public final class ServerWelcomeCommands {
     private static final int MAX_DISPLAY_NAME_LENGTH = 64;
@@ -40,6 +46,28 @@ public final class ServerWelcomeCommands {
 
     private static final SuggestionProvider<CommandSourceStack> GROUP_SUGGESTIONS =
             (context, builder) -> SharedSuggestionProvider.suggest(ConfigManager.groups().ids(), builder);
+
+    private static final List<String> BLOCK_ADD_CANDIDATES = List.of(
+            "minecraft:barrel", "minecraft:chest", "minecraft:trapped_chest", "minecraft:ender_chest",
+            "minecraft:shulker_box", "minecraft:hopper", "minecraft:furnace", "minecraft:blast_furnace",
+            "minecraft:smoker", "minecraft:crafting_table", "minecraft:anvil", "minecraft:enchanting_table",
+            "minecraft:brewing_stand", "minecraft:dispenser", "minecraft:dropper", "minecraft:beacon",
+            "#minecraft:beds", "#minecraft:shulker_boxes", "#minecraft:doors", "#minecraft:signs", "*_bed");
+
+    private static final List<String> ENTITY_ADD_CANDIDATES = List.of(
+            "minecraft:item_frame", "minecraft:glow_item_frame", "minecraft:painting",
+            "minecraft:armor_stand", "minecraft:minecart", "minecraft:chest_minecart");
+
+    private static final SuggestionProvider<CommandSourceStack> BLOCK_ADD_SUGGESTIONS =
+            (context, builder) -> SharedSuggestionProvider.suggest(BLOCK_ADD_CANDIDATES, builder);
+    private static final SuggestionProvider<CommandSourceStack> ENTITY_ADD_SUGGESTIONS =
+            (context, builder) -> SharedSuggestionProvider.suggest(ENTITY_ADD_CANDIDATES, builder);
+    private static final SuggestionProvider<CommandSourceStack> BLOCK_REMOVE_SUGGESTIONS =
+            (context, builder) -> SharedSuggestionProvider.suggest(
+                    new ArrayList<>(ServerWelcomeConfig.INTERACTION_BLOCKED_BLOCKS.get()), builder);
+    private static final SuggestionProvider<CommandSourceStack> ENTITY_REMOVE_SUGGESTIONS =
+            (context, builder) -> SharedSuggestionProvider.suggest(
+                    new ArrayList<>(ServerWelcomeConfig.INTERACTION_BLOCKED_ENTITIES.get()), builder);
 
     private ServerWelcomeCommands() {}
 
@@ -73,7 +101,28 @@ public final class ServerWelcomeCommands {
                                 .then(Commands.argument("group", StringArgumentType.word())
                                         .suggests(GROUP_SUGGESTIONS)
                                         .then(Commands.argument("displayName", StringArgumentType.greedyString())
-                                                .executes(ServerWelcomeCommands::groupDisplayName))))));
+                                                .executes(ServerWelcomeCommands::groupDisplayName)))))
+                .then(Commands.literal("interaction")
+                        .then(Commands.literal("list")
+                                .executes(ServerWelcomeCommands::interactionList))
+                        .then(Commands.literal("block")
+                                .then(Commands.literal("add")
+                                        .then(Commands.argument("valore", StringArgumentType.greedyString())
+                                                .suggests(BLOCK_ADD_SUGGESTIONS)
+                                                .executes(context -> interactionAdd(context, true))))
+                                .then(Commands.literal("remove")
+                                        .then(Commands.argument("valore", StringArgumentType.greedyString())
+                                                .suggests(BLOCK_REMOVE_SUGGESTIONS)
+                                                .executes(context -> interactionRemove(context, true)))))
+                        .then(Commands.literal("entity")
+                                .then(Commands.literal("add")
+                                        .then(Commands.argument("valore", StringArgumentType.greedyString())
+                                                .suggests(ENTITY_ADD_SUGGESTIONS)
+                                                .executes(context -> interactionAdd(context, false))))
+                                .then(Commands.literal("remove")
+                                        .then(Commands.argument("valore", StringArgumentType.greedyString())
+                                                .suggests(ENTITY_REMOVE_SUGGESTIONS)
+                                                .executes(context -> interactionRemove(context, false)))))));
     }
 
     /**
@@ -263,6 +312,140 @@ public final class ServerWelcomeCommands {
                 + " fallito (dettagli in console; welcome.fallbackToChat=false).").withStyle(ChatFormatting.RED));
         ConfigManager.debug("Comando welcome di {} per {}: invio fallito", caller, targetName);
         return 0;
+    }
+
+    private static int interactionList(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        List<? extends String> blocks = ServerWelcomeConfig.INTERACTION_BLOCKED_BLOCKS.get();
+        List<? extends String> entities = ServerWelcomeConfig.INTERACTION_BLOCKED_ENTITIES.get();
+
+        send(source, Component.literal("Restrizioni interazione: enabled=" + ServerWelcomeConfig.INTERACTION_ENABLED.get()
+                + ", survivalOnly=" + ServerWelcomeConfig.INTERACTION_SURVIVAL_ONLY.get()
+                + ", blockAdventure=" + ServerWelcomeConfig.INTERACTION_BLOCK_ADVENTURE.get()
+                + ", preventBreakingBlockedBlocks=" + ServerWelcomeConfig.INTERACTION_PREVENT_BREAKING_BLOCKED_BLOCKS.get()
+                + ", preventAttackingBlockedEntities=" + ServerWelcomeConfig.INTERACTION_PREVENT_ATTACKING_BLOCKED_ENTITIES.get()
+                + ".").withStyle(ChatFormatting.GRAY));
+        send(source, Component.literal("Blocchi bloccati (" + blocks.size() + "): " + listOrNone(blocks))
+                .withStyle(ChatFormatting.GREEN));
+        send(source, Component.literal("Entità bloccate (" + entities.size() + "): " + listOrNone(entities))
+                .withStyle(ChatFormatting.GREEN));
+        send(source, Component.literal("Messaggio: '" + TextParser.toLogText(ServerWelcomeConfig.INTERACTION_MESSAGE.get())
+                + "' (actionBar=" + ServerWelcomeConfig.INTERACTION_ACTION_BAR.get() + ").").withStyle(ChatFormatting.GRAY));
+        ConfigManager.debug("Comando interaction list di {}", source.getTextName());
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int interactionAdd(CommandContext<CommandSourceStack> context, boolean block) {
+        CommandSourceStack source = context.getSource();
+        String caller = source.getTextName();
+        String raw = StringArgumentType.getString(context, "valore");
+        String kind = block ? "Blocco" : "Entità";
+
+        Optional<String> normalized = block
+                ? InteractionRules.normalizeBlockPattern(raw)
+                : InteractionRules.normalizeEntityPattern(raw);
+        if (normalized.isEmpty()) {
+            String hint = block
+                    ? "Valore non valido: usa un ID (es. minecraft:barrel), un tag (#minecraft:beds) o una wildcard (*_bed)."
+                    : "Valore non valido: usa un ID (es. minecraft:item_frame) o una wildcard (*_frame).";
+            send(source, Component.literal(hint).withStyle(ChatFormatting.RED));
+            return 0;
+        }
+        String value = normalized.get();
+        if (value.indexOf('*') < 0) {
+            boolean exists = block
+                    ? InteractionRules.blockPatternExists(value)
+                    : InteractionRules.entityPatternExists(value);
+            if (!exists) {
+                send(source, Component.literal((block ? "Blocco/tag sconosciuto: '" : "Entità sconosciuta: '") + value
+                        + "' (non presente nei registri del server).").withStyle(ChatFormatting.RED));
+                ConfigManager.debug("Comando interaction {} add di {}: '{}' non esiste nei registri",
+                        block ? "block" : "entity", caller, value);
+                return 0;
+            }
+        }
+
+        List<String> current = new ArrayList<>(block
+                ? ServerWelcomeConfig.INTERACTION_BLOCKED_BLOCKS.get()
+                : ServerWelcomeConfig.INTERACTION_BLOCKED_ENTITIES.get());
+        for (String existing : current) {
+            Optional<String> normExisting = block
+                    ? InteractionRules.normalizeBlockPattern(existing)
+                    : InteractionRules.normalizeEntityPattern(existing);
+            if (normExisting.map(value::equals).orElse(false)) {
+                send(source, Component.literal(kind + " già bloccato: '" + existing + "'.").withStyle(ChatFormatting.GRAY));
+                return Command.SINGLE_SUCCESS;
+            }
+        }
+
+        current.add(value);
+        List<String> saved = new ArrayList<>(current);
+        if (block) {
+            ServerWelcomeConfig.INTERACTION_BLOCKED_BLOCKS.set(saved);
+        } else {
+            ServerWelcomeConfig.INTERACTION_BLOCKED_ENTITIES.set(saved);
+        }
+        ServerWelcomeConfig.SPEC.save();
+
+        send(source, Component.literal(kind + " bloccato aggiunto: '" + value + "'. Lista (" + saved.size() + "): "
+                + listOrNone(saved) + ".").withStyle(ChatFormatting.GREEN));
+        ServerWelcomeMod.LOGGER.info("Comando interaction {} add di {}: aggiunto '{}' (lista: {})",
+                block ? "block" : "entity", caller, value, listOrNone(saved));
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int interactionRemove(CommandContext<CommandSourceStack> context, boolean block) {
+        CommandSourceStack source = context.getSource();
+        String caller = source.getTextName();
+        String raw = StringArgumentType.getString(context, "valore");
+        String kind = block ? "Blocco" : "Entità";
+
+        List<String> current = new ArrayList<>(block
+                ? ServerWelcomeConfig.INTERACTION_BLOCKED_BLOCKS.get()
+                : ServerWelcomeConfig.INTERACTION_BLOCKED_ENTITIES.get());
+        String targetNormalized = (block
+                ? InteractionRules.normalizeBlockPattern(raw)
+                : InteractionRules.normalizeEntityPattern(raw))
+                .orElseGet(() -> raw.trim().toLowerCase(Locale.ROOT));
+
+        int foundIndex = -1;
+        String removedValue = null;
+        for (int i = 0; i < current.size(); i++) {
+            String existing = current.get(i);
+            Optional<String> normExisting = block
+                    ? InteractionRules.normalizeBlockPattern(existing)
+                    : InteractionRules.normalizeEntityPattern(existing);
+            String candidate = normExisting.orElseGet(() -> existing.trim().toLowerCase(Locale.ROOT));
+            if (candidate.equals(targetNormalized)) {
+                foundIndex = i;
+                removedValue = existing;
+                break;
+            }
+        }
+        if (foundIndex < 0) {
+            send(source, Component.literal(kind + " non presente tra quelli bloccati: '" + raw + "'. Lista ("
+                    + current.size() + "): " + listOrNone(current) + ".").withStyle(ChatFormatting.RED));
+            return 0;
+        }
+
+        current.remove(foundIndex);
+        List<String> saved = new ArrayList<>(current);
+        if (block) {
+            ServerWelcomeConfig.INTERACTION_BLOCKED_BLOCKS.set(saved);
+        } else {
+            ServerWelcomeConfig.INTERACTION_BLOCKED_ENTITIES.set(saved);
+        }
+        ServerWelcomeConfig.SPEC.save();
+
+        send(source, Component.literal(kind + " rimosso dai bloccati: '" + removedValue + "'. Lista (" + saved.size()
+                + "): " + listOrNone(saved) + ".").withStyle(ChatFormatting.GREEN));
+        ServerWelcomeMod.LOGGER.info("Comando interaction {} remove di {}: rimosso '{}' (lista: {})",
+                block ? "block" : "entity", caller, removedValue, listOrNone(saved));
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static String listOrNone(Collection<? extends String> values) {
+        return values.isEmpty() ? "nessuno" : String.join(", ", values);
     }
 
     private static int prefixSet(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
