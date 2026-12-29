@@ -23,7 +23,8 @@ authors=""
 # The description text for the mod (multi line!)
 description='''
 Mod server-side per ArcLight 1.21.11: dialog di benvenuto, prefisso personalizzabile,
-gruppo interno per i nuovi player e restrizioni di interazione in survival.
+gruppo interno per i nuovi player e restrizioni di interazione in survival, configurabili
+anche da comando. Testi ai player in italiano o inglese in base alla lingua del client.
 Nessuna registrazione lato client.
 '''
 

@@ -5,6 +5,7 @@ import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.config.ServerWelcomeConfig;
 import com.serverwelcome.perms.InternalGroups;
 import com.serverwelcome.prefix.TextParser;
+import com.serverwelcome.text.Lang;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -97,8 +98,8 @@ public final class WelcomeDialog {
         try {
             NoticeDialog dialog = toDialog(texts);
             player.openDialog(Holder.<Dialog>direct(dialog));
-            ConfigManager.debug("Dialog di benvenuto per {}: title='{}', body='{}', button='{}'",
-                    name, texts.title().getString(), texts.body().getString(), texts.button().getString());
+            ConfigManager.debug("Dialog di benvenuto per {} (lang={}): title='{}', body='{}', button='{}'",
+                    name, Lang.forPlayer(player), texts.title().getString(), texts.body().getString(), texts.button().getString());
             return true;
         } catch (RuntimeException e) {
             ServerWelcomeMod.LOGGER.error("Apertura del dialog di benvenuto fallita per {}", name, e);
@@ -143,13 +144,28 @@ public final class WelcomeDialog {
     private record RenderedTexts(Component title, Component body, Component button) {}
 
     private static RenderedTexts render(ServerPlayer player) {
+        Lang lang = Lang.forPlayer(player);
         Map<String, String> values = Map.of(
                 "player", player.getGameProfile().name(),
                 "server", ServerWelcomeConfig.WELCOME_SERVER_NAME.get());
         return new RenderedTexts(
-                TextParser.parseLegacy(TextParser.applyPlaceholders(ServerWelcomeConfig.WELCOME_TITLE.get(), values)),
-                TextParser.parseLegacy(TextParser.applyPlaceholders(ServerWelcomeConfig.WELCOME_BODY.get(), values)),
-                TextParser.parseLegacy(TextParser.applyPlaceholders(ServerWelcomeConfig.WELCOME_BUTTON.get(), values)));
+                TextParser.parseLegacy(TextParser.applyPlaceholders(
+                        pick(lang, ServerWelcomeConfig.WELCOME_TITLE.get(), ServerWelcomeConfig.WELCOME_TITLE_ENGLISH.get()), values)),
+                TextParser.parseLegacy(TextParser.applyPlaceholders(
+                        pick(lang, ServerWelcomeConfig.WELCOME_BODY.get(), ServerWelcomeConfig.WELCOME_BODY_ENGLISH.get()), values)),
+                TextParser.parseLegacy(TextParser.applyPlaceholders(
+                        pick(lang, ServerWelcomeConfig.WELCOME_BUTTON.get(), ServerWelcomeConfig.WELCOME_BUTTON_ENGLISH.get()), values)));
+    }
+
+    /**
+     * Testo per la lingua del player: con {@link Lang#EN} usa la variante inglese se
+     * non vuota, altrimenti il testo predefinito (italiano).
+     */
+    private static String pick(Lang lang, String base, String english) {
+        if (lang == Lang.EN && english != null && !english.isBlank()) {
+            return english;
+        }
+        return base == null ? "" : base;
     }
 
     // ------------------------------------------------------------------

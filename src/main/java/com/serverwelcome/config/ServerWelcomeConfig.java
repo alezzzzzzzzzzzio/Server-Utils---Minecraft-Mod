@@ -33,6 +33,9 @@ public final class ServerWelcomeConfig {
     public static final ModConfigSpec.ConfigValue<String> WELCOME_TITLE;
     public static final ModConfigSpec.ConfigValue<String> WELCOME_BODY;
     public static final ModConfigSpec.ConfigValue<String> WELCOME_BUTTON;
+    public static final ModConfigSpec.ConfigValue<String> WELCOME_TITLE_ENGLISH;
+    public static final ModConfigSpec.ConfigValue<String> WELCOME_BODY_ENGLISH;
+    public static final ModConfigSpec.ConfigValue<String> WELCOME_BUTTON_ENGLISH;
     public static final ModConfigSpec.IntValue WELCOME_DELAY_TICKS;
     public static final ModConfigSpec.BooleanValue WELCOME_FIRST_JOIN_ONLY;
     public static final ModConfigSpec.BooleanValue WELCOME_FALLBACK_TO_CHAT;
@@ -60,6 +63,7 @@ public final class ServerWelcomeConfig {
     public static final ModConfigSpec.BooleanValue INTERACTION_PREVENT_BREAKING_BLOCKED_BLOCKS;
     public static final ModConfigSpec.BooleanValue INTERACTION_PREVENT_ATTACKING_BLOCKED_ENTITIES;
     public static final ModConfigSpec.ConfigValue<String> INTERACTION_MESSAGE;
+    public static final ModConfigSpec.ConfigValue<String> INTERACTION_MESSAGE_ENGLISH;
     public static final ModConfigSpec.BooleanValue INTERACTION_ACTION_BAR;
 
     // [integration]
@@ -91,6 +95,16 @@ public final class ServerWelcomeConfig {
         WELCOME_BUTTON = builder
                 .comment("Testo del pulsante di chiusura del dialog.")
                 .define("button", "Continua");
+        WELCOME_TITLE_ENGLISH = builder
+                .comment("Titolo in inglese: usato se la lingua del client del player è inglese (en, en_us, ...).",
+                        "Vuoto = usa 'title'. Placeholder: {player}, {server}.")
+                .define("titleEnglish", "Welcome to {server}!");
+        WELCOME_BODY_ENGLISH = builder
+                .comment("Corpo in inglese (vuoto = usa 'body'). Placeholder: {player}, {server}.")
+                .define("bodyEnglish", "Hi {player}, have a great adventure!");
+        WELCOME_BUTTON_ENGLISH = builder
+                .comment("Pulsante in inglese (vuoto = usa 'button').")
+                .define("buttonEnglish", "Continue");
         WELCOME_DELAY_TICKS = builder
                 .comment("Tick di attesa dopo il join prima della sequenza gruppo -> prefisso -> dialog.",
                         "0 = prossimo tick utile; 20 = 1 secondo.")
@@ -184,8 +198,12 @@ public final class ServerWelcomeConfig {
                 .comment("Opzionale: impedisce anche di colpire/rompere le entità bloccate (AttackEntityEvent).")
                 .define("preventAttackingBlockedEntities", false);
         INTERACTION_MESSAGE = builder
-                .comment("Messaggio mostrato quando l'interazione viene negata.")
+                .comment("Messaggio mostrato quando l'interazione viene negata (colori § o &).")
                 .define("message", "Non puoi interagire con questo.");
+        INTERACTION_MESSAGE_ENGLISH = builder
+                .comment("Messaggio in inglese: usato se la lingua del client del player è inglese (en, en_us, ...).",
+                        "Vuoto = usa 'message'.")
+                .define("messageEnglish", "You can't interact with this.");
         INTERACTION_ACTION_BAR = builder
                 .comment("true = messaggio in action bar; false = in chat.")
                 .define("actionBar", true);

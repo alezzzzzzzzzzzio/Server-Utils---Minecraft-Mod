@@ -1,9 +1,11 @@
 package com.serverwelcome.interaction;
 
+import com.serverwelcome.ServerWelcomeMod;
 import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.config.ServerWelcomeConfig;
 import com.serverwelcome.perms.PermissionManager;
 import com.serverwelcome.prefix.TextParser;
+import com.serverwelcome.text.Lang;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -30,9 +32,12 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Quando l'interazione è bloccata: evento cancellato + {@link InteractionResult#FAIL}
  * (ferma la pipeline e la predizione del client), messaggio configurato solo con la mano
- * principale (evita doppioni), senza toccare creative/spectator (salvo configurazione),
- * con bypass per chi ha {@code serverwelcome.bypass.interaction} (gruppo interno → OP
- * level 2 → {@code PermissionAPI}).</p>
+ * principale (evita doppioni; versione inglese se il client del player è in inglese),
+ * senza toccare creative/spectator (salvo configurazione), con bypass per chi ha
+ * {@code serverwelcome.bypass.interaction} (gruppo interno → OP level 2 → {@code PermissionAPI}).</p>
+ *
+ * <p>Ogni listener è protetto da {@code try/catch RuntimeException}: un errore in una
+ * restrizione viene loggato e non rompe l'evento vanilla.</p>
  */
 public final class InteractionManager {
     private InteractionManager() {}
@@ -42,28 +47,36 @@ public final class InteractionManager {
     // ------------------------------------------------------------------
 
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (event.getLevel().isClientSide()) {
-            return;
-        }
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
-            return;
-        }
-        if (!ServerWelcomeConfig.INTERACTION_ENABLED.get() || !InteractionRules.isAffectedGameMode(player)) {
-            return;
-        }
-        BlockState state = event.getLevel().getBlockState(event.getPos());
-        if (!InteractionRules.matchesBlock(state, ServerWelcomeConfig.INTERACTION_BLOCKED_BLOCKS.get())) {
-            return;
-        }
-        String blockId = idString(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
-        if (bypassed(player, "blocco", blockId, event.getHand())) {
-            return;
-        }
-        ConfigManager.debug("Interazione bloccata: {} -> blocco {} (hand={}, FAIL)", player.getGameProfile().name(), blockId, event.getHand());
-        event.setCanceled(true);
-        event.setCancellationResult(InteractionResult.FAIL);
-        if (event.getHand() == InteractionHand.MAIN_HAND) {
-            notifyBlocked(player);
+        try {
+            if (!ServerWelcomeConfig.SPEC.isLoaded()) {
+                return;
+            }
+            if (event.getLevel().isClientSide()) {
+                return;
+            }
+            if (!(event.getEntity() instanceof ServerPlayer player)) {
+                return;
+            }
+            if (!ServerWelcomeConfig.INTERACTION_ENABLED.get() || !InteractionRules.isAffectedGameMode(player)) {
+                return;
+            }
+            BlockState state = event.getLevel().getBlockState(event.getPos());
+            if (!InteractionRules.matchesBlock(state, ServerWelcomeConfig.INTERACTION_BLOCKED_BLOCKS.get())) {
+                return;
+            }
+            String blockId = idString(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
+            if (bypassed(player, "blocco", blockId, event.getHand())) {
+                return;
+            }
+            ConfigManager.debug("Interazione bloccata: {} -> blocco {} (hand={}, FAIL)",
+                    player.getGameProfile().name(), blockId, event.getHand());
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.FAIL);
+            if (event.getHand() == InteractionHand.MAIN_HAND) {
+                notifyBlocked(player);
+            }
+        } catch (RuntimeException e) {
+            ServerWelcomeMod.LOGGER.error("Errore nella restrizione RightClickBlock", e);
         }
     }
 
@@ -72,22 +85,31 @@ public final class InteractionManager {
     // ------------------------------------------------------------------
 
     public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
-        if (!shouldBlockEntity(event.getEntity(), event.getHand(), event.getTarget())) {
-            return;
+        try {
+            if (shouldBlockEntity(event.getEntity(), event.getHand(), event.getTarget())) {
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.FAIL);
+            }
+        } catch (RuntimeException e) {
+            ServerWelcomeMod.LOGGER.error("Errore nella restrizione EntityInteract", e);
         }
-        event.setCanceled(true);
-        event.setCancellationResult(InteractionResult.FAIL);
     }
 
     public static void onEntityInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
-        if (!shouldBlockEntity(event.getEntity(), event.getHand(), event.getTarget())) {
-            return;
+        try {
+            if (shouldBlockEntity(event.getEntity(), event.getHand(), event.getTarget())) {
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.FAIL);
+            }
+        } catch (RuntimeException e) {
+            ServerWelcomeMod.LOGGER.error("Errore nella restrizione EntityInteractSpecific", e);
         }
-        event.setCanceled(true);
-        event.setCancellationResult(InteractionResult.FAIL);
     }
 
     private static boolean shouldBlockEntity(Entity actor, InteractionHand hand, Entity target) {
+        if (!ServerWelcomeConfig.SPEC.isLoaded()) {
+            return false;
+        }
         if (!(actor instanceof ServerPlayer player) || player.level().isClientSide()) {
             return false;
         }
@@ -102,7 +124,8 @@ public final class InteractionManager {
         if (bypassed(player, "entità", entityId, hand)) {
             return false;
         }
-        ConfigManager.debug("Interazione bloccata: {} -> entità {} (hand={}, FAIL)", player.getGameProfile().name(), entityId, hand);
+        ConfigManager.debug("Interazione bloccata: {} -> entità {} (hand={}, FAIL)",
+                player.getGameProfile().name(), entityId, hand);
         if (hand == InteractionHand.MAIN_HAND) {
             notifyBlocked(player);
         }
@@ -114,49 +137,57 @@ public final class InteractionManager {
     // ------------------------------------------------------------------
 
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
-        if (!ServerWelcomeConfig.INTERACTION_ENABLED.get()
-                || !ServerWelcomeConfig.INTERACTION_PREVENT_BREAKING_BLOCKED_BLOCKS.get()) {
-            return;
+        try {
+            if (!ServerWelcomeConfig.SPEC.isLoaded() || !ServerWelcomeConfig.INTERACTION_ENABLED.get()
+                    || !ServerWelcomeConfig.INTERACTION_PREVENT_BREAKING_BLOCKED_BLOCKS.get()) {
+                return;
+            }
+            if (!(event.getPlayer() instanceof ServerPlayer player) || !InteractionRules.isAffectedGameMode(player)) {
+                return;
+            }
+            BlockState state = event.getState();
+            if (!InteractionRules.matchesBlock(state, ServerWelcomeConfig.INTERACTION_BLOCKED_BLOCKS.get())) {
+                return;
+            }
+            String blockId = idString(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
+            if (bypassed(player, "blocco", blockId, null)) {
+                return;
+            }
+            ConfigManager.debug("Rottura bloccata: {} -> blocco {} (preventBreakingBlockedBlocks=true)",
+                    player.getGameProfile().name(), blockId);
+            event.setCanceled(true);
+            notifyBlocked(player);
+        } catch (RuntimeException e) {
+            ServerWelcomeMod.LOGGER.error("Errore nella restrizione BreakEvent", e);
         }
-        if (!(event.getPlayer() instanceof ServerPlayer player) || !InteractionRules.isAffectedGameMode(player)) {
-            return;
-        }
-        BlockState state = event.getState();
-        if (!InteractionRules.matchesBlock(state, ServerWelcomeConfig.INTERACTION_BLOCKED_BLOCKS.get())) {
-            return;
-        }
-        String blockId = idString(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
-        if (bypassed(player, "blocco", blockId, null)) {
-            return;
-        }
-        ConfigManager.debug("Rottura bloccata: {} -> blocco {} (preventBreakingBlockedBlocks=true)",
-                player.getGameProfile().name(), blockId);
-        event.setCanceled(true);
-        notifyBlocked(player);
     }
 
     public static void onAttackEntity(AttackEntityEvent event) {
-        if (!ServerWelcomeConfig.INTERACTION_ENABLED.get()
-                || !ServerWelcomeConfig.INTERACTION_PREVENT_ATTACKING_BLOCKED_ENTITIES.get()) {
-            return;
+        try {
+            if (!ServerWelcomeConfig.SPEC.isLoaded() || !ServerWelcomeConfig.INTERACTION_ENABLED.get()
+                    || !ServerWelcomeConfig.INTERACTION_PREVENT_ATTACKING_BLOCKED_ENTITIES.get()) {
+                return;
+            }
+            if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()
+                    || !InteractionRules.isAffectedGameMode(player)) {
+                return;
+            }
+            Entity target = event.getTarget();
+            EntityType<?> type = target.getType();
+            if (!InteractionRules.matchesEntity(type, ServerWelcomeConfig.INTERACTION_BLOCKED_ENTITIES.get())) {
+                return;
+            }
+            String entityId = idString(BuiltInRegistries.ENTITY_TYPE.getKey(type));
+            if (bypassed(player, "entità", entityId, null)) {
+                return;
+            }
+            ConfigManager.debug("Attacco bloccato: {} -> entità {} (preventAttackingBlockedEntities=true)",
+                    player.getGameProfile().name(), entityId);
+            event.setCanceled(true);
+            notifyBlocked(player);
+        } catch (RuntimeException e) {
+            ServerWelcomeMod.LOGGER.error("Errore nella restrizione AttackEntityEvent", e);
         }
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()
-                || !InteractionRules.isAffectedGameMode(player)) {
-            return;
-        }
-        Entity target = event.getTarget();
-        EntityType<?> type = target.getType();
-        if (!InteractionRules.matchesEntity(type, ServerWelcomeConfig.INTERACTION_BLOCKED_ENTITIES.get())) {
-            return;
-        }
-        String entityId = idString(BuiltInRegistries.ENTITY_TYPE.getKey(type));
-        if (bypassed(player, "entità", entityId, null)) {
-            return;
-        }
-        ConfigManager.debug("Attacco bloccato: {} -> entità {} (preventAttackingBlockedEntities=true)",
-                player.getGameProfile().name(), entityId);
-        event.setCanceled(true);
-        notifyBlocked(player);
     }
 
     // ------------------------------------------------------------------
@@ -173,8 +204,15 @@ public final class InteractionManager {
         return true;
     }
 
+    /**
+     * Invia il messaggio configurato al player: con client in inglese usa
+     * {@code interaction.messageEnglish} se non vuoto, altrimenti {@code interaction.message}.
+     */
     private static void notifyBlocked(ServerPlayer player) {
-        String rawMessage = ServerWelcomeConfig.INTERACTION_MESSAGE.get();
+        String rawMessage = messageFor(player);
+        ConfigManager.debug("Notifica blocco a {}: lang={}, actionBar={}, messaggio='{}'",
+                player.getGameProfile().name(), Lang.forPlayer(player),
+                ServerWelcomeConfig.INTERACTION_ACTION_BAR.get(), TextParser.toLogText(rawMessage));
         if (rawMessage != null && !rawMessage.isBlank()) {
             Component message = TextParser.parseLegacy(rawMessage);
             if (ServerWelcomeConfig.INTERACTION_ACTION_BAR.get()) {
@@ -183,6 +221,17 @@ public final class InteractionManager {
                 player.sendSystemMessage(message);
             }
         }
+    }
+
+    static String messageFor(ServerPlayer player) {
+        String base = ServerWelcomeConfig.INTERACTION_MESSAGE.get();
+        if (Lang.forPlayer(player) == Lang.EN) {
+            String english = ServerWelcomeConfig.INTERACTION_MESSAGE_ENGLISH.get();
+            if (english != null && !english.isBlank()) {
+                return english;
+            }
+        }
+        return base == null ? "" : base;
     }
 
     private static String idString(@Nullable Identifier id) {

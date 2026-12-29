@@ -1,0 +1,46 @@
+# Changelog — Server Welcome
+
+Mod NeoForge server-only per ArcLight 1.21.11 (Minecraft 1.21.11, NeoForge 21.11.42, Java 21).
+Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverwelcome-<version>.jar`.
+
+## [0.6.0] — 2026-12-29 — Release candidata per test ArcLight (Fase 6)
+
+### Aggiunto
+- **Configurazione** in due file generati al primo avvio:
+  - `config/serverwelcome-common.toml` (`ModConfigSpec` COMMON): `[welcome]`, `[prefix]`, `[perms]`, `[interaction]`, `[integration]`, con validazione e avvisi;
+  - `config/serverwelcome-groups.toml` (`[[perms.groups]]`: `id`, `displayName`, `permissions`), con fallback sui gruppi precedenti in caso di TOML non valido.
+- **Gruppi e permessi interni** (senza LuckPerms): assegnazione del gruppo di default al join (`firstJoinOnly` / ensure group), `serverwelcome:group` e `serverwelcome:initialized` in `PlayerPersisted`, nodi NeoForge `serverwelcome.admin` e `serverwelcome.bypass.interaction`, fallback gruppo interno → OP level 2 → `PermissionAPI`.
+- **Prefisso** davanti al nome: modalità `scoreboard` (team `sw_<uuid>`, tab list + nametag + chat vanilla) o `events` (`TabListNameFormat`, `NameFormat`, `ServerChatEvent` opzionale per il corpo del messaggio); placeholder `{player}`, `{rank}`, colori legacy `§`/`&`; override per player; refresh su join, comandi, reload e hot reload.
+- **Dialog di benvenuto** vanilla (`NoticeDialog`) dopo `delayTicks`: testi con `{player}`/`{server}`, `firstJoinOnly` con flag `serverwelcome:welcomed`, fallback in chat su errore, comando `/serverwelcome welcome <player>`.
+- **Restrizioni di interazione in survival**: blocchi (ID, tag `#minecraft:beds`, wildcard `*_bed`) ed entità (`item_frame`, `glow_item_frame`, wildcard); cancel + `InteractionResult.FAIL`; bypass `serverwelcome.bypass.interaction`; opzioni `preventBreakingBlockedBlocks`/`preventAttackingBlockedEntities`; messaggio in action bar o chat.
+- **Comandi admin** (tutti sotto `/serverwelcome`, protetti da `serverwelcome.admin` / OP level 2):
+  - `reload`, `welcome <player>`;
+  - `group get <player>`, `group set <player> <group>`, `group displayname <group> <nome...>` (rinomina la parola di `{rank}`, es. `[Novizio]`);
+  - `prefix set <player> <testo...>`, `prefix clear <player>`;
+  - `interaction list`, `interaction block add|remove <id|#tag|wildcard>`, `interaction entity add|remove <id|wildcard>` (salvataggio immediato in `serverwelcome-common.toml`, validazione contro i registri).
+- **Localizzazione IT/EN dei testi ai player** in base alla lingua del client (`it_*` → italiano, `en`, `en_*` → inglese; altre lingue → italiano):
+  - dialog di benvenuto: `titleEnglish`, `bodyEnglish`, `buttonEnglish` (vuoti → usano `title`/`body`/`button`);
+  - messaggio restrizioni: `messageEnglish` (vuoto → usa `message`);
+  - risposte dei comandi integrate (italiano/inglese); console e command block usano l'italiano; i log del server restano in italiano.
+- **Debug**: `integration.debug = true` logga le decisioni (join, permessi effettivi, prefisso, dialog, interazioni, reload).
+
+### Corretto
+- Dati del player salvati dentro `PlayerPersisted` (`NeoForgeData.PlayerPersisted`): sopravvivono a morte/respawn e uscita dall'End (prima le chiavi alla radice andavano perse al respawn).
+- `defineInList` con `List.of(...)`: evitato il `NullPointerException` all'avvio quando la chiave manca nel file.
+- API Minecraft 1.21.11: `Permissions.COMMANDS_GAMEMASTER` al posto di `hasPermission(int)`, `player.level().getServer()`, `PlayerTeam#setPlayerPrefix`, gamerule namespacizzati.
+- Prefisso: nessun doppio prefisso passando tra `scoreboard` ed `events` o disabilitando il prefisso (cache `displayName`/tab list ricalcolate e team `sw_<uuid>` rimosso).
+- Hot reload di `serverwelcome-common.toml` (thread del FileWatcher): il refresh del prefisso viene schedulato sul thread server.
+
+### Sicurezza
+- Tutti i sottocomandi `/serverwelcome ...` richiedono il permesso admin (nodo radice `requires(canAdmin)`): gruppo interno `serverwelcome.admin` → OP level 2 → `PermissionAPI`; console/command block passano dal permesso del command source. Un player senza permesso non vede il comando e non può modificare configurazione, gruppi, prefissi o restrizioni.
+- I gruppi di default (`member`, `vip`) non hanno `serverwelcome.admin`; `vip` ha solo il bypass delle restrizioni.
+- Validazione di tutti gli input dei comandi (gruppi esistenti, lunghezza nome visualizzato, pattern blocchi/entità validati contro i registri, rollback del file gruppi in caso di errore).
+
+### Limiti noti / da verificare
+- Test sul server ArcLight 1.21.11 reale e `compatibility.forward-permission` (`true`/`false`/`reverse`): Fase 7.
+- Resa visiva di tab list/nametag e chat in modalità `events` (`ServerChatEvent`), fallback chat del dialog e opzioni `preventBreakingBlockedBlocks`/`preventAttackingBlockedEntities`: da provare a schermo.
+- Il gruppo interno non è visibile ai plugin Bukkit: serve il bridge opzionale (Fase 9).
+- L'inglese è la seconda lingua integrata: eventuali altre lingue usano i testi predefiniti (italiano).
+
+## [0.1.0] — Fase 0-1
+- Scheletro del progetto NeoForge 1.21.11 server-only (`@Mod(dist = DEDICATED_SERVER)`, nessun payload di rete, nessun `displayTest`), configurazione di base, `/serverwelcome reload`, coda dei join con task ritardato.

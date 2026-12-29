@@ -17,6 +17,8 @@ import com.serverwelcome.perms.InternalGroups;
 import com.serverwelcome.perms.PermissionManager;
 import com.serverwelcome.prefix.PrefixManager;
 import com.serverwelcome.prefix.TextParser;
+import com.serverwelcome.text.Lang;
+import com.serverwelcome.text.Messages;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -36,9 +38,11 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 /**
  * Comandi admin di ServerWelcome.
  *
- * <p>Fase 5: tutti i sottocomandi sono funzionanti: {@code reload}, {@code welcome},
- * {@code group get/set/displayname}, {@code prefix set/clear},
- * {@code interaction list/block/entity add|remove}.</p>
+ * <p>Tutti i sottocomandi sono sotto {@code /serverwelcome} e richiedono il permesso admin
+ * ({@code canAdmin}: OP level 2 del command source oppure, per un player, gruppo interno
+ * {@code serverwelcome.admin} → OP level 2 → {@code PermissionAPI}). Le risposte ai player
+ * sono in italiano o inglese in base alla lingua del client ({@link Lang}/{@link Messages});
+ * i log del server restano in italiano.</p>
  */
 public final class ServerWelcomeCommands {
     private static final int MAX_DISPLAY_NAME_LENGTH = 64;
@@ -126,9 +130,12 @@ public final class ServerWelcomeCommands {
     }
 
     /**
-     * Permesso admin. Per un player: gruppo interno {@code serverwelcome.admin} -> OP level 2
-     * -> {@code PermissionAPI} (vedi {@link PermissionManager}); il controllo OP del command
+     * Permesso admin, obbligatorio per tutti i sottocomandi (il {@code requires} è sul nodo
+     * radice). Per un player: gruppo interno {@code serverwelcome.admin} -> OP level 2 ->
+     * {@code PermissionAPI} (vedi {@link PermissionManager}); il controllo OP del command
      * source (console, command block, {@code execute as}) resta valido anche per i player.
+     * Nessun altro percorso permette di modificare configurazione, gruppi, prefissi o
+     * restrizioni: i comandi sono l'unica via in gioco e sono tutti qui sotto.
      */
     private static boolean canAdmin(CommandSourceStack source) {
         if (source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
@@ -138,14 +145,17 @@ public final class ServerWelcomeCommands {
         return player != null && PermissionManager.canAdmin(player);
     }
 
+    // ------------------------------------------------------------------
+    // /serverwelcome reload
+    // ------------------------------------------------------------------
+
     private static int reload(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
         String caller = source.getTextName();
 
         ConfigManager.ReloadOutcome outcome = ConfigManager.reloadFromCommand();
         if (!outcome.success()) {
-            send(source, Component.literal("Reload fallita: " + outcome.error()
-                    + " (gruppi precedenti mantenuti, dettagli in console).").withStyle(ChatFormatting.RED));
+            send(source, Component.literal(tr(source, "reload.failed", outcome.error())).withStyle(ChatFormatting.RED));
             ServerWelcomeMod.LOGGER.warn("Reload config richiesta da {}: fallita ({})", caller, outcome.error());
             return 0;
         }
@@ -153,56 +163,55 @@ public final class ServerWelcomeCommands {
         // Riapplica il prefisso ai player online con i gruppi/config aggiornati.
         PrefixManager.refreshAll(source.getServer());
 
-        StringBuilder message = new StringBuilder("Configurazione ricaricata: ")
-                .append(outcome.groupCount())
-                .append(outcome.groupCount() == 1 ? " gruppo" : " gruppi")
-                .append(" (")
-                .append(outcome.groupIds().isEmpty() ? "nessuno" : String.join(", ", outcome.groupIds()))
-                .append("); debug=")
-                .append(ConfigManager.isDebug() ? "on" : "off")
-                .append('.');
+        String ids = outcome.groupIds().isEmpty() ? noneWord(source) : String.join(", ", outcome.groupIds());
+        String debug = ConfigManager.isDebug() ? "on" : "off";
+        String text = outcome.groupCount() == 1
+                ? tr(source, "reload.ok.group", ids, debug)
+                : tr(source, "reload.ok.groups", String.valueOf(outcome.groupCount()), ids, debug);
         if (!outcome.warnings().isEmpty()) {
-            message.append(' ').append(outcome.warnings().size()).append(" avvisi in console.");
+            text += " " + tr(source, "warnings.inConsole", String.valueOf(outcome.warnings().size()));
         }
-        send(source, Component.literal(message.toString()).withStyle(ChatFormatting.GREEN));
+        send(source, Component.literal(text).withStyle(ChatFormatting.GREEN));
         ServerWelcomeMod.LOGGER.info("Reload config richiesta da {}: {} gruppi ({}); debug={}",
                 caller, outcome.groupCount(), String.join(", ", outcome.groupIds()), ConfigManager.isDebug());
         return Command.SINGLE_SUCCESS;
     }
+
+    // ------------------------------------------------------------------
+    // /serverwelcome group get|set|displayname
+    // ------------------------------------------------------------------
 
     private static int groupGet(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
         ServerPlayer target = EntityArgument.getPlayer(context, "player");
         String targetName = target.getGameProfile().name();
         Optional<String> storedId = InternalGroups.storedGroupId(target);
-        String initialized = InternalGroups.isInitialized(target) ? "sì" : "no";
+        boolean initializedFlag = InternalGroups.isInitialized(target);
+        String initialized = initializedFlag ? tr(source, "common.yes") : "no";
 
         if (storedId.isEmpty()) {
-            send(source, Component.literal("Gruppo interno di " + targetName
-                    + ": nessuno (inizializzato: " + initialized + ").").withStyle(ChatFormatting.YELLOW));
+            send(source, Component.literal(tr(source, "group.get.none", targetName, initialized))
+                    .withStyle(ChatFormatting.YELLOW));
             ConfigManager.debug("Comando group get di {} per {}: nessun gruppo (inizializzato={})",
-                    source.getTextName(), targetName, initialized);
+                    source.getTextName(), targetName, initializedFlag);
             return Command.SINGLE_SUCCESS;
         }
 
         String groupId = storedId.get();
         Optional<Group> group = ConfigManager.groups().find(groupId);
         if (group.isEmpty()) {
-            send(source, Component.literal("Gruppo interno di " + targetName + ": " + groupId
-                    + " (non definito in " + GroupsConfig.FILE_NAME + "; nessun permesso) [inizializzato: "
-                    + initialized + "].").withStyle(ChatFormatting.YELLOW));
+            send(source, Component.literal(tr(source, "group.get.unknown", targetName, groupId, initialized))
+                    .withStyle(ChatFormatting.YELLOW));
             ConfigManager.debug("Comando group get di {} per {}: gruppo '{}' non definito in {}",
                     source.getTextName(), targetName, groupId, GroupsConfig.FILE_NAME);
             return Command.SINGLE_SUCCESS;
         }
 
         Group found = group.get();
-        send(source, Component.literal("Gruppo interno di " + targetName + ": " + found.id() + " ("
-                + found.displayName() + ") [inizializzato: " + initialized + "].").withStyle(ChatFormatting.GREEN));
-        String permissions = found.permissions().isEmpty()
-                ? "nessuno"
-                : String.join(", ", found.permissions());
-        send(source, Component.literal("Permessi (" + found.permissions().size() + "): " + permissions)
+        send(source, Component.literal(tr(source, "group.get.found", targetName, found.id(), found.displayName(), initialized))
+                .withStyle(ChatFormatting.GREEN));
+        String permissions = found.permissions().isEmpty() ? noneWord(source) : String.join(", ", found.permissions());
+        send(source, Component.literal(tr(source, "group.get.perms", String.valueOf(found.permissions().size()), permissions))
                 .withStyle(ChatFormatting.GRAY));
         ConfigManager.debug("Comando group get di {} per {}: gruppo={}, permessi={}",
                 source.getTextName(), targetName, found.id(), found.permissions());
@@ -219,10 +228,10 @@ public final class ServerWelcomeCommands {
         Optional<Group> group = ConfigManager.groups().find(groupId);
         if (group.isEmpty()) {
             String available = ConfigManager.groups().ids().isEmpty()
-                    ? "nessuno"
+                    ? noneWord(source)
                     : String.join(", ", ConfigManager.groups().ids());
-            send(source, Component.literal("Gruppo '" + groupId + "' inesistente. Gruppi disponibili: "
-                    + available + ".").withStyle(ChatFormatting.RED));
+            send(source, Component.literal(tr(source, "group.set.unknown", groupId, available))
+                    .withStyle(ChatFormatting.RED));
             ServerWelcomeMod.LOGGER.warn("Comando group set di {} per {}: gruppo '{}' inesistente (disponibili: {})",
                     caller, targetName, groupId, available);
             return 0;
@@ -235,14 +244,14 @@ public final class ServerWelcomeCommands {
         PrefixManager.refresh(target);
 
         if (newGroup.id().equals(previous)) {
-            send(source, Component.literal("Gruppo interno di " + targetName + " era già '" + newGroup.id()
-                    + "' (" + newGroup.displayName() + ").").withStyle(ChatFormatting.GRAY));
+            send(source, Component.literal(tr(source, "group.set.same", targetName, newGroup.id(), newGroup.displayName()))
+                    .withStyle(ChatFormatting.GRAY));
             ConfigManager.debug("Comando group set di {}: {} era già nel gruppo '{}'",
                     caller, targetName, newGroup.id());
         } else {
-            send(source, Component.literal("Gruppo interno di " + targetName + " cambiato: "
-                    + (previous == null ? "nessuno" : previous) + " -> " + newGroup.id()
-                    + " (" + newGroup.displayName() + ").").withStyle(ChatFormatting.GREEN));
+            String previousLabel = previous == null ? noneWord(source) : previous;
+            send(source, Component.literal(tr(source, "group.set.changed", targetName, previousLabel,
+                    newGroup.id(), newGroup.displayName())).withStyle(ChatFormatting.GREEN));
             ServerWelcomeMod.LOGGER.info("Comando group set di {}: gruppo di {} cambiato da {} a {} ({})",
                     caller, targetName, previous == null ? "nessuno" : previous, newGroup.id(), newGroup.displayName());
         }
@@ -256,18 +265,18 @@ public final class ServerWelcomeCommands {
         String caller = source.getTextName();
 
         if (newName.isEmpty()) {
-            send(source, Component.literal("Il nome visualizzato non può essere vuoto.").withStyle(ChatFormatting.RED));
+            send(source, Component.literal(tr(source, "group.displayname.empty")).withStyle(ChatFormatting.RED));
             return 0;
         }
         if (newName.length() > MAX_DISPLAY_NAME_LENGTH) {
-            send(source, Component.literal("Il nome visualizzato è troppo lungo (massimo "
-                    + MAX_DISPLAY_NAME_LENGTH + " caratteri).").withStyle(ChatFormatting.RED));
+            send(source, Component.literal(tr(source, "group.displayname.toolong",
+                    String.valueOf(MAX_DISPLAY_NAME_LENGTH))).withStyle(ChatFormatting.RED));
             return 0;
         }
 
         ConfigManager.DisplayNameOutcome outcome = ConfigManager.setGroupDisplayName(groupId, newName);
         if (!outcome.success()) {
-            send(source, Component.literal("Modifica del nome visualizzato fallita: " + outcome.error() + ".")
+            send(source, Component.literal(tr(source, "group.displayname.failed", outcome.error()))
                     .withStyle(ChatFormatting.RED));
             ServerWelcomeMod.LOGGER.warn("Comando group displayname di {} per '{}': fallito ({})",
                     caller, groupId, outcome.error());
@@ -278,22 +287,26 @@ public final class ServerWelcomeCommands {
         PrefixManager.refreshAll(source.getServer());
 
         if (outcome.previousDisplayName().equals(outcome.newDisplayName())) {
-            send(source, Component.literal("Il gruppo '" + groupId + "' ha già nome visualizzato '"
-                    + newName + "'.").withStyle(ChatFormatting.GRAY));
+            send(source, Component.literal(tr(source, "group.displayname.same", groupId, newName))
+                    .withStyle(ChatFormatting.GRAY));
             ConfigManager.debug("Comando group displayname di {}: gruppo '{}' già con nome '{}'",
                     caller, groupId, newName);
         } else {
-            send(source, Component.literal("Nome visualizzato del gruppo '" + groupId + "' cambiato: '"
-                    + outcome.previousDisplayName() + "' -> '" + newName + "'. Prefisso aggiornato per i player online.")
-                    .withStyle(ChatFormatting.GREEN));
+            send(source, Component.literal(tr(source, "group.displayname.changed", groupId,
+                    outcome.previousDisplayName(), newName)).withStyle(ChatFormatting.GREEN));
             ServerWelcomeMod.LOGGER.info("Comando group displayname di {}: gruppo '{}' rinominato da '{}' a '{}'",
                     caller, groupId, outcome.previousDisplayName(), newName);
         }
         if (!outcome.warnings().isEmpty()) {
-            send(source, Component.literal(outcome.warnings().size() + " avvisi in console.").withStyle(ChatFormatting.YELLOW));
+            send(source, Component.literal(tr(source, "warnings.inConsole",
+                    String.valueOf(outcome.warnings().size()))).withStyle(ChatFormatting.YELLOW));
         }
         return Command.SINGLE_SUCCESS;
     }
+
+    // ------------------------------------------------------------------
+    // /serverwelcome welcome
+    // ------------------------------------------------------------------
 
     private static int welcome(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
@@ -302,35 +315,38 @@ public final class ServerWelcomeCommands {
         String caller = source.getTextName();
 
         if (WelcomeDialog.sendManual(target)) {
-            send(source, Component.literal("Dialog di benvenuto inviato a " + targetName
-                    + (ServerWelcomeConfig.WELCOME_ENABLED.get() ? "." : " (welcome.enabled=false: invio manuale)."))
-                    .withStyle(ChatFormatting.GREEN));
+            String key = ServerWelcomeConfig.WELCOME_ENABLED.get() ? "welcome.sent" : "welcome.sent.manual";
+            send(source, Component.literal(tr(source, key, targetName)).withStyle(ChatFormatting.GREEN));
             ConfigManager.debug("Comando welcome di {} per {}: dialog inviato", caller, targetName);
             return Command.SINGLE_SUCCESS;
         }
-        send(source, Component.literal("Invio del dialog di benvenuto a " + targetName
-                + " fallito (dettagli in console; welcome.fallbackToChat=false).").withStyle(ChatFormatting.RED));
+        send(source, Component.literal(tr(source, "welcome.failed", targetName)).withStyle(ChatFormatting.RED));
         ConfigManager.debug("Comando welcome di {} per {}: invio fallito", caller, targetName);
         return 0;
     }
+
+    // ------------------------------------------------------------------
+    // /serverwelcome interaction list|block|entity
+    // ------------------------------------------------------------------
 
     private static int interactionList(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
         List<? extends String> blocks = ServerWelcomeConfig.INTERACTION_BLOCKED_BLOCKS.get();
         List<? extends String> entities = ServerWelcomeConfig.INTERACTION_BLOCKED_ENTITIES.get();
 
-        send(source, Component.literal("Restrizioni interazione: enabled=" + ServerWelcomeConfig.INTERACTION_ENABLED.get()
-                + ", survivalOnly=" + ServerWelcomeConfig.INTERACTION_SURVIVAL_ONLY.get()
-                + ", blockAdventure=" + ServerWelcomeConfig.INTERACTION_BLOCK_ADVENTURE.get()
-                + ", preventBreakingBlockedBlocks=" + ServerWelcomeConfig.INTERACTION_PREVENT_BREAKING_BLOCKED_BLOCKS.get()
-                + ", preventAttackingBlockedEntities=" + ServerWelcomeConfig.INTERACTION_PREVENT_ATTACKING_BLOCKED_ENTITIES.get()
-                + ".").withStyle(ChatFormatting.GRAY));
-        send(source, Component.literal("Blocchi bloccati (" + blocks.size() + "): " + listOrNone(blocks))
-                .withStyle(ChatFormatting.GREEN));
-        send(source, Component.literal("Entità bloccate (" + entities.size() + "): " + listOrNone(entities))
-                .withStyle(ChatFormatting.GREEN));
-        send(source, Component.literal("Messaggio: '" + TextParser.toLogText(ServerWelcomeConfig.INTERACTION_MESSAGE.get())
-                + "' (actionBar=" + ServerWelcomeConfig.INTERACTION_ACTION_BAR.get() + ").").withStyle(ChatFormatting.GRAY));
+        send(source, Component.literal(tr(source, "interaction.list.header",
+                ServerWelcomeConfig.INTERACTION_ENABLED.get(),
+                ServerWelcomeConfig.INTERACTION_SURVIVAL_ONLY.get(),
+                ServerWelcomeConfig.INTERACTION_BLOCK_ADVENTURE.get(),
+                ServerWelcomeConfig.INTERACTION_PREVENT_BREAKING_BLOCKED_BLOCKS.get(),
+                ServerWelcomeConfig.INTERACTION_PREVENT_ATTACKING_BLOCKED_ENTITIES.get())).withStyle(ChatFormatting.GRAY));
+        send(source, Component.literal(tr(source, "interaction.list.blocks",
+                String.valueOf(blocks.size()), listOrNone(source, blocks))).withStyle(ChatFormatting.GREEN));
+        send(source, Component.literal(tr(source, "interaction.list.entities",
+                String.valueOf(entities.size()), listOrNone(source, entities))).withStyle(ChatFormatting.GREEN));
+        send(source, Component.literal(tr(source, "interaction.list.message",
+                TextParser.toLogText(ServerWelcomeConfig.INTERACTION_MESSAGE.get()),
+                ServerWelcomeConfig.INTERACTION_ACTION_BAR.get())).withStyle(ChatFormatting.GRAY));
         ConfigManager.debug("Comando interaction list di {}", source.getTextName());
         return Command.SINGLE_SUCCESS;
     }
@@ -339,16 +355,13 @@ public final class ServerWelcomeCommands {
         CommandSourceStack source = context.getSource();
         String caller = source.getTextName();
         String raw = StringArgumentType.getString(context, "valore");
-        String kind = block ? "Blocco" : "Entità";
 
         Optional<String> normalized = block
                 ? InteractionRules.normalizeBlockPattern(raw)
                 : InteractionRules.normalizeEntityPattern(raw);
         if (normalized.isEmpty()) {
-            String hint = block
-                    ? "Valore non valido: usa un ID (es. minecraft:barrel), un tag (#minecraft:beds) o una wildcard (*_bed)."
-                    : "Valore non valido: usa un ID (es. minecraft:item_frame) o una wildcard (*_frame).";
-            send(source, Component.literal(hint).withStyle(ChatFormatting.RED));
+            String key = block ? "interaction.add.invalid.block" : "interaction.add.invalid.entity";
+            send(source, Component.literal(tr(source, key)).withStyle(ChatFormatting.RED));
             return 0;
         }
         String value = normalized.get();
@@ -357,8 +370,8 @@ public final class ServerWelcomeCommands {
                     ? InteractionRules.blockPatternExists(value)
                     : InteractionRules.entityPatternExists(value);
             if (!exists) {
-                send(source, Component.literal((block ? "Blocco/tag sconosciuto: '" : "Entità sconosciuta: '") + value
-                        + "' (non presente nei registri del server).").withStyle(ChatFormatting.RED));
+                String key = block ? "interaction.add.unknown.block" : "interaction.add.unknown.entity";
+                send(source, Component.literal(tr(source, key, value)).withStyle(ChatFormatting.RED));
                 ConfigManager.debug("Comando interaction {} add di {}: '{}' non esiste nei registri",
                         block ? "block" : "entity", caller, value);
                 return 0;
@@ -373,7 +386,8 @@ public final class ServerWelcomeCommands {
                     ? InteractionRules.normalizeBlockPattern(existing)
                     : InteractionRules.normalizeEntityPattern(existing);
             if (normExisting.map(value::equals).orElse(false)) {
-                send(source, Component.literal(kind + " già bloccato: '" + existing + "'.").withStyle(ChatFormatting.GRAY));
+                String key = block ? "interaction.add.already.block" : "interaction.add.already.entity";
+                send(source, Component.literal(tr(source, key, existing)).withStyle(ChatFormatting.GRAY));
                 return Command.SINGLE_SUCCESS;
             }
         }
@@ -387,10 +401,11 @@ public final class ServerWelcomeCommands {
         }
         ServerWelcomeConfig.SPEC.save();
 
-        send(source, Component.literal(kind + " bloccato aggiunto: '" + value + "'. Lista (" + saved.size() + "): "
-                + listOrNone(saved) + ".").withStyle(ChatFormatting.GREEN));
+        String key = block ? "interaction.add.ok.block" : "interaction.add.ok.entity";
+        send(source, Component.literal(tr(source, key, value, String.valueOf(saved.size()), listOrNone(source, saved)))
+                .withStyle(ChatFormatting.GREEN));
         ServerWelcomeMod.LOGGER.info("Comando interaction {} add di {}: aggiunto '{}' (lista: {})",
-                block ? "block" : "entity", caller, value, listOrNone(saved));
+                block ? "block" : "entity", caller, value, listOrNoneUnlocalized(saved));
         return Command.SINGLE_SUCCESS;
     }
 
@@ -398,7 +413,6 @@ public final class ServerWelcomeCommands {
         CommandSourceStack source = context.getSource();
         String caller = source.getTextName();
         String raw = StringArgumentType.getString(context, "valore");
-        String kind = block ? "Blocco" : "Entità";
 
         List<String> current = new ArrayList<>(block
                 ? ServerWelcomeConfig.INTERACTION_BLOCKED_BLOCKS.get()
@@ -423,8 +437,9 @@ public final class ServerWelcomeCommands {
             }
         }
         if (foundIndex < 0) {
-            send(source, Component.literal(kind + " non presente tra quelli bloccati: '" + raw + "'. Lista ("
-                    + current.size() + "): " + listOrNone(current) + ".").withStyle(ChatFormatting.RED));
+            String key = block ? "interaction.remove.missing.block" : "interaction.remove.missing.entity";
+            send(source, Component.literal(tr(source, key, raw, String.valueOf(current.size()),
+                    listOrNone(source, current))).withStyle(ChatFormatting.RED));
             return 0;
         }
 
@@ -437,16 +452,17 @@ public final class ServerWelcomeCommands {
         }
         ServerWelcomeConfig.SPEC.save();
 
-        send(source, Component.literal(kind + " rimosso dai bloccati: '" + removedValue + "'. Lista (" + saved.size()
-                + "): " + listOrNone(saved) + ".").withStyle(ChatFormatting.GREEN));
+        String key = block ? "interaction.remove.ok.block" : "interaction.remove.ok.entity";
+        send(source, Component.literal(tr(source, key, removedValue, String.valueOf(saved.size()),
+                listOrNone(source, saved))).withStyle(ChatFormatting.GREEN));
         ServerWelcomeMod.LOGGER.info("Comando interaction {} remove di {}: rimosso '{}' (lista: {})",
-                block ? "block" : "entity", caller, removedValue, listOrNone(saved));
+                block ? "block" : "entity", caller, removedValue, listOrNoneUnlocalized(saved));
         return Command.SINGLE_SUCCESS;
     }
 
-    private static String listOrNone(Collection<? extends String> values) {
-        return values.isEmpty() ? "nessuno" : String.join(", ", values);
-    }
+    // ------------------------------------------------------------------
+    // /serverwelcome prefix set|clear
+    // ------------------------------------------------------------------
 
     private static int prefixSet(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
@@ -456,15 +472,13 @@ public final class ServerWelcomeCommands {
         String caller = source.getTextName();
 
         if (!ServerWelcomeConfig.PREFIX_CUSTOM_OVERRIDES_ENABLED.get()) {
-            send(source, Component.literal("Gli override del prefisso sono disabilitati (prefix.customOverridesEnabled=false).")
-                    .withStyle(ChatFormatting.RED));
+            send(source, Component.literal(tr(source, "prefix.set.disabled")).withStyle(ChatFormatting.RED));
             ConfigManager.debug("Comando prefix set di {} per {}: rifiutato (customOverridesEnabled=false)",
                     caller, targetName);
             return 0;
         }
         if (text.isBlank()) {
-            send(source, Component.literal("Il prefisso non può essere vuoto: usa /serverwelcome prefix clear "
-                    + targetName + " per rimuovere l'override.").withStyle(ChatFormatting.RED));
+            send(source, Component.literal(tr(source, "prefix.set.empty", targetName)).withStyle(ChatFormatting.RED));
             return 0;
         }
 
@@ -472,12 +486,12 @@ public final class ServerWelcomeCommands {
         PrefixManager.setOverride(target, text);
         PrefixManager.refresh(target);
 
-        MutableComponent message = Component.literal("Prefisso personalizzato di " + targetName + " impostato: ")
+        MutableComponent message = Component.literal(tr(source, "prefix.set.ok", targetName))
                 .withStyle(ChatFormatting.GREEN)
                 .append(PrefixManager.buildPrefix(target))
-                .append(Component.literal(" (testo: '" + text + "')").withStyle(ChatFormatting.GRAY));
+                .append(Component.literal(tr(source, "prefix.set.source", text)).withStyle(ChatFormatting.GRAY));
         if (!ServerWelcomeConfig.PREFIX_ENABLED.get()) {
-            message.append(Component.literal(" [prefix.enabled=false: non applicato]").withStyle(ChatFormatting.YELLOW));
+            message.append(Component.literal(tr(source, "prefix.set.notApplied")).withStyle(ChatFormatting.YELLOW));
         }
         send(source, message);
         ServerWelcomeMod.LOGGER.info("Comando prefix set di {}: override prefisso di {} impostato ('{}', prima: {})",
@@ -496,18 +510,37 @@ public final class ServerWelcomeCommands {
         PrefixManager.refresh(target);
 
         if (!existed) {
-            send(source, Component.literal(targetName + " non aveva un prefisso personalizzato.")
-                    .withStyle(ChatFormatting.GRAY));
+            send(source, Component.literal(tr(source, "prefix.clear.none", targetName)).withStyle(ChatFormatting.GRAY));
             ConfigManager.debug("Comando prefix clear di {}: nessun override per {}", caller, targetName);
             return Command.SINGLE_SUCCESS;
         }
 
-        MutableComponent message = Component.literal("Prefisso personalizzato di " + targetName
-                + " rimosso; formato predefinito: ").withStyle(ChatFormatting.GREEN)
+        MutableComponent message = Component.literal(tr(source, "prefix.clear.ok", targetName))
+                .withStyle(ChatFormatting.GREEN)
                 .append(PrefixManager.buildPrefix(target));
         send(source, message);
         ServerWelcomeMod.LOGGER.info("Comando prefix clear di {}: override prefisso di {} rimosso", caller, targetName);
         return Command.SINGLE_SUCCESS;
+    }
+
+    // ------------------------------------------------------------------
+    // Helper
+    // ------------------------------------------------------------------
+
+    private static String tr(CommandSourceStack source, String key, Object... args) {
+        return Messages.tr(Lang.forSource(source), key, args);
+    }
+
+    private static String noneWord(CommandSourceStack source) {
+        return tr(source, "common.none");
+    }
+
+    private static String listOrNone(CommandSourceStack source, Collection<? extends String> values) {
+        return values.isEmpty() ? noneWord(source) : String.join(", ", values);
+    }
+
+    private static String listOrNoneUnlocalized(Collection<? extends String> values) {
+        return values.isEmpty() ? "nessuno" : String.join(", ", values);
     }
 
     private static void send(CommandSourceStack source, Component message) {

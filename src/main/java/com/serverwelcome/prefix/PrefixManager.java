@@ -118,8 +118,12 @@ public final class PrefixManager {
 
     /** Cleanup al logout: rimuove il player e l'eventuale team {@code sw_<uuid>} vuoto. */
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
-            removeScoreboardTeam(player);
+        try {
+            if (event.getEntity() instanceof ServerPlayer player) {
+                removeScoreboardTeam(player);
+            }
+        } catch (RuntimeException e) {
+            ServerWelcomeMod.LOGGER.error("Errore nel cleanup del prefisso al logout", e);
         }
     }
 
@@ -205,37 +209,58 @@ public final class PrefixManager {
     }
 
     public static void onTabListNameFormat(PlayerEvent.TabListNameFormat event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !isEventsMode()
-                || !ServerWelcomeConfig.PREFIX_ENABLED.get()
-                || !ServerWelcomeConfig.PREFIX_APPLY_TO_TAB_LIST.get()) {
-            return;
+        try {
+            if (!ServerWelcomeConfig.SPEC.isLoaded()) {
+                return;
+            }
+            if (!(event.getEntity() instanceof ServerPlayer player) || !isEventsMode()
+                    || !ServerWelcomeConfig.PREFIX_ENABLED.get()
+                    || !ServerWelcomeConfig.PREFIX_APPLY_TO_TAB_LIST.get()) {
+                return;
+            }
+            Component base = event.getDisplayName();
+            if (base == null) {
+                base = Component.literal(player.getGameProfile().name());
+            }
+            event.setDisplayName(buildPrefix(player).append(base));
+        } catch (RuntimeException e) {
+            ServerWelcomeMod.LOGGER.error("Errore nel prefisso TabListNameFormat", e);
         }
-        Component base = event.getDisplayName();
-        if (base == null) {
-            base = Component.literal(player.getGameProfile().name());
-        }
-        event.setDisplayName(buildPrefix(player).append(base));
     }
 
     public static void onNameFormat(PlayerEvent.NameFormat event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !isEventsMode()
-                || !ServerWelcomeConfig.PREFIX_ENABLED.get()
-                || !ServerWelcomeConfig.PREFIX_APPLY_TO_DISPLAY_NAME.get()) {
-            return;
+        try {
+            if (!ServerWelcomeConfig.SPEC.isLoaded()) {
+                return;
+            }
+            if (!(event.getEntity() instanceof ServerPlayer player) || !isEventsMode()
+                    || !ServerWelcomeConfig.PREFIX_ENABLED.get()
+                    || !ServerWelcomeConfig.PREFIX_APPLY_TO_DISPLAY_NAME.get()) {
+                return;
+            }
+            Component base = event.getDisplayname();
+            if (base == null) {
+                base = event.getUsername();
+            }
+            event.setDisplayname(buildPrefix(player).append(base));
+        } catch (RuntimeException e) {
+            ServerWelcomeMod.LOGGER.error("Errore nel prefisso NameFormat", e);
         }
-        Component base = event.getDisplayname();
-        if (base == null) {
-            base = event.getUsername();
-        }
-        event.setDisplayname(buildPrefix(player).append(base));
     }
 
     public static void onServerChat(ServerChatEvent event) {
-        if (!isEventsMode() || !ServerWelcomeConfig.PREFIX_ENABLED.get()
-                || !ServerWelcomeConfig.PREFIX_APPLY_TO_CHAT.get()) {
-            return;
+        try {
+            if (!ServerWelcomeConfig.SPEC.isLoaded()) {
+                return;
+            }
+            if (!isEventsMode() || !ServerWelcomeConfig.PREFIX_ENABLED.get()
+                    || !ServerWelcomeConfig.PREFIX_APPLY_TO_CHAT.get()) {
+                return;
+            }
+            event.setMessage(buildPrefix(event.getPlayer()).append(event.getMessage()));
+        } catch (RuntimeException e) {
+            ServerWelcomeMod.LOGGER.error("Errore nel prefisso ServerChatEvent", e);
         }
-        event.setMessage(buildPrefix(event.getPlayer()).append(event.getMessage()));
     }
 
     public static boolean isEventsMode() {
