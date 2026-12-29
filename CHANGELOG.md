@@ -3,6 +3,18 @@
 Mod NeoForge server-only per ArcLight 1.21.11 (Minecraft 1.21.11, NeoForge 21.11.42, Java 21).
 Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverutils-<version>.jar`.
 
+## [0.14.0] — 2026-12-29 — Negozio: restyling visivo (tema scuro, schede colorate, offerte centrate)
+
+### Modificato
+- **`ShopMenu`** (stessa logica di click/acquisto, solo presentazione):
+  - sfondo scuro (vetro nero) al posto del riempimento grigio; cornice ciano nelle colonne 0 e 8 dell'area offerte (righe 1-4) e due accenti ciano affiancati allo slot del saldo (48 e 50); titolo del negozio in oro;
+  - riga superiore: schede delle categorie attive a sinistra come **vetro colorato distintivo** (`ShopCategory.activePane()`: azzurro per Kit, verde lime per Case, magenta per TPA) se selezionate, vetro grigio se inattive; nome oro in grassetto con prefisso "» " e lore "Categoria selezionata" per quella attiva, nome grigio e lore "Clicca per aprire questa categoria" per le altre (niente più glint); separatore ciano dopo l'ultima scheda, icona della categoria attiva al centro (slot 4, non cliccabile: chest/letto/perla) e cornice ciano nell'ultimo slot;
+  - offerte **centrate** nell'area contenuti (righe 1-4, colonne 1-7) con `layoutSlots(count)`: 1 offerta al centro, 2-7 in una riga centrata, fino a 28 nella griglia 4x7; prima erano allineate in alto a sinistra.
+- **`ShopCategory`**: nuovo campo `activePane` (vetro colorato della scheda attiva) con getter `activePane()`; nessun cambiamento a offerte, acquisti, comandi o dati salvati.
+
+### Test (server 0.14.0 + client reale, finestra 854x480, gui scale auto)
+- Screenshot prima/dopo delle tre schede (Kit, Case, TPA) con click reali del mouse sulle schede; nessun errore server/client; `/utils info` riporta `Server Utils v0.14.0`; stato utente invariato (Dev `[Admin] [VIP]`, saldo, case, warp, kit, moduli 10/10, `debug=false`).
+
 ## [0.13.0] — 2026-12-29 — Permessi multi-gruppo: gruppi principali e aggiuntivi gestibili da comando
 
 ### Aggiunto

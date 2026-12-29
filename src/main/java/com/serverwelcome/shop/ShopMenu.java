@@ -21,30 +21,44 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
 
 /**
  * Negozio generico di Server Utils: GUI a cassa 9x6 (vanilla, nessuna mod lato client)
- * con categorie a schede (riga in alto, slot 0..n) e offerte nella griglia 4x7
- * (slot 10-16, 19-25, 28-34, 37-43), saldo nello slot 49. Sostituisce il vecchio
- * negozio solo-kit: la scheda Kit mostra i kit (stessa logica di prima), le schede Case
- * e TPA mostrano sblocchi e potenziamenti ({@link ShopCatalog}).
+ * con tema scuro e accenti ciano.
+ *
+ * <p>Layout:</p>
+ * <ul>
+ *   <li>riga 0 (slot 0..8): schede delle categorie attive a sinistra come vetro colorato
+ *       (colore distintivo per categoria se selezionata, vetro grigio se inattiva; la
+ *       selezionata ha nome oro in grassetto, prefisso "» " e lore "Categoria
+ *       selezionata"), separatore ciano dopo l'ultima scheda, icona della categoria
+ *       attiva al centro (slot 4, non cliccabile) e cornice ciano nell'ultimo slot;</li>
+ *   <li>righe 1-4 (slot 9..44): area offerte con cornice ciano ai lati e sfondo scuro;
+ *       le offerte vengono centrate (orizzontalmente e verticalmente) nello spazio
+ *       disponibile: 1 offerta al centro, poche offerte in riga al centro, fino a
+ *       28 offerte nella griglia 4x7;</li>
+ *   <li>riga 5 (slot 45..53): saldo nello slot 49 (lingotto d'oro; barriera con
+ *       "Economia disattivata" se il modulo economy è spento) con due accenti ciano
+ *       negli slot 48 e 50.</li>
+ * </ul>
  *
  * <p>Tutti i click vengono gestiti lato server: click su una scheda → cambia categoria
  * e aggiorna la GUI; click su un'offerta → {@link ShopOffer#click(ServerPlayer)} (che
  * rivalida l'acquisto) e aggiornamento; ogni altro click è ignorato e
- * {@code quickMoveStack} restituisce vuoto: nessun oggetto può essere preso o spostato.
- * Se l'economia è disattivata lo slot del saldo mostra "Economia disattivata" e le
- * offerte a pagamento non sono acquistabili; i kit gratuiti/già sbloccati restano
- * utilizzabili.</p>
+ * {@code quickMoveStack} restituisce vuoto: nessun oggetto può essere preso o spostato.</p>
  */
 public final class ShopMenu extends ChestMenu {
     public static final int ROWS = 6;
     public static final int SIZE = ROWS * 9;
     private static final int BALANCE_SLOT = 49;
-    private static final int[] CONTENT_SLOTS = buildContentSlots();
+    private static final int CATEGORY_HEADER_SLOT = 4;
+    private static final int CONTENT_COLS = 7;
+    private static final int CONTENT_ROWS = 4;
+    private static final int MAX_OFFERS = CONTENT_COLS * CONTENT_ROWS;
     private static final int[] TAB_SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8};
 
     private final SimpleContainer shopContainer;
@@ -71,31 +85,54 @@ public final class ShopMenu extends ChestMenu {
         ShopCategory start = initialCategory != null && available.contains(initialCategory)
                 ? initialCategory : available.get(0);
         SimpleContainer container = new SimpleContainer(SIZE);
-        Component title = Component.literal(Messages.tr(Lang.forPlayer(player), "shop.title"));
+        Component title = Component.literal(Messages.tr(Lang.forPlayer(player), "shop.title"))
+                .withStyle(ChatFormatting.GOLD);
         player.openMenu(new SimpleMenuProvider(
                 (containerId, playerInventory, p) -> new ShopMenu(containerId, playerInventory, container, p, start),
                 title));
     }
 
-    private static int[] buildContentSlots() {
-        int[] slots = new int[4 * 7];
+    /**
+     * Slot delle offerte per {@code count} elementi (max 28), centrati nell'area
+     * contenuti (righe 1-4, colonne 1-7): le righe vengono centrate verticalmente e
+     * ogni riga orizzontalmente.
+     */
+    static int[] layoutSlots(int count) {
+        int shown = Math.max(0, Math.min(count, MAX_OFFERS));
+        if (shown == 0) {
+            return new int[0];
+        }
+        int rows = (shown + CONTENT_COLS - 1) / CONTENT_COLS;
+        int startRow = 1 + (CONTENT_ROWS - rows) / 2;
+        int[] slots = new int[shown];
         int index = 0;
-        for (int row = 1; row <= 4; row++) {
-            for (int col = 1; col <= 7; col++) {
-                slots[index++] = row * 9 + col;
+        for (int row = 0; row < rows; row++) {
+            int inRow = Math.min(CONTENT_COLS, shown - index);
+            int startCol = 1 + (CONTENT_COLS - inRow) / 2;
+            for (int i = 0; i < inRow; i++) {
+                slots[index++] = (startRow + row) * 9 + (startCol + i);
             }
         }
         return slots;
     }
 
-    /** Ricostruisce schede, offerte e saldo e invia gli aggiornamenti al client. */
+    /** Ricostruisce cornice, schede, offerte e saldo e invia gli aggiornamenti al client. */
     public void refresh(Player player) {
         ServerPlayer viewer = player instanceof ServerPlayer serverPlayer ? serverPlayer : null;
         Lang lang = Lang.forPlayer(viewer);
-        ItemStack filler = buildFiller();
+
+        ItemStack background = buildPane(Items.BLACK_STAINED_GLASS_PANE);
+        ItemStack border = buildPane(Items.CYAN_STAINED_GLASS_PANE);
         for (int i = 0; i < shopContainer.getContainerSize(); i++) {
-            shopContainer.setItem(i, filler.copy());
+            shopContainer.setItem(i, background.copy());
         }
+        // Cornice laterale dell'area offerte (righe 1-4, colonne 0 e 8) e accenti del saldo.
+        for (int row = 1; row <= 4; row++) {
+            shopContainer.setItem(row * 9, border.copy());
+            shopContainer.setItem(row * 9 + 8, border.copy());
+        }
+        shopContainer.setItem(BALANCE_SLOT - 1, border.copy());
+        shopContainer.setItem(BALANCE_SLOT + 1, border.copy());
         offerBySlot.clear();
         tabBySlot.clear();
 
@@ -109,7 +146,7 @@ public final class ShopMenu extends ChestMenu {
             currentCategory = available.get(0);
         }
 
-        // Schede delle categorie nella riga in alto.
+        // Schede in alto a sinistra + separatore ciano dopo l'ultima scheda + angolo destro.
         int tabs = Math.min(available.size(), TAB_SLOTS.length);
         for (int i = 0; i < tabs; i++) {
             ShopCategory category = available.get(i);
@@ -117,13 +154,22 @@ public final class ShopMenu extends ChestMenu {
             shopContainer.setItem(slot, buildTabIcon(category, category == currentCategory, lang));
             tabBySlot.put(slot, category);
         }
+        if (tabs < TAB_SLOTS.length) {
+            shopContainer.setItem(TAB_SLOTS[tabs], border.copy());
+            shopContainer.setItem(TAB_SLOTS[TAB_SLOTS.length - 1], border.copy());
+        }
+        // Indicatore centrale della categoria attuale (icona della categoria, non cliccabile).
+        if (!tabBySlot.containsKey(CATEGORY_HEADER_SLOT)) {
+            shopContainer.setItem(CATEGORY_HEADER_SLOT, buildCategoryHeaderIcon(currentCategory, lang));
+        }
 
-        // Offerte della categoria selezionata.
+        // Offerte della categoria selezionata, centrate nell'area contenuti.
         List<ShopOffer> offers = ShopCatalog.offers(currentCategory, viewer);
-        int shown = Math.min(offers.size(), CONTENT_SLOTS.length);
+        int shown = Math.min(offers.size(), MAX_OFFERS);
+        int[] slots = layoutSlots(shown);
         for (int i = 0; i < shown; i++) {
             ShopOffer offer = offers.get(i);
-            int slot = CONTENT_SLOTS[i];
+            int slot = slots[i];
             shopContainer.setItem(slot, offer.icon(viewer, lang));
             offerBySlot.put(slot, offer);
         }
@@ -168,24 +214,39 @@ public final class ShopMenu extends ChestMenu {
     // Icone
     // ------------------------------------------------------------------
 
-    private static ItemStack buildFiller() {
-        ItemStack pane = new ItemStack(Items.GRAY_STAINED_GLASS_PANE);
-        hideName(pane);
+    private static ItemStack buildPane(Item item) {
+        ItemStack pane = new ItemStack(item);
+        pane.set(DataComponents.CUSTOM_NAME, Component.literal(" ").withStyle(style -> style.withItalic(false)));
         return pane;
     }
 
     private static ItemStack buildTabIcon(ShopCategory category, boolean selected, Lang lang) {
-        ItemStack icon = new ItemStack(category.icon());
-        MutableComponent name = Component.literal(Messages.tr(lang, "shop.category." + category.id()));
-        icon.set(DataComponents.CUSTOM_NAME, name.withStyle(style -> style.withItalic(false)
-                .withColor(selected ? ChatFormatting.GOLD : ChatFormatting.GRAY)));
+        // Scheda = vetro colorato della categoria se attiva, vetro grigio se inattiva.
+        ItemStack icon = new ItemStack(selected ? category.activePane() : Items.GRAY_STAINED_GLASS_PANE);
+        MutableComponent label = Component.literal(Messages.tr(lang, "shop.category." + category.id()));
+        MutableComponent name;
+        if (selected) {
+            name = Component.literal("» ").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)
+                    .append(label.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        } else {
+            name = label.withStyle(ChatFormatting.GRAY);
+        }
+        icon.set(DataComponents.CUSTOM_NAME, name.withStyle(style -> style.withItalic(false)));
         Component loreLine = Component.literal(Messages.tr(lang,
                 selected ? "shop.tab.selected" : "shop.tab.click"))
                 .withStyle(selected ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);
         icon.set(DataComponents.LORE, new ItemLore(List.of(loreLine)));
-        if (selected) {
-            icon.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, Boolean.TRUE);
-        }
+        return icon;
+    }
+
+    private static ItemStack buildCategoryHeaderIcon(ShopCategory category, Lang lang) {
+        // Icona della categoria attiva al centro della barra superiore (non cliccabile).
+        ItemStack icon = new ItemStack(category.icon());
+        MutableComponent name = Component.literal(Messages.tr(lang, "shop.category." + category.id()))
+                .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
+        icon.set(DataComponents.CUSTOM_NAME, name.withStyle(style -> style.withItalic(false)));
+        icon.set(DataComponents.LORE, new ItemLore(List.of(
+                Component.literal(Messages.tr(lang, "shop.tab.selected")).withStyle(ChatFormatting.GREEN))));
         return icon;
     }
 
@@ -206,9 +267,5 @@ public final class ShopMenu extends ChestMenu {
                 .withColor(economyActive ? ChatFormatting.GOLD : ChatFormatting.RED)));
         icon.set(DataComponents.LORE, new ItemLore(List.of(loreLine)));
         return icon;
-    }
-
-    private static void hideName(ItemStack stack) {
-        stack.set(DataComponents.CUSTOM_NAME, Component.literal(" ").withStyle(style -> style.withItalic(false)));
     }
 }

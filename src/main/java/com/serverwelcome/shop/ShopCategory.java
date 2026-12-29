@@ -15,18 +15,25 @@ import net.minecraft.world.item.Items;
  * {@code shop.category.<id>}: schede e layout della GUI si adattano automaticamente.
  */
 public enum ShopCategory {
-    KITS("kits", ModuleId.KITS, Items.CHEST),
-    HOMES("homes", ModuleId.HOMES, Items.RED_BED),
-    TPA("tpa", ModuleId.TPA, Items.ENDER_PEARL);
+    KITS("kits", ModuleId.KITS, Items.CHEST, Items.LIGHT_BLUE_STAINED_GLASS_PANE),
+    HOMES("homes", ModuleId.HOMES, Items.RED_BED, Items.LIME_STAINED_GLASS_PANE),
+    TPA("tpa", ModuleId.TPA, Items.ENDER_PEARL, Items.MAGENTA_STAINED_GLASS_PANE);
 
     private final String id;
     private final ModuleId module;
     private final Item icon;
+    private final Item activePane;
 
-    ShopCategory(String id, ModuleId module, Item icon) {
+    ShopCategory(String id, ModuleId module, Item icon, Item activePane) {
         this.id = id;
         this.module = module;
         this.icon = icon;
+        this.activePane = activePane;
+    }
+
+    /** Vetro colorato usato come scheda attiva nel negozio (colore distintivo per categoria). */
+    public Item activePane() {
+        return activePane;
     }
 
     public String id() {
