@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Funzionalità — Server Utils</title>
+  <meta name="description" content="Dettaglio dei sistemi di Server Utils: benvenuto, moduli, economia, kit, teleportazione, prefissi, restrizioni, negozio, suoni.">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <header class="header">
+    <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
+    <div class="header-actions"><a href="index.html" class="btn">Panoramica</a></div>
+  </header>
+
+  <div class="main">
+    <aside class="sidebar">
+      <div class="sidebar-label">Documentazione</div>
+      <nav>
+        <ul>
+          <li><a href="index.html">Panoramica</a></li>
+          <li><a href="features.html" class="active">Funzionalità</a></li>
+          <li><a href="installation.html">Installazione</a></li>
+          <li><a href="commands.html">Comandi</a></li>
+          <li><a href="configuration.html">Configurazione</a></li>
+          <li><a href="modules.html">Moduli</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li><a href="download.html">Download</a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-meta"><strong>0.12.0</strong> · NeoForge 21.11.42</div>
+    </aside>
+
+    <main class="content">
+      <div class="page-head">
+        <h1>Funzionalità</h1>
+        <p>Descrizione dei sistemi implementati, dei loro parametri e dei comandi associati.</p>
+      </div>
+
+      <h2>Benvenuto</h2>
+      <ul>
+        <li><code>NoticeDialog</code> mostrato dopo <code>delayTicks</code> al primo accesso del giocatore.</li>
+        <li>Flag <code>serverwelcome:welcomed</code> in <code>PlayerPersisted</code> per evitare ripetizioni.</li>
+        <li>Testo in italiano o inglese in base alla lingua del client, con fallback in chat in caso di errore.</li>
+        <li><code>/utils welcome &lt;player&gt;</code> rigenera il dialogo manualmente.</li>
+      </ul>
+
+      <h2>Sistema modulare</h2>
+      <p>Introdotto nella versione 0.10.0. Ogni sistema può essere attivato o disattivato senza modificare configurazioni o dati salvati.</p>
+      <table>
+        <thead><tr><th>Modulo</th><th>Funzionalità</th><th>Dipendenze</th></tr></thead>
+        <tbody>
+          <tr><td><code>welcome</code></td><td>Dialog di benvenuto</td><td>—</td></tr>
+          <tr><td><code>prefix</code></td><td>Prefissi chat</td><td>—</td></tr>
+          <tr><td><code>perms</code></td><td>Gruppi interni e permessi</td><td>—</td></tr>
+          <tr><td><code>interaction</code></td><td>Restrizioni di interazione</td><td>—</td></tr>
+          <tr><td><code>economy</code></td><td>Saldo e ricompense</td><td>—</td></tr>
+          <tr><td><code>kits</code></td><td>Kit e negozio</td><td><code>economy</code> opzionale</td></tr>
+          <tr><td><code>teleportation</code></td><td><code>homes</code>, <code>warps</code>, <code>tpa</code></td><td><code>economy</code> opzionale</td></tr>
+        </tbody>
+      </table>
+      <p>I comandi <code>/utils module list|enable|disable</code> restano sempre disponibili per gli amministratori, anche con tutti i moduli disattivati. Vedi la pagina <a href="modules.html">Moduli</a> per dipendenze e sottomoduli.</p>
+
+      <h2>Economia</h2>
+      <ul>
+        <li>Saldo per giocatore in <code>PlayerPersisted</code> (<code>serverwelcome:balance</code>), arrotondato a due decimali e mai negativo; simbolo configurabile (<code>$</code>).</li>
+        <li>Accredito periodico ogni <code>playtimeRewardIntervalSeconds</code> (300 s di default) per i giocatori online.</li>
+        <li>Ricompensa per uccisione di mob vanilla o moddati (<code>mobKillReward</code>, 2.0) e di giocatori (<code>playerKillReward</code>, 25.0), anche con proiettili.</li>
+        <li>Notifica privata di guadagno (<code>economy.notifyEarnings</code>, attiva di default) nella lingua del destinatario.</li>
+        <li>Comandi: <code>/balance</code> (alias <code>/bal</code>, <code>/money</code>) e <code>/utils economy list|interval|playreward|mobreward|playerreward|give|take|set</code>.</li>
+      </ul>
+
+      <h2>Kit</h2>
+      <ul>
+        <li>Creazione da inventario dell'admin con <code>/utils kit create &lt;id&gt; [nome...]</code>: inventario, armatura e mano secondaria vengono salvati come SNBT in <code>serverwelcome-kits.toml</code>, preservando componenti, incantesimi e NBT.</li>
+        <li>Tipi: <code>free</code> (sempre disponibile), <code>permanent</code> (si paga una volta, sblocco in <code>serverwelcome:kits</code>), <code>single</code> (si paga a ogni riscatto).</li>
+        <li>Comandi pubblici: <code>/serverkits</code>, <code>/serverkits list</code>, <code>/serverkits claim &lt;kit&gt;</code>, <code>/serverkits buy &lt;kit&gt;</code>. Il comando <code>/kit</code> non viene usato per evitare conflitti con altri mod.</li>
+        <li>Comandi admin: <code>/utils kit create|replace|delete|displayname|set|list|give</code>.</li>
+        <li>Negozio grafico 9×6: fino a 28 kit con icona del primo oggetto, nome, lore con stato e prezzo, saldo nello slot centrale. Gli oggetti in eccesso cadono ai piedi se l'inventario è pieno.</li>
+      </ul>
+
+      <h2>Teleportazione</h2>
+      <h3>Home</h3>
+      <ul>
+        <li><code>/sethome [nome]</code>, <code>/home [nome]</code>, <code>/delhome [nome]</code>, <code>/homes</code>.</li>
+        <li>Dati in <code>serverwelcome:homes</code>, <code>serverwelcome:homes:unlocked</code>, <code>serverwelcome:homes:bonus</code>.</li>
+        <li>Parametri: <code>defaultAvailable</code>, <code>initialHomes</code>, <code>maxHomes</code>, <code>unlockCost</code>, <code>slotUpgradeCost</code>, <code>cooldownSeconds</code>, <code>crossDimension</code>, <code>cancelOnMove/Damage/Logout</code>.</li>
+      </ul>
+      <h3>Warp</h3>
+      <ul>
+        <li><code>/warp [nome]</code>, <code>/warps</code>, <code>/setwarp &lt;nome&gt;</code>, <code>/delwarp &lt;nome&gt;</code>; gestione admin con <code>/utils warp list|setprice</code>.</li>
+        <li>Warp globali in <code>serverwelcome-warps.toml</code> con dimensione, coordinate e prezzo individuale.</li>
+        <li>Permessi: <code>serverwelcome.warps.admin</code> per la gestione, <code>serverwelcome.warps.use</code> quando <code>defaultAvailable=false</code>.</li>
+        <li>L'addebito avviene solo al completamento del teletrasporto.</li>
+      </ul>
+      <h3>TPA</h3>
+      <ul>
+        <li><code>/tpa &lt;player&gt;</code>, <code>/tpaccept [player]</code>, <code>/tpdeny [player]</code>, <code>/tpcancel</code>.</li>
+        <li>Una richiesta in uscita per giocatore, scadenza <code>requestExpireSeconds</code>, cooldown dopo il successo e potenziamenti acquistabili (<code>serverwelcome:tpa:unlocked</code>, <code>serverwelcome:tpa:cooldown_upgrades</code>).</li>
+        <li>Il teletrasporto del richiedente verso la posizione corrente del destinatario è annullabile su movimento, danno, logout o disconnessione del destinatario.</li>
+      </ul>
+
+      <h2>Prefissi e gruppi</h2>
+      <ul>
+        <li>Gruppi interni predefiniti <code>member</code> e <code>vip</code> in <code>serverwelcome-groups.toml</code>, assegnati al join e salvati in <code>serverwelcome:group</code>.</li>
+        <li>Modalità <code>scoreboard</code> (team <code>sw_&lt;uuid&gt;</code>: tab list, nametag, chat vanilla) oppure <code>events</code> (<code>TabListNameFormat</code>, <code>NameFormat</code>, <code>ServerChatEvent</code>).</li>
+        <li>Placeholder <code>{player}</code> e <code>{rank}</code>, colori <code>§</code>/<code>&amp;</code>, override per singolo giocatore con <code>/utils prefix set|clear</code>.</li>
+        <li><code>/utils group displayname &lt;group&gt; &lt;nome...&gt;</code> modifica l'etichetta del gruppo e riapplica i prefissi ai giocatori online.</li>
+      </ul>
+
+      <h2>Restrizioni di interazione</h2>
+      <ul>
+        <li>In sopravvivenza vengono annullate le interazioni su blocchi ed entità configurati, con <code>InteractionResult.FAIL</code> e messaggio nella action bar.</li>
+        <li>Comportamento di default: barili, letti (<code>#minecraft:beds</code>), <code>item_frame</code> e <code>glow_item_frame</code>. Sono supportati ID, tag e wildcard.</li>
+        <li>Gestione con <code>/utils interaction list</code>, <code>block add|remove</code>, <code>entity add|remove</code> oppure in <code>[interaction]</code> del file comune.</li>
+        <li>Bypass con <code>serverwelcome.bypass.interaction</code> (gruppo <code>vip</code>) o OP. Chi ha solo <code>serverwelcome.admin</code> può gestire le regole senza bypassarle.</li>
+      </ul>
+
+      <h2>Negozio</h2>
+      <ul>
+        <li><code>/shop</code> apre la GUI a schede (kit, case, TPA); <code>/serverkits</code> apre direttamente la scheda kit.</li>
+        <li>Offerte: <code>kit:&lt;id&gt;</code>, <code>homes_unlock</code>, <code>homes_slot</code>, <code>tpa_unlock</code>, <code>tpa_cooldown</code>; <code>/shop buy &lt;offerta&gt;</code> usa lo stesso percorso del click.</li>
+        <li><code>PurchaseResult</code> valida lato server stato di possedimento, limite slot, saldo e attivazione dei moduli. Con <code>economy</code> disattivato le offerte a pagamento sono bloccate.</li>
+      </ul>
+
+      <h2>Suoni</h2>
+      <ul>
+        <li><code>SoundService</code> riproduce suoni vanilla tramite <code>Level.playSound</code> alla posizione del giocatore: nessun asset o registrazione lato client.</li>
+        <li>Sezione <code>[sounds]</code> con <code>enabled = true</code> e <code>volume = 1.0</code> (moltiplicatore 0..2, hot reload).</li>
+        <li>Copre teletrasporti, negozio, kit, case, warp, TPA e moduli; con <code>integration.debug=true</code> ogni suono viene loggato.</li>
+      </ul>
+
+      <h2>Dettagli tecnici</h2>
+      <ul>
+        <li>Pacchetto Java <code>com.serverwelcome</code>, entry point <code>ServerWelcomeMod</code> con <code>@Mod(value = "serverwelcome", dist = Dist.DEDICATED_SERVER)</code>.</li>
+        <li>Comandi Brigadier registrati su <code>NeoForge.EVENT_BUS</code>; l'albero comandi dei player online si aggiorna con <code>Commands.sendCommands</code> al cambiare dei moduli.</li>
+        <li>Persistenza tramite <code>PlayerPersisted</code>; configurazioni TOML caricate da FML e da <code>ConfigManager</code>.</li>
+        <li>Nodi permesso: <code>serverwelcome.admin</code>, <code>serverwelcome.bypass.interaction</code>, <code>serverwelcome.warps.admin</code>, <code>serverwelcome.warps.use</code>.</li>
+      </ul>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Server Utils — mod NeoForge per ArcLight</span>
+      <span>Mod ID <code>serverwelcome</code> · v0.12.0</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

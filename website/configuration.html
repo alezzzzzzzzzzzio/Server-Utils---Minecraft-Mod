@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configurazione — Server Utils</title>
+  <meta name="description" content="File TOML di Server Utils: chiavi, valori predefiniti e formati effettivi generati dal server.">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <header class="header">
+    <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
+    <div class="header-actions"><a href="index.html" class="btn">Panoramica</a></div>
+  </header>
+
+  <div class="main">
+    <aside class="sidebar">
+      <div class="sidebar-label">Documentazione</div>
+      <nav>
+        <ul>
+          <li><a href="index.html">Panoramica</a></li>
+          <li><a href="features.html">Funzionalità</a></li>
+          <li><a href="installation.html">Installazione</a></li>
+          <li><a href="commands.html">Comandi</a></li>
+          <li><a href="configuration.html" class="active">Configurazione</a></li>
+          <li><a href="modules.html">Moduli</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li><a href="download.html">Download</a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-meta"><strong>0.12.0</strong> · NeoForge 21.11.42</div>
+    </aside>
+
+    <main class="content">
+      <div class="page-head">
+        <h1>Configurazione</h1>
+        <p>I file TOML vengono generati al primo avvio in <code>run/config/</code>. Le modifiche si applicano con <code>/utils reload</code> o con il hot reload FML per <code>serverwelcome-common.toml</code>.</p>
+      </div>
+
+      <h2>serverwelcome-common.toml</h2>
+      <p>Configurazione principale, registrata come <code>ModConfig.Type.COMMON</code>. Di seguito i valori predefiniti effettivi del sorgente.</p>
+
+      <h3>[welcome]</h3>
+      <table>
+        <thead><tr><th>Chiave</th><th>Default</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>enabled</code></td><td><code>true</code></td><td>Attiva il dialog di benvenuto al join</td></tr>
+          <tr><td><code>serverName</code></td><td><code>"Server ArcLight"</code></td><td>Valore del placeholder <code>{server}</code></td></tr>
+          <tr><td><code>title</code></td><td><code>"Benvenuto su {server}!"</code></td><td>Titolo del dialog (placeholder <code>{player}</code>, <code>{server}</code>)</td></tr>
+          <tr><td><code>body</code></td><td><code>"Ciao {player}, buona avventura!"</code></td><td>Corpo del dialog</td></tr>
+          <tr><td><code>button</code></td><td><code>"Continua"</code></td><td>Testo del pulsante</td></tr>
+          <tr><td><code>titleEnglish</code></td><td><code>"Welcome to {server}!"</code></td><td>Versione inglese; vuoto = usa <code>title</code></td></tr>
+          <tr><td><code>bodyEnglish</code></td><td><code>"Hi {player}, have a great adventure!"</code></td><td>Versione inglese; vuoto = usa <code>body</code></td></tr>
+          <tr><td><code>buttonEnglish</code></td><td><code>"Continue"</code></td><td>Versione inglese; vuoto = usa <code>button</code></td></tr>
+          <tr><td><code>delayTicks</code></td><td><code>20</code></td><td>Tick di attesa dopo il join (0–72000; 20 = 1 secondo)</td></tr>
+          <tr><td><code>firstJoinOnly</code></td><td><code>true</code></td><td>Solo al primo ingresso, finché manca il flag <code>serverwelcome:welcomed</code></td></tr>
+          <tr><td><code>fallbackToChat</code></td><td><code>true</code></td><td>Invia gli stessi testi in chat se il dialog fallisce</td></tr>
+        </tbody>
+      </table>
+
+      <h3>[prefix]</h3>
+      <table>
+        <thead><tr><th>Chiave</th><th>Default</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>enabled</code></td><td><code>true</code></td><td>Attiva il prefisso</td></tr>
+          <tr><td><code>mode</code></td><td><code>"scoreboard"</code></td><td><code>scoreboard</code> (team vanilla) oppure <code>events</code> (eventi NeoForge granulari)</td></tr>
+          <tr><td><code>format</code></td><td><code>"§6[{rank}] §f"</code></td><td>Formato con <code>{rank}</code> e <code>{player}</code>, colori con <code>§</code></td></tr>
+          <tr><td><code>applyToTabList</code></td><td><code>true</code></td><td>Solo <code>events</code>: prefisso in tab list</td></tr>
+          <tr><td><code>applyToDisplayName</code></td><td><code>true</code></td><td>Solo <code>events</code>: prefisso nel display name (non copre il nametag)</td></tr>
+          <tr><td><code>applyToChat</code></td><td><code>false</code></td><td>Solo <code>events</code>: decora il corpo del messaggio; non attivare insieme a <code>applyToDisplayName</code></td></tr>
+          <tr><td><code>customOverridesEnabled</code></td><td><code>true</code></td><td>Abilita <code>/utils prefix set|clear</code></td></tr>
+          <tr><td><code>addonFormat</code></td><td><code>"§b[{addon}] §f"</code></td><td>Etichette dei gruppi secondari accodate al prefisso principale</td></tr>
+        </tbody>
+      </table>
+
+      <h3>[perms]</h3>
+      <table>
+        <thead><tr><th>Chiave</th><th>Default</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>enabled</code></td><td><code>true</code></td><td>Assegnazione del gruppo interno al join</td></tr>
+          <tr><td><code>defaultGroup</code></td><td><code>"member"</code></td><td>Deve esistere come gruppo primario in <code>serverwelcome-groups.toml</code></td></tr>
+          <tr><td><code>firstJoinOnly</code></td><td><code>true</code></td><td>Assegna il default solo se manca <code>serverwelcome:initialized</code></td></tr>
+        </tbody>
+      </table>
+
+      <h3>[interaction]</h3>
+      <table>
+        <thead><tr><th>Chiave</th><th>Default</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>enabled</code></td><td><code>true</code></td><td>Attiva il blocco delle interazioni</td></tr>
+          <tr><td><code>survivalOnly</code></td><td><code>true</code></td><td>Blocca solo i giocatori in survival</td></tr>
+          <tr><td><code>blockAdventure</code></td><td><code>false</code></td><td>Include anche la modalità adventure</td></tr>
+          <tr><td><code>blockedBlocks</code></td><td><code>["minecraft:barrel", "#minecraft:beds"]</code></td><td>ID, tag o wildcard (<code>*_bed</code>). In 1.21.11 i letti sono 16 ID coperti dal tag</td></tr>
+          <tr><td><code>blockedEntities</code></td><td><code>["minecraft:item_frame", "minecraft:glow_item_frame"]</code></td><td>Entità bloccate</td></tr>
+          <tr><td><code>preventBreakingBlockedBlocks</code></td><td><code>false</code></td><td>Impedisce anche di rompere i blocchi bloccati</td></tr>
+          <tr><td><code>preventAttackingBlockedEntities</code></td><td><code>false</code></td><td>Impedisce anche di colpire le entità bloccate</td></tr>
+          <tr><td><code>message</code></td><td><code>"Non puoi interagire con questo."</code></td><td>Messaggio di negazione (colori <code>§</code> o <code>&amp;</code>)</td></tr>
+          <tr><td><code>messageEnglish</code></td><td><code>"You can't interact with this."</code></td><td>Versione inglese; vuoto = usa <code>message</code></td></tr>
+          <tr><td><code>actionBar</code></td><td><code>true</code></td><td>Messaggio in action bar; <code>false</code> = in chat</td></tr>
+        </tbody>
+      </table>
+
+      <h3>[economy]</h3>
+      <table>
+        <thead><tr><th>Chiave</th><th>Default</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>enabled</code></td><td><code>true</code></td><td>Con <code>false</code> non si guadagna; il saldo salvato resta visibile</td></tr>
+          <tr><td><code>currencySymbol</code></td><td><code>"$"</code></td><td>Simbolo davanti agli importi</td></tr>
+          <tr><td><code>startingBalance</code></td><td><code>0.0</code></td><td>Saldo iniziale al primo join (0–1e9)</td></tr>
+          <tr><td><code>playtimeRewardIntervalSeconds</code></td><td><code>300</code></td><td>Intervallo in secondi (0–86400; 0 = disattivata)</td></tr>
+          <tr><td><code>playtimeRewardAmount</code></td><td><code>10.0</code></td><td>Accredito per ogni intervallo a ogni player online</td></tr>
+          <tr><td><code>mobKillReward</code></td><td><code>2.0</code></td><td>Ricompensa per mob ucciso da un player</td></tr>
+          <tr><td><code>playerKillReward</code></td><td><code>25.0</code></td><td>Ricompensa per player ucciso da un altro player</td></tr>
+          <tr><td><code>notifyEarnings</code></td><td><code>true</code></td><td>Notifica privata di guadagno nella lingua del player</td></tr>
+        </tbody>
+      </table>
+
+      <h3>[teleportation]</h3>
+      <p>Ogni sottomodulo ha un proprio flag <code>enabled</code> in aggiunta allo stato in <code>serverwelcome-modules.toml</code>. I costi usano <code>economy</code>: se il modulo è disattivato gli acquisti a pagamento sono bloccati.</p>
+      <table>
+        <thead><tr><th>Chiave</th><th>Default</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>enabled</code></td><td><code>true</code></td><td>Interruttore principale del modulo</td></tr>
+          <tr><td><code>homes.enabled</code></td><td><code>true</code></td><td>Sottomodulo Home</td></tr>
+          <tr><td><code>homes.defaultAvailable</code></td><td><code>true</code></td><td>Se <code>false</code>, serve lo sblocco nel negozio</td></tr>
+          <tr><td><code>homes.initialHomes</code></td><td><code>1</code></td><td>Case iniziali (0–100)</td></tr>
+          <tr><td><code>homes.maxHomes</code></td><td><code>5</code></td><td>Massimo di case ottenibili (0–100)</td></tr>
+          <tr><td><code>homes.unlockCost</code></td><td><code>100.0</code></td><td>Costo sblocco se <code>defaultAvailable=false</code></td></tr>
+          <tr><td><code>homes.slotUpgradeCost</code></td><td><code>50.0</code></td><td>Costo del primo slot aggiuntivo</td></tr>
+          <tr><td><code>homes.slotUpgradeCostStep</code></td><td><code>25.0</code></td><td>Incremento di costo per slot già acquistato</td></tr>
+          <tr><td><code>homes.teleportDelaySeconds</code></td><td><code>3</code></td><td>Attesa prima del teletrasporto (0–300)</td></tr>
+          <tr><td><code>homes.teleportCooldownSeconds</code></td><td><code>5</code></td><td>Cooldown dopo il teletrasporto (0–86400)</td></tr>
+          <tr><td><code>homes.cancelOnMove</code>, <code>cancelOnDamage</code>, <code>cancelOnLogout</code></td><td><code>true</code></td><td>Annullamento durante l'attesa</td></tr>
+          <tr><td><code>homes.crossDimension</code></td><td><code>true</code></td><td>Permette <code>/home</code> tra dimensioni diverse</td></tr>
+          <tr><td><code>warps.enabled</code></td><td><code>true</code></td><td>Sottomodulo Warp</td></tr>
+          <tr><td><code>warps.defaultAvailable</code></td><td><code>true</code></td><td>Se <code>false</code>, serve <code>serverwelcome.warps.use</code> o admin</td></tr>
+          <tr><td><code>warps.teleportDelaySeconds</code></td><td><code>3</code></td><td>Attesa prima del teletrasporto</td></tr>
+          <tr><td><code>warps.teleportCooldownSeconds</code></td><td><code>5</code></td><td>Cooldown dopo il teletrasporto</td></tr>
+          <tr><td><code>warps.cancelOnMove</code>, <code>cancelOnDamage</code>, <code>cancelOnLogout</code></td><td><code>true</code></td><td>Annullamento durante l'attesa</td></tr>
+          <tr><td><code>tpa.enabled</code></td><td><code>true</code></td><td>Sottomodulo TPA</td></tr>
+          <tr><td><code>tpa.defaultAvailable</code></td><td><code>true</code></td><td>Se <code>false</code>, serve lo sblocco nel negozio</td></tr>
+          <tr><td><code>tpa.unlockCost</code></td><td><code>100.0</code></td><td>Costo sblocco TPA</td></tr>
+          <tr><td><code>tpa.baseCooldownSeconds</code></td><td><code>30</code></td><td>Cooldown base dopo un TPA riuscito</td></tr>
+          <tr><td><code>tpa.cooldownUpgradeCost</code></td><td><code>75.0</code></td><td>Costo del primo potenziamento cooldown</td></tr>
+          <tr><td><code>tpa.cooldownUpgradeCostStep</code></td><td><code>50.0</code></td><td>Incremento di costo per potenziamento</td></tr>
+          <tr><td><code>tpa.cooldownUpgradeStepSeconds</code></td><td><code>10</code></td><td>Secondi rimossi dal cooldown per potenziamento</td></tr>
+          <tr><td><code>tpa.maxCooldownUpgrades</code></td><td><code>3</code></td><td>Numero massimo di potenziamenti</td></tr>
+          <tr><td><code>tpa.minCooldownSeconds</code></td><td><code>5</code></td><td>Cooldown minimo raggiungibile</td></tr>
+          <tr><td><code>tpa.teleportDelaySeconds</code></td><td><code>3</code></td><td>Attesa dopo l'accettazione</td></tr>
+          <tr><td><code>tpa.requestExpireSeconds</code></td><td><code>60</code></td><td>Scadenza di una richiesta non accettata (5–3600)</td></tr>
+          <tr><td><code>tpa.cancelOnMove</code>, <code>cancelOnDamage</code>, <code>cancelOnLogout</code></td><td><code>true</code></td><td>Annullamento per il richiedente durante l'attesa</td></tr>
+        </tbody>
+      </table>
+
+      <h3>[sounds] e [integration]</h3>
+      <table>
+        <thead><tr><th>Chiave</th><th>Default</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>sounds.enabled</code></td><td><code>true</code></td><td>Attiva i suoni vanilla della mod</td></tr>
+          <tr><td><code>sounds.volume</code></td><td><code>1.0</code></td><td>Moltiplicatore di volume (0 = muto, max 2)</td></tr>
+          <tr><td><code>integration.debug</code></td><td><code>false</code></td><td>Log dettagliato di join, prefissi, interazioni, reload e suoni</td></tr>
+        </tbody>
+      </table>
+
+      <h2>serverwelcome-groups.toml</h2>
+      <p>Gruppi interni, senza dipendenza da LuckPerms. Ogni player ha un gruppo <code>primary</code> e può sommare più gruppi <code>secondary</code>.</p>
+      <pre><code>[[perms.groups]]
+id = "member"
+displayName = "Membro"
+type = "primary"
+permissions = []
+
+[[perms.groups]]
+id = "vip"
+displayName = "VIP"
+type = "secondary"
+permissions = ["serverwelcome.bypass.interaction"]
+
+[[perms.groups]]
+id = "admin"
+displayName = "Admin"
+type = "primary"
+permissions = ["serverwelcome.admin"]</code></pre>
+      <p>Gestione da comando: <code>/utils group list|create|delete|set|add|remove|type|displayname|perm add|remove</code>. Dopo una modifica manuale eseguire <code>/utils reload</code>.</p>
+
+      <h2>serverwelcome-modules.toml</h2>
+      <p>Dieci voci: sette moduli principali e tre sottomoduli di <code>teleportation</code>.</p>
+      <pre><code>[modules]
+welcome = true
+prefix = true
+perms = true
+interaction = true
+economy = true
+kits = true
+teleportation = true
+homes = true
+warps = true
+tpa = true</code></pre>
+
+      <h2>serverwelcome-kits.toml</h2>
+      <p>Ogni kit usa <code>id</code>, <code>displayName</code>, <code>type</code> (<code>free</code> | <code>permanent</code> | <code>single</code>), <code>price</code> e <code>items</code> come array di stringhe SNBT.</p>
+      <pre><code>[[kits]]
+id = "starter"
+displayName = "Kit Starter"
+type = "free"
+price = 0.0
+items = [
+    "{count:1,id:\"minecraft:item_frame\"}",
+    "{count:6,id:\"minecraft:porkchop\"}",
+    "{components:{\"minecraft:damage\":5},count:1,id:\"minecraft:netherite_sword\"}",
+]</code></pre>
+      <p>I kit si creano con <code>/utils kit create &lt;id&gt; [nome...]</code>, che converte l'inventario dell'admin in SNBT preservando componenti, incantesimi e NBT.</p>
+
+      <h2>serverwelcome-warps.toml</h2>
+      <p>I warp si creano con <code>/setwarp &lt;nome&gt;</code> e si eliminano con <code>/delwarp &lt;nome&gt;</code>; il prezzo si modifica con <code>/utils warp setprice</code>.</p>
+      <pre><code>[[warps]]
+name = "spawn"
+world = "minecraft:overworld"
+x = 100.0
+y = 64.0
+z = 0.0
+yaw = 0.0
+pitch = 0.0
+price = 0.0</code></pre>
+      <p>Il prezzo è addebitato solo al completamento del teletrasporto. <code>defaultAvailable=false</code> in <code>[teleportation.warps]</code> richiede il permesso <code>serverwelcome.warps.use</code> o admin.</p>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Server Utils — mod NeoForge per ArcLight</span>
+      <span>Mod ID <code>serverwelcome</code> · v0.12.0</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

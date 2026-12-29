@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQ — Server Utils</title>
+  <meta name="description" content="Domande frequenti su installazione, permessi, colori, lingua e moduli di Server Utils.">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <header class="header">
+    <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
+    <div class="header-actions"><a href="index.html" class="btn">Panoramica</a></div>
+  </header>
+
+  <div class="main">
+    <aside class="sidebar">
+      <div class="sidebar-label">Documentazione</div>
+      <nav>
+        <ul>
+          <li><a href="index.html">Panoramica</a></li>
+          <li><a href="features.html">Funzionalità</a></li>
+          <li><a href="installation.html">Installazione</a></li>
+          <li><a href="commands.html">Comandi</a></li>
+          <li><a href="configuration.html">Configurazione</a></li>
+          <li><a href="modules.html">Moduli</a></li>
+          <li><a href="faq.html" class="active">FAQ</a></li>
+          <li><a href="download.html">Download</a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-meta"><strong>0.12.0</strong> · NeoForge 21.11.42</div>
+    </aside>
+
+    <main class="content">
+      <div class="page-head">
+        <h1>Domande frequenti</h1>
+        <p>Risposte ai dubbi più comuni su installazione, configurazione e funzionamento.</p>
+      </div>
+
+      <div class="qa">
+        <h3>La mod va installata anche sul client?</h3>
+        <p>No. È una mod <strong>solo lato server</strong> (<code>dist = DEDICATED_SERVER</code>): non viene caricata dal client, non registra payload di rete non-optional e non richiede asset lato client. I giocatori entrano nel server senza modificare la propria installazione.</p>
+      </div>
+
+      <div class="qa">
+        <h3>Serve LuckPerms o un'altra mod per i permessi?</h3>
+        <p>No. I gruppi <code>member</code>, <code>vip</code> e <code>admin</code> sono gestiti internamente in <code>serverwelcome-groups.toml</code> e assegnati al join. La verifica admin segue l'ordine: nodo del gruppo interno → OP level 2 → <code>PermissionAPI</code>, quindi è compatibile anche con plugin di permessi esterni.</p>
+      </div>
+
+      <div class="qa">
+        <h3>I comandi compaiono nella chat o nell'autocompletamento dei player?</h3>
+        <p>I sottocomandi amministrativi di <code>/utils</code> sono protetti da <code>requires</code> e non entrano nell'albero comandi dei player non autorizzati. I comandi pubblici (<code>/balance</code>, <code>/serverkits</code>, <code>/shop</code>, home, warp, TPA) sono normalmente eseguibili da chiunque, subordinatamente al modulo attivo.</p>
+      </div>
+
+      <div class="qa">
+        <h3>Come si azzera la configurazione?</h3>
+        <p>Eliminando i file <code>serverwelcome-*.toml</code> in <code>run/config/</code>: al riavvio vengono rigenerati con i valori predefiniti. Questa operazione non tocca i dati dei player, che risiedono nel playerdata (<code>PlayerPersisted</code>); per azzerare anche saldi, case e sblocchi occorre rimuovere o ricreare il mondo/salvataggio dei giocatori.</p>
+      </div>
+
+      <div class="qa">
+        <h3>Come si scrivono i colori?</h3>
+        <p>Nei comandi in chat si usano i codici con <code>&amp;</code>, ad esempio <code>/utils prefix set Dev &amp;6[Capo] &amp;f</code>. Nei file TOML sono validi sia <code>&amp;</code> sia il codice sezione <code>§</code>. Entrambe le forme vengono convertite dai parser della mod.</p>
+      </div>
+
+      <div class="qa">
+        <h3>Perché i messaggi sono in inglese per alcuni giocatori?</h3>
+        <p>La lingua è determinata automaticamente dal client: se è impostato su <code>en</code> o <code>en_us</code> il player riceve i testi inglesi, altrimenti italiani. Non esiste un'interruttore lato server per forzare la lingua. Console e log del server sono sempre in italiano.</p>
+      </div>
+
+      <div class="qa">
+        <h3>Cosa succede disattivando il modulo economy?</h3>
+        <p>I guadagni automatici e per kill si fermano, ma i saldi salvati restano consultabili con <code>/balance</code>. I kit gratuiti e i permanenti già sbloccati continuano a funzionare; gli acquisti a pagamento, gli slot case extra e gli upgrade TPA vengono rifiutati con un messaggio. Tutto torna operativo riattivando <code>economy</code>, senza perdita di dati.</p>
+      </div>
+
+      <div class="qa">
+        <h3>I warp richiedono economy?</h3>
+        <p>No. I warp funzionano anche con <code>economy</code> disattivato, a patto che i prezzi siano a zero o che l'amministratore non abbia impostato costi. Quando un warp ha un prezzo, l'addebito avviene solo se il teletrasporto viene completato.</p>
+      </div>
+
+      <div class="qa">
+        <h3>Come si consegna un kit a un giocatore senza farglielo comprare?</h3>
+        <p>Con <code>/utils kit give &lt;player&gt; &lt;id&gt;</code>. Se l'inventario è pieno, gli oggetti in eccesso cadono ai piedi del giocatore. Per i kit gratuiti il giocatore può anche usare <code>/serverkits claim &lt;id&gt;</code>.</p>
+      </div>
+
+      <div class="qa">
+        <h3>Posso personalizzare i testi di benvenuto e le restrizioni?</h3>
+        <p>Sì: <code>welcome.title</code>, <code>body</code>, <code>button</code> e le relative chiavi <code>*English</code>, oltre a <code>interaction.message</code> / <code>messageEnglish</code>, si trovano in <code>serverwelcome-common.toml</code>. Sono supportati i placeholder <code>{player}</code> e <code>{server}</code> e i colori legacy.</p>
+      </div>
+
+      <div class="qa">
+        <h3>Il server non avvia la mod. cosa verifico?</h3>
+        <ol>
+          <li>NeoForge 21.11.42 con Minecraft 1.21.11 e Java 21 JDK.</li>
+          <li>Il JAR <code>serverutils-0.12.0.jar</code> nella cartella <code>mods/</code> del server dedicato, non in quella del client.</li>
+          <li>Eventuali avvisi di validazione della configurazione nel log: <code>ServerWelcomeConfig.validate</code> segnala gruppo predefinito mancante o secondario, formati non validi e valori incoerenti tra case e cooldown TPA.</li>
+          <li>Conflitti di mod ID: l'ID interno è <code>serverwelcome</code>, mentre il nome dell'artefatto è <code>serverutils</code>.</li>
+        </ol>
+      </div>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Server Utils — mod NeoForge per ArcLight</span>
+      <span>Mod ID <code>serverwelcome</code> · v0.12.0</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

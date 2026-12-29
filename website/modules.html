@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moduli — Server Utils</title>
+  <meta name="description" content="Moduli e sottomoduli di Server Utils: stati, dipendenze e gestione a caldo.">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <header class="header">
+    <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
+    <div class="header-actions"><a href="index.html" class="btn">Panoramica</a></div>
+  </header>
+
+  <div class="main">
+    <aside class="sidebar">
+      <div class="sidebar-label">Documentazione</div>
+      <nav>
+        <ul>
+          <li><a href="index.html">Panoramica</a></li>
+          <li><a href="features.html">Funzionalità</a></li>
+          <li><a href="installation.html">Installazione</a></li>
+          <li><a href="commands.html">Comandi</a></li>
+          <li><a href="configuration.html">Configurazione</a></li>
+          <li><a href="modules.html" class="active">Moduli</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li><a href="download.html">Download</a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-meta"><strong>0.12.0</strong> · NeoForge 21.11.42</div>
+    </aside>
+
+    <main class="content">
+      <div class="page-head">
+        <h1>Moduli</h1>
+        <p>Il sistema modulare, introdotto nella versione 0.10.0, separa le funzioni in unità indipendenti attivabili senza perdere configurazioni o dati.</p>
+      </div>
+
+      <h2>Moduli e sottomoduli</h2>
+      <table>
+        <thead><tr><th>ID</th><th>Tipo</th><th>Funzione</th><th>Dipendenze</th></tr></thead>
+        <tbody>
+          <tr><td><code>welcome</code></td><td>principale</td><td>Dialog di benvenuto</td><td>—</td></tr>
+          <tr><td><code>prefix</code></td><td>principale</td><td>Prefissi in tab list, chat e nametag</td><td>—</td></tr>
+          <tr><td><code>perms</code></td><td>principale</td><td>Gruppi interni e permessi</td><td>—</td></tr>
+          <tr><td><code>interaction</code></td><td>principale</td><td>Restrizioni in sopravvivenza</td><td>—</td></tr>
+          <tr><td><code>economy</code></td><td>principale</td><td>Saldo e ricompense</td><td>—</td></tr>
+          <tr><td><code>kits</code></td><td>principale</td><td>Kit e scheda kit del negozio</td><td><code>economy</code> opzionale</td></tr>
+          <tr><td><code>teleportation</code></td><td>principale</td><td>Contenitore dei tre sottomoduli</td><td>—</td></tr>
+          <tr><td><code>homes</code></td><td>sottomodulo di <code>teleportation</code></td><td>Case personali</td><td><code>economy</code> opzionale</td></tr>
+          <tr><td><code>warps</code></td><td>sottomodulo di <code>teleportation</code></td><td>Warp globali</td><td><code>economy</code> opzionale</td></tr>
+          <tr><td><code>tpa</code></td><td>sottomodulo di <code>teleportation</code></td><td>Richieste tra player</td><td><code>economy</code> opzionale</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Gestione a caldo</h2>
+      <p>I comandi <code>/utils module list</code>, <code>/utils module enable &lt;modulo&gt;</code> e <code>/utils module disable &lt;modulo&gt;</code> sono sempre disponibili per gli admin, anche con tutti i moduli spenti. Ogni modifica viene salvata in <code>serverwelcome-modules.toml</code> e applicata subito: prefissi riapplicati o rimossi, timer economia azzerato, albero comandi aggiornato per i player online tramite <code>Commands.sendCommands</code>.</p>
+      <pre><code>/utils module disable economy
+/utils module enable kits
+/utils module disable warps</code></pre>
+      <p>Disattivare <code>teleportation</code> spegne anche <code>homes</code>, <code>warps</code> e <code>tpa</code> preservandone lo stato salvato; un sottomodulo non può essere attivo se il modulo padre è spento. I sottomoduli si gestiscono singolarmente con il proprio ID (<code>homes</code>, <code>warps</code>, <code>tpa</code>), non con percorsi composti.</p>
+
+      <h2>Dipendenze e adattamento</h2>
+      <p>Le dipendenze obbligatorie bloccano l'attivazione se mancano e la disattivazione se un modulo attivo le richiede. Nel progetto attuale non ci sono dipendenze obbligatorie; <code>kits</code>, <code>homes</code>, <code>warps</code> e <code>tpa</code> dipendono in modo opzionale da <code>economy</code>.</p>
+      <ul>
+        <li>Con <code>economy</code> disattivato: i kit gratuiti e i permanenti già sbloccati restano riscattabili, gli acquisti a pagamento sono rifiutati con messaggio dedicato, il negozio segnala "economia disattivata" al posto del saldo. Saldi e sblocchi restano intatti e tornano operativi riattivando il modulo.</li>
+        <li>Con <code>kits</code> disattivato: i comandi <code>/serverkits</code> e <code>/utils kit ...</code> escono dall'albero comandi, kit e sblocchi permanenti sono preservati.</li>
+        <li>Con <code>teleportation</code> disattivato: escono i comandi di case, warp e TPA; dati player e warp configurati restano salvati.</li>
+        <li>Con <code>perms</code> disattivato: i permessi dei gruppi interni non vengono più applicati, ma un admin con OP level 2 o nodo diretto non resta bloccato, e i gruppi salvati non vengono cancellati.</li>
+        <li>Con <code>prefix</code> disattivato: il prefisso viene rimosso dai player online e ripristinato alla riattivazione.</li>
+      </ul>
+
+      <h2>Stato salvato e flag di configurazione</h2>
+      <p><code>serverwelcome-modules.toml</code> conserva lo stato on/off scelto dall'admin, mentre i flag <code>enabled</code> nelle sezioni di <code>serverwelcome-common.toml</code> funzionano da interruttore di configurazione. <code>/utils module list</code> segnala sia i moduli spenti per config sia i sottomoduli con padre disattivato. Nessuna disattivazione modifica i dati dei player.</p>
+
+      <h2>Cronologia</h2>
+      <table>
+        <thead><tr><th>Versione</th><th>Modifica</th></tr></thead>
+        <tbody>
+          <tr><td>0.10.0</td><td>Introduzione dei sei moduli principali iniziali e dei comandi <code>/utils module ...</code></td></tr>
+          <tr><td>0.11.0</td><td>Aggiunti <code>teleportation</code> e i sottomoduli <code>homes</code>, <code>warps</code>, <code>tpa</code>; negozio generico a schede al posto del vecchio negozio solo-kit; totale dieci voci in <code>serverwelcome-modules.toml</code></td></tr>
+          <tr><td>0.12.0</td><td>Feedback sonoro collegato anche ai comandi dei moduli</td></tr>
+        </tbody>
+      </table>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Server Utils — mod NeoForge per ArcLight</span>
+      <span>Mod ID <code>serverwelcome</code> · v0.12.0</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

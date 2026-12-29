@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Installazione — Server Utils</title>
+  <meta name="description" content="Installazione di Server Utils su server NeoForge 1.21.11: prerequisiti, configurazione e avvio.">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <header class="header">
+    <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
+    <div class="header-actions"><a href="index.html" class="btn">Panoramica</a></div>
+  </header>
+
+  <div class="main">
+    <aside class="sidebar">
+      <div class="sidebar-label">Documentazione</div>
+      <nav>
+        <ul>
+          <li><a href="index.html">Panoramica</a></li>
+          <li><a href="features.html">Funzionalità</a></li>
+          <li><a href="installation.html" class="active">Installazione</a></li>
+          <li><a href="commands.html">Comandi</a></li>
+          <li><a href="configuration.html">Configurazione</a></li>
+          <li><a href="modules.html">Moduli</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li><a href="download.html">Download</a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-meta"><strong>0.12.0</strong> · NeoForge 21.11.42</div>
+    </aside>
+
+    <main class="content">
+      <div class="page-head">
+        <h1>Installazione</h1>
+        <p>Procedura per eseguire Server Utils su un server dedicato NeoForge per Minecraft 1.21.11.</p>
+      </div>
+
+      <div class="note caution">
+        <strong>Solo lato server.</strong> Il JAR va collocato nella cartella <code>mods/</code> del server. Non va installato sul client dei giocatori.
+      </div>
+
+      <h2>Prerequisiti</h2>
+      <ul>
+        <li>Server Minecraft 1.21.11 con NeoForge 21.11.42 (allineato ad ArcLight, branch <code>GroupOfSoldiers</code>)</li>
+        <li>Java 21 JDK</li>
+        <li>Per la compilazione dal sorgente: Gradle wrapper 9.2.1 e ModDevGradle 2.0.152 (inclusi nel progetto)</li>
+      </ul>
+
+      <h2>Preparare il server</h2>
+      <ol>
+        <li>Scarica il server 1.21.11 e avvialo una prima volta per generare <code>eula.txt</code>, <code>server.properties</code> e <code>world/</code>.</li>
+        <li>Accetta l'EULA e imposta le proprietà desiderate. Nell'ambiente di sviluppo del progetto sono configurate:</li>
+      </ol>
+      <pre><code>server-port=25565
+online-mode=false
+enable-rcon=true
+rcon.port=25576</code></pre>
+
+      <h2>Installare il JAR</h2>
+      <ol>
+        <li>Ottieni <code>serverutils-0.12.0.jar</code> dalla pagina <a href="download.html">Download</a> oppure compilalo con <code>.\gradlew.bat build</code>.</li>
+        <li>Copia il file nella cartella <code>mods/</code> del server.</li>
+        <li>Avvia il server. Al primo avvio la mod genera i file TOML in <code>run/config/</code>.</li>
+      </ol>
+
+      <h2>Avvio dell'ambiente di sviluppo</h2>
+      <pre><code>.\gradlew.bat runServer    # cartella run/, --nogui
+.\gradlew.bat runClient    # cartella run-client/, --quickPlayMultiplayer 127.0.0.1:25565</code></pre>
+      <p>Le due configurazioni usano cartelle separate, quindi server e client possono restare aperti contemporaneamente. Se il server non è attivo, il client si apre comunque sul menu principale.</p>
+
+      <h2>Accesso amministrativo</h2>
+      <p>I comandi <code>/utils ...</code> sono eseguibili dalla console, via RCON (porta 25576 nell'ambiente dev) oppure da un giocatore OP level 2 / con il nodo <code>serverwelcome.admin</code>.</p>
+
+      <h2>Compilazione e pubblicazione</h2>
+      <pre><code>.\gradlew.bat build                 # build/libs/serverutils-0.12.0.jar
+.\gradlew.bat publishToMavenLocal   # pubblicazione maven-publish</code></pre>
+      <p>L'artefatto usa il nome <code>serverutils</code>, mentre il mod ID interno resta <code>serverwelcome</code> per compatibilità con configurazioni e dati esistenti.</p>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Server Utils — mod NeoForge per ArcLight</span>
+      <span>Mod ID <code>serverwelcome</code> · v0.12.0</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

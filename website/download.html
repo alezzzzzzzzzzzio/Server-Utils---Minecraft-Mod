@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Download — Server Utils</title>
+  <meta name="description" content="Scarica Server Utils per Minecraft 1.21.11 / NeoForge 21.11.42 da Modrinth o CurseForge, oppure compila dal sorgente.">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <header class="header">
+    <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
+    <div class="header-actions"><a href="index.html" class="btn">Panoramica</a></div>
+  </header>
+
+  <div class="main">
+    <aside class="sidebar">
+      <div class="sidebar-label">Documentazione</div>
+      <nav>
+        <ul>
+          <li><a href="index.html">Panoramica</a></li>
+          <li><a href="features.html">Funzionalità</a></li>
+          <li><a href="installation.html">Installazione</a></li>
+          <li><a href="commands.html">Comandi</a></li>
+          <li><a href="configuration.html">Configurazione</a></li>
+          <li><a href="modules.html">Moduli</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li><a href="download.html" class="active">Download</a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-meta"><strong>0.12.0</strong> · NeoForge 21.11.42 · MC 1.21.11</div>
+    </aside>
+
+    <main class="content">
+      <div class="page-head">
+        <h1>Download</h1>
+        <p>Versione 0.12.0 (release candidata) per Minecraft 1.21.11 e NeoForge 21.11.42. Mod ID interno <code>serverwelcome</code>, artefatto <code>serverutils-0.12.0.jar</code>.</p>
+      </div>
+
+      <div class="note caution">
+        <strong>Solo server.</strong> Il file va inserito nella cartella <code>mods/</code> del server dedicato. Non va installato sui client.
+      </div>
+
+      <h2>Piattaforme</h2>
+      <div class="card-grid">
+        <div class="card">
+          <h3>Modrinth</h3>
+          <p>Pagina di ricerca del progetto su Modrinth. Al termine della pubblicazione, sostituire con il link diretto alla pagina della mod.</p>
+          <div class="card-cta"><a href="https://modrinth.com/mods?q=Server+Utils" class="btn btn-primary" target="_blank" rel="noopener">Cerca su Modrinth</a></div>
+          <p class="card-note">MC 1.21.11 · NeoForge 21.11.42</p>
+        </div>
+        <div class="card">
+          <h3>CurseForge</h3>
+          <p>Pagina di ricerca del progetto su CurseForge. Al termine della pubblicazione, sostituire con il link diretto alla pagina della mod.</p>
+          <div class="card-cta"><a href="https://www.curseforge.com/minecraft/mc-mods?search=Server+Utils" class="btn btn-primary" target="_blank" rel="noopener">Cerca su CurseForge</a></div>
+          <p class="card-note">MC 1.21.11 · NeoForge 21.11.42</p>
+        </div>
+      </div>
+
+      <h2>Compilazione dal sorgente</h2>
+      <pre><code>cd server-welcome-mod
+.\gradlew.bat build
+
+# artefatto generato:
+build/libs/serverutils-0.12.0.jar</code></pre>
+      <p>Il progetto richiede Java 21 JDK. Gradle wrapper 9.2.1 e ModDevGradle 2.0.152 sono inclusi nel repository, quindi non occorre installarli manualmente.</p>
+
+      <h2>Dopo il download</h2>
+      <ol>
+        <li>Copiare <code>serverutils-0.12.0.jar</code> in <code>mods/</code> sul server NeoForge.</li>
+        <li>Avviare il server: i file TOML vengono generati in <code>run/config/</code>.</li>
+        <li>Verificare lo stato con <code>/utils info</code> e i comandi disponibili con <code>/utils help</code>.</li>
+      </ol>
+
+      <h2>Note di versione — 0.12.0</h2>
+      <ul>
+        <li><code>SoundService</code>: feedback sonoro con suoni vanilla per teletrasporti, negozio, kit, case, warp, TPA e moduli.</li>
+        <li>Sezione <code>[sounds]</code> con <code>enabled</code> e <code>volume</code> (0..2), soggetta a hot reload.</li>
+        <li>Log di debug dei suoni con <code>integration.debug=true</code>.</li>
+      </ul>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Server Utils — mod NeoForge per ArcLight</span>
+      <span>Mod ID <code>serverwelcome</code> · v0.12.0</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

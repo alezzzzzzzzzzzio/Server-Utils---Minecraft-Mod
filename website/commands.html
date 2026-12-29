@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comandi — Server Utils</title>
+  <meta name="description" content="Riferimento completo dei comandi di Server Utils: /utils, economia, kit, home, warp, TPA, negozio, moduli.">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <header class="header">
+    <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
+    <div class="header-actions"><a href="index.html" class="btn">Panoramica</a></div>
+  </header>
+
+  <div class="main">
+    <aside class="sidebar">
+      <div class="sidebar-label">Documentazione</div>
+      <nav>
+        <ul>
+          <li><a href="index.html">Panoramica</a></li>
+          <li><a href="features.html">Funzionalità</a></li>
+          <li><a href="installation.html">Installazione</a></li>
+          <li><a href="commands.html" class="active">Comandi</a></li>
+          <li><a href="configuration.html">Configurazione</a></li>
+          <li><a href="modules.html">Moduli</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li><a href="download.html">Download</a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-meta"><strong>0.12.0</strong> · NeoForge 21.11.42</div>
+    </aside>
+
+    <main class="content">
+      <div class="page-head">
+        <h1>Comandi</h1>
+        <p>Elenco dei comandi registrati dalla mod. Il comando principale è <code>/utils</code>, con alias <code>/serverutils</code> e <code>/serverwelcome</code>.</p>
+      </div>
+
+      <div class="note">
+        I sottocomandi amministrativi richiedono <code>serverwelcome.admin</code> o OP level 2 e non compaiono nell'albero comandi dei giocatori non autorizzati. Nei comandi in chat i colori si scrivono con <code>&amp;</code>, nei file TOML con <code>§</code>.
+      </div>
+
+      <h2>Comandi pubblici</h2>
+      <table>
+        <thead><tr><th>Comando</th><th>Descrizione</th><th>Modulo</th></tr></thead>
+        <tbody>
+          <tr><td><code>/utils info</code></td><td>Nome, versione, versione NeoForge, stato caricamento e funzioni attive</td><td>sempre</td></tr>
+          <tr><td><code>/utils help</code></td><td>Elenca i comandi pubblici e, per gli admin, quelli amministrativi</td><td>sempre</td></tr>
+          <tr><td><code>/balance</code> (<code>/bal</code>, <code>/money</code>)</td><td>Mostra il proprio saldo; con un player mostra il saldo di quel player (admin)</td><td><code>economy</code></td></tr>
+          <tr><td><code>/serverkits</code></td><td>Apre la scheda kit del negozio</td><td><code>kits</code></td></tr>
+          <tr><td><code>/serverkits list</code></td><td>Elenca i kit con tipo, prezzo e stato</td><td><code>kits</code></td></tr>
+          <tr><td><code>/serverkits claim &lt;kit&gt;</code></td><td>Riscatta un kit gratuito o permanente già sbloccato</td><td><code>kits</code></td></tr>
+          <tr><td><code>/serverkits buy &lt;kit&gt;</code></td><td>Riscatta o acquista un kit</td><td><code>kits</code></td></tr>
+          <tr><td><code>/shop</code></td><td>Apre la GUI a schede (kit, case, TPA)</td><td><code>kits</code> / <code>teleportation</code></td></tr>
+          <tr><td><code>/shop buy &lt;offerta&gt;</code></td><td>Acquista <code>kit:&lt;id&gt;</code>, <code>homes_unlock</code>, <code>homes_slot</code>, <code>tpa_unlock</code> o <code>tpa_cooldown</code></td><td>come sopra</td></tr>
+          <tr><td><code>/sethome [nome]</code></td><td>Salva la posizione corrente come home (nome predefinito <code>home</code>)</td><td><code>homes</code></td></tr>
+          <tr><td><code>/home [nome]</code></td><td>Teletrasportati a una home</td><td><code>homes</code></td></tr>
+          <tr><td><code>/delhome [nome]</code></td><td>Elimina una home</td><td><code>homes</code></td></tr>
+          <tr><td><code>/homes</code></td><td>Elenca le proprie home</td><td><code>homes</code></td></tr>
+          <tr><td><code>/warp [nome]</code></td><td>Teletrasportati a un warp; senza nome elenca i warp disponibili</td><td><code>warps</code></td></tr>
+          <tr><td><code>/warps</code></td><td>Elenca i warp disponibili</td><td><code>warps</code></td></tr>
+          <tr><td><code>/tpa &lt;player&gt;</code></td><td>Invia una richiesta di teletrasporto</td><td><code>tpa</code></td></tr>
+          <tr><td><code>/tpaccept [player]</code></td><td>Accetta la richiesta in arrivo (o quella di un player specifico)</td><td><code>tpa</code></td></tr>
+          <tr><td><code>/tpdeny [player]</code></td><td>Rifiuta la richiesta in arrivo</td><td><code>tpa</code></td></tr>
+          <tr><td><code>/tpcancel</code></td><td>Annulla la richiesta in uscita</td><td><code>tpa</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2>Comandi admin — <code>/utils</code></h2>
+      <p>Tutti i sottocomandi richiedono il permesso <code>serverwelcome.admin</code> (o OP level 2) e il modulo corrispondente attivo, fatta eccezione per <code>reload</code> e <code>module</code>, sempre disponibili.</p>
+
+      <h3>Generali</h3>
+      <table>
+        <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>/utils reload</code></td><td>Ricarica moduli, config e warp, e aggiorna l'albero comandi</td></tr>
+          <tr><td><code>/utils module list</code></td><td>Elenca moduli e sottomoduli con stato, dipendenze e note di configurazione</td></tr>
+          <tr><td><code>/utils module enable &lt;modulo&gt;</code></td><td>Attiva un modulo e salva <code>serverwelcome-modules.toml</code></td></tr>
+          <tr><td><code>/utils module disable &lt;modulo&gt;</code></td><td>Disattiva un modulo e salva <code>serverwelcome-modules.toml</code></td></tr>
+          <tr><td><code>/utils welcome &lt;player&gt;</code></td><td>Mostra il dialog di benvenuto al player indicato</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Prefissi e gruppi</h3>
+      <table>
+        <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>/utils prefix set &lt;player&gt; &lt;prefisso&gt;</code></td><td>Imposta un prefisso personalizzato, es. <code>/utils prefix set Dev &amp;6[Capo] &amp;f</code></td></tr>
+          <tr><td><code>/utils prefix clear &lt;player&gt;</code></td><td>Rimuove l'override e ripristina il prefisso del gruppo</td></tr>
+          <tr><td><code>/utils group list</code></td><td>Elenca i gruppi configurati</td></tr>
+          <tr><td><code>/utils group get &lt;player&gt;</code></td><td>Mostra il gruppo primario di un player</td></tr>
+          <tr><td><code>/utils group set &lt;player&gt; &lt;group&gt;</code></td><td>Imposta il gruppo primario</td></tr>
+          <tr><td><code>/utils group add|remove &lt;player&gt; &lt;group&gt;</code></td><td>Assegna o rimuove un gruppo secondario</td></tr>
+          <tr><td><code>/utils group create &lt;id&gt; primary|secondary [nome]</code></td><td>Crea un gruppo primario o secondario</td></tr>
+          <tr><td><code>/utils group delete &lt;group&gt;</code></td><td>Elimina un gruppo</td></tr>
+          <tr><td><code>/utils group type &lt;group&gt; primary|secondary</code></td><td>Cambia il tipo di un gruppo</td></tr>
+          <tr><td><code>/utils group perm add|remove &lt;group&gt; &lt;permesso&gt;</code></td><td>Gestisce i nodi permesso di un gruppo</td></tr>
+          <tr><td><code>/utils group displayname &lt;group&gt; &lt;nome...&gt;</code></td><td>Cambia l'etichetta del gruppo nei prefissi e riapplica i prefissi online</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Restrizioni di interazione</h3>
+      <table>
+        <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>/utils interaction list</code></td><td>Elenca blocchi ed entità bloccati</td></tr>
+          <tr><td><code>/utils interaction block add &lt;valore&gt;</code></td><td>Aggiunge un ID, tag o wildcard alla lista blocchi</td></tr>
+          <tr><td><code>/utils interaction block remove &lt;valore&gt;</code></td><td>Rimuove un valore dalla lista blocchi</td></tr>
+          <tr><td><code>/utils interaction entity add &lt;valore&gt;</code></td><td>Aggiunge un'entità alla lista bloccata</td></tr>
+          <tr><td><code>/utils interaction entity remove &lt;valore&gt;</code></td><td>Rimuove un'entità dalla lista bloccata</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Economia</h3>
+      <table>
+        <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>/utils economy list</code></td><td>Mostra le impostazioni correnti</td></tr>
+          <tr><td><code>/utils economy interval &lt;secondi&gt;</code></td><td>Intervallo ricompensa tempo giocato (0–86400, 0 = disattivata)</td></tr>
+          <tr><td><code>/utils economy playreward &lt;importo&gt;</code></td><td>Importo per ogni intervallo di gioco</td></tr>
+          <tr><td><code>/utils economy mobreward &lt;importo&gt;</code></td><td>Ricompensa per kill di mob</td></tr>
+          <tr><td><code>/utils economy playerreward &lt;importo&gt;</code></td><td>Ricompensa per kill di player</td></tr>
+          <tr><td><code>/utils economy give &lt;player&gt; &lt;importo&gt;</code></td><td>Accredita saldo</td></tr>
+          <tr><td><code>/utils economy take &lt;player&gt; &lt;importo&gt;</code></td><td>Addebita saldo (verifica il saldo sufficiente)</td></tr>
+          <tr><td><code>/utils economy set &lt;player&gt; &lt;importo&gt;</code></td><td>Imposta il saldo</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Kit</h3>
+      <table>
+        <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>/utils kit create &lt;id&gt; [nome...]</code></td><td>Salva l'inventario di chi esegue come nuovo kit</td></tr>
+          <tr><td><code>/utils kit replace &lt;id&gt;</code></td><td>Sostituisce gli oggetti di un kit con l'inventario corrente</td></tr>
+          <tr><td><code>/utils kit delete &lt;id&gt;</code></td><td>Elimina un kit</td></tr>
+          <tr><td><code>/utils kit displayname &lt;id&gt; &lt;nome...&gt;</code></td><td>Imposta il nome visualizzato</td></tr>
+          <tr><td><code>/utils kit set &lt;id&gt; free</code></td><td>Rende il kit gratuito</td></tr>
+          <tr><td><code>/utils kit set &lt;id&gt; permanent|single &lt;prezzo&gt;</code></td><td>Imposta tipo e prezzo (0.01–1000000.0)</td></tr>
+          <tr><td><code>/utils kit list</code></td><td>Elenca i kit dal lato admin</td></tr>
+          <tr><td><code>/utils kit give &lt;player&gt; &lt;id&gt;</code></td><td>Consegna direttamente un kit a un player</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Warp</h3>
+      <table>
+        <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>/setwarp &lt;nome&gt;</code></td><td>Crea o aggiorna un warp nella posizione corrente (admin o <code>serverwelcome.warps.admin</code>)</td></tr>
+          <tr><td><code>/delwarp &lt;nome&gt;</code></td><td>Elimina un warp (admin o <code>serverwelcome.warps.admin</code>)</td></tr>
+          <tr><td><code>/utils warp list</code></td><td>Elenca tutti i warp globali con coordinate e prezzo</td></tr>
+          <tr><td><code>/utils warp setprice &lt;warp&gt; &lt;prezzo&gt;</code></td><td>Imposta il prezzo di un warp (0.0–1000000.0)</td></tr>
+        </tbody>
+      </table>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Server Utils — mod NeoForge per ArcLight</span>
+      <span>Mod ID <code>serverwelcome</code> · v0.12.0</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
