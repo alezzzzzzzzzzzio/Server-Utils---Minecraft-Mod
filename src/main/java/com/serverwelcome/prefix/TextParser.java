@@ -1,5 +1,6 @@
 package com.serverwelcome.prefix;
 
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.ChatFormatting;
@@ -17,27 +18,35 @@ public final class TextParser {
     /** Ampersand (&): alternativa comoda per i comandi in chat (dove § non è digitabile). */
     public static final char AMPERSAND = '&';
 
-    private static final Pattern PLACEHOLDER = Pattern.compile("\\{(player|rank)}");
+    private static final Pattern PLACEHOLDER = Pattern.compile("\\{(player|rank|server)}");
 
     private TextParser() {}
 
     /**
      * Sostituisce {@code {player}} e {@code {rank}} in un solo passaggio: i valori
-     * inseriti non vengono reinterpretati come placeholder.
+     * inseriti non vengono reinterpretati come placeholder. Gli altri placeholder
+     * noti (es. {@code {server}}) restano letterali.
      */
     public static String applyPlaceholders(String template, String playerName, String rank) {
+        return applyPlaceholders(template, Map.of(
+                "player", playerName == null ? "" : playerName,
+                "rank", rank == null ? "" : rank));
+    }
+
+    /**
+     * Sostituisce i placeholder {@code {player}}, {@code {rank}}, {@code {server}}
+     * presenti in {@code values} in un solo passaggio; i placeholder senza valore
+     * restano letterali e i valori inseriti non vengono reinterpretati.
+     */
+    public static String applyPlaceholders(String template, Map<String, String> values) {
         if (template == null || template.isEmpty()) {
             return "";
         }
         Matcher matcher = PLACEHOLDER.matcher(template);
         StringBuilder out = new StringBuilder(template.length() + 16);
         while (matcher.find()) {
-            String replacement = switch (matcher.group(1)) {
-                case "player" -> playerName == null ? "" : playerName;
-                case "rank" -> rank == null ? "" : rank;
-                default -> matcher.group();
-            };
-            matcher.appendReplacement(out, Matcher.quoteReplacement(replacement));
+            String replacement = values.get(matcher.group(1));
+            matcher.appendReplacement(out, Matcher.quoteReplacement(replacement != null ? replacement : matcher.group()));
         }
         matcher.appendTail(out);
         return out.toString();

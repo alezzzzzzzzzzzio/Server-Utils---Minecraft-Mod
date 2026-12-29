@@ -16,6 +16,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Gruppi interni letti da {@code config/serverwelcome-groups.toml}.
@@ -188,6 +190,144 @@ public final class GroupsConfig {
         }
 
         return new LoadResult(new GroupsConfig(parsed), false, List.copyOf(warnings));
+    }
+
+    private static final Pattern TABLE_HEADER = Pattern.compile("^\\[\\[?[^\\[\\]]+\\]\\]?$");
+    private static final Pattern ID_LINE = Pattern.compile(
+            "^\\s*id\\s*=\\s*(?:\"((?:[^\"\\\\]|\\\\.)*)\"|'([^']*)')\\s*(?:#.*)?$");
+    private static final Pattern DISPLAY_NAME_LINE = Pattern.compile("^\\s*displayName\\s*=.*$");
+
+    /**
+     * Aggiorna il {@code displayName} del gruppo {@code groupId} direttamente nel file
+     * TOML, preservando il resto del contenuto (commenti, ordine, altri gruppi).
+     *
+     * <p>Supporta lo schema predefinito con una tabella {@code [[perms.groups]]} per
+     * gruppo e {@code id}/{@code displayName} su una riga ciascuno; se {@code displayName}
+     * manca viene inserito dopo {@code id}. Se il gruppo non viene trovato in questo
+     * formato viene sollevata {@link IOException} senza modificare il file.</p>
+     */
+    public static void updateDisplayNameInFile(Path file, String groupId, String newDisplayName) throws IOException {
+        String content = Files.readString(file, StandardCharsets.UTF_8);
+        String newline = content.contains("\r\n") ? "\r\n" : "\n";
+        boolean trailingNewline = content.endsWith("\n");
+
+        List<String> lines = new ArrayList<>(List.of(content.split("\\R", -1)));
+        if (trailingNewline && !lines.isEmpty() && lines.get(lines.size() - 1).isEmpty()) {
+            lines.remove(lines.size() - 1);
+        }
+
+        // Blocchi [[perms.groups]]: [inizio, fine esclusiva)
+        List<int[]> blocks = new ArrayList<>();
+        int blockStart = -1;
+        for (int i = 0; i < lines.size(); i++) {
+            String trimmed = lines.get(i).trim();
+            if (TABLE_HEADER.matcher(trimmed).matches()) {
+                if (blockStart >= 0) {
+                    blocks.add(new int[] {blockStart, i});
+                    blockStart = -1;
+                }
+                if (trimmed.equals("[[perms.groups]]")) {
+                    blockStart = i;
+                }
+            }
+        }
+        if (blockStart >= 0) {
+            blocks.add(new int[] {blockStart, lines.size()});
+        }
+
+        for (int[] block : blocks) {
+            int idIndex = -1;
+            String foundId = null;
+            for (int i = block[0] + 1; i < block[1]; i++) {
+                Matcher matcher = ID_LINE.matcher(lines.get(i));
+                if (matcher.matches()) {
+                    foundId = matcher.group(1) != null ? unescapeBasic(matcher.group(1)) : matcher.group(2);
+                    idIndex = i;
+                    break;
+                }
+            }
+            if (idIndex < 0 || !groupId.equals(foundId)) {
+                continue;
+            }
+
+            String newLine = "displayName = \"" + escapeBasic(newDisplayName) + "\"";
+            for (int i = block[0] + 1; i < block[1]; i++) {
+                if (DISPLAY_NAME_LINE.matcher(lines.get(i)).matches()) {
+                    lines.set(i, newLine);
+                    writeLines(file, lines, newline, trailingNewline);
+                    return;
+                }
+            }
+            lines.add(idIndex + 1, newLine);
+            writeLines(file, lines, newline, trailingNewline);
+            return;
+        }
+
+        throw new IOException("gruppo '" + groupId + "' non trovato come tabella [[perms.groups]] in "
+                + file.getFileName() + " (modifica manuale necessaria)");
+    }
+
+    private static void writeLines(Path file, List<String> lines, String newline, boolean trailingNewline) throws IOException {
+        String out = String.join(newline, lines) + (trailingNewline ? newline : "");
+        Files.writeString(file, out, StandardCharsets.UTF_8);
+    }
+
+    private static String escapeBasic(String value) {
+        StringBuilder sb = new StringBuilder(value.length() + 8);
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            switch (c) {
+                case '\\' -> sb.append("\\\\");
+                case '"' -> sb.append("\\\"");
+                case '\n' -> sb.append("\\n");
+                case '\r' -> sb.append("\\r");
+                case '\t' -> sb.append("\\t");
+                default -> {
+                    if (c < 0x20 || c == 0x7F) {
+                        sb.append(String.format("\\u%04X", (int) c));
+                    } else {
+                        sb.append(c);
+                    }
+                }
+            }
+        }
+        return sb.toString();
+    }
+
+    private static String unescapeBasic(String value) {
+        if (value.indexOf('\\') < 0) {
+            return value;
+        }
+        StringBuilder sb = new StringBuilder(value.length());
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c != '\\' || i + 1 >= value.length()) {
+                sb.append(c);
+                continue;
+            }
+            char next = value.charAt(++i);
+            switch (next) {
+                case '\\' -> sb.append('\\');
+                case '"' -> sb.append('"');
+                case 'n' -> sb.append('\n');
+                case 'r' -> sb.append('\r');
+                case 't' -> sb.append('\t');
+                case 'u' -> {
+                    if (i + 4 < value.length()) {
+                        try {
+                            sb.append((char) Integer.parseInt(value.substring(i + 1, i + 5), 16));
+                            i += 4;
+                        } catch (NumberFormatException e) {
+                            sb.append("\\u");
+                        }
+                    } else {
+                        sb.append("\\u");
+                    }
+                }
+                default -> sb.append(next);
+            }
+        }
+        return sb.toString();
     }
 
     private static void writeDefaultFile(Path file) throws IOException {

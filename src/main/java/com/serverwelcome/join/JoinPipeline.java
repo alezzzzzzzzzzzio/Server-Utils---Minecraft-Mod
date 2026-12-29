@@ -3,6 +3,7 @@ package com.serverwelcome.join;
 import com.serverwelcome.ServerWelcomeMod;
 import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.config.ServerWelcomeConfig;
+import com.serverwelcome.dialog.WelcomeDialog;
 import com.serverwelcome.perms.PermissionManager;
 import com.serverwelcome.prefix.PrefixManager;
 import net.minecraft.server.level.ServerPlayer;
@@ -51,5 +52,10 @@ public final class JoinPipeline {
         }
 
         // Fase 4: invio del dialog di benvenuto.
+        if (ServerWelcomeConfig.WELCOME_ENABLED.get()) {
+            WelcomeDialog.sendOnJoin(player);
+        } else {
+            ConfigManager.debug("Join {}: welcome.enabled=false, dialog non inviato", name);
+        }
     }
 }

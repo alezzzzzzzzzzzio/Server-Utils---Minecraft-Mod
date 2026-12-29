@@ -2,9 +2,12 @@ package com.serverwelcome.config;
 
 import com.serverwelcome.ServerWelcomeMod;
 import com.serverwelcome.prefix.PrefixManager;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.fml.loading.FMLPaths;
@@ -148,6 +151,78 @@ public final class ConfigManager {
     }
 
     // ------------------------------------------------------------------
+    // Modifica da comando (/serverwelcome group displayname)
+    // ------------------------------------------------------------------
+
+    public record DisplayNameOutcome(boolean success, String error, String previousDisplayName,
+            String newDisplayName, List<String> warnings) {}
+
+    /**
+     * Aggiorna il {@code displayName} di un gruppo scrivendolo in
+     * {@code serverwelcome-groups.toml} e ricaricando i gruppi. In caso di errore di
+     * scrittura o di file non valido, il file viene ripristinato e restano attivi i
+     * gruppi precedenti.
+     */
+    public static synchronized DisplayNameOutcome setGroupDisplayName(String groupId, String newDisplayName) {
+        if (groupsPath == null) {
+            groupsPath = FMLPaths.CONFIGDIR.get().resolve(GroupsConfig.FILE_NAME);
+        }
+        Optional<GroupsConfig.Group> existing = groups.find(groupId);
+        if (existing.isEmpty()) {
+            List<String> available = groups.ids();
+            return new DisplayNameOutcome(false, "gruppo '" + groupId + "' inesistente (disponibili: "
+                    + (available.isEmpty() ? "nessuno" : String.join(", ", available)) + ")",
+                    null, newDisplayName, List.of());
+        }
+        String previous = existing.get().displayName();
+        if (previous.equals(newDisplayName)) {
+            return new DisplayNameOutcome(true, null, previous, newDisplayName, List.of());
+        }
+
+        byte[] backup;
+        try {
+            backup = Files.readAllBytes(groupsPath);
+        } catch (IOException e) {
+            return new DisplayNameOutcome(false, "impossibile leggere " + GroupsConfig.FILE_NAME + ": " + compactMessage(e),
+                    previous, newDisplayName, List.of());
+        }
+
+        try {
+            GroupsConfig.updateDisplayNameInFile(groupsPath, groupId, newDisplayName);
+        } catch (Exception e) {
+            String message = compactMessage(e);
+            ServerWelcomeMod.LOGGER.error("Modifica displayName del gruppo '{}' fallita: {}", groupId, message);
+            return new DisplayNameOutcome(false, message, previous, newDisplayName, List.of());
+        }
+
+        GroupsLoad load = loadGroupsFromDisk();
+        if (!load.ok()) {
+            try {
+                Files.write(groupsPath, backup);
+            } catch (IOException restoreError) {
+                ServerWelcomeMod.LOGGER.error("Ripristino di {} fallito dopo modifica non valida: {}",
+                        groupsPath, restoreError.toString());
+            }
+            ServerWelcomeMod.LOGGER.error("File gruppi non valido dopo la modifica (ripristinato): {}", load.error());
+            return new DisplayNameOutcome(false, "file gruppi non valido dopo la modifica, ripristinato: " + load.error(),
+                    previous, newDisplayName, List.of());
+        }
+
+        groups = load.config();
+        List<String> warnings = new ArrayList<>(load.warnings());
+        if (ServerWelcomeConfig.SPEC.isLoaded()) {
+            refreshFromMainConfig();
+            warnings.addAll(ServerWelcomeConfig.validate(groups));
+        }
+        for (String warning : warnings) {
+            ServerWelcomeMod.LOGGER.warn("Modifica displayName gruppo '{}': {}", groupId, warning);
+        }
+        ServerWelcomeMod.LOGGER.info("displayName del gruppo '{}' cambiato: '{}' -> '{}'",
+                groupId, previous, newDisplayName);
+        return new DisplayNameOutcome(true, null, previous, newDisplayName, List.copyOf(warnings));
+    }
+
+    // ------------------------------------------------------------------
     // Accessori runtime
     // ------------------------------------------------------------------
 
@@ -185,11 +260,14 @@ public final class ConfigManager {
             GroupsConfig.LoadResult result = GroupsConfig.loadOrCreate(groupsPath);
             return new GroupsLoad(result.config(), result.created(), result.warnings(), null);
         } catch (Exception e) {
-            String message = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
-            // Gli errori di parsing TOML sono su più righe: su una sola riga per log e chat.
-            message = message.replace('\r', ' ').replace('\n', ' ').replaceAll(" {2,}", " ").trim();
             ServerWelcomeMod.LOGGER.debug("Dettaglio errore lettura {}: {}", groupsPath, e.toString());
-            return new GroupsLoad(null, false, List.of(), message);
+            return new GroupsLoad(null, false, List.of(), compactMessage(e));
         }
+    }
+
+    /** Errore su una sola riga per log e chat (gli errori di parsing TOML sono su più righe). */
+    private static String compactMessage(Throwable e) {
+        String message = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+        return message.replace('\r', ' ').replace('\n', ' ').replaceAll(" {2,}", " ").trim();
     }
 }

@@ -11,6 +11,7 @@ import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.config.GroupsConfig;
 import com.serverwelcome.config.GroupsConfig.Group;
 import com.serverwelcome.config.ServerWelcomeConfig;
+import com.serverwelcome.dialog.WelcomeDialog;
 import com.serverwelcome.perms.InternalGroups;
 import com.serverwelcome.perms.PermissionManager;
 import com.serverwelcome.prefix.PrefixManager;
@@ -30,10 +31,11 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 /**
  * Comandi admin di ServerWelcome.
  *
- * <p>Fase 3: {@code reload}, {@code group get/set}, {@code prefix set/clear} sono
- * funzionanti; {@code welcome} è scheletro per la Fase 4.</p>
+ * <p>Fase 4: tutti i sottocomandi sono funzionanti: {@code reload}, {@code welcome},
+ * {@code group get/set/displayname}, {@code prefix set/clear}.</p>
  */
 public final class ServerWelcomeCommands {
+    private static final int MAX_DISPLAY_NAME_LENGTH = 64;
     private static final Component PREFIX = Component.literal("[ServerWelcome] ").withStyle(ChatFormatting.AQUA);
 
     private static final SuggestionProvider<CommandSourceStack> GROUP_SUGGESTIONS =
@@ -49,7 +51,7 @@ public final class ServerWelcomeCommands {
                         .executes(ServerWelcomeCommands::reload))
                 .then(Commands.literal("welcome")
                         .then(Commands.argument("player", EntityArgument.player())
-                                .executes(context -> notImplemented(context, "welcome", "Fase 4"))))
+                                .executes(ServerWelcomeCommands::welcome)))
                 .then(Commands.literal("prefix")
                         .then(Commands.literal("set")
                                 .then(Commands.argument("player", EntityArgument.player())
@@ -66,7 +68,12 @@ public final class ServerWelcomeCommands {
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .then(Commands.argument("group", StringArgumentType.word())
                                                 .suggests(GROUP_SUGGESTIONS)
-                                                .executes(ServerWelcomeCommands::groupSet))))));
+                                                .executes(ServerWelcomeCommands::groupSet))))
+                        .then(Commands.literal("displayname")
+                                .then(Commands.argument("group", StringArgumentType.word())
+                                        .suggests(GROUP_SUGGESTIONS)
+                                        .then(Commands.argument("displayName", StringArgumentType.greedyString())
+                                                .executes(ServerWelcomeCommands::groupDisplayName))))));
     }
 
     /**
@@ -193,6 +200,71 @@ public final class ServerWelcomeCommands {
         return Command.SINGLE_SUCCESS;
     }
 
+    private static int groupDisplayName(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        String groupId = StringArgumentType.getString(context, "group");
+        String newName = StringArgumentType.getString(context, "displayName").trim();
+        String caller = source.getTextName();
+
+        if (newName.isEmpty()) {
+            send(source, Component.literal("Il nome visualizzato non può essere vuoto.").withStyle(ChatFormatting.RED));
+            return 0;
+        }
+        if (newName.length() > MAX_DISPLAY_NAME_LENGTH) {
+            send(source, Component.literal("Il nome visualizzato è troppo lungo (massimo "
+                    + MAX_DISPLAY_NAME_LENGTH + " caratteri).").withStyle(ChatFormatting.RED));
+            return 0;
+        }
+
+        ConfigManager.DisplayNameOutcome outcome = ConfigManager.setGroupDisplayName(groupId, newName);
+        if (!outcome.success()) {
+            send(source, Component.literal("Modifica del nome visualizzato fallita: " + outcome.error() + ".")
+                    .withStyle(ChatFormatting.RED));
+            ServerWelcomeMod.LOGGER.warn("Comando group displayname di {} per '{}': fallito ({})",
+                    caller, groupId, outcome.error());
+            return 0;
+        }
+
+        // Il {rank} di tutti i player online dipende dal displayName: riapplica il prefisso.
+        PrefixManager.refreshAll(source.getServer());
+
+        if (outcome.previousDisplayName().equals(outcome.newDisplayName())) {
+            send(source, Component.literal("Il gruppo '" + groupId + "' ha già nome visualizzato '"
+                    + newName + "'.").withStyle(ChatFormatting.GRAY));
+            ConfigManager.debug("Comando group displayname di {}: gruppo '{}' già con nome '{}'",
+                    caller, groupId, newName);
+        } else {
+            send(source, Component.literal("Nome visualizzato del gruppo '" + groupId + "' cambiato: '"
+                    + outcome.previousDisplayName() + "' -> '" + newName + "'. Prefisso aggiornato per i player online.")
+                    .withStyle(ChatFormatting.GREEN));
+            ServerWelcomeMod.LOGGER.info("Comando group displayname di {}: gruppo '{}' rinominato da '{}' a '{}'",
+                    caller, groupId, outcome.previousDisplayName(), newName);
+        }
+        if (!outcome.warnings().isEmpty()) {
+            send(source, Component.literal(outcome.warnings().size() + " avvisi in console.").withStyle(ChatFormatting.YELLOW));
+        }
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int welcome(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer target = EntityArgument.getPlayer(context, "player");
+        String targetName = target.getGameProfile().name();
+        String caller = source.getTextName();
+
+        if (WelcomeDialog.sendManual(target)) {
+            send(source, Component.literal("Dialog di benvenuto inviato a " + targetName
+                    + (ServerWelcomeConfig.WELCOME_ENABLED.get() ? "." : " (welcome.enabled=false: invio manuale)."))
+                    .withStyle(ChatFormatting.GREEN));
+            ConfigManager.debug("Comando welcome di {} per {}: dialog inviato", caller, targetName);
+            return Command.SINGLE_SUCCESS;
+        }
+        send(source, Component.literal("Invio del dialog di benvenuto a " + targetName
+                + " fallito (dettagli in console; welcome.fallbackToChat=false).").withStyle(ChatFormatting.RED));
+        ConfigManager.debug("Comando welcome di {} per {}: invio fallito", caller, targetName);
+        return 0;
+    }
+
     private static int prefixSet(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
         ServerPlayer target = EntityArgument.getPlayer(context, "player");
@@ -253,15 +325,6 @@ public final class ServerWelcomeCommands {
         send(source, message);
         ServerWelcomeMod.LOGGER.info("Comando prefix clear di {}: override prefisso di {} rimosso", caller, targetName);
         return Command.SINGLE_SUCCESS;
-    }
-
-    private static int notImplemented(CommandContext<CommandSourceStack> context, String subcommand, String phase) {
-        CommandSourceStack source = context.getSource();
-        send(source, Component.literal("Il sottocomando '" + subcommand + "' non è ancora implementato (" + phase + ").")
-                .withStyle(ChatFormatting.YELLOW));
-        ConfigManager.debug("Comando /serverwelcome {} richiesto da {}: scheletro ({})",
-                subcommand, source.getTextName(), phase);
-        return 0;
     }
 
     private static void send(CommandSourceStack source, Component message) {
