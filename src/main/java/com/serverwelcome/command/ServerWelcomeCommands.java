@@ -10,6 +10,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.serverwelcome.ServerWelcomeMod;
+import com.serverwelcome.broadcast.BroadcastManager;
 import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.config.GroupsConfig;
 import com.serverwelcome.config.GroupsConfig.Group;
@@ -299,7 +300,8 @@ public final class ServerWelcomeCommands {
                                         .then(Commands.argument("importo", DoubleArgumentType.doubleArg(0.0, 1000000.0))
                                                 .executes(context -> economyAdjust(context, EconomyAction.SET))))))
                 .then(WarpsCommands.adminNode().requires(adminGate(ModuleId.WARPS)))
-                .then(KitCommands.adminNode().requires(adminGate(ModuleId.KITS)));
+                .then(KitCommands.adminNode().requires(adminGate(ModuleId.KITS)))
+                .then(BroadcastCommands.adminNode().requires(adminGate(ModuleId.BROADCAST)));
     }
 
     /**
@@ -1186,6 +1188,9 @@ public final class ServerWelcomeCommands {
             if (ModuleManager.isEnabled(ModuleId.KITS)) {
                 keys.add("utils.help.admin.kit");
             }
+            if (ModuleManager.isEnabled(ModuleId.BROADCAST)) {
+                keys.add("utils.help.admin.broadcast");
+            }
             for (String key : keys) {
                 send(source, tr(source, key), ChatFormatting.GRAY);
             }
@@ -1224,7 +1229,10 @@ public final class ServerWelcomeCommands {
                 onOff(ModuleManager.isActive(ModuleId.WARPS)),
                 onOff(ModuleManager.isActive(ModuleId.TPA)),
                 onOff(ModuleManager.isActive(ModuleId.PLAYER)),
-                String.valueOf(ModuleManager.isActive(ModuleId.PLAYER) ? PlayerConfig.enabledCommandCount() : 0)),
+                String.valueOf(ModuleManager.isActive(ModuleId.PLAYER) ? PlayerConfig.enabledCommandCount() : 0),
+                onOff(ModuleManager.isActive(ModuleId.BROADCAST)),
+                String.valueOf(BroadcastManager.messages().size()),
+                String.valueOf(BroadcastManager.intervalSeconds())),
                 ChatFormatting.GRAY);
         send(source, tr(source, "utils.info.modules", modulesSummary(),
                 String.valueOf(ModuleManager.countEnabled()), String.valueOf(ModuleId.values().length)),

@@ -1,6 +1,7 @@
 package com.serverwelcome;
 
 import com.mojang.logging.LogUtils;
+import com.serverwelcome.broadcast.BroadcastManager;
 import com.serverwelcome.command.ServerWelcomeCommands;
 import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.config.ServerWelcomeConfig;
@@ -69,7 +70,9 @@ public class ServerWelcomeMod {
         NeoForge.EVENT_BUS.addListener(PlayerManager::onPlayerLoggedOut);
         NeoForge.EVENT_BUS.addListener(PlayerManager::onServerTick);
         NeoForge.EVENT_BUS.addListener(PlayerManager::onLivingIncomingDamage);
+        // Messaggi automatici: timer a tick (invio a rotazione nei mondi selezionati).
+        NeoForge.EVENT_BUS.addListener(BroadcastManager::onServerTickEvent);
 
-        LOGGER.info("Server Utils caricato (mod server-only: moduli, config, gruppi, prefisso, dialog, restrizioni, economia, kit, teleportazione e player management pronti).");
+        LOGGER.info("Server Utils caricato (mod server-only: moduli, config, gruppi, prefisso, dialog, restrizioni, economia, kit, teleportazione, player management e messaggi automatici pronti).");
     }
 }
