@@ -4,6 +4,21 @@ Mod Fabric server-only per Minecraft 1.21.11 (Fabric Loader 0.20.1, Fabric API 0
 Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverutils-<version>.jar`.
 Port della versione NeoForge (`../server-welcome-mod/`): stesso mod id `serverwelcome`, stessa versione, stessi comandi/messaggi/config/GUI/suoni/dati.
 
+## [0.18.0] — 2026-12-29 — Hardening sicurezza: identità reale del chiamante dei comandi (anti execute-as), fail-closed
+
+### Sicurezza
+- **Parità con NeoForge 0.18.0**: `PermissionManager.callerPlayer(CommandSourceStack)` legge il campo `source` originale dello stack (Mixin `CommandSourceStackAccessor` con `@Accessor("source")`, rimappato a `field_9819` nel jar Fabric) e risale al `ServerPlayer` reale confrontando per identità con `ServerPlayer#commandSource()` dei giocatori online; console/RCON/command block/funzioni → `null` (fallback `source.permissions().hasPermission(COMMANDS_GAMEMASTER)`); in errore → `null` (fail-closed). Log debug `Chiamante comando: player=<x> (entity=<y>)` / `sorgente non-player (entity=<y>)`.
+- **Applicato a**: `ServerWelcomeCommands.canAdmin`, `PlayerPermissions.has`, `WarpsCommands.canManageFromSource` (stesso codice di NeoForge): i permessi di un comando eseguito da un player sono valutati sempre sul chiamante reale, mai sull'entity corrente (`execute as` non può sostituirla per ottenere permessi).
+- **Mixin**: `CommandSourceStackAccessor` aggiunto a `serverwelcome.mixins.json` (4 mixin totali).
+- **Build**: `serverutils-0.18.0.jar` (778.281 byte; 65 sorgenti; 3 jar-in-jar).
+
+### Test (server Fabric 0.18.0 + client Fabric reale, `debug=true` durante i test poi `debug=false`)
+- Avvio senza errori mixin; `/utils info` → `Server Utils v0.18.0 ... (Fabric 0.20.1)`, 12/12 moduli, `broadcast=on (2 messaggi, 300s)` e suono di notifica attivo.
+- **Dev deoppato + gruppo `member` (OP 0), chat client**: `/utils broadcast list`, `/utils broadcast sound off`, `/utils reload`, `/utils group set Dev admin` → `Incorrect argument for command`; `/feed`, `/setwarp evil` → `Unknown or incomplete command`; `/warps` funziona; log `[debug] Chiamante comando: player=Dev (entity=Dev)` + `Permesso serverwelcome.admin per Dev: PermissionAPI -> false`.
+- **RCON `execute as Dev run utils help`** (Dev member/OP 0): sezione `Admin commands` presente; log `Chiamante comando: sorgente non-player (entity=Rcon)` per i comandi RCON.
+- **Admin interno senza OP** (Dev deoppato, gruppo `admin`): chat `/utils broadcast list`, `/setwarp secwarp`, `/delwarp secwarp` funzionano; `/feed` funziona con `serverutils.feed` aggiunto a `member` (OP 0) e torna `Unknown or incomplete command` dopo la rimozione.
+- Ripristino: `group set Dev admin`, `group add Dev vip`, `op Dev`, `debug=false`; Dev `[Admin] [VIP]` OP 4 Creativa, inventario vuoto, vita/fame 20, posizione base, difficulty Easy; nessun ERROR/Exception della mod.
+
 ## [0.17.0] — 2026-12-29 — Suono di notifica per i messaggi automatici (ding, attivabile da comando)
 
 ### Aggiunto

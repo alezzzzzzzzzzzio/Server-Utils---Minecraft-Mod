@@ -6,10 +6,15 @@ import com.serverwelcome.config.GroupsConfig;
 import com.serverwelcome.config.GroupsConfig.Group;
 import com.serverwelcome.config.GroupsConfig.GroupType;
 import com.serverwelcome.config.ServerWelcomeConfig;
+import com.serverwelcome.mixin.CommandSourceStackAccessor;
 import java.util.Optional;
+import net.minecraft.commands.CommandSource;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Autorizzazione della mod (fallback gruppo interno -> OP level 2 -> LuckPerms tramite
@@ -79,6 +84,75 @@ public final class PermissionManager {
                     node.getNodeName(), playerName, e.toString());
             return false;
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Identità del chiamante (anti-spoofing)
+    // ------------------------------------------------------------------
+
+    /**
+     * Player che ha realmente eseguito il comando, ricavato dal campo {@code source}
+     * originale di {@link CommandSourceStack} (che {@code /execute as <player>} non
+     * modifica: {@code withEntity} copia {@code source} e {@code permissions} dal stack
+     * originale).
+     *
+     * <p>In 1.21.11 i comandi di un player nascono da {@code ServerPlayer#createCommandSourceStack()}
+     * il cui {@code source} è l'istanza interna restituita da {@link ServerPlayer#commandSource()},
+     * unica per ogni player: il chiamante si riconosce confrontando per identità il campo
+     * {@code source} con {@code player.commandSource()} dei giocatori online. Se il campo
+     * {@code source} è direttamente un {@link ServerPlayer} (altri mod/loader) si usa quello.</p>
+     *
+     * <p>Ogni controllo di permesso basato su un comando deve usare questo metodo e mai
+     * {@code source.getPlayer()}: quest'ultimo restituisce l'entity corrente, che
+     * {@code /execute as <altro>} può sostituire con un player diverso da chi ha digitato
+     * il comando.</p>
+     *
+     * @return il {@link ServerPlayer} che ha originato il comando, oppure {@code null} se il
+     *         comando proviene da console, RCON, command block, funzione o altra sorgente.
+     *         In caso di errore restituisce {@code null} (fail-closed: a un player non OP
+     *         i permessi non vengono concessi).
+     */
+    public static @Nullable ServerPlayer callerPlayer(CommandSourceStack source) {
+        if (source == null) {
+            return null;
+        }
+        try {
+            CommandSource original = ((CommandSourceStackAccessor) (Object) source).serverwelcome$getOriginalSource();
+            ServerPlayer resolved = resolveCaller(source, original);
+            if (resolved != null) {
+                ConfigManager.debug("Chiamante comando: player={} (entity={})",
+                        resolved.getGameProfile().name(), source.getTextName());
+                return resolved;
+            }
+            ConfigManager.debug("Chiamante comando: sorgente non-player (entity={})", source.getTextName());
+            return null;
+        } catch (RuntimeException | LinkageError e) {
+            ServerWelcomeMod.LOGGER.warn("Impossibile determinare il chiamante del comando ({}): {}",
+                    source.getTextName(), e.toString());
+            return null;
+        }
+    }
+
+    /** Risale dal {@code source} originale al {@link ServerPlayer} che lo possiede, se esiste. */
+    private static @Nullable ServerPlayer resolveCaller(CommandSourceStack source, @Nullable CommandSource original) {
+        if (original == null) {
+            return null;
+        }
+        if (original instanceof ServerPlayer player) {
+            return player;
+        }
+        MinecraftServer server = source.getServer();
+        if (server == null || server.getPlayerList() == null) {
+            return null;
+        }
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            // commandSource() è l'istanza unica creata nel costruttore di ServerPlayer e usata
+            // da createCommandSourceStack(): il confronto per identità non è falsificabile.
+            if (player.commandSource() == original) {
+                return player;
+            }
+        }
+        return null;
     }
 
     // ------------------------------------------------------------------
