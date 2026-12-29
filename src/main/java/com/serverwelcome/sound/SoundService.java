@@ -5,6 +5,9 @@ import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.config.ServerWelcomeConfig;
 import java.util.Locale;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -105,6 +108,43 @@ public final class SoundService {
     /** Richiesta/teletrasporto TPA annullato o scaduto. */
     public static void cancel(ServerPlayer player) {
         play(player, SoundEvents.NOTE_BLOCK_BASS, SoundSource.MASTER, 0.6f, 0.85f);
+    }
+
+    // ------------------------------------------------------------------
+    // Notifiche (messaggi automatici)
+    // ------------------------------------------------------------------
+
+    /**
+     * Suono di notifica dei messaggi automatici inviato con {@link ClientboundSoundPacket}
+     * al solo {@code player}: ogni destinatario lo sente una volta sola, alla propria
+     * posizione e indipendentemente dalla distanza dagli altri giocatori. Rispetta
+     * {@code [sounds] enabled/volume} (moltiplicatore globale) e i parametri del modulo
+     * broadcast (id registro vanilla, volume, pitch).
+     *
+     * @return {@code true} se il pacchetto sonoro e' stato inviato
+     */
+    public static boolean notification(ServerPlayer player, Identifier soundId, float volume, float pitch) {
+        if (player == null || soundId == null || player.connection == null || !enabled()) {
+            return false;
+        }
+        Holder<SoundEvent> sound = BuiltInRegistries.SOUND_EVENT.get(soundId).orElse(null);
+        if (sound == null) {
+            return false;
+        }
+        float scaledVolume = scaled(volume);
+        if (scaledVolume <= 0.0f) {
+            return false;
+        }
+        try {
+            player.connection.send(new ClientboundSoundPacket(sound, SoundSource.MASTER,
+                    player.getX(), player.getY(), player.getZ(), scaledVolume, pitch, player.getRandom().nextLong()));
+            ConfigManager.debug("Suono: {} -> {} (vol={}, pitch={})", player.getGameProfile().name(), soundId,
+                    String.format(Locale.ROOT, "%.2f", scaledVolume), pitch);
+            return true;
+        } catch (RuntimeException e) {
+            ServerWelcomeMod.LOGGER.error("Errore nella riproduzione del suono di notifica {}", soundId, e);
+            return false;
+        }
     }
 
     // ------------------------------------------------------------------

@@ -65,7 +65,7 @@ public final class ModulesConfig {
         DESCRIPTIONS.put(ModuleId.PLAYER,
                 "Player Management: /feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair e /utils player enable|disable.");
         DESCRIPTIONS.put(ModuleId.BROADCAST,
-                "Messaggi automatici: messaggi a rotazione ogni intervallo in tutti i mondi o in quelli scelti (/utils broadcast).");
+                "Messaggi automatici: messaggi a rotazione ogni intervallo in tutti i mondi o in quelli scelti, con suono di notifica opzionale (/utils broadcast).");
     }
 
     private ModulesConfig() {}
