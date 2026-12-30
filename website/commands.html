@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Comandi — Server Utils</title>
-  <meta name="description" content="Riferimento completo dei comandi di Server Utils: /utils, economia, kit, home, warp, TPA, broadcast, player management, shortcommands, spawn, ClearLag.">
+  <meta name="description" content="Riferimento completo dei comandi di Server Utils: /utils, economia, kit, home, warp, TPA, broadcast, player management, shortcommands, spawn, ClearLag, aggiornamento automatico.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -29,7 +29,7 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.24.0</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.25.0</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
@@ -82,6 +82,7 @@
         <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
         <tbody>
           <tr><td><code>/utils reload</code></td><td>Ricarica gruppi, config, moduli, warp, broadcast, spawn e ClearLag; riapplica il prefisso ai player online e aggiorna l'albero comandi</td></tr>
+          <tr><td><code>/utils update [check]</code></td><td>Controlla l'ultima release GitHub e, senza <code>check</code>, scarica, verifica (dimensione, SHA-256, metadati) e installa il jar adatto al loader in <code>mods/</code>: poi basta riavviare il server. <code>check</code> fa solo il controllo. Vedi la sezione Aggiornamento automatico nella pagina <a href="configuration.html">Configurazione</a></td></tr>
           <tr><td><code>/utils module list</code> / <code>enable &lt;modulo&gt;</code> / <code>disable &lt;modulo&gt;</code></td><td>Stato, attivazione e disattivazione dei 15 moduli</td></tr>
           <tr><td><code>/utils player enable</code> / <code>disable</code></td><td>Scorciatoia per il modulo Player Management</td></tr>
           <tr><td><code>/utils welcome &lt;player&gt;</code></td><td>Invia il dialog di benvenuto manualmente</td></tr>
@@ -203,7 +204,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.24.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.25.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

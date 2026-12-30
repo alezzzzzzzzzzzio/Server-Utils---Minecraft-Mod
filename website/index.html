@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Server Utils — Documentazione</title>
-  <meta name="description" content="Mod server-side per Minecraft 1.21.11: benvenuto, economia, kit, teleportazione, prefissi, restrizioni, player management, broadcast, spawn, ClearLag.">
+  <meta name="description" content="Mod server-side per Minecraft 1.21.11: benvenuto, economia, kit, teleportazione, prefissi, restrizioni, player management, broadcast, spawn, ClearLag, aggiornamento automatico.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -13,7 +13,7 @@
     <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
     <div class="header-actions">
       <a href="download.html" class="btn">Download</a>
-      <a href="download.html" class="btn btn-primary">v0.24.0</a>
+      <a href="download.html" class="btn btn-primary">v0.25.0</a>
     </div>
   </header>
 
@@ -33,7 +33,7 @@
         </ul>
       </nav>
       <div class="sidebar-meta">
-        <strong>0.24.0</strong> · 30/12/2026<br>
+        <strong>0.25.0</strong> · 30/12/2026<br>
         NeoForge 21.11.42 · Fabric 0.20.1+<br>
         Java 21
       </div>
@@ -42,7 +42,7 @@
     <main class="content">
       <div class="page-head">
         <h1>Server Utils</h1>
-        <p>Mod NeoForge e Fabric esclusivamente lato server per Minecraft 1.21.11. Fornisce benvenuto, gruppi e prefissi, economia, kit, teleportazione, restrizioni di interazione, gestione player, messaggi automatici, spawn, ClearLag e altro. I giocatori non installano nulla sul client.</p>
+        <p>Mod NeoForge e Fabric esclusivamente lato server per Minecraft 1.21.11. Fornisce benvenuto, gruppi e prefissi, economia, kit, teleportazione, restrizioni di interazione, gestione player, messaggi automatici, spawn, ClearLag, aggiornamento automatico con <code>/utils update</code> e altro. I giocatori non installano nulla sul client.</p>
       </div>
 
       <div class="note">
@@ -64,6 +64,7 @@
         <div class="card"><h3>Messaggi automatici</h3><p>Broadcast a rotazione con testo, intervallo e suono indipendenti per ogni broadcast.</p></div>
         <div class="card"><h3>Spawn</h3><p>Impostazione spawn del server e teletrasporto al join.</p></div>
         <div class="card"><h3>ClearLag</h3><p>Pulizia periodica dei drop a terra con avviso e messaggio personalizzabili, esclusioni (ID, tag, wildcard), età minima e filtro mondi.</p></div>
+        <div class="card"><h3>Aggiornamento automatico</h3><p><code>/utils update</code> controlla GitHub, scarica e verifica la nuova versione e la installa in <code>mods/</code>: basta riavviare il server.</p></div>
       </div>
 
       <h2>Requisiti</h2>
@@ -82,10 +83,10 @@
 
       <h2>Avvio rapido</h2>
       <pre><code># NeoForge (radice)
-.\gradlew.bat build            # build/libs/serverutils-0.24.0.jar
+.\gradlew.bat build            # build/libs/serverutils-0.25.0.jar
 
 # Fabric (cartella fabric/)
-.\gradlew.bat build            # fabric/build/libs/serverutils-0.24.0.jar
+.\gradlew.bat build            # fabric/build/libs/serverutils-0.25.0.jar
 # variante Loader 0.19.2:
 .\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2</code></pre>
       <p>Il jar va in <code>mods/</code> sul server. La mod è implementata nel pacchetto <code>com.serverwelcome</code> con mod ID interno <code>serverwelcome</code>. Il comando principale è <code>/utils</code> (alias <code>/serverutils</code> e <code>/serverwelcome</code>); <code>/utils info</code> e <code>/utils help</code> sono pubblici, gli altri sottocomandi richiedono <code>serverwelcome.admin</code> o OP level 2.</p>
@@ -109,7 +110,7 @@
       <h2>Link</h2>
       <ul>
         <li>Repository GitHub: <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod" target="_blank" rel="noopener">alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod</a></li>
-        <li>Release più recente: <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest" target="_blank" rel="noopener">v0.24.0</a></li>
+        <li>Release più recente: <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest" target="_blank" rel="noopener">v0.25.0</a></li>
         <li>Sito GitHub Pages: <a href="https://alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod/" target="_blank" rel="noopener">alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod/</a></li>
         <li>Modrinth: <a href="https://modrinth.com/mod/server-utilities-minecraft-lightweight-mod" target="_blank" rel="noopener">server-utilities-minecraft-lightweight-mod</a></li>
       </ul>
@@ -118,7 +119,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.24.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.25.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

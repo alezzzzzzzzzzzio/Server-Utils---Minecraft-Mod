@@ -29,7 +29,7 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.24.0</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.25.0</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
@@ -193,6 +193,19 @@ warningSeconds = "30s"
 excludedItems = ["minecraft:diamond", "#minecraft:swords", "*_shulker_box"]
 worlds = ["minecraft:overworld", "minecraft:the_nether"]</code></pre>
 
+      <h2>Aggiornamento automatico (<code>/utils update</code>, 0.25.0)</h2>
+      <p>Comando admin sempre disponibile (stesso permesso di <code>/utils reload</code>): <code>/utils update</code> controlla l'ultima release GitHub e, se più recente, scarica, verifica e installa il nuovo jar in <code>mods/</code>; <code>/utils update check</code> fa solo il controllo. Non richiede configurazione aggiuntiva né token GitHub.</p>
+      <ul>
+        <li><strong>Fonte e asset</strong>: API GitHub <code>releases/latest</code> del repository; il tag <code>vX.Y.Z</code> viene confrontato con la versione in esecuzione. Asset scelto: <code>serverutils-&lt;ver&gt;-neoforge.jar</code> su NeoForge; su Fabric <code>serverutils-&lt;ver&gt;-fabric.jar</code> con Fabric Loader ≥ 0.20.1, altrimenti <code>serverutils-&lt;ver&gt;-fabric-loader0.19.2.jar</code>.</li>
+        <li><strong>Download e verifica</strong>: il file viene scaricato in <code>config/serverwelcome-update/</code> (max 10 MiB) e controllato <em>prima</em> di toccare <code>mods/</code>: dimensione dichiarata dall'API, SHA-256 confrontato con il campo <code>digest</code> della release, metadati del jar (<code>META-INF/neoforge.mods.toml</code> con <code>modId="serverwelcome"</code> e versione; <code>fabric.mod.json</code> con id, versione, <code>environment: "server"</code> e <code>depends.fabricloader</code> compatibile col Loader in esecuzione, quindi il jar standard <code>&gt;=0.20.1</code> viene rifiutato su Loader 0.19.2).</li>
+        <li><strong>Installazione</strong>: il nuovo jar prende il nome canonico <code>serverutils-&lt;ver&gt;-&lt;suffix&gt;.jar</code> e quello vecchio viene rimosso. Su Linux il jar viene sostituito subito (la mod in esecuzione continua con le classi già caricate): riavvia il server per caricare la nuova versione. Su Windows il jar in esecuzione è bloccato: la mod scrive <code>config/serverwelcome-update/pending-update.txt</code> e avvia in background <code>apply-update.ps1</code> (PowerShell), che attende la chiusura del processo del server e scambia i file all'arresto; su Unix, se la sostituzione diretta fallisce, usa <code>apply-update.sh</code>. In entrambi i casi <strong>basta riavviare il server</strong>. I log dello script sono in <code>config/serverwelcome-update/update.log</code> e <code>helper-stdio.log</code>.</li>
+        <li><strong>Pulizia all'avvio</strong>: <code>cleanupOnStart</code> rimuove backup <code>serverutils-*.jar.old</code>, temporanei <code>.serverutils-update-*.tmp</code> e il marcatore pending; se l'aggiornamento è stato applicato lo logga, altrimenti avvisa con il percorso del file pronto (sarà possibile rilanciare <code>/utils update</code>).</li>
+        <li><strong>Prima installazione</strong>: la 0.24.0 non contiene il comando, quindi la 0.25.0 va installata una volta a mano; dalla 0.25.0 in poi si usa <code>/utils update</code> + riavvio.</li>
+        <li><strong>Errori e limiti</strong>: messaggi IT/EN dedicati per rete assente, errore HTTP GitHub, limite API GitHub (60 richieste/ora per IP senza token), release/asset mancante, download fallito, file troppo grande, dimensione/SHA-256 non validi, metadati non validi, errore di scrittura, script di supporto non avviato, aggiornamento già in attesa. Il comando è sincrono (può bloccare brevemente il thread server durante il download). In ambiente di sviluppo (<code>runServer</code>/<code>runClient</code>) la mod è caricata dalle classi e l'installazione risponde con l'errore dedicato (<code>update check</code> funziona comunque). Se si usa un riavvio automatico istantaneo su Windows, attendere qualche secondo tra stop e start perché lo script completi lo scambio. Non c'è rollback automatico: in caso di problemi reinstallare la versione precedente dalla pagina Releases.</li>
+      </ul>
+      <pre><code>/utils update check
+/utils update</code></pre>
+
       <h2>serverwelcome-modules.toml</h2>
       <p>Tabella <code>[modules]</code> con un booleano per modulo (tutti <code>true</code> di default; un file esistente senza un modulo nuovo viene migrato automaticamente aggiungendolo con <code>true</code> e un avviso in console). 15 voci in totale.</p>
       <pre><code>[modules]
@@ -216,7 +229,7 @@ clearlag = true</code></pre>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.24.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.25.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

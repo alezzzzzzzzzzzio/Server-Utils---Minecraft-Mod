@@ -2,9 +2,9 @@
 
 Documentazione di progetto per **Server Utils** (mod id interno `serverwelcome`, nome storico poi rinominato), una **mod solo lato server** (i player non devono installare *questa* mod) pensata per un server ibrido **ArcLight** su **Minecraft 1.21.11**. Comando principale `/utils` (alias `/serverutils`, `/serverwelcome`).
 
-Sono disponibili due progetti con la stessa versione (**0.24.0**) e lo stesso comportamento di gioco, organizzati nello stesso repository GitHub:
+Sono disponibili due progetti con la stessa versione (**0.25.0**) e lo stesso comportamento di gioco, organizzati nello stesso repository GitHub:
 - radice del repository (ex `server-welcome-mod/`) — versione **NeoForge 21.11.42** (riferimento, per ArcLight), vedi `NEOFORGE.md`;
-- `fabric/` (ex `server-welcome-fabric/`) — versione **Fabric** (Loader 0.20.1, Fabric API 0.141.7+1.21.11), stesso mod id/versione/artefatto `serverutils-0.24.0.jar`; dettagli e differenze strutturali in `PORTING_FABRIC.md` e `fabric/README.md`.
+- `fabric/` (ex `server-welcome-fabric/`) — versione **Fabric** (Loader 0.20.1, Fabric API 0.141.7+1.21.11), stesso mod id/versione/artefatto `serverutils-0.25.0.jar`; dettagli e differenze strutturali in `PORTING_FABRIC.md` e `fabric/README.md`.
 
 > **Percorsi in questa documentazione**: i documenti storici citano `server-welcome-mod/` e `server-welcome-fabric/` come cartelle locali; nel repository GitHub il progetto NeoForge è nella **radice** e il progetto Fabric è in **`fabric/`** (i file di configurazione e i percorsi interni come `run/config/...` o `build/libs/...` restano invariati nelle rispettive cartelle). La documentazione è in `docs/`, il sito in `website/`.
 
@@ -53,7 +53,7 @@ Sono disponibili due progetti con la stessa versione (**0.24.0**) e lo stesso co
 - **Attenzione**: in 1.21.11 i letti sono 16 blocchi separati (`white_bed` … `black_bed`), non esiste `minecraft:bed`. In config si usa il tag `#minecraft:beds` (oppure wildcard `*_bed`).
 - Gli item frame sono **entità** (`minecraft:item_frame`, `minecraft:glow_item_frame`), non blocchi.
 
-## Struttura repository (stato 0.24.0 — Server Utils: Fase 6 + economia + kit con cooldown e formati durata + help/info + moduli + teleportazione + negozio + suoni + permessi multi-gruppo + player management + messaggi automatici per-broadcast con suono + ShortCommands + hardening sicurezza permessi + modulo spawn + suggerimenti permessi da plugin/mod + modulo ClearLag)
+## Struttura repository (stato 0.25.0 — Server Utils: Fase 6 + economia + kit con cooldown e formati durata + help/info + moduli + teleportazione + negozio + suoni + permessi multi-gruppo + player management + messaggi automatici per-broadcast con suono + ShortCommands + hardening sicurezza permessi + modulo spawn + suggerimenti permessi da plugin/mod + modulo ClearLag + aggiornamento automatico)
 
 ```
 server-welcome-mod/
@@ -96,6 +96,9 @@ server-welcome-mod/
 │  │  ├─ ClearLagConfig.java                # serverwelcome-clearlag.toml (enabled, intervalSeconds, avviso, messaggio, minAgeSeconds, esclusioni, mondi)
 │  │  ├─ ClearLagRules.java                 # esclusioni: ID esatto, #tag, wildcard (*_sword, minecraft:*_ore)
 │  │  └─ ClearLagManager.java               # timer a tick, avviso, pulizia drop, messaggio, comandi e log (0.24.0)
+│  ├─ update/
+│  │  ├─ UpdateCore.java                    # API GitHub, download, SHA-256, validazione jar, installazione diretta o con script di supporto, pulizia (0.25.0)
+│  │  └─ UpdateManager.java                 # adattatore di piattaforma (NeoForge/Fabric), cleanup all'avvio, log (0.25.0)
 │  ├─ shop/
 │  │  ├─ ShopCategory.java                  # categorie del negozio (kits, homes, tpa; estensibile)
 │  │  ├─ ShopOffer.java / ShopCatalog.java  # offerte (kit, sblocchi, potenziamenti) e acquisti validati
@@ -137,14 +140,14 @@ server-welcome-mod/
 │     └─ ClearLagCommands.java              # /utils clearlag status|list|now|clear|on|off|interval|warning|message|minage|exclude|worlds
 ├─ run/                                     # server dev (ignorata da Git): eula, server.properties, config/
 ├─ run-client/                              # client dev (ignorata da Git), separata da run/
-├─ build/libs/serverutils-0.24.0.jar        # build/release 0.24.0 (include modulo ClearLag)
+├─ build/libs/serverutils-0.25.0.jar        # build/release 0.25.0 (include aggiornamento automatico /utils update)
 ├─ CHANGELOG.md
 └─ README.md
 ```
 
 Pianificati: estensione opzionale `optional-bridge-plugin/` (plugin Bukkit bridge, Fase 9).
 
-### Progetto Fabric (`server-welcome-fabric/`, 0.24.0)
+### Progetto Fabric (`server-welcome-fabric/`, 0.25.0)
 
 ```
 server-welcome-fabric/
@@ -161,7 +164,7 @@ server-welcome-fabric/
 │  ├─ mixin/ServerGamePacketListenerImplChatMixin.java   # events: corpo messaggio di chat
 │  └─ … (stessi package/classi di server-welcome-mod: config, module, join, dialog, economy, interaction, kit, sound, shop, teleport, perms, player, prefix, text, broadcast, command)
 ├─ run/ e run-client/                                    # ambienti dev Fabric (ignorati da Git)
-├─ build/libs/serverutils-0.24.0.jar                     # 859.340 byte, include META-INF/jars/{core,toml,fabric-permissions-api}
+├─ build/libs/serverutils-0.25.0.jar                     # 893.544 byte, include META-INF/jars/{core,toml,fabric-permissions-api}
 ├─ CHANGELOG.md
 └─ README.md
 ```
@@ -181,6 +184,13 @@ Differenze rispetto a NeoForge (solo strutturali): `fabric.mod.json`/`ModInitial
 ## Stato
 
 - Documentazione completa in questa root.
+- **Aggiornamento automatico 0.25.0** (NeoForge + Fabric; `ARCHITETTURA_TECNICA.md` §28, `VERIFICHE_TECNICHE.md` §37, `RISCHI_E_TEST.md` rischio 21 + checklist, `CONFIGURAZIONE.md`, `PORTING_FABRIC.md` §5.10, `CHANGELOG.md` [0.25.0] dei due progetti):
+  - **comando `/utils update [check]`** (admin, sempre disponibile come `reload`, `requires(canAdmin)`): `update` controlla l'ultima release GitHub, scarica l'asset adatto (`-neoforge`, `-fabric` con Loader ≥ 0.20.1, `-fabric-loader0.19.2` con Loader < 0.20.1), lo verifica e lo installa in `mods/`; poi basta riavviare il server. `update check` fa solo il controllo;
+  - **`update/UpdateCore`** (identica su NeoForge e Fabric, solo JDK + Gson): API `https://api.github.com/repos/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest` (timeout 8/30/90 s, redirect, gestione errori rete/HTTP/rate limit), confronto versioni semantico, download in `config/serverwelcome-update/` (max 10 MiB) con verifica dimensione + SHA-256 dal campo `digest` dell'API, validazione metadati (`META-INF/neoforge.mods.toml` modId/version; `fabric.mod.json` id/version/`environment: server`/`depends.fabricloader` compatibile col Loader in esecuzione), installazione diretta (rinomina il jar corrente in `.old`, nuovo file con nome canonico `serverutils-<ver>-<suffix>.jar`, rimozione backup) oppure, se il jar è bloccato (Windows), marcatore `pending-update.txt` + script di supporto `apply-update.ps1`/`apply-update.sh` che attende la chiusura del PID del server e sostituisce il jar all'arresto; `cleanupOnStart` ripulisce backup `.jar.old`, temporanei `.tmp` e marcatore pending;
+  - **`update/UpdateManager`**: adattatore NeoForge (`FMLEnvironment.isProduction`, `ModList`/`IModFile.getFilePath()`, `FMLPaths.CONFIGDIR`, `-neoforge`) e Fabric (`FabricLoader.isDevelopmentEnvironment`, `ModContainer.getOrigin().getPaths()`, `ServerContext.configDir()`, `ServerContext.fabricLoaderVersion()`, `-fabric`/`-fabric-loader0.19.2`); in sviluppo (classi, non jar) l'installazione risponde `update.err.dev`;
+  - **integrazione**: nodo `update`/`update check` in `ServerWelcomeCommands`, help `utils.help.admin.update`, messaggi IT/EN `update.*` in `Messages`, suoni di feedback, log `Aggiornamento: ...`; `ConfigManager.initialize()` chiama `UpdateManager.cleanupOnStart()`;
+  - **verificato**: harness `UpdateCore` **24/24 PASS** con API GitHub reale e release v0.24.0 (check/available/already latest; validazione jar NeoForge/Fabric e rifiuto del jar standard su Loader 0.19.2; download reale e installazione diretta di `serverutils-0.24.0-fabric.jar` 859.340 byte e `serverutils-0.24.0-fabric-loader0.19.2.jar` 859.339 byte con SHA-256; jar bloccato su Windows → `UPDATED_PENDING` e sostituzione automatica da parte dello script PowerShell dopo l'uscita del processo, con `serverutils-0.24.0-neoforge.jar` 447.596 byte verificato; pulizia all'avvio; errori rete/HTTP/pending/dev); server dev NeoForge 0.25.0 e Fabric 0.25.0 + RCON (`/utils info` v0.25.0 15/15, `/utils help`, `/utils update check`/`update` → `già aggiornato: versione 0.25.0 (ultima release 0.24.0)`, log `Aggiornamento: ...`, `cleanupOnStart` senza errori);
+  - **note**: la 0.24.0 non contiene il comando, quindi la 0.25.0 va installata una volta a mano; test end-to-end su server di produzione non eseguito (in `runServer` la mod è caricata dalle classi → `DEV_ENV`); variante Fabric Loader 0.19.2 ricompilata ma non ritestata a runtime nella 0.25.0.
 - **Modulo ClearLag 0.24.0** (NeoForge + Fabric; `ARCHITETTURA_TECNICA.md` §27, `VERIFICHE_TECNICHE.md` §36, `RISCHI_E_TEST.md` rischio 20 + checklist, `CONFIGURAZIONE.md`, `PORTING_FABRIC.md` §5.9, `CHANGELOG.md` [0.24.0] dei due progetti):
   - **modulo `clearlag`** (nome **ClearLag**, 15° modulo, di primo livello, nessuna dipendenza, attivo di default, `/utils module disable clearlag`): `serverwelcome-modules.toml` migrato automaticamente (`clearlag = true`); `ModuleManager.isActive(CLEARLAG)` richiede modulo attivo e `enabled = true` in `serverwelcome-clearlag.toml`;
   - **configurazione `serverwelcome-clearlag.toml`** (`ClearLagConfig`): `enabled` (default `true`; pulizia automatica), `intervalSeconds` (default 300, 5..604800, anche durate `s/m/h/d`), `warningEnabled`/`warningSeconds` (default 10, 1..3600)/`warningText` (default `&e[ClearLag] &fI drop a terra verranno rimossi tra &c{seconds} &fsecondi!`), `cleanupMessageEnabled`/`cleanupMessageText` (default `&a[ClearLag] &fRimossi &e{count} &fdrop dal terreno.`), `minAgeSeconds` (0..86400, default 0), `excludedItems` (ID, `#tag`, wildcard `*`; max 200), `worlds` (default `["*"]`); valori non validi → default + avviso `[serverwelcome-clearlag.toml] ...`, TOML malformato → impostazioni precedenti mantenute, testi max 512 caratteri senza a capo;

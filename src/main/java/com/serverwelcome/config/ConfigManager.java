@@ -9,6 +9,7 @@ import com.serverwelcome.player.PlayerManager;
 import com.serverwelcome.prefix.PrefixManager;
 import com.serverwelcome.spawn.SpawnManager;
 import com.serverwelcome.teleport.warps.WarpManager;
+import com.serverwelcome.update.UpdateManager;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -70,6 +71,9 @@ public final class ConfigManager {
 
         // ClearLag (serverwelcome-clearlag.toml): crea il file predefinito se assente.
         ClearLagManager.initialize();
+
+        // Aggiornamento automatico: ripulisce backup/temporanei e verifica un update in sospeso.
+        UpdateManager.cleanupOnStart();
     }
 
     // ------------------------------------------------------------------

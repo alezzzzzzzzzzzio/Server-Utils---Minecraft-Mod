@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Download — Server Utils</title>
-  <meta name="description" content="Scarica Server Utils 0.24.0 per Minecraft 1.21.11 / NeoForge 21.11.42 o Fabric.">
+  <meta name="description" content="Scarica Server Utils 0.25.0 per Minecraft 1.21.11 / NeoForge 21.11.42 o Fabric.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -29,13 +29,13 @@
           <li><a href="download.html" class="active">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.24.0</strong> · 30/12/2026</div>
+      <div class="sidebar-meta"><strong>0.25.0</strong> · 30/12/2026</div>
     </aside>
 
     <main class="content">
       <div class="page-head">
         <h1>Download</h1>
-        <p>Versione 0.24.0 (30/12/2026) per Minecraft 1.21.11. Mod ID interno <code>serverwelcome</code>. Solo lato server: il JAR va in <code>mods/</code> sul server dedicato.</p>
+        <p>Versione 0.25.0 (30/12/2026) per Minecraft 1.21.11. Mod ID interno <code>serverwelcome</code>. Solo lato server: il JAR va in <code>mods/</code> sul server dedicato. Dalla 0.25.0 in poi gli aggiornamenti si possono fare con <code>/utils update</code> + riavvio del server.</p>
       </div>
 
       <h2>Piattaforme</h2>
@@ -47,34 +47,34 @@
         </div>
         <div class="card">
           <h3>GitHub Releases</h3>
-          <p>Release più recente (tag <code>v0.24.0</code>) con tutti gli asset.</p>
+          <p>Release più recente (tag <code>v0.25.0</code>) con tutti gli asset.</p>
           <div class="card-cta"><a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest" class="btn btn-primary" target="_blank" rel="noopener">Apri la release</a></div>
         </div>
       </div>
 
-      <h2>Asset della release 0.24.0</h2>
+      <h2>Asset della release 0.25.0</h2>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Server</th><th>File</th><th>Dimensione</th><th>Requisiti</th></tr></thead>
           <tbody>
-            <tr><td>NeoForge / ArcLight</td><td><code>serverutils-0.24.0-neoforge.jar</code></td><td>447.596 byte</td><td>Minecraft 1.21.11, NeoForge 21.11.42, Java 21</td></tr>
-            <tr><td>Fabric</td><td><code>serverutils-0.24.0-fabric.jar</code></td><td>859.340 byte</td><td>Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
-            <tr><td>Fabric (Loader 0.19.2)</td><td><code>serverutils-0.24.0-fabric-loader0.19.2.jar</code></td><td>859.339 byte</td><td>Minecraft 1.21.11, Fabric Loader 0.19.2, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
+            <tr><td>NeoForge / ArcLight</td><td><code>serverutils-0.25.0-neoforge.jar</code></td><td>481.566 byte</td><td>Minecraft 1.21.11, NeoForge 21.11.42, Java 21</td></tr>
+            <tr><td>Fabric</td><td><code>serverutils-0.25.0-fabric.jar</code></td><td>893.544 byte</td><td>Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
+            <tr><td>Fabric (Loader 0.19.2)</td><td><code>serverutils-0.25.0-fabric-loader0.19.2.jar</code></td><td>893.543 byte</td><td>Minecraft 1.21.11, Fabric Loader 0.19.2, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
           </tbody>
         </table>
       </div>
-      <p>I due jar Fabric hanno dimensione quasi identica (1 byte di differenza) ma <code>fabric.mod.json</code> diverso (<code>fabricloader &gt;=0.20.1</code> vs <code>&gt;=0.19.2</code>). Il jar va in <code>mods/</code> sul server, non sul client. La variante Loader 0.19.2 è compilata con lo stesso codice ma non ritestata a runtime nella 0.24.0.</p>
+      <p>I due jar Fabric hanno dimensione quasi identica (1 byte di differenza) ma <code>fabric.mod.json</code> diverso (<code>fabricloader &gt;=0.20.1</code> vs <code>&gt;=0.19.2</code>). Il jar va in <code>mods/</code> sul server, non sul client. La variante Loader 0.19.2 è compilata con lo stesso codice ma non ritestata a runtime nella 0.25.0. La 0.25.0 va installata una volta a mano se si arriva dalla 0.24.0 (che non ha <code>/utils update</code>); dalle versioni successive l'aggiornamento si fa da comando.</p>
 
       <h2>Compilazione dal sorgente</h2>
       <pre><code># NeoForge (radice)
-.\gradlew.bat build                      # build/libs/serverutils-0.24.0.jar (JDK 21)
+.\gradlew.bat build                      # build/libs/serverutils-0.25.0.jar (JDK 21)
 
 # Fabric (cartella fabric/)
-.\gradlew.bat build                      # fabric/build/libs/serverutils-0.24.0.jar (Gradle con JDK 25, toolchain Java 21)
+.\gradlew.bat build                      # fabric/build/libs/serverutils-0.25.0.jar (Gradle con JDK 25, toolchain Java 21)
 
 # Variante Fabric Loader 0.19.2
 .\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2
-# → serverutils-fabric-loader0.19.2-0.24.0.jar</code></pre>
+# → serverutils-fabric-loader0.19.2-0.25.0.jar</code></pre>
 
       <h2>Dopo il download</h2>
       <ol>
@@ -83,16 +83,16 @@
         <li>Verificare con <code>/utils info</code> e i comandi disponibili con <code>/utils help</code>.</li>
       </ol>
 
-      <h2>Novità della 0.24.0</h2>
+      <h2>Novità della 0.25.0</h2>
       <ul>
-        <li><strong>Nuovo modulo <code>clearlag</code></strong> (nome <strong>ClearLag</strong>, 15° modulo, attivo di default, <code>/utils module disable clearlag</code>): pulizia periodica dei drop a terra per liberare RAM, configurabile da <code>config/serverwelcome-clearlag.toml</code> e da <code>/utils clearlag ...</code>.</li>
-        <li><strong>Pulizia automatica</strong>: <code>intervalSeconds</code> (default 300 s, 5..604800, anche <code>"30s"</code>, <code>"5m"</code>, <code>"1h"</code>, <code>"1d"</code>); <code>enabled = false</code> (o <code>/utils clearlag off</code>) sospende solo la pulizia automatica, il comando manuale <code>/utils clearlag now</code> resta disponibile.</li>
-        <li><strong>Avviso e messaggio personalizzabili</strong>: <code>warningEnabled</code> (default true), <code>warningSeconds</code> (default 10, 1..3600), <code>warningText</code> con <code>{seconds}</code>/<code>{server}</code>; <code>cleanupMessageEnabled</code> (default true), <code>cleanupMessageText</code> con <code>{count}</code>/<code>{server}</code> (inviato anche con 0 drop rimossi). Colori <code>&amp;</code>/<code>§</code>, testi max 512 caratteri.</li>
-        <li><strong>Esclusioni</strong>: <code>excludedItems</code> (max 200) con ID esatto (<code>minecraft:diamond</code>), tag (<code>#minecraft:swords</code>) e wildcard (<code>*_sword</code>, <code>minecraft:*_ore</code>); <strong>età minima</strong> <code>minAgeSeconds</code> (0..86400); <strong>mondi</strong> <code>worlds</code> (default <code>["*"]</code> = tutti).</li>
-        <li><strong>Comandi</strong>: <code>/utils clearlag status|list</code>, <code>now|clear</code>, <code>on|off</code>, <code>interval &lt;durata&gt;</code>, <code>warning [on|off|delay &lt;durata&gt;|text &lt;testo...&gt;]</code>, <code>message [on|off|text &lt;testo...&gt;]</code>, <code>minage &lt;durata&gt;</code>, <code>exclude list|add|remove &lt;pattern&gt;</code>, <code>worlds all|add|remove &lt;dimensione&gt;</code>.</li>
+        <li><strong>Aggiornamento automatico con <code>/utils update [check]</code></strong> (admin, sempre disponibile): controlla l'ultima release GitHub, sceglie l'asset adatto (<code>-neoforge</code>, <code>-fabric</code> o <code>-fabric-loader0.19.2</code> in base al Loader), scarica il jar in <code>config/serverwelcome-update/</code> verificando dimensione, SHA-256 (<code>digest</code> dell'API) e metadati (mod id, versione, ambiente server, requisito Fabric Loader), poi lo installa in <code>mods/</code> con il nome canonico <code>serverutils-&lt;ver&gt;-&lt;suffix&gt;.jar</code>.</li>
+        <li><strong>Basta un riavvio del server</strong>: su Linux il jar viene sostituito subito; su Windows, dove il jar in esecuzione è bloccato, la mod avvia in background <code>apply-update.ps1</code> (PowerShell) che attende la chiusura del processo del server e completa lo scambio all'arresto. Log in <code>config/serverwelcome-update/update.log</code>; pulizia automatica all'avvio di backup e file temporanei.</li>
+        <li><strong><code>/utils update check</code></strong>: solo controllo (versione installata, ultima release, file da scaricare). <code>/utils update</code> esegue download, verifica e installazione. Errori dedicati IT/EN per rete, HTTP, limite API GitHub, asset mancante, download, checksum/dimensione/metadati non validi, script non avviato, aggiornamento già in attesa.</li>
+        <li><strong>Prima installazione</strong>: la 0.24.0 non contiene il comando, quindi la 0.25.0 va installata una volta a mano; dalla 0.25.0 in poi si usa <code>/utils update</code> + riavvio.</li>
       </ul>
       <h3>Versioni precedenti</h3>
       <ul>
+        <li><strong>0.24.0</strong>: modulo <code>clearlag</code> (ClearLag: pulizia periodica dei drop a terra con intervallo, avviso e messaggio personalizzabili, età minima, esclusioni ID/tag/wildcard e filtro mondi; comandi <code>/utils clearlag ...</code>).</li>
         <li><strong>0.23.0</strong>: modulo <code>spawn</code> (<code>/utils setspawn [player]</code> e teletrasporto al join) e <code>PermissionAdvisor</code> per i suggerimenti permessi nel Tab.</li>
         <li><strong>0.22.0</strong>: modulo <code>shortcommands</code> (<code>/day</code>, <code>/night</code>, <code>/creative</code>, <code>/survival</code>, <code>/adventure</code>, <code>/spectator</code>).</li>
         <li><strong>0.21.0 / 0.20.0 / 0.19.0</strong>: formati durata (<code>1s</code>, <code>1m</code>, <code>1h</code>, <code>1d</code>), cooldown per kit, broadcast con testo/intervallo/suono indipendenti.</li>
@@ -103,7 +103,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.24.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.25.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

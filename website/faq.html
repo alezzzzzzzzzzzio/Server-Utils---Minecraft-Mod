@@ -29,7 +29,7 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.24.0</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.25.0</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
@@ -84,6 +84,11 @@
       </div>
 
       <div class="qa">
+        <h3>Come aggiorno Server Utils senza togliere e rimettere il jar a mano?</h3>
+        <p>Dalla versione 0.25.0 in poi usa <code>/utils update</code> (admin, anche da console/RCON): controlla l'ultima release GitHub, sceglie l'asset giusto per il loader (<code>-neoforge</code>, <code>-fabric</code> o <code>-fabric-loader0.19.2</code>), scarica il jar in <code>config/serverwelcome-update/</code> verificando dimensione, SHA-256 e metadati, e lo installa in <code>mods/</code> con il nome canonico <code>serverutils-&lt;ver&gt;-&lt;suffix&gt;.jar</code>. Poi <strong>basta riavviare il server</strong>: su Linux il file viene sostituito subito; su Windows, dove il jar in esecuzione è bloccato, la mod avvia in background <code>apply-update.ps1</code> che attende la chiusura del processo del server e completa lo scambio all'arresto. <code>/utils update check</code> fa solo il controllo. La 0.24.0 non contiene il comando, quindi per passare alla 0.25.0 va ancora sostituito una volta il jar a mano; dalle versioni successive si usa il comando. Dettagli in <a href="configuration.html">Configurazione</a> e <a href="commands.html">Comandi</a>.</p>
+      </div>
+
+      <div class="qa">
         <h3>Come si consegna un kit a un giocatore senza farglielo comprare?</h3>
         <p>Con <code>/utils kit give &lt;player&gt; &lt;id&gt;</code>. Se l'inventario è pieno, gli oggetti in eccesso cadono ai piedi del giocatore. Per i kit gratuiti il giocatore può anche usare <code>/serverkits claim &lt;id&gt;</code>.</p>
       </div>
@@ -97,7 +102,7 @@
         <h3>Il server non avvia la mod. Cosa verifico?</h3>
         <ol>
           <li>NeoForge 21.11.42 con Minecraft 1.21.11 e Java 21 JDK (oppure Fabric Loader ≥ 0.20.1 + Fabric API 0.141.7+1.21.11).</li>
-          <li>Il JAR <code>serverutils-0.24.0-neoforge.jar</code> (o <code>serverutils-0.24.0-fabric.jar</code>) nella cartella <code>mods/</code> del server dedicato, non in quella del client.</li>
+          <li>Il JAR <code>serverutils-0.25.0-neoforge.jar</code> (o <code>serverutils-0.25.0-fabric.jar</code>) nella cartella <code>mods/</code> del server dedicato, non in quella del client.</li>
           <li>Eventuali avvisi di validazione della configurazione nel log: <code>ServerWelcomeConfig.validate</code> segnala gruppo predefinito mancante o secondario, formati non validi e valori incoerenti tra case e cooldown TPA.</li>
           <li>Conflitti di mod ID: l'ID interno è <code>serverwelcome</code>, mentre il nome dell'artefatto è <code>serverutils</code>.</li>
         </ol>
@@ -109,7 +114,8 @@
           <li>Non è un plugin Bukkit/Paper: è una mod NeoForge/Fabric (su ArcLight, server ibrido, può rilevare anche i plugin Bukkit per i suggerimenti permessi).</li>
           <li>Il rilevamento dei plugin Bukkit via reflection non è stato provato su un ArcLight reale nell'ambiente di sviluppo (su NeoForge/Fabric puro il controllo restituisce semplicemente “assente”).</li>
           <li>I suggerimenti permessi sono solo suggerimenti Tab: non concedono permessi da soli.</li>
-          <li>Su Fabric la variante per Fabric Loader 0.19.2 è compilata con <code>fabricloader &gt;=0.19.2</code>; il jar standard richiede Loader ≥ 0.20.1. Nella 0.24.0 la variante 0.19.2 è stata ricompilata ma non ritestata a runtime.</li>
+          <li>Su Fabric la variante per Fabric Loader 0.19.2 è compilata con <code>fabricloader &gt;=0.19.2</code>; il jar standard richiede Loader ≥ 0.20.1. Nella 0.25.0 la variante 0.19.2 è stata ricompilata ma non ritestata a runtime.</li>
+          <li><code>/utils update</code> funziona dalla 0.25.0 in poi: la 0.25.0 va installata una volta a mano se si arriva dalla 0.24.0. Richiede HTTPS verso GitHub (senza token: 60 richieste/ora per IP); in ambiente di sviluppo l'installazione non è disponibile (<code>update check</code> sì). Su Windows con riavvio automatico istantaneo attendere qualche secondo tra stop e start perché lo script completi lo scambio; non c'è rollback automatico (reinstallare la versione precedente da Releases in caso di problemi).</li>
           <li>ClearLag rimuove i drop a terra nei mondi gestiti: non tocca blocchi, inventari o player. Per non perdere oggetti rari usare esclusioni, <code>minAgeSeconds</code> e filtro mondi, tenere attivo l'avviso e non affiancarlo a un altro sistema di pulizia drop.</li>
           <li>La mod è solo lato server: non va installata sul client.</li>
           <li><code>README.txt</code> sul copyright (© 2026 alezzzzzzzzzzzio / Server Utils, All Rights Reserved) è incluso in entrambi i jar; il progetto non è affiliato a Mojang/Microsoft/NeoForge/Fabric.</li>
@@ -121,7 +127,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.24.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.25.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

@@ -30,9 +30,12 @@ import com.serverwelcome.player.PlayerPermissions;
 import com.serverwelcome.prefix.PrefixManager;
 import com.serverwelcome.prefix.TextParser;
 import com.serverwelcome.shop.ShopCatalog;
+import com.serverwelcome.sound.SoundService;
 import com.serverwelcome.spawn.SpawnManager;
 import com.serverwelcome.text.Lang;
 import com.serverwelcome.text.Messages;
+import com.serverwelcome.update.UpdateCore;
+import com.serverwelcome.update.UpdateManager;
 import com.serverwelcome.util.DurationParser;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -185,6 +188,11 @@ public final class ServerWelcomeCommands {
                 .then(Commands.literal("reload")
                         .requires(ServerWelcomeCommands::canAdmin)
                         .executes(ServerWelcomeCommands::reload))
+                .then(Commands.literal("update")
+                        .requires(ServerWelcomeCommands::canAdmin)
+                        .executes(context -> update(context, false))
+                        .then(Commands.literal("check")
+                                .executes(context -> update(context, true))))
                 .then(ModuleCommands.adminNode().requires(ServerWelcomeCommands::canAdmin))
                 .then(PlayerCommands.adminNode().requires(ServerWelcomeCommands::canAdmin))
                 .then(Commands.literal("setspawn")
@@ -402,6 +410,114 @@ public final class ServerWelcomeCommands {
         ServerWelcomeMod.LOGGER.info("Reload config richiesta da {}: {} gruppi ({}); debug={}",
                 caller, outcome.groupCount(), String.join(", ", outcome.groupIds()), ConfigManager.isDebug());
         return Command.SINGLE_SUCCESS;
+    }
+
+    // ------------------------------------------------------------------
+    // /utils update [check]
+    // ------------------------------------------------------------------
+
+    private static int update(CommandContext<CommandSourceStack> context, boolean checkOnly) {
+        CommandSourceStack source = context.getSource();
+        String caller = source.getTextName();
+        UpdateCore.Result result = UpdateManager.update(checkOnly);
+        String current = result.currentVersion() == null ? "?" : result.currentVersion();
+        String latest = result.latestVersion() == null ? "?" : result.latestVersion();
+        String asset = result.assetName() == null ? "?" : result.assetName();
+        String detail = result.detail() == null ? "" : result.detail();
+        String text;
+        ChatFormatting color;
+        switch (result.status()) {
+            case ALREADY_LATEST -> {
+                text = tr(source, "update.alreadyLatest", current, latest);
+                color = ChatFormatting.GREEN;
+            }
+            case CHECK_AVAILABLE -> {
+                text = tr(source, "update.available", latest, current, asset);
+                color = ChatFormatting.GOLD;
+            }
+            case UPDATED_APPLIED -> {
+                text = tr(source, "update.applied", latest, asset);
+                color = ChatFormatting.GREEN;
+            }
+            case UPDATED_PENDING -> {
+                text = tr(source, "update.pending", latest, asset);
+                color = ChatFormatting.GREEN;
+            }
+            case PENDING_EXISTS -> {
+                text = tr(source, "update.pendingExists", latest, asset);
+                color = ChatFormatting.YELLOW;
+            }
+            case DEV_ENV -> {
+                text = tr(source, "update.err.dev");
+                color = ChatFormatting.RED;
+            }
+            case NETWORK_ERROR -> {
+                text = tr(source, "update.err.network", detail);
+                color = ChatFormatting.RED;
+            }
+            case RATE_LIMIT -> {
+                text = tr(source, "update.err.rateLimit");
+                color = ChatFormatting.RED;
+            }
+            case HTTP_ERROR -> {
+                text = tr(source, "update.err.http", detail);
+                color = ChatFormatting.RED;
+            }
+            case INVALID_RELEASE -> {
+                text = tr(source, "update.err.release", detail);
+                color = ChatFormatting.RED;
+            }
+            case ASSET_NOT_FOUND -> {
+                text = tr(source, "update.err.asset", asset, latest, detail);
+                color = ChatFormatting.RED;
+            }
+            case DOWNLOAD_FAILED -> {
+                text = tr(source, "update.err.download", detail);
+                color = ChatFormatting.RED;
+            }
+            case TOO_LARGE -> {
+                text = tr(source, "update.err.tooLarge", detail);
+                color = ChatFormatting.RED;
+            }
+            case SIZE_MISMATCH -> {
+                text = tr(source, "update.err.size", detail);
+                color = ChatFormatting.RED;
+            }
+            case DIGEST_MISMATCH -> {
+                text = tr(source, "update.err.digest", detail);
+                color = ChatFormatting.RED;
+            }
+            case INVALID_JAR -> {
+                text = tr(source, "update.err.jar", latest, detail);
+                color = ChatFormatting.RED;
+            }
+            case IO_ERROR -> {
+                text = tr(source, "update.err.io", detail);
+                color = ChatFormatting.RED;
+            }
+            case HELPER_FAILED -> {
+                text = tr(source, "update.err.helper", asset, detail);
+                color = ChatFormatting.RED;
+            }
+            default -> {
+                text = tr(source, "update.err.generic", detail);
+                color = ChatFormatting.RED;
+            }
+        }
+        send(source, text, color);
+        if (result.ok()) {
+            if (result.status() == UpdateCore.Status.CHECK_AVAILABLE
+                    || result.status() == UpdateCore.Status.ALREADY_LATEST) {
+                SoundService.click(source.getPlayer());
+            } else {
+                SoundService.success(source.getPlayer());
+            }
+        } else {
+            SoundService.error(source.getPlayer());
+        }
+        ConfigManager.debug("Comando update (check={}) di {}: stato={}, attuale={}, ultima={}, asset={}, dettaglio={}",
+                checkOnly, caller, result.status(), current, latest, asset, detail);
+        return result.ok() ? Command.SINGLE_SUCCESS : 0;
     }
 
     // ------------------------------------------------------------------
@@ -1229,6 +1345,7 @@ public final class ServerWelcomeCommands {
             keys.add("utils.help.admin.help");
             keys.add("utils.help.admin.info");
             keys.add("utils.help.admin.reload");
+            keys.add("utils.help.admin.update");
             keys.add("utils.help.admin.module");
             keys.add("utils.help.admin.player");
             if (ModuleManager.isEnabled(ModuleId.WELCOME)) {

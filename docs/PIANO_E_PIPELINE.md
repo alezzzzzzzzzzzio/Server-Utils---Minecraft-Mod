@@ -375,6 +375,18 @@ Mod NeoForge **server-only** per ArcLight 1.21.11 che gestisce:
 
 **Deliverable**: modulo ClearLag con pulizia periodica dei drop a terra, avviso e messaggio opzionali e personalizzabili, esclusioni (ID/tag/wildcard), età minima e filtro mondi, configurabile da `serverwelcome-clearlag.toml` e `/utils clearlag ...` su NeoForge e Fabric.
 
+### Fase 31 - Aggiornamento automatico `/utils update` (richiesta utente, versione 0.25.0 su NeoForge e Fabric)
+
+- [x] **Logica condivisa**: `update/UpdateCore` (identica sui due loader, solo JDK + Gson): API GitHub `releases/latest`, confronto versioni, scelta asset (`-neoforge`, `-fabric`, `-fabric-loader0.19.2`), download in `config/serverwelcome-update/` con limite 10 MiB, verifica dimensione + SHA-256 dal campo `digest` della release, validazione metadati (`neoforge.mods.toml` / `fabric.mod.json` con Loader compatibile), installazione diretta con nome canonico + backup `.old`, fallback con marcatore `pending-update.txt` e script di supporto (`apply-update.ps1`/`apply-update.sh`) che attende la fine del PID del server, pulizia all'avvio (`cleanupOnStart`).
+- [x] **Adattatori piattaforma**: `update/UpdateManager` NeoForge (`FMLEnvironment.isProduction`, `ModList`, `IModFile.getFilePath()`, `FMLPaths.CONFIGDIR`, `-neoforge`) e Fabric (`FabricLoader.isDevelopmentEnvironment`, `ModContainer.getOrigin().getPaths()`, `ServerContext.configDir()`, `ServerContext.fabricLoaderVersion()`, `-fabric`/`-fabric-loader0.19.2`).
+- [x] **Comando e messaggi**: `/utils update [check]` in `ServerWelcomeCommands` con `requires(canAdmin)`, help `utils.help.admin.update`, chiavi `update.*` IT/EN, suoni, log `Aggiornamento: ...`; `ConfigManager.initialize()` → `UpdateManager.cleanupOnStart()`.
+- [x] **Test harness `UpdateCore`** (24/24 PASS con API GitHub reale e release v0.24.0): check/available/already latest, validazione jar (versione/piattaforma/Loader), download reale Fabric standard e variante 0.19.2 con SHA-256 e installazione diretta, jar bloccato su Windows → script PowerShell che sostituisce il jar dopo l'uscita del processo, pulizia all'avvio, errori rete/HTTP/pending/dev.
+- [x] **Test comando nei server dev 0.25.0** (NeoForge e Fabric, RCON): `/utils info` v0.25.0 15/15, `/utils help` con `/utils update [check]`, `/utils update check` e `/utils update` → `già aggiornato: versione 0.25.0 (ultima release 0.24.0)`, log `Aggiornamento: ...`, `cleanupOnStart` senza errori.
+- [x] **Build e pulizia**: NeoForge 481.566 byte (175 voci, 70 sorgenti), Fabric 893.544 byte (190 voci, 76 sorgenti), variante Loader 0.19.2 893.543 byte (190 voci); server chiusi, porte libere.
+- [x] **Docs**: `README.md`, `CHANGELOG.md` dei due progetti, `fabric/README.md`, `docs/README.md`, `docs/CONFIGURAZIONE.md`, `docs/ARCHITETTURA_TECNICA.md` §28, `docs/VERIFICHE_TECNICHE.md` §37, `docs/RISCHI_E_TEST.md` rischio 21 + checklist, `docs/PORTING_FABRIC.md` §5.10, `docs/BRIEF_AGENTE_SITO_WEB.md`, sito `website/` aggiornati a 0.25.0.
+
+**Deliverable**: comando `/utils update [check]` che scarica, verifica e installa l'ultima release nella cartella `mods/`; su Linux la sostituzione è immediata, su Windows uno script di supporto la completa all'arresto del server; basta riavviare il server. La prima installazione della 0.25.0 da un server 0.24.0 resta manuale (la 0.24.0 non ha il comando).
+
 ## Ordine di priorità (se il tempo è limitato)
 
 1. Gruppi/permessi interni (valore alto, rischio basso).

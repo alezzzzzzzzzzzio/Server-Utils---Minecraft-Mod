@@ -2,7 +2,7 @@
 
 > **A cosa serve questo file**: è la fonte unica e autosufficiente per un agente (LLM o sviluppatore) che deve scrivere o aggiornare il **sito web** di Server Utils. Contiene identità, numeri di versione, funzionalità, configurazione, comandi, permessi, esempi di setup su un server, stato del sito attuale e regole da rispettare. I dettagli ancora più tecnici sono nei documenti collegati in fondo.
 >
-> **Versione di riferimento**: **0.24.0** (30/12/2026). Se il progetto è più avanti, aggiornare versione, nomi dei jar e changelog con i dati della release più recente.
+> **Versione di riferimento**: **0.25.0** (30/12/2026). Se il progetto è più avanti, aggiornare versione, nomi dei jar e changelog con i dati della release più recente.
 
 ---
 
@@ -13,9 +13,9 @@
 | Nome | **Server Utils** |
 | Mod id interno | `serverwelcome` (storico, invariato) |
 | Comando principale | `/utils` (alias `/serverutils`, `/serverwelcome`) |
-| Versione corrente | **0.24.0** (30/12/2026) |
+| Versione corrente | **0.25.0** (30/12/2026) |
 | Piattaforme | **NeoForge 21.11.42** (pensato per **ArcLight 1.21.11** e server ibridi) e **Fabric** (Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11) |
-| Variante Fabric extra | `serverutils-0.24.0-fabric-loader0.19.2.jar` per **Fabric Loader 0.19.2** (`fabricloader >=0.19.2`) |
+| Variante Fabric extra | `serverutils-0.25.0-fabric-loader0.19.2.jar` per **Fabric Loader 0.19.2** (`fabricloader >=0.19.2`) |
 | Minecraft | **1.21.11** |
 | Java | **21** (per compilare Fabric, Gradle gira con JVM 25) |
 | Tipo di mod | **Solo lato server** (`dist = DEDICATED_SERVER` su NeoForge, `environment = "server"` su Fabric): i giocatori non installano nulla sul client |
@@ -23,18 +23,18 @@
 | Messaggi ai player | Italiano / inglese in base alla lingua del client; log del server sempre in italiano |
 | Repository GitHub | https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod |
 | Sito (GitHub Pages) | https://alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod/ |
-| Release | https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest (tag `v0.24.0`) |
+| Release | https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest (tag `v0.25.0`) |
 | Pagina changelog | `CHANGELOG.md` (NeoForge) e `fabric/CHANGELOG.md` (Fabric) nel repository |
 
-### Asset della release 0.24.0
+### Asset della release 0.25.0
 
 | Server | File | Dimensione | Requisiti |
 |---|---|---|---|
-| NeoForge / ArcLight | `serverutils-0.24.0-neoforge.jar` | 447.596 byte | Minecraft 1.21.11, NeoForge 21.11.42, Java 21 |
-| Fabric | `serverutils-0.24.0-fabric.jar` | 859.340 byte | Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21 |
-| Fabric (Loader 0.19.2) | `serverutils-0.24.0-fabric-loader0.19.2.jar` | 859.339 byte | Minecraft 1.21.11, Fabric Loader 0.19.2, Fabric API 0.141.7+1.21.11, Java 21 |
+| NeoForge / ArcLight | `serverutils-0.25.0-neoforge.jar` | 481.566 byte | Minecraft 1.21.11, NeoForge 21.11.42, Java 21 |
+| Fabric | `serverutils-0.25.0-fabric.jar` | 893.544 byte | Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21 |
+| Fabric (Loader 0.19.2) | `serverutils-0.25.0-fabric-loader0.19.2.jar` | 893.543 byte | Minecraft 1.21.11, Fabric Loader 0.19.2, Fabric API 0.141.7+1.21.11, Java 21 |
 
-Il jar va in `mods/` **sul server** (non sul client). I due jar Fabric hanno dimensione quasi identica (1 byte di differenza) ma `fabric.mod.json` diverso (`fabricloader >=0.20.1` vs `>=0.19.2`).
+Il jar va in `mods/` **sul server** (non sul client). I due jar Fabric hanno dimensione quasi identica (1 byte di differenza) ma `fabric.mod.json` diverso (`fabricloader >=0.20.1` vs `>=0.19.2`). Dalla 0.25.0 in poi gli aggiornamenti si possono fare con `/utils update` + riavvio del server; la 0.25.0 stessa va installata una volta a mano (la 0.24.0 non ha il comando).
 
 ---
 
@@ -47,9 +47,9 @@ Il jar va in `mods/` **sul server** (non sul client). I due jar Fabric hanno dim
 5. Il primo admin (OP level 2 o gruppo interno `admin`) può configurare tutto da comando: gruppi e permessi, prefissi, restrizioni, economia, kit, negozio, warp/case/TPA, messaggi automatici, spawn, ClearLag.
 
 Compilazione dal sorgente (per la pagina Download/Contribuire):
-- NeoForge (radice): `.\gradlew.bat build` → `build/libs/serverutils-0.24.0.jar` (JDK 21).
-- Fabric (`fabric/`): `.\gradlew.bat build` → `fabric/build/libs/serverutils-0.24.0.jar` (Gradle con JDK 25, toolchain Java 21).
-- Variante Fabric Loader 0.19.2: `.\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2` → `serverutils-fabric-loader0.19.2-0.24.0.jar`.
+- NeoForge (radice): `.\gradlew.bat build` → `build/libs/serverutils-0.25.0.jar` (JDK 21).
+- Fabric (`fabric/`): `.\gradlew.bat build` → `fabric/build/libs/serverutils-0.25.0.jar` (Gradle con JDK 25, toolchain Java 21).
+- Variante Fabric Loader 0.19.2: `.\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2` → `serverutils-fabric-loader0.19.2-0.25.0.jar`.
 
 ---
 
@@ -305,6 +305,7 @@ Comando principale **`/utils`** (alias `/serverutils`, `/serverwelcome`). `/util
 | Comando | Descrizione |
 |---|---|
 | `/utils reload` | Ricarica gruppi, config, moduli, warp, broadcast, spawn e ClearLag; riapplica il prefisso ai player online e aggiorna l'albero comandi |
+| `/utils update [check]` | (admin, 0.25.0) Controlla l'ultima release GitHub e, senza `check`, scarica, verifica (dimensione, SHA-256, metadati) e installa il jar adatto al loader in `mods/`; poi basta riavviare il server. `check` fa solo il controllo |
 | `/utils module list` / `enable <modulo>` / `disable <modulo>` | Stato, attivazione e disattivazione dei 15 moduli |
 | `/utils player enable` / `disable` | Scorciatoia per il modulo Player Management |
 | `/utils welcome <player>` | Invia il dialog di benvenuto manualmente |
@@ -442,6 +443,17 @@ Dove indicato (cooldown kit, intervalli broadcast, intervallo economia, file `co
 - **Test 0.24.0**: script RCON 88/88 PASS su NeoForge e Fabric; test TOML a mano (durate, duplicati, `*`, fuori range, malformato, limite 200, persistenza dopo riavvio); test client reali (avviso e messaggio colorati, filtro mondi, `off`/`now`, esclusione reale `minecraft:diamond` su Fabric).
 - **Limiti**: la variante Fabric Loader 0.19.2 è compilata ma non ritestata a runtime nella 0.24.0; non c'è un test multi-player in mondi diversi.
 
+### 7.14 Aggiornamento automatico (`/utils update`, 0.25.0)
+
+- **Comandi** (admin, sempre disponibili come `/utils reload`; nessun modulo richiesto): `/utils update` controlla l'ultima release GitHub e, se più recente, scarica, verifica e installa il nuovo jar in `mods/`; `/utils update check` fa solo il controllo mostrando versione installata, ultima release e nome del file.
+- **Fonte e asset**: API GitHub `releases/latest` del repository; il tag `vX.Y.Z` viene confrontato con la versione in esecuzione (`già aggiornato` se ≤). Asset scelto: `serverutils-<ver>-neoforge.jar` su NeoForge; su Fabric `serverutils-<ver>-fabric.jar` con Fabric Loader ≥ 0.20.1, altrimenti `serverutils-<ver>-fabric-loader0.19.2.jar` (Loader < 0.20.1). Se l'asset manca: errore con elenco dei file disponibili.
+- **Verifica**: download in `config/serverwelcome-update/` (max 10 MiB) con controllo della dimensione dichiarata dall'API, SHA-256 confrontato col campo `digest` della release e metadati del jar (`META-INF/neoforge.mods.toml`: `modId="serverwelcome"` e `version`; `fabric.mod.json`: `id`, `version`, `environment: "server"`, `depends.fabricloader` compatibile col Loader in esecuzione). Nessuna modifica a `mods/` prima della verifica.
+- **Installazione e riavvio**: il nuovo jar prende il nome canonico `serverutils-<ver>-<suffix>.jar`; quello vecchio viene rimosso (rinominato in `.old` e poi cancellato). Su Linux la sostituzione avviene subito; su Windows il jar in esecuzione è bloccato: la mod scrive `config/serverwelcome-update/pending-update.txt` e avvia in background `apply-update.ps1` (PowerShell) che attende la chiusura del processo del server e scambia i file all'arresto (su Unix, se serve, `apply-update.sh`). In entrambi i casi **basta riavviare il server**: al riavvio parte la nuova versione. Messaggi: `Server Utils aggiornato alla versione X (file): riavvia il server per caricare la nuova versione.` oppure `Server Utils X scaricato e verificato (file): il jar verrà sostituito automaticamente all'arresto del server. Riavvia il server per completare l'aggiornamento.`
+- **Pulizia all'avvio**: `cleanupOnStart` rimuove backup `serverutils-*.jar.old`, temporanei `.serverutils-update-*.tmp` e il marcatore pending; se l'update è stato applicato logga `Aggiornamento: aggiornamento alla versione X applicato (...)`, altrimenti avvisa con il percorso del file pronto.
+- **Log**: `Aggiornamento: controllo release GitHub per <NeoForge|Fabric> (versione attuale X)`, `Aggiornamento: gia' aggiornato (...)`, `Aggiornamento: nuova versione Y disponibile (...)`, `Aggiornamento: checksum SHA-256 verificato: ...`, `Aggiornamento: scaricato e verificato ...`, `Aggiornamento: jar sostituito: ...`, `Aggiornamento: script di aggiornamento avviato (PID ...)`, `Aggiornamento non riuscito (...)`. Log dello script in `config/serverwelcome-update/update.log`.
+- **Limiti**: la 0.24.0 non contiene il comando → la **0.25.0 va installata una volta a mano**; dalla 0.25.0 in poi `/utils update` + riavvio. In ambiente di sviluppo (`runServer`/`runClient`) la mod è caricata dalle classi e l'installazione risponde `Aggiornamento automatico non disponibile in ambiente di sviluppo...` (`update check` funziona). Il comando è sincrono, richiede HTTPS verso GitHub (api.github.com, github.com, objects.githubusercontent.com) e senza token il limite API è 60 richieste/ora per IP. Su Windows con riavvio automatico istantaneo attendere qualche secondo tra stop e start perché lo script completi lo scambio; nessun rollback automatico (reinstallare la versione precedente dalla pagina Releases in caso di problemi).
+- **Test 0.25.0**: harness `UpdateCore` 24/24 PASS con API GitHub reale e release v0.24.0 (check/already latest, validazione jar, download+installazione diretta Fabric standard e variante 0.19.2 con SHA-256, jar bloccato su Windows sostituito dallo script PowerShell dopo l'uscita del processo, pulizia all'avvio, errori rete/HTTP/pending/dev); server dev NeoForge e Fabric 0.25.0 + RCON (`/utils info` v0.25.0 15/15, `/utils help`, `/utils update check`/`update` → già aggiornato 0.25.0 vs 0.24.0, log `Aggiornamento: ...`).
+
 ---
 
 ## 8. Dati salvati per giocatore
@@ -457,8 +469,8 @@ Chiavi nel playerdata (namespace `serverwelcome`), dentro `PlayerPersisted` su N
 
 - Cartella **`website/`** del repository: sito statico HTML/CSS/JS senza build, pubblicato da GitHub Pages tramite `.github/workflows/pages.yml` (deploy a ogni push su `main`).
 - Pagine: `index.html` (home), `features.html` (funzionalità), `modules.html` (moduli), `commands.html` (comandi), `configuration.html` (configurazione), `download.html` (download e changelog recente), `installation.html` (installazione), `faq.html` (domande frequenti), `assets/css/style.css`, `assets/js/main.js`, `server.js`, `.nojekyll`.
-- Stile: tema chiaro, `--accent: #234e70`, `--accent-hover: #1a3b55`, `--accent-soft: #f0f5f9`, `--ink: #1c2430`, sfondo `#fafbfc`, font di sistema; sidebar di navigazione con tutte le pagine, riquadro versione (`0.24.0`), footer con `Server Utils 0.24.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)` e `NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21`.
-- Nella sidebar di ogni pagina va mostrata la versione corrente (0.24.0) e le voci: Panoramica, Funzionalità, Moduli, Comandi, Configurazione, Installazione, Download, FAQ.
+- Stile: tema chiaro, `--accent: #234e70`, `--accent-hover: #1a3b55`, `--accent-soft: #f0f5f9`, `--ink: #1c2430`, sfondo `#fafbfc`, font di sistema; sidebar di navigazione con tutte le pagine, riquadro versione (`0.25.0`), footer con `Server Utils 0.25.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)` e `NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21`.
+- Nella sidebar di ogni pagina va mostrata la versione corrente (0.25.0) e le voci: Panoramica, Funzionalità, Moduli, Comandi, Configurazione, Installazione, Download, FAQ.
 - Link da usare: repository GitHub, release “latest” (`https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest`), sito Pages (`https://alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod/`).
 - **Cosa aggiornare a ogni nuova release**: numero di versione in tutte le pagine (sidebar, footer, download, tabella jar, esempi di build), nomi dei jar (`serverutils-<ver>-neoforge.jar`, `serverutils-<ver>-fabric.jar`, `serverutils-<ver>-fabric-loader0.19.2.jar`), dimensioni, sezione “Novità della <ver>” in `download.html`/`features.html`, elenco moduli (oggi 15), elenco comandi, FAQ.
 
@@ -481,7 +493,8 @@ Chiavi nel playerdata (namespace `serverwelcome`), dentro `PlayerPersisted` su N
 9. **Messaggi automatici**: `/utils broadcast add &6[Server Utils] &fBenvenuto su &e{server}&f!`, `/utils broadcast interval 1 15m`, `/utils broadcast sound 1 on`.
 10. **Spawn**: posizionarsi sul blocco voluto e `/utils setspawn` (oppure `/utils setspawn <player>`); da quel momento chi entra spawna lì; `/utils module disable spawn` per spegnere.
 11. **ClearLag**: `/utils clearlag interval 15m`, `/utils clearlag warning delay 30s`, `/utils clearlag warning text &e[ClearLag] &fPulizia drop tra &c{seconds}s`, `/utils clearlag message text &a[Pulizia] &fRimossi &e{count} &fdrop.`, `/utils clearlag exclude add minecraft:diamond`, `/utils clearlag exclude add #minecraft:swords`, `/utils clearlag status`; pulizia immediata con `/utils clearlag now`, sospensione automatica con `/utils clearlag off`.
-12. **Backup/config**: i file sono in `config/serverwelcome-*.toml`; `/utils reload` ricarica dopo modifiche manuali.
+12. **Aggiornamenti**: `/utils update check` per vedere se c'è una nuova versione; `/utils update` per scaricarla, verificarla e installarla; poi riavviare il server (su Windows lo script di supporto completa lo scambio all'arresto). La 0.25.0 va installata una volta a mano se si arriva dalla 0.24.0.
+13. **Backup/config**: i file sono in `config/serverwelcome-*.toml`; `/utils reload` ricarica dopo modifiche manuali.
 
 ---
 
@@ -490,7 +503,8 @@ Chiavi nel playerdata (namespace `serverwelcome`), dentro `PlayerPersisted` su N
 - Non è un plugin Bukkit/Paper: è una mod NeoForge/Fabric (su ArcLight, server ibrido, può rilevare anche i plugin Bukkit per i suggerimenti permessi).
 - Il rilevamento dei plugin Bukkit via reflection non è stato provato su un ArcLight reale nell'ambiente di sviluppo (su NeoForge/Fabric puro il controllo restituisce semplicemente “assente”).
 - I suggerimenti permessi sono solo suggerimenti Tab: non concedono permessi da soli.
-- Su Fabric la variante per Fabric Loader 0.19.2 è compilata con `fabricloader >=0.19.2`; il jar standard richiede Loader ≥ 0.20.1. Nella 0.24.0 la variante 0.19.2 è stata ricompilata ma non ritestata a runtime.
+- Su Fabric la variante per Fabric Loader 0.19.2 è compilata con `fabricloader >=0.19.2`; il jar standard richiede Loader ≥ 0.20.1. Nella 0.25.0 la variante 0.19.2 è stata ricompilata ma non ritestata a runtime.
+- `/utils update` funziona dalla 0.25.0 in poi (la 0.24.0 non ha il comando): la 0.25.0 va installata una volta a mano. In ambiente di sviluppo l'installazione non è disponibile (`DEV_ENV`); il test end-to-end su un server di produzione con riavvio non è stato eseguito (download/verifica/installazione e sostituzione del jar bloccato su Windows sono coperti dall'harness con API GitHub reale e release v0.24.0).
 - ClearLag rimuove i drop a terra (`minecraft:item`) nei mondi gestiti: non tocca blocchi, entità diverse dagli item, inventari o player. Per evitare la perdita di oggetti rari usare esclusioni/minAge/mondi e tenere attivo l'avviso; non usarlo insieme a un altro sistema di pulizia drop.
 - La mod è solo lato server: non va installata sul client.
 - `README.txt` sul copyright (© 2026 alezzzzzzzzzzzio / Server Utils, All Rights Reserved) è incluso in entrambi i jar; il progetto non è affiliato a Mojang/Microsoft/NeoForge/Fabric.
@@ -505,10 +519,10 @@ Chiavi nel playerdata (namespace `serverwelcome`), dentro `PlayerPersisted` su N
 | `README.md` | Panoramica del progetto, funzionalità, struttura, build, requisiti |
 | `CHANGELOG.md` / `fabric/CHANGELOG.md` | Changelog dettagliato per versione (NeoForge / Fabric), con test eseguiti |
 | `docs/CONFIGURAZIONE.md` | Guida completa a configurazione, opzioni, comandi, esempi |
-| `docs/ARCHITETTURA_TECNICA.md` | Architettura e dettagli implementativi (sezioni 1–27, incluse §25 spawn, §26 PermissionAdvisor e §27 ClearLag) |
-| `docs/VERIFICHE_TECNICHE.md` | Verifiche e test eseguiti (sezione §36 per la 0.24.0) |
+| `docs/ARCHITETTURA_TECNICA.md` | Architettura e dettagli implementativi (sezioni 1–28, incluse §25 spawn, §26 PermissionAdvisor, §27 ClearLag e §28 aggiornamento automatico) |
+| `docs/VERIFICHE_TECNICHE.md` | Verifiche e test eseguiti (sezione §37 per la 0.25.0) |
 | `docs/RISCHI_E_TEST.md` | Rischi, compatibilità, piano di test e checklist |
-| `docs/PIANO_E_PIPELINE.md` | Fasi di sviluppo e pipeline operativa (Fase 30 per la 0.24.0) |
+| `docs/PIANO_E_PIPELINE.md` | Fasi di sviluppo e pipeline operativa (Fase 31 per la 0.25.0) |
 | `docs/PORTING_FABRIC.md` | Parità NeoForge ↔ Fabric e differenze strutturali |
 | `docs/NEOFORGE.md` | Note su ambiente NeoForge/ArcLight |
 | `docs/README.md` | Indice della documentazione e stato per versione |

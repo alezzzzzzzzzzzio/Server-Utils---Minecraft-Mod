@@ -44,6 +44,43 @@ public final class Messages {
         put("reload.ok.groups", "Configurazione ricaricata: %s gruppi (%s); debug=%s.",
                 "Configuration reloaded: %s groups (%s); debug=%s.");
 
+        // update (/utils update [check])
+        put("update.alreadyLatest", "Server Utils è già aggiornato: versione %s (ultima release %s).",
+                "Server Utils is already up to date: version %s (latest release %s).");
+        put("update.available",
+                "Nuova versione disponibile: %s (installata: %s, file: %s). Esegui /utils update per installarla: servirà un riavvio del server.",
+                "New version available: %s (installed: %s, file: %s). Run /utils update to install it: a server restart will be required.");
+        put("update.applied",
+                "Server Utils aggiornato alla versione %s (%s): riavvia il server per caricare la nuova versione.",
+                "Server Utils updated to version %s (%s): restart the server to load the new version.");
+        put("update.pending",
+                "Server Utils %s scaricato e verificato (%s): il jar verrà sostituito automaticamente all'arresto del server. Riavvia il server per completare l'aggiornamento.",
+                "Server Utils %s downloaded and verified (%s): the jar will be replaced automatically when the server stops. Restart the server to complete the update.");
+        put("update.pendingExists",
+                "Un aggiornamento alla versione %s è già in attesa (%s): riavvia il server per applicarlo.",
+                "An update to version %s is already pending (%s): restart the server to apply it.");
+        put("update.err.dev",
+                "Aggiornamento automatico non disponibile in ambiente di sviluppo: la mod non è caricata da un file jar.",
+                "Automatic update is not available in a development environment: the mod is not loaded from a jar file.");
+        put("update.err.network", "Impossibile contattare GitHub: %s", "Unable to contact GitHub: %s");
+        put("update.err.rateLimit", "Limite di richieste GitHub raggiunto: riprova più tardi.",
+                "GitHub API rate limit reached: try again later.");
+        put("update.err.http", "GitHub ha risposto con un errore: %s", "GitHub returned an error: %s");
+        put("update.err.release", "Release GitHub non valida: %s", "Invalid GitHub release: %s");
+        put("update.err.asset", "Asset '%s' non trovato nella release %s (disponibili: %s).",
+                "Asset '%s' not found in release %s (available: %s).");
+        put("update.err.download", "Download dell'aggiornamento fallito: %s", "Update download failed: %s");
+        put("update.err.tooLarge", "File scaricato troppo grande: %s", "Downloaded file is too large: %s");
+        put("update.err.size", "Dimensione del file non corrispondente: %s", "File size mismatch: %s");
+        put("update.err.digest", "Checksum SHA-256 non valido: %s", "Invalid SHA-256 checksum: %s");
+        put("update.err.jar", "Il file scaricato non è un jar valido di Server Utils %s: %s",
+                "The downloaded file is not a valid Server Utils %s jar: %s");
+        put("update.err.io", "Errore di file durante l'aggiornamento: %s", "File error during update: %s");
+        put("update.err.helper",
+                "Impossibile sostituire il jar '%s' o avviare lo script di aggiornamento: %s",
+                "Unable to replace jar '%s' or start the update helper: %s");
+        put("update.err.generic", "Aggiornamento non riuscito: %s", "Update failed: %s");
+
         // group get
         put("group.get.none", "Gruppo principale di %s: nessuno (inizializzato: %s).",
                 "Primary group of %s: none (initialized: %s).");
@@ -352,9 +389,12 @@ public final class Messages {
         put("utils.help.admin.help", "/utils help — questo aiuto", "/utils help — this help");
         put("utils.help.admin.info", "/utils info — versione e stato della mod",
                 "/utils info — mod version and status");
-        put("utils.help.admin.reload", "/utils reload — ricarica gruppi e configurazione",
-                "/utils reload — reload groups and configuration");
-        put("utils.help.admin.welcome", "/utils welcome <player> — invia il dialog di benvenuto",
+        put("utils.help.admin.reload", "/utils reload - ricarica gruppi e configurazione",
+                "/utils reload - reload groups and configuration");
+        put("utils.help.admin.update",
+                "/utils update [check] - controlla e installa l'ultima versione (serve un riavvio del server)",
+                "/utils update [check] - check and install the latest version (server restart required)");
+        put("utils.help.admin.welcome", "/utils welcome <player> - invia il dialog di benvenuto",
                 "/utils welcome <player> — send the welcome dialog");
         put("utils.help.admin.prefix", "/utils prefix set <player> <testo...> | clear <player> — prefisso personalizzato",
                 "/utils prefix set <player> <text...> | clear <player> — custom prefix");

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Funzionalità — Server Utils</title>
-  <meta name="description" content="Sistemi di Server Utils: benvenuto, moduli, economia, kit, negozio, teleportazione, prefissi, restrizioni, player management, broadcast, spawn, ClearLag, suoni.">
+  <meta name="description" content="Sistemi di Server Utils: benvenuto, moduli, economia, kit, negozio, teleportazione, prefissi, restrizioni, player management, broadcast, spawn, ClearLag, aggiornamento automatico, suoni.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -29,7 +29,7 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.24.0</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.25.0</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
@@ -153,6 +153,18 @@
         <li><strong>Validazione e log</strong>: testi max 512 caratteri senza a capo; valori non validi → default con avviso <code>[serverwelcome-clearlag.toml] ...</code>; TOML malformato → impostazioni precedenti mantenute; <code>/utils reload</code> rilegge il file. Log: <code>ClearLag caricate|ricaricate: ...</code>, <code>ClearLag (automatica|manuale): rimossi N drop in M mondi (esclusi X, troppo recenti Y, player raggiunti dal messaggio Z)</code> (con 0 rimossi solo con <code>debug=true</code>), <code>ClearLag: avviso di pulizia inviato a N player (Xs alla pulizia)</code> solo se almeno un player viene raggiunto.</li>
       </ul>
 
+      <h2>Aggiornamento automatico (0.25.0)</h2>
+      <ul>
+        <li><strong>Comandi</strong> (admin, sempre disponibili come <code>/utils reload</code>, nessun modulo richiesto): <code>/utils update</code> controlla l'ultima release GitHub e, se più recente, scarica, verifica e installa il nuovo jar in <code>mods/</code>; <code>/utils update check</code> fa solo il controllo mostrando versione installata, ultima release e nome del file.</li>
+        <li><strong>Fonte e asset</strong>: API GitHub <code>releases/latest</code> del repository; il tag <code>vX.Y.Z</code> viene confrontato semanticamente con la versione in esecuzione (se ≤ risponde <code>Server Utils è già aggiornato: versione X (ultima release Y).</code>). Asset scelto: <code>serverutils-&lt;ver&gt;-neoforge.jar</code> su NeoForge; su Fabric <code>serverutils-&lt;ver&gt;-fabric.jar</code> con Fabric Loader ≥ 0.20.1, altrimenti <code>serverutils-&lt;ver&gt;-fabric-loader0.19.2.jar</code> (Loader &lt; 0.20.1). Se l'asset manca: errore con elenco dei file disponibili.</li>
+        <li><strong>Download e verifica</strong>: il file viene scaricato in <code>config/serverwelcome-update/</code> (max 10 MiB) e controllato <em>prima</em> di toccare <code>mods/</code>: dimensione dichiarata dall'API; SHA-256 confrontato con il campo <code>digest</code> della release; metadati del jar (<code>META-INF/neoforge.mods.toml</code> con <code>modId="serverwelcome"</code> e <code>version</code>; <code>fabric.mod.json</code> con <code>id</code>, <code>version</code>, <code>environment: "server"</code> e <code>depends.fabricloader</code> soddisfatto dal Loader in esecuzione, quindi il jar standard <code>&gt;=0.20.1</code> viene rifiutato su Loader 0.19.2).</li>
+        <li><strong>Installazione e riavvio</strong>: il nuovo jar prende il nome canonico <code>serverutils-&lt;ver&gt;-&lt;suffix&gt;.jar</code> e quello vecchio viene rimosso. Su Linux la sostituzione avviene subito; su Windows il jar in esecuzione è bloccato: la mod scrive <code>config/serverwelcome-update/pending-update.txt</code> e avvia in background <code>apply-update.ps1</code> (PowerShell), che attende la chiusura del processo del server e scambia i file all'arresto; su Unix, se la sostituzione diretta fallisce, usa <code>apply-update.sh</code>. In entrambi i casi <strong>basta riavviare il server</strong>; log in <code>config/serverwelcome-update/update.log</code> e <code>helper-stdio.log</code>.</li>
+        <li><strong>Pulizia all'avvio</strong>: <code>cleanupOnStart()</code> rimuove backup <code>serverutils-*.jar.old</code>, temporanei <code>.serverutils-update-*.tmp</code> e il marcatore pending; se l'update è stato applicato lo logga (<code>Aggiornamento: aggiornamento alla versione X applicato (...)</code>), altrimenti avvisa con il percorso del file pronto (<code>aggiornamento in sospeso ... non applicato ... file pronto: ...</code>).</li>
+        <li><strong>Log console</strong>: <code>Aggiornamento: controllo release GitHub per &lt;NeoForge|Fabric&gt; (versione attuale X)</code>, <code>Aggiornamento: gia' aggiornato (...)</code>, <code>Aggiornamento: nuova versione Y disponibile (...)</code>, <code>Aggiornamento: checksum SHA-256 verificato: ...</code>, <code>Aggiornamento: scaricato e verificato ...</code>, <code>Aggiornamento: jar sostituito: ...</code>, <code>Aggiornamento: script di aggiornamento avviato (PID ...)</code>, <code>Aggiornamento non riuscito (...)</code>.</li>
+        <li><strong>Errori e limiti</strong>: messaggi IT/EN dedicati (<code>update.err.*</code>) per rete assente, errore HTTP GitHub, limite API GitHub (60 richieste/ora per IP senza token), release/asset mancante, download fallito, file troppo grande, dimensione/SHA-256 non validi, metadati non validi, errore di scrittura, script non avviato, aggiornamento già in attesa. Il comando è sincrono (può bloccare brevemente il thread server durante il download). In ambiente di sviluppo la mod è caricata dalle classi e l'installazione risponde con errore dedicato (<code>update check</code> funziona). Su Windows con riavvio automatico istantaneo attendere qualche secondo tra stop e start; nessun rollback automatico (reinstallare la versione precedente da Releases in caso di problemi).</li>
+        <li><strong>Prima installazione</strong>: la 0.24.0 non contiene il comando, quindi la 0.25.0 va installata una volta a mano; dalla 0.25.0 in poi <code>/utils update</code> + riavvio.</li>
+      </ul>
+
       <h2>Dettagli tecnici</h2>
       <ul>
         <li>Pacchetto Java <code>com.serverwelcome</code>, entry point <code>ServerWelcomeMod</code> con <code>@Mod(value = "serverwelcome", dist = Dist.DEDICATED_SERVER)</code> su NeoForge e <code>environment = "server"</code> su Fabric.</li>
@@ -167,7 +179,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.24.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.25.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

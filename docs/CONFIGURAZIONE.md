@@ -421,6 +421,32 @@ worlds = ["*"]
 
 **Messaggi IT/EN**: chiavi `clearlag.*` (`clearlag.status.*`, `clearlag.now.ok` con `clearlag.now.messageOn/off`, `clearlag.on/off/alreadyOn/alreadyOff`, `warning.*`, `message.*`, `minage.ok`, `err.*`, `exclude.*`, `worlds.*`, `last.*`); help `/utils help` con la riga `utils.help.admin.clearlag`; `/utils info` con `clearlag=on/off` in Funzioni e Moduli.
 
+### Aggiornamento automatico (`/utils update`, 0.25.0)
+
+Comando admin sempre disponibile (stesso permesso di `/utils reload`: `serverwelcome.admin`, OP level 2, `PermissionAPI`/provider esterno o console/RCON; controllo sul chiamante reale) che aggiorna Server Utils senza rimuovere/rimettere a mano il jar:
+
+| Comando | Descrizione |
+|---|---|
+| `/utils update` | Controlla l'ultima release GitHub; se è più recente scarica l'asset adatto al loader, lo verifica e lo installa in `mods/`. Poi basta **riavviare il server** |
+| `/utils update check` | Solo controllo: mostra versione installata, ultima release e nome del file da scaricare, senza scaricare nulla |
+
+**Come funziona**
+
+- **Fonte**: API GitHub `https://api.github.com/repos/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest` (richiede accesso HTTPS a `api.github.com` e `github.com`/`objects.githubusercontent.com`); il tag `vX.Y.Z` viene confrontato con la versione della mod in esecuzione. Se la release è uguale o più vecchia risponde `Server Utils è già aggiornato: versione X (ultima release Y).`
+- **Asset scelto**: `serverutils-<ver>-neoforge.jar` su NeoForge; su Fabric `serverutils-<ver>-fabric.jar` se il Fabric Loader in esecuzione è ≥ 0.20.1, altrimenti `serverutils-<ver>-fabric-loader0.19.2.jar` (Loader < 0.20.1, es. 0.19.2).
+- **Download e verifica**: il file viene scaricato in `config/serverwelcome-update/` (max 10 MiB) e controllato **prima** di toccare `mods/`:
+  - dimensione dichiarata dall'API e SHA-256 confrontato con il campo `digest` (`sha256:...`) della release (se il digest non è fornito dall'API si controllano dimensione e metadati);
+  - metadati del jar: su NeoForge `META-INF/neoforge.mods.toml` con `modId="serverwelcome"` e `version="<attesa>"`; su Fabric `fabric.mod.json` con `id="serverwelcome"`, `version="<attesa>"`, `environment="server"` e vincolo `depends.fabricloader` soddisfatto dal Loader in esecuzione (il jar standard che richiede `>=0.20.1` viene rifiutato su Loader 0.19.2).
+- **Installazione**:
+  - **Linux / jar non bloccato**: il jar corrente viene rinominato in `<nome>.old`, il nuovo file verificato viene spostato in `mods/` con il nome canonico `serverutils-<ver>-<suffix>.jar` e il backup viene eliminato. Il server in esecuzione continua con le classi già caricate; al riavvio parte la nuova versione. Messaggio: `Server Utils aggiornato alla versione X (file): riavvia il server per caricare la nuova versione.`
+  - **Windows / jar bloccato** (la mod in esecuzione tiene aperto il jar): viene scritto `config/serverwelcome-update/pending-update.txt` e avviato in background `apply-update.ps1` (PowerShell, con `-WindowStyle Hidden`), che attende la chiusura del processo del server e sostituisce il jar all'arresto del processo (sposta il vecchio in `.old`, mette il nuovo con il nome canonico, elimina backup e marcatore). Messaggio: `Server Utils X scaricato e verificato (file): il jar verrà sostituito automaticamente all'arresto del server. Riavvia il server per completare l'aggiornamento.` Su Unix, se la sostituzione diretta fallisce, viene usato lo stesso meccanismo con `apply-update.sh` (`/bin/sh`).
+  - Dopo l'arresto, **riavviare il server** (attendere qualche secondo se si usa un riavvio automatico istantaneo: lo script deve poter completare lo scambio prima che il nuovo processo blocchi di nuovo il jar). Log dello script in `config/serverwelcome-update/update.log` (più `helper-stdio.log`).
+- **Pulizia all'avvio** (`UpdateManager.cleanupOnStart()` in `ConfigManager.initialize()`): se il marcatore pending è di una versione ≤ a quella in esecuzione logga `Aggiornamento: aggiornamento alla versione X applicato (...)` e rimuove marcatore/file pronti/backup; se non è stato applicato logga un avviso con il percorso del file pronto e rimuove il marcatore (resta possibile rilanciare `/utils update`); rimuove inoltre backup `serverutils-*.jar.old` e temporanei `.serverutils-update-*.tmp` rimasti in `mods/`.
+- **Prima installazione**: la **0.24.0 non contiene il comando**, quindi per passare alla 0.25.0 va ancora sostituito una volta il jar a mano; dalla 0.25.0 in poi gli aggiornamenti si fanno con `/utils update` + riavvio.
+- **Ambiente di sviluppo**: in `runServer`/`runClient` la mod è caricata dalle classi (non da un jar) e l'installazione risponde `Aggiornamento automatico non disponibile in ambiente di sviluppo: la mod non è caricata da un file jar.`; `update check` funziona comunque.
+- **Errori e limiti**: messaggi dedicati IT/EN (`update.err.*`) per rete assente, errore HTTP GitHub, limite API GitHub (60 richieste/ora per IP senza token; `Limite di richieste GitHub raggiunto: riprova più tardi.`), release/asset mancante, download fallito, file troppo grande, dimensione/SHA-256 non validi, jar/metadati non validi, errore di scrittura, script di supporto non avviato, aggiornamento già in attesa. Il comando è **sincrono** (può bloccare brevemente il thread server durante il download, tipicamente meno di qualche secondo). Nessun file in `mods/` viene modificato se download o verifica falliscono. Non sono richiesti token GitHub né configurazione aggiuntiva; non viene toccato `serverwelcome-common.toml` né alcun dato player.
+- **Log console**: `Aggiornamento: controllo release GitHub per <piattaforma> (versione attuale X)`, `Aggiornamento: gia' aggiornato (...)`, `Aggiornamento: nuova versione Y disponibile (...)`, `Aggiornamento: checksum SHA-256 verificato: ...`, `Aggiornamento: scaricato e verificato ...`, `Aggiornamento: jar sostituito: ... (riavvio necessario ...)`, `Aggiornamento: script di aggiornamento avviato (PID ...)`, `Aggiornamento: installata la versione ...`, `Aggiornamento non riuscito (...)`. Il comando logga con `ConfigManager.debug` (`Comando update (check=...) di ...`).
+
 ### Suggerimenti permessi da plugin/mod (`PermissionAdvisor`, 0.23.0)
 
 `perms/PermissionAdvisor` (NeoForge + Fabric) facilita l'uso di `/utils group perm add|remove <gruppo> <permesso>`: mentre si scrive il comando, i **suggerimenti Tab** (cliccabili in chat) includono, dopo i nodi interni di Server Utils (`serverwelcome.*`, `serverutils.*`), anche i permessi dei plugin/mod più usati **effettivamente presenti sul server**.
@@ -662,6 +688,7 @@ Comando principale **`/utils`** (alias `/serverutils` e `/serverwelcome`). `/uti
 | `/utils help` | (pubblico) Elenco comandi pubblici; per gli admin anche i comandi admin e gli alias. IT/EN |
 | `/utils info` | (pubblico) Nome Server Utils, versione (da FML), versione NeoForge, stato di caricamento (mod/config/kit), stato delle funzioni, comandi principali. IT/EN |
 | `/utils reload` | Ricarica la config (inclusi gruppi, `serverwelcome-modules.toml`, `serverwelcome-warps.toml`, `serverwelcome-broadcasts.toml`, `serverwelcome-spawn.toml` e `serverwelcome-clearlag.toml`), riapplica il prefisso ai player online e aggiorna l'albero comandi |
+| `/utils update [check]` | (admin, 0.25.0) Controlla l'ultima release GitHub e, senza `check`, scarica, verifica (dimensione, SHA-256, metadati) e installa il jar adatto al loader in `mods/`; poi basta riavviare il server. `check` fa solo il controllo. Vedi sezione Aggiornamento automatico |
 | `/utils module list` | Elenca i 15 moduli con stato (attivo/disattivo), gerarchia (sottomoduli di `teleportation`), dipendenze e nota se il flag `enabled` di config li tiene spenti |
 | `/utils module enable <modulo>` | Attiva un modulo (verifica dipendenze obbligatorie e modulo padre), salva `serverwelcome-modules.toml` e applica subito gli effetti |
 | `/utils module disable <modulo>` | Disattiva un modulo (rifiuta se richiesto da un altro modulo attivo; il padre disattiva i sottomoduli preservandone lo stato), salva e applica subito gli effetti |
