@@ -1195,7 +1195,16 @@ Harness standalone in `com.serverwelcome.update` compilato con `UpdateCore.java`
 - Fabric `gradlew build` (JDK 25): `fabric/build/libs/serverutils-0.25.0.jar` 893.544 byte, 190 voci, 76 sorgenti, `fabric.mod.json` `"version":"0.25.0"`, `fabricloader >=0.20.1`, `README.txt` 2492 byte, stesse classi `update/*`.
 - Variante Loader 0.19.2 (`-Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2`, con `cmd /c`): `serverutils-fabric-loader0.19.2-0.25.0.jar` 893.543 byte, 190 voci, `fabricloader >=0.19.2`, `version 0.25.0` (compilata, non ritestata a runtime nella 0.25.0). `gradle.properties` Fabric resta sui default (`0.20.1`/`0.20.1`).
 
-### 37.5 Limiti
+### 37.5 Verifica post-release v0.25.0 (dopo la pubblicazione della release)
+- Harness `PostRelease` (5/5 PASS) con `UpdateCore` e API GitHub reale dopo la pubblicazione della release `v0.25.0`:
+  - `checkOnly` con versione fittizia 0.24.0, suffix `fabric`, Loader 0.20.1 → `CHECK_AVAILABLE`, latest `0.25.0`, asset `serverutils-0.25.0-fabric.jar`;
+  - `checkOnly` con versione fittizia 0.24.0, suffix `fabric-loader0.19.2`, Loader 0.19.2 → `CHECK_AVAILABLE`, asset `serverutils-0.25.0-fabric-loader0.19.2.jar`;
+  - versione 0.25.0 → `ALREADY_LATEST`;
+  - download e installazione diretta del jar NeoForge pubblicato: `serverutils-0.25.0-neoforge.jar` (481.566 byte, SHA-256 `e34e980539efc7bfcec1d1a943d8c4719bd2be6f0096a47ceb4f0c51adc4fcc2`, `version="0.25.0"` in `neoforge.mods.toml`), vecchio finto jar 0.24.0 rimosso;
+  - download e installazione diretta del jar Fabric pubblicato: `serverutils-0.25.0-fabric.jar` (893.544 byte, SHA-256 `19263faea132e7c7cdd50ea126bdedfe2eda38d6728ac5e15e7fe06502d6fc8a`, `"version":"0.25.0"` in `fabric.mod.json`), vecchio finto jar 0.24.0 rimosso; digest API verificato in entrambi i casi.
+- La release GitHub `v0.25.0` è stata pubblicata con i 3 asset (NeoForge 481.566 byte, Fabric 893.544 byte, Fabric Loader 0.19.2 893.543 byte) e il sito GitHub Pages aggiornato a 0.25.0.
+
+### 37.6 Limiti
 - Il comando `/utils update` non è stato eseguito end-to-end su un server di produzione con download e riavvio reali: in `runServer` la mod è caricata dalle classi e l'installazione è bloccata con `DEV_ENV`. Il percorso completo (API GitHub reale, download, SHA-256, validazione, installazione diretta e sostituzione del jar bloccato su Windows tramite script di supporto) è coperto dall'harness `UpdateCore` con la release reale v0.24.0 e dal test del comando per la parte controllo/help/permessi/log su entrambi i loader.
 - La 0.24.0 non contiene `/utils update`: il primo passaggio alla 0.25.0 richiede l'installazione manuale del jar; dalle versioni successive basta `/utils update` + riavvio.
 - Il comando è sincrono e può bloccare brevemente il thread server durante il download; il limite API GitHub senza token è di 60 richieste/ora per IP.

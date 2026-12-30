@@ -461,4 +461,5 @@ eoforge.mods.toml\/\abric.mod.json\, licenza \All Rights Reserved\/\All-Rights-
 - [x] Build 0.25.0: NeoForge 481.566 byte (175 voci, 70 sorgenti), Fabric 893.544 byte (190 voci, 76 sorgenti), variante Loader 0.19.2 893.543 byte (`fabricloader >=0.19.2`).
 - [x] Pulizia: server chiusi, porte 25565/25576 libere, nessuna modifica alle config.
 - [x] Harness `UpdateCore`: 24/24 PASS.
+- [x] Verifica post-release v0.25.0 (5/5 PASS): `checkOnly` 0.24.0 → 0.25.0 per asset Fabric standard e variante 0.19.2; 0.25.0 → già aggiornato; download e installazione diretta dei jar pubblicati NeoForge 0.25.0 (481.566 byte, SHA-256 `e34e9805...`) e Fabric 0.25.0 (893.544 byte, SHA-256 `19263fae...`) con digest API verificato.
 - [ ] (da fare) Test end-to-end su server di produzione reale: `/utils update` da 0.25.0 a una release successiva con riavvio del server (in dev la mod è caricata dalle classi → `DEV_ENV`) e variante Fabric Loader 0.19.2 a runtime.
