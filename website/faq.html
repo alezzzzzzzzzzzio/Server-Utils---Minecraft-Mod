@@ -13,7 +13,7 @@
     <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
     <div class="header-actions">
       <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod" class="btn">GitHub</a>
-      <a href="download.html" class="btn btn-primary">v0.22.1</a>
+      <a href="download.html" class="btn btn-primary">v0.23.0</a>
     </div>
   </header>
 
@@ -33,7 +33,7 @@
         </ul>
       </nav>
       <div class="sidebar-meta">
-        <strong>0.22.1</strong> · release candidata<br>
+        <strong>0.23.0</strong> · release candidata<br>
         NeoForge 21.11.42 · Fabric<br>Minecraft 1.21.11
       </div>
     </aside>
@@ -52,6 +52,16 @@
       <div class="qa">
         <h3>Quali versioni di Minecraft e dei loader sono supportate?</h3>
         <p>Minecraft <strong>1.21.11</strong> con <strong>NeoForge 21.11.42</strong> (allineato ad ArcLight) oppure <strong>Fabric Loader ≥ 0.20.1</strong> con <strong>Fabric API 0.141.7+1.21.11</strong>. In entrambi i casi serve <strong>Java 21</strong>.</p>
+      </div>
+
+      <div class="qa">
+        <h3>Come funziona lo spawn del server (0.23.0)?</h3>
+        <p>Il modulo <code>spawn</code> (nome <strong>Spawn</strong>, attivo di default) aggiunge <code>/utils setspawn [player]</code> (solo admin): salva in <code>serverwelcome-spawn.toml</code> il blocco esatto dove si trova il player (o il player indicato) e aggiorna lo spawn della world in <code>level.dat</code>. Da quel momento, con il modulo attivo, ogni player che entra nel server viene teletrasportato al centro di quel blocco (e anche il rispawn dopo la morte senza letto usa lo stesso punto). Con <code>/utils module disable spawn</code> comando e spawn al join si spengono senza perdere lo spawn salvato; finché non si esegue <code>/utils setspawn</code> il join resta quello vanilla.</p>
+      </div>
+
+      <div class="qa">
+        <h3>Come compaiono i permessi di LuckPerms, EssentialsX, WorldEdit... nei suggerimenti?</h3>
+        <p><code>PermissionAdvisor</code> (dalla 0.23.0) controlla quali plugin/mod del catalogo sono presenti sul server — plugin Bukkit/Spigot/Paper tramite <code>org.bukkit.Bukkit</code> (server ibridi tipo ArcLight), mod tramite <code>ModList</code>/<code>FabricLoader</code> — e accoda i loro permessi ai nodi interni di Server Utils nei suggerimenti Tab di <code>/utils group perm add|remove &lt;gruppo&gt; &lt;permesso&gt;</code>. Catalogo: LuckPerms, EssentialsX, WorldEdit, WorldGuard, Vault, CoreProtect, GriefPrevention, CMI, PlaceholderAPI, Dynmap, FTB Chunks, FTB Ranks. Se un plugin/mod non è installato i suoi permessi non compaiono; i suggerimenti non concedono nulla da soli.</p>
       </div>
 
       <div class="qa">
@@ -108,7 +118,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.22.1 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.23.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

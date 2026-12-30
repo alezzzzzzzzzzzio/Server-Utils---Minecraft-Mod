@@ -13,7 +13,7 @@
     <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
     <div class="header-actions">
       <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod" class="btn">GitHub</a>
-      <a href="download.html" class="btn btn-primary">v0.22.1</a>
+      <a href="download.html" class="btn btn-primary">v0.23.0</a>
     </div>
   </header>
 
@@ -33,7 +33,7 @@
         </ul>
       </nav>
       <div class="sidebar-meta">
-        <strong>0.22.1</strong> · release candidata<br>
+        <strong>0.23.0</strong> · release candidata<br>
         NeoForge 21.11.42 · Fabric<br>Minecraft 1.21.11
       </div>
     </aside>
@@ -89,7 +89,8 @@
           <tr><td><code>/utils module list | enable &lt;modulo&gt; | disable &lt;modulo&gt;</code></td><td>Stato, attivazione e disattivazione dei moduli.</td></tr>
           <tr><td><code>/utils welcome &lt;player&gt;</code></td><td>Invia il dialog di benvenuto a un giocatore.</td></tr>
           <tr><td><code>/utils prefix set &lt;player&gt; &lt;testo...&gt;</code> / <code>clear &lt;player&gt;</code></td><td>Imposta o rimuove il prefisso personalizzato di un giocatore.</td></tr>
-          <tr><td><code>/utils group list|get|create|delete|set|add|remove|type|displayname|perm add|remove ...</code></td><td>Gestione gruppi principali/aggiuntivi e permessi.</td></tr>
+          <tr><td><code>/utils group list|get|create|delete|set|add|remove|type|displayname|perm add|remove ...</code></td><td>Gestione gruppi principali/aggiuntivi e permessi; <code>perm add|remove</code> suggerisce con il Tab i nodi di Server Utils e i permessi dei plugin/mod rilevati sul server (<strong>dalla 0.23.0</strong>).</td></tr>
+          <tr><td><code>/utils setspawn [player]</code></td><td><strong>Dalla 0.23.0 (modulo <code>spawn</code>):</strong> imposta lo spawn del server sul blocco esatto dove si trova il player (o il player indicato) e lo salva in <code>serverwelcome-spawn.toml</code>; da quel momento chi entra spawna lì.</td></tr>
           <tr><td><code>/utils interaction list</code> / <code>block|entity add|remove &lt;valore&gt;</code></td><td>Blocchi ed entità vietati in survival.</td></tr>
           <tr><td><code>/utils economy list|interval|playreward|mobreward|playerreward|give|take|set ...</code></td><td>Impostazioni economia e gestione saldi; <code>interval &lt;durata&gt;</code> accetta 0..604800 secondi oppure <code>30s</code>, <code>15m</code>, <code>2h</code>, <code>1d</code> (0 = disattivata).</td></tr>
           <tr><td><code>/utils kit create &lt;id&gt; [nome...]</code> / <code>replace &lt;id&gt;</code> / <code>delete &lt;id&gt;</code></td><td>Crea un kit dall'inventario, ne sostituisce gli oggetti o lo elimina.</td></tr>
@@ -119,7 +120,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.22.1 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.23.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

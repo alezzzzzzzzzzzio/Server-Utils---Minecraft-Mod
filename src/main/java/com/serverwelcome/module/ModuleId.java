@@ -48,7 +48,8 @@ public enum ModuleId {
     TPA("tpa"),
     PLAYER("player"),
     BROADCAST("broadcast"),
-    SHORT_COMMANDS("shortcommands");
+    SHORT_COMMANDS("shortcommands"),
+    SPAWN("spawn");
 
     private final String id;
 

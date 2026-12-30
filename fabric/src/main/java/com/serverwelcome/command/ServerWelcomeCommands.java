@@ -23,12 +23,14 @@ import com.serverwelcome.kit.KitManager;
 import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
 import com.serverwelcome.perms.InternalGroups;
+import com.serverwelcome.perms.PermissionAdvisor;
 import com.serverwelcome.perms.PermissionManager;
 import com.serverwelcome.player.PlayerConfig;
 import com.serverwelcome.player.PlayerPermissions;
 import com.serverwelcome.prefix.PrefixManager;
 import com.serverwelcome.prefix.TextParser;
 import com.serverwelcome.shop.ShopCatalog;
+import com.serverwelcome.spawn.SpawnManager;
 import com.serverwelcome.text.Lang;
 import com.serverwelcome.text.Messages;
 import com.serverwelcome.util.DurationParser;
@@ -46,6 +48,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
@@ -76,7 +79,11 @@ public final class ServerWelcomeCommands {
     private static final Pattern PERMISSION_PATTERN = Pattern.compile("^[A-Za-z0-9_.:-]{1,128}$");
     private static final List<String> PERMISSION_CANDIDATES = buildPermissionCandidates();
 
-    /** Nodi noti suggeriti da {@code /utils group perm add|remove}: nodi storici + nodi Player Management. */
+    /**
+     * Nodi interni suggeriti da {@code /utils group perm add|remove}: nodi storici + nodi Player
+     * Management. I suggerimenti completi aggiungono i permessi dei plugin/mod rilevati sul server
+     * (vedi {@link PermissionAdvisor}).
+     */
     private static List<String> buildPermissionCandidates() {
         List<String> candidates = new ArrayList<>(List.of(
                 "serverwelcome.admin", "serverwelcome.bypass.interaction",
@@ -94,7 +101,8 @@ public final class ServerWelcomeCommands {
     private static final SuggestionProvider<CommandSourceStack> SECONDARY_GROUP_SUGGESTIONS =
             (context, builder) -> SharedSuggestionProvider.suggest(secondaryGroupIds(), builder);
     private static final SuggestionProvider<CommandSourceStack> PERMISSION_SUGGESTIONS =
-            (context, builder) -> SharedSuggestionProvider.suggest(PERMISSION_CANDIDATES, builder);
+            (context, builder) -> SharedSuggestionProvider.suggest(
+                    PermissionAdvisor.suggestions(PERMISSION_CANDIDATES), builder);
 
     private static List<String> primaryGroupIds() {
         return ConfigManager.groups().groups().stream().filter(Group::isPrimary).map(Group::id).toList();
@@ -179,6 +187,11 @@ public final class ServerWelcomeCommands {
                         .executes(ServerWelcomeCommands::reload))
                 .then(ModuleCommands.adminNode().requires(ServerWelcomeCommands::canAdmin))
                 .then(PlayerCommands.adminNode().requires(ServerWelcomeCommands::canAdmin))
+                .then(Commands.literal("setspawn")
+                        .requires(adminGate(ModuleId.SPAWN))
+                        .executes(context -> setSpawn(context, null))
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .executes(context -> setSpawn(context, EntityArgument.getPlayer(context, "player")))))
                 .then(Commands.literal("welcome")
                         .requires(adminGate(ModuleId.WELCOME))
                         .then(Commands.argument("player", EntityArgument.player())
@@ -1147,6 +1160,36 @@ public final class ServerWelcomeCommands {
     }
 
     // ------------------------------------------------------------------
+    // /utils setspawn [player]
+    // ------------------------------------------------------------------
+
+    private static int setSpawn(CommandContext<CommandSourceStack> context, ServerPlayer explicitTarget)
+            throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer target = explicitTarget != null ? explicitTarget : source.getPlayer();
+        if (target == null) {
+            send(source, tr(source, "spawn.err.playerOnly"), ChatFormatting.RED);
+            return 0;
+        }
+        if (!ModuleManager.isEnabled(ModuleId.SPAWN)) {
+            send(source, tr(source, "common.moduleDisabled"), ChatFormatting.RED);
+            return 0;
+        }
+        if (!SpawnManager.setSpawn(target)) {
+            send(source, tr(source, "spawn.err.failed"), ChatFormatting.RED);
+            return 0;
+        }
+        BlockPos pos = target.blockPosition();
+        String dimension = target.level().dimension().identifier().toString();
+        send(source, tr(source, "spawn.set.ok",
+                String.valueOf(pos.getX()), String.valueOf(pos.getY()), String.valueOf(pos.getZ()),
+                dimension, target.getGameProfile().name()), ChatFormatting.GREEN);
+        ServerWelcomeMod.LOGGER.info("Comando setspawn di {}: spawn impostato su ({}, {}, {}) in {} (posizione di {})",
+                source.getTextName(), pos.getX(), pos.getY(), pos.getZ(), dimension, target.getGameProfile().name());
+        return Command.SINGLE_SUCCESS;
+    }
+
+    // ------------------------------------------------------------------
     // /utils help e /utils info (pubblici)
     // ------------------------------------------------------------------
 
@@ -1214,6 +1257,9 @@ public final class ServerWelcomeCommands {
             if (ModuleManager.isEnabled(ModuleId.SHORT_COMMANDS)) {
                 keys.add("utils.help.admin.shortcommands");
             }
+            if (ModuleManager.isEnabled(ModuleId.SPAWN)) {
+                keys.add("utils.help.admin.setspawn");
+            }
             for (String key : keys) {
                 send(source, tr(source, key), ChatFormatting.GRAY);
             }
@@ -1254,7 +1300,8 @@ public final class ServerWelcomeCommands {
                 onOff(ModuleManager.isActive(ModuleId.PLAYER)),
                 String.valueOf(ModuleManager.isActive(ModuleId.PLAYER) ? PlayerConfig.enabledCommandCount() : 0),
                 onOff(ModuleManager.isActive(ModuleId.BROADCAST)),
-                String.valueOf(BroadcastManager.broadcasts().size())),
+                String.valueOf(BroadcastManager.broadcasts().size()),
+                onOff(ModuleManager.isActive(ModuleId.SPAWN))),
                 ChatFormatting.GRAY);
         send(source, tr(source, "utils.info.modules", modulesSummary(),
                 String.valueOf(ModuleManager.countEnabled()), String.valueOf(ModuleId.values().length)),

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Download — Server Utils</title>
-  <meta name="description" content="Download di Server Utils 0.22.1 per NeoForge 21.11.42 e Fabric 1.21.11: release GitHub, compilazione dal sorgente e note di versione.">
+  <meta name="description" content="Download di Server Utils 0.23.0 per NeoForge 21.11.42 e Fabric 1.21.11: release GitHub, compilazione dal sorgente e note di versione.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -13,7 +13,7 @@
     <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
     <div class="header-actions">
       <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod" class="btn">GitHub</a>
-      <a href="download.html" class="btn btn-primary">v0.22.1</a>
+      <a href="download.html" class="btn btn-primary">v0.23.0</a>
     </div>
   </header>
 
@@ -33,7 +33,7 @@
         </ul>
       </nav>
       <div class="sidebar-meta">
-        <strong>0.22.1</strong> · release candidata<br>
+        <strong>0.23.0</strong> · release candidata<br>
         NeoForge 21.11.42 · Fabric<br>Minecraft 1.21.11
       </div>
     </aside>
@@ -41,21 +41,21 @@
     <main class="content">
       <div class="page-head">
         <h1>Download</h1>
-        <p>Versione <strong>0.22.1</strong> per Minecraft 1.21.11 — mod id <code>serverwelcome</code>, solo lato server. Scegli il jar in base al loader del tuo server.</p>
+        <p>Versione <strong>0.23.0</strong> per Minecraft 1.21.11 — mod id <code>serverwelcome</code>, solo lato server. Scegli il jar in base al loader del tuo server.</p>
       </div>
 
       <div class="note">
-        <strong>Release GitHub.</strong> I jar precompilati sono allegati alla release <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest">v0.22.1</a>:
-        <code>serverutils-0.22.1-neoforge.jar</code> (NeoForge 21.11.42), <code>serverutils-0.22.1-fabric.jar</code> (Fabric Loader 0.20.1+, Fabric API 0.141.7+1.21.11) e <code>serverutils-0.22.1-fabric-loader0.19.2.jar</code> (variante per Fabric Loader 0.19.2).
+        <strong>Release GitHub.</strong> I jar precompilati sono allegati alla release <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest">v0.23.0</a>:
+        <code>serverutils-0.23.0-neoforge.jar</code> (NeoForge 21.11.42), <code>serverutils-0.23.0-fabric.jar</code> (Fabric Loader 0.20.1+, Fabric API 0.141.7+1.21.11) e <code>serverutils-0.23.0-fabric-loader0.19.2.jar</code> (variante per Fabric Loader 0.19.2).
       </div>
 
       <h2>Quale jar scaricare</h2>
       <table>
         <thead><tr><th>Server</th><th>File</th><th>Requisiti</th></tr></thead>
         <tbody>
-          <tr><td>NeoForge / ArcLight</td><td><code>serverutils-0.22.1-neoforge.jar</code></td><td>Minecraft 1.21.11, NeoForge 21.11.42, Java 21</td></tr>
-          <tr><td>Fabric</td><td><code>serverutils-0.22.1-fabric.jar</code></td><td>Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
-          <tr><td>Fabric (Loader 0.19.2)</td><td><code>serverutils-0.22.1-fabric-loader0.19.2.jar</code></td><td>Minecraft 1.21.11, Fabric Loader 0.19.2, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
+          <tr><td>NeoForge / ArcLight</td><td><code>serverutils-0.23.0-neoforge.jar</code></td><td>Minecraft 1.21.11, NeoForge 21.11.42, Java 21</td></tr>
+          <tr><td>Fabric</td><td><code>serverutils-0.23.0-fabric.jar</code></td><td>Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
+          <tr><td>Fabric (Loader 0.19.2)</td><td><code>serverutils-0.23.0-fabric-loader0.19.2.jar</code></td><td>Minecraft 1.21.11, Fabric Loader 0.19.2, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
         </tbody>
       </table>
       <p>Metti il jar in <code>mods/</code> sul server e riavvia. Al primo avvio vengono creati i file <code>config/serverwelcome-*.toml</code>.</p>
@@ -64,18 +64,19 @@
       <p>Il repository GitHub contiene entrambi i progetti: NeoForge nella radice e Fabric in <code>fabric/</code>.</p>
       <pre><code># NeoForge (richiede JDK 21)
 .\gradlew.bat build
-# -> build/libs/serverutils-0.22.1.jar
+# -> build/libs/serverutils-0.23.0.jar
 
 # Fabric (Gradle con JDK 25, toolchain Java 21)
 cd fabric
 .\gradlew.bat build
-# -> fabric/build/libs/serverutils-0.22.1.jar</code></pre>
+# -> fabric/build/libs/serverutils-0.23.0.jar</code></pre>
       <p>La CI GitHub Actions (<code>.github/workflows/build.yml</code>) compila entrambi i progetti a ogni push e carica i jar come artefatti.</p>
 
-      <h2>Novità della 0.22.1 — README sul copyright nei jar</h2>
+      <h2>Novità della 0.23.0 — modulo spawn e suggerimenti permessi</h2>
       <ul>
-        <li><strong>README.txt incluso in entrambi i jar</strong>: nella radice di <code>serverutils-0.22.1-neoforge.jar</code> e <code>serverutils-0.22.1-fabric.jar</code> trovi <code>README.txt</code> con copyright © 2026 alezzzzzzzzzzzio (Server Utils) <em>All Rights Reserved</em>, condizioni d'uso IT/EN, note sulle librerie di terze parti incluse (NeoForge MDK MIT, fabric-permissions-api MIT, NightConfig LGPL-3.0) e marchio Minecraft.</li>
-        <li>Nessuna modifica a codice, configurazione o dati: i jar 0.22.1 sono pronti all'uso in <code>mods/</code> sul server.</li>
+        <li><strong>Nuovo modulo <code>spawn</code></strong> (nome <strong>Spawn</strong>, 14° modulo, attivo di default, <code>/utils module disable spawn</code>): <code>/utils setspawn [player]</code> (solo admin) imposta lo spawn della world sul blocco esatto dove si trova il player (o il player indicato) e lo salva in <code>serverwelcome-spawn.toml</code>; da quel momento chi entra nel server spawna lì e anche il rispawn usa lo stesso punto. Disattivando il modulo comando e spawn al join si spengono senza perdere lo spawn salvato.</li>
+        <li><strong>Suggerimenti permessi</strong>: <code>PermissionAdvisor</code> rileva i plugin Bukkit/Paper e le mod più usate presenti sul server (LuckPerms, EssentialsX, WorldEdit, WorldGuard, Vault, CoreProtect, GriefPrevention, CMI, PlaceholderAPI, Dynmap, FTB Chunks, FTB Ranks) e aggiunge i loro permessi ai suggerimenti Tab (cliccabili) di <code>/utils group perm add|remove &lt;gruppo&gt; &lt;permesso&gt;</code>; all'avvio i plugin/mod rilevati vengono loggati in console.</li>
+        <li>Build: <code>serverutils-0.23.0-neoforge.jar</code> (406.125 byte), <code>serverutils-0.23.0-fabric.jar</code> (817.974 byte) e <code>serverutils-0.23.0-fabric-loader0.19.2.jar</code> (817.974 byte); <code>README.txt</code> sul copyright resta incluso in entrambi i jar.</li>
       </ul>
 
       <h2>Novità della 0.22.0 — modulo ShortCommands</h2>
@@ -107,7 +108,7 @@ cd fabric
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.22.1 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.23.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

@@ -8,9 +8,11 @@ import com.serverwelcome.economy.EconomyManager;
 import com.serverwelcome.interaction.InteractionManager;
 import com.serverwelcome.join.JoinScheduler;
 import com.serverwelcome.kit.KitManager;
+import com.serverwelcome.perms.PermissionAdvisor;
 import com.serverwelcome.perms.PermissionNodes;
 import com.serverwelcome.player.PlayerManager;
 import com.serverwelcome.prefix.PrefixManager;
+import com.serverwelcome.spawn.SpawnManager;
 import com.serverwelcome.teleport.TeleportService;
 import com.serverwelcome.teleport.tpa.TpaManager;
 import net.fabricmc.api.ModInitializer;
@@ -56,6 +58,7 @@ public class ServerWelcomeMod implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             ServerContext.setCurrent(server);
             KitManager.onServerStarted(server);
+            PermissionAdvisor.logDetected();
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(ServerContext::clear);
 
@@ -66,6 +69,7 @@ public class ServerWelcomeMod implements ModInitializer {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ServerPlayer player = handler.player;
             JoinScheduler.onPlayerLoggedIn(player);
+            SpawnManager.onPlayerLoggedIn(player);
             PlayerManager.onPlayerLoggedIn(player);
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {

@@ -9,9 +9,11 @@ import com.serverwelcome.economy.EconomyManager;
 import com.serverwelcome.interaction.InteractionManager;
 import com.serverwelcome.join.JoinScheduler;
 import com.serverwelcome.kit.KitManager;
+import com.serverwelcome.perms.PermissionAdvisor;
 import com.serverwelcome.perms.PermissionNodes;
 import com.serverwelcome.player.PlayerManager;
 import com.serverwelcome.prefix.PrefixManager;
+import com.serverwelcome.spawn.SpawnManager;
 import com.serverwelcome.teleport.TeleportService;
 import com.serverwelcome.teleport.tpa.TpaManager;
 import net.neoforged.api.distmarker.Dist;
@@ -72,6 +74,10 @@ public class ServerWelcomeMod {
         NeoForge.EVENT_BUS.addListener(PlayerManager::onLivingIncomingDamage);
         // Messaggi automatici: timer a tick (invio a rotazione nei mondi selezionati).
         NeoForge.EVENT_BUS.addListener(BroadcastManager::onServerTickEvent);
+        // Spawn del server: al join, con il modulo spawn attivo e lo spawn impostato, il player spawna allo spawn.
+        NeoForge.EVENT_BUS.addListener(SpawnManager::onPlayerLoggedInEvent);
+        // Suggerimenti permessi: all'avvio logga i plugin/mod del catalogo rilevati sul server.
+        NeoForge.EVENT_BUS.addListener(PermissionAdvisor::onServerStarted);
 
         LOGGER.info("Server Utils caricato (mod server-only: moduli, config, gruppi, prefisso, dialog, restrizioni, economia, kit, teleportazione, player management e messaggi automatici pronti).");
     }

@@ -339,6 +339,28 @@ Mod NeoForge **server-only** per ArcLight 1.21.11 che gestisce:
 
 **Deliverable**: jar pronti all'uso per NeoForge 21.11.42 e Fabric con `README.txt` sul copyright all'interno (`serverutils-0.22.1-neoforge.jar` 384.900 byte, `serverutils-0.22.1-fabric.jar` 796.852 byte, variante `serverutils-0.22.1-fabric-loader0.19.2.jar` 796.852 byte per Fabric Loader 0.19.2).
 
+### Fase 28 - Modulo `spawn` (richiesta utente, versione 0.23.0 su NeoForge e Fabric)
+
+- [x] **Modulo**: `ModuleId.SPAWN("spawn")` (14° modulo, attivo di default, nessuna dipendenza), `ModulesConfig.DESCRIPTIONS`, `ModuleManager.isActive` → attivo quando il modulo è abilitato, `module.name.spawn = "Spawn"`, migrazione automatica di `serverwelcome-modules.toml`.
+- [x] **Dati e logica**: `spawn/SpawnConfig` (`config/serverwelcome-spawn.toml`: `active`, `world`, `x`, `y`, `z`, `yaw`, `pitch`; creato con `active = false`), `spawn/SpawnManager` (`setSpawn` → `server.setRespawnData(LevelData.RespawnData.of(dimensione, blocco, yaw, pitch))`; `teleportToSpawn` → `teleportTo(level, x+0.5, y, z+0.5, yaw, pitch)`; `onPlayerLoggedIn` con controllo modulo + `active`).
+- [x] **Comando e messaggi**: `/utils setspawn [player]` in `ServerWelcomeCommands.buildRoot` con `adminGate(ModuleId.SPAWN)`; da console senza argomenti messaggio `spawn.err.playerOnly`; `spawn.set.ok`, `spawn.err.failed`; `utils.help.admin.setspawn`; `spawn=%s` in `utils.info.features`; `ConfigManager` carica/ricarica il file (`SpawnManager.initialize()` / `reloadFromDisk()`).
+- [x] **Join listener**: NeoForge `PlayerEvent.PlayerLoggedInEvent` (`SpawnManager::onPlayerLoggedInEvent`), Fabric `ServerPlayConnectionEvents.JOIN` (`SpawnManager.onPlayerLoggedIn(player)`).
+- [x] **Test NeoForge 0.23.0** (server + client reali): migrazione moduli 13→14; `/utils info`/`module list`/`help`; `/utils setspawn` da console (errore solo-player) e da chat (blocco (11, 66, -5) → file + `level.dat`); test utente `/utils setspawn` (16, 79, -3) e `module disable spawn`; suggerimenti permessi con mod di test `luckperms` (log + lista Tab `luckperms.*`).
+- [x] **Test Fabric 0.23.0** (server + client reali): migrazione 14/14; `/utils setspawn` da chat → (-124, 83, -6) in file e `level.dat`; `tp Dev 200 70 200` + riavvio client → `Pos = [-123.5, 83.0, -5.5]`; `module disable/enable spawn`; `setspawn Dev` da console; mod di test `luckperms` + `ftbchunks` → `rilevati 2 plugin/mod` e Tab `ftbchunks.*`.
+- [x] **Build e pulizia**: NeoForge 406.125 byte (153 voci), Fabric 817.974 byte (168 voci), variante Loader 0.19.2 817.974 byte; `dist/` con i tre jar 0.23.0; world spawn riportati agli originali, dummy rimosse, `serverwelcome-spawn.toml` rimosso.
+
+**Deliverable**: modulo `spawn` con `/utils setspawn [player]` e spawn al join su NeoForge e Fabric; `serverwelcome-spawn.toml`; spawn della world aggiornato in `level.dat`.
+
+### Fase 29 - Suggerimenti permessi da plugin/mod rilevati (`PermissionAdvisor`, richiesta utente, versione 0.23.0 su NeoForge e Fabric)
+
+- [x] **Catalogo**: `perms/PermissionAdvisor` con 12 voci (LuckPerms, EssentialsX, WorldEdit, WorldGuard, Vault, CoreProtect, GriefPrevention, CMI, PlaceholderAPI, Dynmap, FTB Chunks, FTB Ranks) e relativi permessi principali.
+- [x] **Rilevamento**: plugin Bukkit via reflection su `org.bukkit.Bukkit` (`getPlugin` + `isPluginEnabled`), mod via `ModList.get().isLoaded` (NeoForge) / `FabricLoader.getInstance().isModLoaded` (Fabric); nessuna cache.
+- [x] **Integrazione**: `PERMISSION_SUGGESTIONS` in `ServerWelcomeCommands` usa `PermissionAdvisor.suggestions(PERMISSION_CANDIDATES)`; log all'avvio `Suggerimenti permessi: rilevati ...` (NeoForge `ServerStartedEvent`, Fabric `SERVER_STARTED`).
+- [x] **Test**: NeoForge con mod di test `luckperms` (log `rilevati 1 plugin/mod ... 25 permessi`; Tab `/utils group perm add admin luckperms.` → `luckperms.*`, `luckperms.applyedits`, ...); Fabric con mod di test `luckperms` + `ftbchunks` (log `rilevati 2 plugin/mod ... 29 permessi`; Tab `ftbchunks.` → `ftbchunks.chunk_load_offline`, `max_claimed`, `max_force_loaded`, `no_wilderness`).
+- [x] **Docs**: `docs/CONFIGURAZIONE.md` (sezione Suggerimenti permessi), `ARCHITETTURA_TECNICA.md` §26, `VERIFICHE_TECNICHE.md` §35, `RISCHI_E_TEST.md` rischio 19 + checklist.
+
+**Deliverable**: suggerimenti Tab di `/utils group perm add|remove` arricchiti con i permessi dei plugin/mod del catalogo rilevati sul server, su NeoForge e Fabric.
+
 ## Ordine di priorità (se il tempo è limitato)
 
 1. Gruppi/permessi interni (valore alto, rischio basso).

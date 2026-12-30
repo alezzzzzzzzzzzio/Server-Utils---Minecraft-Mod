@@ -115,6 +115,23 @@
 - **Librerie di terze parti incluse**: il jar Fabric contiene NightConfig (LGPL-3.0) e fabric-permissions-api (MIT) come jar-in-jar; il jar NeoForge non include librerie di terze parti (usa NightConfig fornito da NeoForge). **Mitigazione**: attribuzione e licenze sono elencate nel `README.txt` interno; non sono stati modificati i jar inclusi.
 - **Download da fonti non ufficiali**: chi scarica jar rinominati o modificati potrebbe non avere il codice originale. **Mitigazione**: usare la release GitHub `v0.22.1` (asset `serverutils-0.22.1-neoforge.jar`, `serverutils-0.22.1-fabric.jar` e, per Fabric Loader 0.19.2, `serverutils-0.22.1-fabric-loader0.19.2.jar`) e verificare il `README.txt` interno e `/utils info`.
 - **Variante Fabric Loader 0.19.2**: il jar standard richiede `fabricloader >=0.20.1`; chi usa Fabric Loader 0.19.2 deve usare la variante compilata con `loader_version=0.19.2` (`fabricloader >=0.19.2`). **Mitigazione**: variante pubblicata come asset separato, testata con server + client reali su Loader 0.19.2; il build di default resta su 0.20.1.
+### 18. Modulo `spawn` (0.23.0)
+
+- **Spawn impostato in una dimensione poi non caricata**: `teleportToSpawn` risolve il livello con `server.getLevel(...)`; se la dimensione non esiste più il join non viene toccato (ritorna `false`, nessun teletrasporto). **Mitigazione**: verificare che la dimensione esista; per cambiare spawn basta `/utils setspawn` in un'altra dimensione.
+- **Blocco dello spawn non più sicuro** (es. admin che esegue `/utils setspawn` in volo o sopra il vuoto/lava): il comando salva il blocco esatto dei piedi del player senza cercare un punto sicuro; al join i player vengono teletrasportati lì. **Mitigazione**: impostare lo spawn stando su un blocco solido; verificare con un secondo join.
+- **Teletrasporto al join nell'evento di login**: su NeoForge `PlayerEvent.PlayerLoggedInEvent`, su Fabric `ServerPlayConnectionEvents.JOIN`; se in futuro l'ordine degli eventi cambiasse il player potrebbe essere spostato prima/dopo il salvataggio della posizione. **Mitigazione**: testato su entrambi i loader con client reale (posizione finale = centro del blocco dello spawn); il codice è isolato in `SpawnManager.onPlayerLoggedIn` con try/catch.
+- **Reset del mondo**: lo spawn è salvato in `config/serverwelcome-spawn.toml` (fuori dalla world): se si sostituisce il mondo mantenendo `config/`, con `active = true` i player verranno portati alle vecchie coordinate nella nuova world. **Mitigazione**: rimuovere il file o rifare `/utils setspawn`.
+- **File manuale non valido**: `SpawnConfig` tollera valori mancanti o non validi con avvisi e default (`active = false`), quindi un file rotto non attiva teletrasporti indesiderati.
+- **Interazione con `/setworldspawn` vanilla o altri plugin**: lo spawn della world (respawn) è condiviso; se un altro comando/plugin cambia lo spawn della world, il join usa comunque i valori di `serverwelcome-spawn.toml` finché non si rifà `/utils setspawn`.
+
+### 19. Suggerimenti permessi da plugin/mod (0.23.0)
+
+- **Permessi suggeriti non aggiornati**: il catalogo è statico in `PermissionAdvisor.CATALOG`; se un plugin/mod cambia i propri nodi, i suggerimenti possono essere obsoleti (sono solo suggerimenti Tab, non vengono applicati da soli). **Mitigazione**: aggiornare il catalogo nelle versioni successive.
+- **Rilevamento plugin Bukkit solo su server ibridi**: su NeoForge/Fabric puro `org.bukkit` non esiste e il controllo restituisce `false` senza errori; su ArcLight il percorso via reflection non è stato testato in questo ambiente (nessun server ibrido disponibile). **Mitigazione**: try/catch su `Throwable`; verifica manuale consigliata su ArcLight.
+- **Prestazioni**: il rilevamento viene rifatto a ogni richiesta di suggerimenti (nessuna cache): pochi controlli (12 voci, lookup mod + reflection), trascurabile perché avviene solo su Tab dell'argomento `<permesso>`.
+- **Mod con id uguale a nomi del catalogo**: una mod qualsiasi con id `luckperms`/`worldedit`/... verrebbe rilevata come l'omonima; nessun effetto collaterale oltre ai suggerimenti.
+- **Nessun bypass dei permessi**: i suggerimenti non concedono nulla; l'aggiunta a un gruppo richiede sempre `/utils group perm add` con permesso admin.
+
 ## Piano di test
 
 ### Test unitari (logica pura)
@@ -378,3 +395,17 @@ eoforge.mods.toml\/\abric.mod.json\, licenza \All Rights Reserved\/\All-Rights-
 - [ ] **Restrizioni interazione su Fabric** (barili, letti, item frame, `preventBreakingBlockedBlocks`, `preventAttackingBlockedEntities`, bypass `vip`/OP): da testare live.
 - [ ] TPA con due giocatori reali; `/invsee` modificabile e su altri giocatori; LuckPerms installato (se disponibile).
 - [ ] Stato finale: `debug=false`, 11/11 moduli, stato utente pulito, nessun ERROR/Exception della mod.
+
+
+## Checklist modulo spawn e suggerimenti permessi (0.23.0, NeoForge + Fabric)
+
+- [x] Migrazione `serverwelcome-modules.toml`: `spawn` aggiunto con `true`, 14/14 moduli attivi (NeoForge + Fabric).
+- [x] `serverwelcome-spawn.toml` creato con `active = false`; `/utils setspawn` in chat salva `active = true`, blocco e rotazione del player e aggiorna `level.dat` (verificato con `save-all flush` e lettura NBT).
+- [x] `/utils setspawn` da console senza argomenti → messaggio solo-player; `/utils setspawn Dev` da console → usa la posizione di Dev (NeoForge/Fabric).
+- [x] Spawn al join: teletrasporto al centro del blocco dello spawn su Fabric (login a (200.5, 31.55, 200.5) → Pos `[-123.5, 83.0, -5.5]`, salute 20.0); su NeoForge verificato dall'utente con client reale.
+- [x] `/utils module disable spawn` → comando non disponibile (`Incorrect argument`) e niente teletrasporto al join; `/utils module enable spawn` → tutto riattivato.
+- [x] `/utils info` → `spawn=on`, 14/14; `/utils module list` → `spawn (Spawn)`; `/utils help` → riga `/utils setspawn`.
+- [x] `PermissionAdvisor`: log all'avvio con mod di test (NeoForge `LuckPerms` 25 permessi; Fabric `LuckPerms, FTB Chunks` 29 permessi) e suggerimenti Tab in chat (`/utils group perm add admin luckperms.` / `ftbchunks.`) con i nodi attesi.
+- [x] Build 0.23.0: NeoForge (406.125 byte), Fabric (817.974 byte), variante Loader 0.19.2 (817.974 byte, `fabricloader >=0.19.2`).
+- [x] Pulizia: server/client chiusi, world spawn ripristinati (NeoForge `(0, 68, 0)`, Fabric `(-96, 66, -48)`), mod di test rimosse, `serverwelcome-spawn.toml` rimosso.
+- [ ] (da fare su server reale) Rilevamento plugin Bukkit su ArcLight con un plugin del catalogo installato.

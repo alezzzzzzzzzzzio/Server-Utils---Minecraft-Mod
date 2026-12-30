@@ -144,7 +144,7 @@ public final class ModuleManager {
         if (!isEnabled(module)) {
             return false;
         }
-        if (module == ModuleId.KITS || module == ModuleId.SHORT_COMMANDS) {
+        if (module == ModuleId.KITS || module == ModuleId.SHORT_COMMANDS || module == ModuleId.SPAWN) {
             return true;
         }
         if (!ServerWelcomeConfig.SPEC.isLoaded()) {
@@ -167,6 +167,7 @@ public final class ModuleManager {
             case PLAYER -> ServerWelcomeConfig.PLAYER_ENABLED.get();
             case BROADCAST -> ServerWelcomeConfig.BROADCAST_ENABLED.get();
             case SHORT_COMMANDS -> true;
+            case SPAWN -> true;
         };
     }
 

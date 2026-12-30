@@ -409,6 +409,15 @@ public final class Messages {
         put("short.gamemode.survival", "Sopravvivenza", "Survival");
         put("short.gamemode.adventure", "Avventura", "Adventure");
         put("short.gamemode.spectator", "Spettatore", "Spectator");
+
+        // Spawn del server (0.23.0): modulo spawn, /utils setspawn [player]
+        put("spawn.set.ok", "Spawn del server impostato su (%s, %s, %s) in %s (posizione di %s).",
+                "Server spawn set to (%s, %s, %s) in %s (position of %s).");
+        put("spawn.err.playerOnly",
+                "Solo un player può eseguire /utils setspawn senza argomenti: indica un player con /utils setspawn <player>.",
+                "Only a player can run /utils setspawn without arguments: specify a player with /utils setspawn <player>.");
+        put("spawn.err.failed", "Impossibile impostare lo spawn del server (dettagli in console).",
+                "Unable to set the server spawn (details in console).");
         put("module.name.welcome", "Benvenuto", "Welcome");
         put("module.name.prefix", "Prefisso", "Prefix");
         put("module.name.perms", "Gruppi e permessi", "Groups & permissions");
@@ -437,6 +446,7 @@ public final class Messages {
         put("module.name.player", "Player Management", "Player Management");
         put("module.name.broadcast", "Messaggi automatici", "Automatic broadcasts");
         put("module.name.shortcommands", "ShortCommands", "ShortCommands");
+        put("module.name.spawn", "Spawn", "Spawn");
 
         // Comuni e help/info aggiornati (teleportazione e negozio)
         put("common.playerOnly", "Solo un player può usare questo comando.",
@@ -460,9 +470,12 @@ public final class Messages {
         put("utils.help.admin.shortcommands",
                 "/day | /night | /creative | /survival | /adventure | /spectator [player] — scorciatoie admin (modulo shortcommands)",
                 "/day | /night | /creative | /survival | /adventure | /spectator [player] — admin shortcuts (shortcommands module)");
+        put("utils.help.admin.setspawn",
+                "/utils setspawn [player] — imposta lo spawn del server dove si trova il player (o il player indicato)",
+                "/utils setspawn [player] — sets the server spawn where the player stands (or the given player)");
         put("utils.info.features",
-                "Funzioni: benvenuto=%s, prefisso=%s (%s), gruppi=%s (%s gruppi), restrizioni=%s, economia=%s, kit=%s (%s kit), teleportazione=%s (case=%s, warp=%s, tpa=%s), player=%s (%s/12 comandi), broadcast=%s (%s messaggi)",
-                "Features: welcome=%s, prefix=%s (%s), groups=%s (%s groups), restrictions=%s, economy=%s, kits=%s (%s kits), teleportation=%s (homes=%s, warps=%s, tpa=%s), player=%s (%s/12 commands), broadcast=%s (%s messages)");
+                "Funzioni: benvenuto=%s, prefisso=%s (%s), gruppi=%s (%s gruppi), restrizioni=%s, economia=%s, kit=%s (%s kit), teleportazione=%s (case=%s, warp=%s, tpa=%s), player=%s (%s/12 comandi), broadcast=%s (%s messaggi), spawn=%s",
+                "Features: welcome=%s, prefix=%s (%s), groups=%s (%s groups), restrictions=%s, economy=%s, kits=%s (%s kits), teleportation=%s (homes=%s, warps=%s, tpa=%s), player=%s (%s/12 commands), broadcast=%s (%s messages), spawn=%s");
         put("utils.info.commands",
                 "Comandi: /utils help, /utils info | player: /balance, /serverkits, /shop, /home, /warp, /tpa, /feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair",
                 "Commands: /utils help, /utils info | players: /balance, /serverkits, /shop, /home, /warp, /tpa, /feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair");

@@ -5,14 +5,14 @@
 - **NeoForge 21.11.42** (pensato per server ibridi/ArcLight) — progetto nella radice del repository;
 - **Fabric** (Loader 0.20.1, Fabric API 0.141.7+1.21.11) — progetto nella cartella [`fabric/`](fabric/README.md).
 
-Versione corrente: **0.22.1** — changelog: [`CHANGELOG.md`](CHANGELOG.md) (NeoForge), [`fabric/CHANGELOG.md`](fabric/CHANGELOG.md) (Fabric).
+Versione corrente: **0.23.0** — changelog: [`CHANGELOG.md`](CHANGELOG.md) (NeoForge), [`fabric/CHANGELOG.md`](fabric/CHANGELOG.md) (Fabric).
 
 - Sito web (GitHub Pages): [alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod](https://alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod/)
-- Release: [v0.22.1](https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest)
+- Release: [v0.23.0](https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest)
 
 ## Funzionalità
 
-- **Moduli attivabili/disattivabili** (`serverwelcome-modules.toml`, `/utils module list|enable|disable`): `welcome`, `prefix`, `perms`, `interaction`, `economy`, `kits`, `teleportation` (`homes`, `warps`, `tpa`), `player`, `broadcast`, `shortcommands`. Disattivare un modulo non perde configurazione né dati.
+- **Moduli attivabili/disattivabili** (`serverwelcome-modules.toml`, `/utils module list|enable|disable`): `welcome`, `prefix`, `perms`, `interaction`, `economy`, `kits`, `teleportation` (`homes`, `warps`, `tpa`), `player`, `broadcast`, `shortcommands`, `spawn`. Disattivare un modulo non perde configurazione né dati.
 - **Benvenuto**: dialog vanilla in italiano/inglese al primo ingresso (nessuna mod client), con fallback in chat.
 - **Prefisso**: per gruppo e per giocatore, modalità `scoreboard` (tab list, nametag, chat) o `events`, placeholder `{player}`/`{rank}`/`{server}`, colori legacy `&`/`§`, gruppi principali e aggiuntivi (es. `[Admin] [VIP]`).
 - **Gruppi e permessi interni** senza LuckPerms (su Fabric LuckPerms è supportato in modo opzionale tramite `fabric-permissions-api`; su NeoForge tramite `PermissionNode`/`PermissionAPI`), comandi `/utils group ...`.
@@ -25,6 +25,8 @@ Versione corrente: **0.22.1** — changelog: [`CHANGELOG.md`](CHANGELOG.md) (Neo
 - **Messaggi automatici** (`serverwelcome-broadcasts.toml`): per ogni broadcast testo, intervallo (`intervalSeconds`), suono di notifica (`soundEnabled`/`soundId`/`soundVolume`/`soundPitch`) indipendenti; `worlds` globale; migrazione automatica dei file 0.16-0.18; comandi `/utils broadcast ...`.
 - **Formati durata (0.21.0)**: cooldown e intervalli accettano secondi interi oppure durate brevi con unità: `s` secondi, `m` minuti, `h` ore, `d` giorni (es. `30s`, `15m`, `2h`, `1d`, `7d`, `1h30m`, `2m30s`); valgono per `/utils kit cooldown`, `/utils broadcast interval`, `/utils economy interval` e per i campi `cooldownSeconds`/`intervalSeconds` dei file kit e broadcast.
 - **ShortCommands (0.22.0)**: modulo `shortcommands` (nome **ShortCommands**, attivo di default, `/utils module disable shortcommands`) con scorciatoie admin: `/day` (1000 tick), `/night` (13000 tick), `/creative [player]`, `/survival [player]`, `/adventure [player]`, `/spectator [player]`; stessi permessi degli altri comandi admin (`serverwelcome.admin` / OP 2), nessun dato salvato.
+- **Spawn del server (0.23.0)**: modulo `spawn` (nome **Spawn**, attivo di default, `/utils module disable spawn`): `/utils setspawn [player]` (admin) imposta lo spawn della world sul blocco esatto dove si trova il player (o il player indicato) e lo salva in `serverwelcome-spawn.toml`; con lo spawn impostato, ogni player che entra nel server viene portato esattamente in quel blocco (spawn al join) e anche il rispawn usa lo stesso punto; disattivando il modulo comando e spawn al join si spengono senza perdere lo spawn salvato.
+- **Suggerimenti permessi (0.23.0)**: `PermissionAdvisor` rileva i plugin Bukkit/Paper e le mod più usati presenti sul server (LuckPerms, EssentialsX, WorldEdit, WorldGuard, Vault, CoreProtect, GriefPrevention, CMI, PlaceholderAPI, Dynmap, FTB Chunks, FTB Ranks) e aggiunge i loro permessi ai suggerimenti Tab (cliccabili) di `/utils group perm add|remove <gruppo> <permesso>`; all'avvio i plugin/mod rilevati vengono loggati in console.
 - **Sicurezza**: tutte le funzioni admin sotto `/utils` con permessi rivalutati lato server sul chiamante reale (`serverwelcome.admin` / OP level 2), config e dati solo lato server, nessun payload di rete non-optional.
 
 La guida completa a configurazione e comandi è in [`docs/CONFIGURAZIONE.md`](docs/CONFIGURAZIONE.md); l'architettura in [`docs/ARCHITETTURA_TECNICA.md`](docs/ARCHITETTURA_TECNICA.md).
@@ -34,7 +36,7 @@ La guida completa a configurazione e comandi è in [`docs/CONFIGURAZIONE.md`](do
 | Percorso | Contenuto |
 |---|---|
 | `src/`, `build.gradle`, `settings.gradle`, `gradle/`, `gradlew`, `gradlew.bat` | progetto **NeoForge 21.11.42** (radice) — dettagli in [`docs/NEOFORGE.md`](docs/NEOFORGE.md) |
-| `fabric/` | progetto **Fabric** (stessa versione 0.22.1, storia git preservata) — dettagli in [`fabric/README.md`](fabric/README.md) |
+| `fabric/` | progetto **Fabric** (stessa versione 0.23.0, storia git preservata) — dettagli in [`fabric/README.md`](fabric/README.md) |
 | `docs/` | documentazione di progetto: [`README.md`](docs/README.md) (indice e stato), [`CONFIGURAZIONE.md`](docs/CONFIGURAZIONE.md), [`ARCHITETTURA_TECNICA.md`](docs/ARCHITETTURA_TECNICA.md), [`VERIFICHE_TECNICHE.md`](docs/VERIFICHE_TECNICHE.md), [`RISCHI_E_TEST.md`](docs/RISCHI_E_TEST.md), [`PIANO_E_PIPELINE.md`](docs/PIANO_E_PIPELINE.md), [`PORTING_FABRIC.md`](docs/PORTING_FABRIC.md), [`NEOFORGE.md`](docs/NEOFORGE.md) |
 | `website/` | sito statico di documentazione (HTML/CSS/JS, nessuna build) |
 | `.github/workflows/build.yml` | CI: build Gradle di NeoForge e Fabric su ogni push/PR |
@@ -42,23 +44,23 @@ La guida completa a configurazione e comandi è in [`docs/CONFIGURAZIONE.md`](do
 
 ## Download e build
 
-Le release con i jar precompilati sono nella pagina **Releases** di GitHub: `serverutils-0.22.1-neoforge.jar`, `serverutils-0.22.1-fabric.jar` (Fabric Loader ≥ 0.20.1) e `serverutils-0.22.1-fabric-loader0.19.2.jar` (variante per Fabric Loader 0.19.2); il jar va in `mods/` sul server; **non** sul client.
+Le release con i jar precompilati sono nella pagina **Releases** di GitHub: `serverutils-0.23.0-neoforge.jar`, `serverutils-0.23.0-fabric.jar` (Fabric Loader ≥ 0.20.1) e `serverutils-0.23.0-fabric-loader0.19.2.jar` (variante per Fabric Loader 0.19.2); il jar va in `mods/` sul server; **non** sul client.
 
 Compilazione dal sorgente:
 
 ```powershell
 # NeoForge (radice) — richiede JDK 21
 .\gradlew.bat build
-# -> build/libs/serverutils-0.22.1.jar
+# -> build/libs/serverutils-0.23.0.jar
 
 # Fabric — Gradle gira con JDK 25, toolchain di compilazione Java 21
 cd fabric
 .\gradlew.bat build
-# -> fabric/build/libs/serverutils-0.22.1.jar (Fabric Loader >= 0.20.1)
+# -> fabric/build/libs/serverutils-0.23.0.jar (Fabric Loader >= 0.20.1)
 
 # Variante Fabric Loader 0.19.2
 .\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2
-# -> fabric/build/libs/serverutils-fabric-loader0.19.2-0.22.1.jar
+# -> fabric/build/libs/serverutils-fabric-loader0.19.2-0.23.0.jar
 ```
 
 Ambienti di sviluppo: `.\gradlew.bat runServer` / `runClient` per NeoForge; `.\gradlew.bat runServer` / `runClient` dentro `fabric/` per Fabric (stessi file di config e formato dati compatibili tra i due loader).

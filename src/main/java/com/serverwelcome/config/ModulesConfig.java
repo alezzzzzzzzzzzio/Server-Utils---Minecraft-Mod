@@ -68,6 +68,8 @@ public final class ModulesConfig {
                 "Messaggi automatici: messaggi a rotazione ogni intervallo in tutti i mondi o in quelli scelti, con suono di notifica opzionale (/utils broadcast).");
         DESCRIPTIONS.put(ModuleId.SHORT_COMMANDS,
                 "ShortCommands: scorciatoie /day, /night, /creative, /survival, /adventure, /spectator [player] per i comandi admin piu' usati.");
+        DESCRIPTIONS.put(ModuleId.SPAWN,
+                "Spawn del server: /utils setspawn imposta lo spawn della world; con lo spawn impostato i player che entrano vengono portati li'.");
     }
 
     private ModulesConfig() {}

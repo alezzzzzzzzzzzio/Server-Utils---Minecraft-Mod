@@ -7,6 +7,7 @@ import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
 import com.serverwelcome.player.PlayerManager;
 import com.serverwelcome.prefix.PrefixManager;
+import com.serverwelcome.spawn.SpawnManager;
 import com.serverwelcome.teleport.warps.WarpManager;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -63,6 +64,9 @@ public final class ConfigManager {
 
         // Messaggi automatici (serverwelcome-broadcasts.toml): crea il file predefinito se assente.
         BroadcastManager.initialize();
+
+        // Spawn del server (serverwelcome-spawn.toml): crea il file predefinito se assente.
+        SpawnManager.initialize();
 
         // Config principale (serverwelcome-common.toml): crea/legge il file e valida.
         List<String> configWarnings = ServerWelcomeConfig.SPEC.load();
@@ -197,6 +201,8 @@ public final class ConfigManager {
         warnings.addAll(WarpManager.reloadFromDisk());
         // Rilegge anche serverwelcome-broadcasts.toml (in caso di errore mantiene i messaggi precedenti).
         warnings.addAll(BroadcastManager.reloadFromDisk());
+        // Rilegge anche serverwelcome-spawn.toml (in caso di errore mantiene lo spawn precedente).
+        warnings.addAll(SpawnManager.reloadFromDisk());
         if (ServerWelcomeConfig.SPEC.isLoaded()) {
             refreshFromMainConfig();
             warnings.addAll(ServerWelcomeConfig.validate(groups));
@@ -211,9 +217,10 @@ public final class ConfigManager {
             ServerWelcomeMod.LOGGER.warn("Reload: {}", warning);
         }
 
-        ServerWelcomeMod.LOGGER.info("Configurazione ricaricata: {} gruppi ({}); moduli={}/{}; warp={}; broadcast={}; debug={}",
+        ServerWelcomeMod.LOGGER.info("Configurazione ricaricata: {} gruppi ({}); moduli={}/{}; warp={}; broadcast={}; spawn={}; debug={}",
                 groups.size(), String.join(", ", groups.ids()), ModuleManager.countEnabled(),
-                ModuleId.values().length, WarpManager.warps().size(), BroadcastManager.broadcasts().size(), debug);
+                ModuleId.values().length, WarpManager.warps().size(), BroadcastManager.broadcasts().size(),
+                SpawnManager.isSet() ? "impostato" : "non impostato", debug);
         // Il refresh del prefisso ai player online viene eseguito dal comando (thread server) con PrefixManager.refreshAll.
         return new ReloadOutcome(true, load.created(), null, List.copyOf(warnings), groups.size(), groups.ids());
     }
