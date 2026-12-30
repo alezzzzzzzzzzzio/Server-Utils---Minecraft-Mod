@@ -150,7 +150,8 @@ public final class ModuleManager {
         if (module == ModuleId.CLEARLAG) {
             return ClearLagManager.isEnabled();
         }
-        if (module == ModuleId.KITS || module == ModuleId.SHORT_COMMANDS || module == ModuleId.SPAWN) {
+        if (module == ModuleId.KITS || module == ModuleId.SHORT_COMMANDS || module == ModuleId.SPAWN
+                || module == ModuleId.LOGIN) {
             return true;
         }
         if (!ServerWelcomeConfig.SPEC.isLoaded()) {
@@ -175,6 +176,7 @@ public final class ModuleManager {
             case SHORT_COMMANDS -> true;
             case SPAWN -> true;
             case CLEARLAG -> true;
+            case LOGIN -> true;
         };
     }
 

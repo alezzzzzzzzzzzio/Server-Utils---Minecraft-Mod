@@ -10,6 +10,7 @@ import com.serverwelcome.broadcast.BroadcastManager;
 import com.serverwelcome.clearlag.ClearLagManager;
 import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.economy.EconomyManager;
+import com.serverwelcome.login.LoginManager;
 import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
 import com.serverwelcome.player.PlayerManager;
@@ -182,6 +183,7 @@ public final class ModuleCommands {
             case PLAYER -> PlayerManager.onModuleStateChanged(server, enabled);
             case BROADCAST -> BroadcastManager.resetTimer();
             case CLEARLAG -> ClearLagManager.resetTimer();
+            case LOGIN -> LoginManager.onModuleStateChanged(server, enabled);
             default -> {
             }
         }

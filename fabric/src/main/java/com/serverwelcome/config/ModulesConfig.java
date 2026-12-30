@@ -72,6 +72,8 @@ public final class ModulesConfig {
                 "Spawn del server: /utils setspawn imposta lo spawn della world; con lo spawn impostato i player che entrano vengono portati li'.");
         DESCRIPTIONS.put(ModuleId.CLEARLAG,
                 "ClearLag: pulizia periodica dei drop a terra per liberare RAM, con intervallo, avviso e messaggio personalizzabili ed esclusioni (/utils clearlag).");
+        DESCRIPTIONS.put(ModuleId.LOGIN,
+                "Login: autenticazione con password per server offline-mode (cracked), verifica premium con /premium e reset password da admin (/utils login).");
     }
 
     private ModulesConfig() {}

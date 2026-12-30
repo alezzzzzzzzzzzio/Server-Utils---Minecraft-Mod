@@ -50,7 +50,8 @@ public enum ModuleId {
     BROADCAST("broadcast"),
     SHORT_COMMANDS("shortcommands"),
     SPAWN("spawn"),
-    CLEARLAG("clearlag");
+    CLEARLAG("clearlag"),
+    LOGIN("login");
 
     private final String id;
 

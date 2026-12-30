@@ -29,7 +29,7 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.25.0</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.25.1</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
@@ -51,13 +51,16 @@
 
       <h2>Installare il JAR</h2>
       <ol>
-        <li>Ottieni <code>serverutils-0.25.0-neoforge.jar</code> o <code>serverutils-0.25.0-fabric.jar</code> dalla pagina <a href="download.html">Download</a> (variante <code>serverutils-0.25.0-fabric-loader0.19.2.jar</code> per Fabric Loader 0.19.2).</li>
+        <li>Ottieni <code>serverutils-0.25.1-neoforge.jar</code> o <code>serverutils-0.25.1-fabric.jar</code> dalla pagina <a href="download.html">Download</a> (variante <code>serverutils-0.25.1-fabric-loader0.19.2.jar</code> per Fabric Loader 0.19.2). Da un server 0.25.0 puoi usare <code>/utils update</code> + riavvio.</li>
         <li>Copia il file nella cartella <code>mods/</code> del server.</li>
-        <li>Avvia il server. Al primo avvio la mod crea i file TOML in <code>config/</code> (<code>serverwelcome-*.toml</code>, inclusi <code>serverwelcome-spawn.toml</code> e <code>serverwelcome-clearlag.toml</code>); nessuna configurazione è obbligatoria per partire (tutti i moduli attivi di default, i kit partono vuoti).</li>
+        <li>Avvia il server. Al primo avvio la mod crea i file TOML in <code>config/</code> (<code>serverwelcome-*.toml</code>, inclusi <code>serverwelcome-spawn.toml</code>, <code>serverwelcome-clearlag.toml</code>, <code>serverwelcome-login.toml</code> e <code>serverwelcome-login-accounts.toml</code>); nessuna configurazione è obbligatoria per partire (tutti i moduli attivi di default, i kit partono vuoti).</li>
         <li>In gioco (o da console/RCON) esegui <code>/utils info</code> per verificare versione, stato e moduli attivi, e <code>/utils help</code> per l'elenco comandi.</li>
       </ol>
       <div class="note">
-        <strong>Aggiornamenti successivi (dalla 0.25.0).</strong> Con <code>/utils update check</code> controlli se c'è una nuova release; con <code>/utils update</code> la mod scarica, verifica e installa il nuovo jar in <code>mods/</code>. Poi basta riavviare il server: su Windows uno script di supporto completa la sostituzione all'arresto. La 0.24.0 non contiene il comando, quindi la 0.25.0 va installata una volta a mano.
+        <strong>Aggiornamenti successivi (dalla 0.25.0).</strong> Con <code>/utils update check</code> controlli se c'è una nuova release; con <code>/utils update</code> la mod scarica, verifica e installa il nuovo jar in <code>mods/</code>. Poi basta riavviare il server: su Windows uno script di supporto completa la sostituzione all'arresto. La 0.25.1 si installa da un server 0.25.0 con <code>/utils update</code>; da un server 0.24.0 serve una volta l'installazione manuale.
+      </div>
+      <div class="note caution">
+        <strong>Modulo Login attivo di default (0.25.1).</strong> Dopo l'aggiornamento i player devono registrarsi al primo accesso con <code>/register &lt;password&gt; &lt;conferma&gt;</code> (minimo 8 caratteri) e accedere con <code>/login &lt;password&gt;</code>. Per disattivare la richiesta di login: <code>/utils module disable login</code>. Dettagli nella pagina <a href="configuration.html">Configurazione</a>.
       </div>
 
       <h2>Avvio dell'ambiente di sviluppo</h2>
@@ -75,20 +78,20 @@
 
       <h2>Compilazione dal sorgente</h2>
       <pre><code># NeoForge (radice)
-.\gradlew.bat build                 # build/libs/serverutils-0.25.0.jar (JDK 21)
+.\gradlew.bat build                 # build/libs/serverutils-0.25.1.jar (JDK 21)
 
 # Fabric (cartella fabric/)
-.\gradlew.bat build                 # fabric/build/libs/serverutils-0.25.0.jar (Gradle con JDK 25, toolchain Java 21)
+.\gradlew.bat build                 # fabric/build/libs/serverutils-0.25.1.jar (Gradle con JDK 25, toolchain Java 21)
 
 # Variante Fabric Loader 0.19.2
 .\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2
-# → serverutils-fabric-loader0.19.2-0.25.0.jar</code></pre>
+# → serverutils-fabric-loader0.19.2-0.25.1.jar</code></pre>
     </main>
   </div>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.25.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.25.1 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

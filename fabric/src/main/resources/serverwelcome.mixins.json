@@ -5,8 +5,11 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "CommandSourceStackAccessor",
+    "ItemEntityPickupMixin",
+    "LoginGuardMixin",
     "PlayerDisplayNameMixin",
     "ServerGamePacketListenerImplChatMixin",
+    "ServerLoginPacketListenerImplMixin",
     "ServerPlayerTabListMixin"
   ],
   "injectors": {

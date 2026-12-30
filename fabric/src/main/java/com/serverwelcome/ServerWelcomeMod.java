@@ -9,6 +9,7 @@ import com.serverwelcome.economy.EconomyManager;
 import com.serverwelcome.interaction.InteractionManager;
 import com.serverwelcome.join.JoinScheduler;
 import com.serverwelcome.kit.KitManager;
+import com.serverwelcome.login.LoginManager;
 import com.serverwelcome.perms.PermissionAdvisor;
 import com.serverwelcome.perms.PermissionNodes;
 import com.serverwelcome.player.PlayerManager;
@@ -72,6 +73,7 @@ public class ServerWelcomeMod implements ModInitializer {
             JoinScheduler.onPlayerLoggedIn(player);
             SpawnManager.onPlayerLoggedIn(player);
             PlayerManager.onPlayerLoggedIn(player);
+            LoginManager.onPlayerJoined(player);
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             ServerPlayer player = handler.player;
@@ -80,6 +82,7 @@ public class ServerWelcomeMod implements ModInitializer {
             TeleportService.onPlayerLoggedOut(player);
             TpaManager.onPlayerLoggedOut(player);
             PlayerManager.onPlayerLoggedOut(player);
+            LoginManager.onPlayerLoggedOut(player);
         });
 
         // Tick server: hot reload config, coda join, economia (tempo giocato), teletrasporti, TPA, Player Management (playtime/volo), messaggi automatici.
@@ -92,6 +95,7 @@ public class ServerWelcomeMod implements ModInitializer {
             PlayerManager.onServerTick(server);
             BroadcastManager.onServerTick(server);
             ClearLagManager.onServerTick(server);
+            LoginManager.onServerTick(server);
         });
 
         // Economia: ricompensa kill (equivale a LivingDeathEvent).

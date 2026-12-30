@@ -488,6 +488,7 @@ public final class Messages {
         put("module.name.shortcommands", "ShortCommands", "ShortCommands");
         put("module.name.spawn", "Spawn", "Spawn");
         put("module.name.clearlag", "ClearLag", "ClearLag");
+        put("module.name.login", "Login", "Login");
 
         // Comuni e help/info aggiornati (teleportazione e negozio)
         put("common.playerOnly", "Solo un player può usare questo comando.",
@@ -516,7 +517,10 @@ public final class Messages {
                 "/utils setspawn [player] — sets the server spawn where the player stands (or the given player)");
         put("utils.help.admin.clearlag",
                 "/utils clearlag status|now|on|off|interval <durata>|warning on|off|delay <durata>|text <testo...>|message on|off|text <testo...>|minage <durata>|exclude list|add|remove <oggetto>|worlds all|add|remove <dimensione> — pulizia periodica dei drop a terra",
-                "/utils clearlag status|now|on|off|interval <duration>|warning on|off|delay <duration>|text <text...>|message on|off|text <text...>|minage <duration>|exclude list|add|remove <item>|worlds all|add|remove <dimension> — periodic ground drop cleanup");
+                "/utils clearlag status|now|on|off|interval <duration>|warning on|off|delay <duration>|text <text...>|message on|off|text <text...>|minage <duration>|exclude list|add|remove <item>|worlds all|add|remove <dimension> - periodic ground drop cleanup");
+        put("utils.help.admin.login",
+                "/utils login settings|timeout <durata>|lockout <durata>|status|reset|unpremium <player> - gestisce il modulo Login (timer, blocco, account, reset password, premium)",
+                "/utils login settings|timeout <duration>|lockout <duration>|status|reset|unpremium <player> - manages the Login module (timer, lockout, accounts, password reset, premium)");
         put("utils.info.features",
                 "Funzioni: benvenuto=%s, prefisso=%s (%s), gruppi=%s (%s gruppi), restrizioni=%s, economia=%s, kit=%s (%s kit), teleportazione=%s (case=%s, warp=%s, tpa=%s), player=%s (%s/12 comandi), broadcast=%s (%s messaggi), spawn=%s, clearlag=%s",
                 "Features: welcome=%s, prefix=%s (%s), groups=%s (%s groups), restrictions=%s, economy=%s, kits=%s (%s kits), teleportation=%s (homes=%s, warps=%s, tpa=%s), player=%s (%s/12 commands), broadcast=%s (%s messages), spawn=%s, clearlag=%s");
@@ -977,5 +981,100 @@ public final class Messages {
                 "Invalid dimension: '%s' (example: minecraft:overworld).");
         put("clearlag.err.save", "Salvataggio di serverwelcome-clearlag.toml fallito (dettagli in console).",
                 "Saving serverwelcome-clearlag.toml failed (details in console).");
+
+        // Login (modulo login): autenticazione password, premium Mojang, gestione admin
+        put("login.join.premiumOk", "Accesso premium verificato: bentornato %s!",
+                "Premium login verified: welcome back %s!");
+        put("login.join.login", "Benvenuto %s! Effettua il login con /login <password> per giocare. Hai %s secondi.",
+                "Welcome %s! Log in with /login <password> to play. You have %s seconds.");
+        put("login.join.loginPremium",
+                "Benvenuto %s! Verifica premium non riuscita su questa connessione: effettua il login con /login <password>. Hai %s secondi.",
+                "Welcome %s! Premium verification failed on this connection: log in with /login <password>. You have %s seconds.");
+        put("login.join.register",
+                "Benvenuto %s! Registra una password con /register <password> <conferma> per giocare (minimo %s caratteri). Hai %s secondi.",
+                "Welcome %s! Register a password with /register <password> <confirm> to play (minimum %s characters). You have %s seconds.");
+        put("login.needPlayer", "Questo comando può essere eseguito solo da un player.",
+                "This command can only be run by a player.");
+        put("login.alreadyAuthenticated", "Sei già autenticato.", "You are already logged in.");
+        put("login.registered", "Registrazione completata: ora sei autenticato. Buon gioco!",
+                "Registration complete: you are now logged in. Have fun!");
+        put("login.loggedIn", "Login effettuato con successo. Buon gioco!", "Login successful. Have fun!");
+        put("login.changed", "Password cambiata con successo.", "Password changed successfully.");
+        put("login.err.exists", "Questo account è già registrato: usa /login <password>.",
+                "This account is already registered: use /login <password>.");
+        put("login.err.notRegistered", "Nessun account registrato: usa /register <password> <conferma>.",
+                "No registered account: use /register <password> <confirm>.");
+        put("login.err.passwordMismatch", "Le due password non coincidono.", "The two passwords do not match.");
+        put("login.err.passwordLength", "La password deve avere tra %s e %s caratteri.",
+                "Password must be between %s and %s characters long.");
+        put("login.err.passwordUsername", "La password non può essere uguale al nome utente.",
+                "The password cannot be the same as the username.");
+        put("login.err.samePassword", "La nuova password deve essere diversa da quella attuale.",
+                "The new password must be different from the current one.");
+        put("login.err.wrongOldPassword", "Password attuale errata.", "Current password is wrong.");
+        put("login.err.wrongPassword", "Password errata. Tentativi rimasti: %s.",
+                "Wrong password. Attempts left: %s.");
+        put("login.err.lockout", "Troppi tentativi falliti: riprova tra %s secondi.",
+                "Too many failed attempts: try again in %s seconds.");
+        put("login.lockout.kick", "Troppi tentativi di login falliti: riprova tra %s secondi.",
+                "Too many failed login attempts: try again in %s seconds.");
+        put("login.timeout.kick", "Tempo scaduto per il login: riconnettiti e usa /login o /register.",
+                "Login timed out: reconnect and use /login or /register.");
+        put("login.reminder",
+                "Devi prima effettuare il login con /login <password> (oppure registrarti con /register <password> <conferma>).",
+                "You must log in first with /login <password> (or register with /register <password> <confirm>).");
+        put("login.err.mustLogin", "Devi prima effettuare il login.", "You must log in first.");
+        put("login.err.save", "Salvataggio degli account Login fallito (dettagli in console).",
+                "Saving Login accounts failed (details in console).");
+        put("login.err.saveConfig", "Salvataggio di serverwelcome-login.toml fallito (dettagli in console).",
+                "Saving serverwelcome-login.toml failed (details in console).");
+        put("login.premium.info",
+                "Per attivare l'accesso premium (verifica Mojang al prossimo accesso) esegui /premium confirm. Se l'account non è premium originale non farlo: rimarresti bloccato finché un admin non esegue /utils login unpremium <nome>.",
+                "To enable premium login (Mojang verification on next join) run /premium confirm. Do not do it if the account is not originally premium: you would be locked out until an admin runs /utils login unpremium <name>.");
+        put("login.premium.already", "L'account è già configurato come premium.",
+                "The account is already set as premium.");
+        put("login.premium.activated", "Account premium attivato: riconnettiti per la verifica Mojang.",
+                "Premium account enabled: reconnect for Mojang verification.");
+        put("login.premium.kick", "Account premium attivato: riconnettiti per la verifica Mojang.",
+                "Premium account enabled: reconnect for Mojang verification.");
+        put("login.premium.err.locked", "Devi prima effettuare il login.", "You must log in first.");
+        put("login.premium.err.noAccount", "Prima registra una password con /register <password> <conferma>.",
+                "First register a password with /register <password> <confirm>.");
+        put("login.premium.onlineMode", "Il server è in online-mode: tutti gli account sono già verificati da Mojang.",
+                "The server is in online-mode: all accounts are already verified by Mojang.");
+        put("login.admin.settings",
+                "Login: timer di autenticazione=%ss, blocco tentativi=%ss, tentativi massimi=%s, password=%s-%s caratteri",
+                "Login: authentication timer=%ss, failed-attempt lockout=%ss, max attempts=%s, password=%s-%s characters");
+        put("login.admin.timeout.ok",
+                "Timer di login impostato a %s secondi: i player non autenticati verranno disconnessi allo scadere.",
+                "Login timer set to %s seconds: unauthenticated players will be disconnected when it expires.");
+        put("login.admin.lockoutSetting.ok", "Durata del blocco tentativi impostata a %s secondi.",
+                "Failed-attempt lockout set to %s seconds.");
+        put("login.err.timeout",
+                "Timer di login non valido: usa un valore tra %s e %s secondi oppure s/m/h/d (es. 30s, 2m, 5m).",
+                "Invalid login timer: use a value between %s and %s seconds or s/m/h/d (e.g. 30s, 2m, 5m).");
+        put("login.err.lockoutSetting",
+                "Durata del blocco non valida: usa un valore tra %s e %s secondi oppure s/m/h/d.",
+                "Invalid lockout duration: use a value between %s and %s seconds or s/m/h/d.");
+        put("login.admin.status", "Account %s: registrato=%s, premium=%s, ultimo accesso=%s, blocco=%s",
+                "Account %s: registered=%s, premium=%s, last login=%s, lockout=%s");
+        put("login.admin.lockout", "%s secondi", "%s seconds");
+        put("login.admin.lastNever", "mai", "never");
+        put("login.admin.reset.ok", "Password di %s resettata: dovrà registrare una nuova password al prossimo accesso.",
+                "Password of %s reset: a new password will be required on next login.");
+        put("login.admin.reset.premiumNote",
+                "Attenzione: l'account è configurato come premium e si riconoscerà da solo al join; per forzare il login con password usa /utils login unpremium %s.",
+                "Warning: the account is set as premium and will log in automatically on join; to force password login use /utils login unpremium %s.");
+        put("login.admin.unpremium.ok", "Verifica premium rimossa per %s: al prossimo accesso servirà la password.",
+                "Premium verification removed for %s: password required on next login.");
+        put("login.admin.unpremium.already", "L'account %s non è configurato come premium.",
+                "Account %s is not set as premium.");
+        put("login.admin.notFound", "Account '%s' non trovato.", "Account '%s' not found.");
+        put("login.admin.kickedReset",
+                "La tua password è stata resettata da un amministratore: riconnettiti e registra una nuova password.",
+                "Your password was reset by an administrator: reconnect and register a new password.");
+        put("login.admin.kickedUnpremium",
+                "La verifica premium è stata rimossa da un amministratore: riconnettiti e accedi con la password.",
+                "Premium verification was removed by an administrator: reconnect and log in with your password.");
     }
 }

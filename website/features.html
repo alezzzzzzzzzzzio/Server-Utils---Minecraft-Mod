@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Funzionalità — Server Utils</title>
-  <meta name="description" content="Sistemi di Server Utils: benvenuto, moduli, economia, kit, negozio, teleportazione, prefissi, restrizioni, player management, broadcast, spawn, ClearLag, aggiornamento automatico, suoni.">
+  <meta name="description" content="Sistemi di Server Utils: benvenuto, moduli, economia, kit, negozio, teleportazione, prefissi, restrizioni, player management, broadcast, spawn, ClearLag, Login, aggiornamento automatico, suoni.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -29,7 +29,7 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.25.0</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.25.1</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
@@ -47,7 +47,7 @@
       </ul>
 
       <h2>Sistema modulare</h2>
-      <p>15 moduli attivabili e disattivabili da comando, salvati in <code>serverwelcome-modules.toml</code>. Disattivare un modulo non perde configurazione né dati. Vedi la pagina <a href="modules.html">Moduli</a> per la tabella completa e la gerarchia.</p>
+      <p>16 moduli attivabili e disattivabili da comando, salvati in <code>serverwelcome-modules.toml</code>. Disattivare un modulo non perde configurazione né dati. Vedi la pagina <a href="modules.html">Moduli</a> per la tabella completa e la gerarchia.</p>
 
       <h2>Prefissi e gruppi</h2>
       <ul>
@@ -153,6 +153,19 @@
         <li><strong>Validazione e log</strong>: testi max 512 caratteri senza a capo; valori non validi → default con avviso <code>[serverwelcome-clearlag.toml] ...</code>; TOML malformato → impostazioni precedenti mantenute; <code>/utils reload</code> rilegge il file. Log: <code>ClearLag caricate|ricaricate: ...</code>, <code>ClearLag (automatica|manuale): rimossi N drop in M mondi (esclusi X, troppo recenti Y, player raggiunti dal messaggio Z)</code> (con 0 rimossi solo con <code>debug=true</code>), <code>ClearLag: avviso di pulizia inviato a N player (Xs alla pulizia)</code> solo se almeno un player viene raggiunto.</li>
       </ul>
 
+      <h2>Login (0.25.1)</h2>
+      <p>Modulo <code>login</code> (nome <strong>Login</strong>, 16° modulo, attivo di default, <code>/utils module disable login</code>): autenticazione sicura per server offline-mode (cracked) e riconoscimento premium tramite verifica Mojang. Dopo l'aggiornamento il modulo è attivo: al primo accesso i player si registrano con <code>/register</code> (oppure l'owner disattiva il modulo con <code>/utils module disable login</code> per accesso libero). Su server online-mode i player sono già verificati da Mojang e non vengono bloccati.</p>
+      <ul>
+        <li><strong>Blocco server-side</strong>: il player non autenticato non può muoversi (posizione congelata al join, veicoli abbandonati, movimento/input annullati), non può interagire, usare oggetti, attaccare, raccogliere drop, usare l'inventario, scrivere in chat o usare comandi diversi da <code>/login</code> (alias <code>/l</code>), <code>/register</code> (alias <code>/reg</code>) e <code>/premium</code>; è invulnerabile (stato originale ripristinato dopo il login). Chat e comandi non consentiti vengono annullati lato server e il player riceve un promemoria <code>[Login] Devi prima effettuare il login ...</code> (max ogni 1,5 s).</li>
+        <li><strong>Timer di autenticazione</strong>: <code>loginTimeoutSeconds</code> (default 120, range 10..3600); allo scadere il player non autenticato viene disconnesso (<code>Tempo scaduto per il login...</code>). Il messaggio di benvenuto mostra i secondi disponibili. Modificabile da file o con <code>/utils login timeout &lt;durata&gt;</code> (secondi o <code>30s</code>/<code>2m</code>/<code>5m</code>/<code>1h</code>), salvato in <code>serverwelcome-login.toml</code> e applicato subito.</li>
+        <li><strong>Tentativi e lockout</strong>: password errata → <code>Password errata. Tentativi rimasti: N.</code>; raggiunti <code>maxLoginAttempts</code> (default 5) il player viene disconnesso con <code>Troppi tentativi di login falliti: riprova tra N secondi.</code> e bloccato per <code>lockoutSeconds</code> (default 60, 1..86400; <code>/utils login lockout &lt;durata&gt;</code>, anche durate); un join durante il blocco viene rifiutato con i secondi rimanenti; scaduto il blocco si può riprovare.</li>
+        <li><strong>Password e account</strong>: <code>minPasswordLength</code> 8 (4..64), <code>maxPasswordLength</code> 64 (8..128), nessuno spazio, diversa dal nome utente; <code>/changepassword &lt;vecchia&gt; &lt;nuova&gt;</code> (solo autenticato). Hash <strong>PBKDF2-HMAC-SHA256</strong> (210.000 iterazioni, chiave 256 bit, salt casuale 16 byte per account, confronto in tempo costante) in <code>serverwelcome-login-accounts.toml</code>; nessuna password in chiaro né nei log del server (resta nella cronologia chat del client).</li>
+        <li><strong>Premium (<code>/premium</code>)</strong>: dopo il login, <code>/premium</code> mostra l'avviso; <code>/premium confirm</code> imposta <code>premium = true</code>, salva e disconnette. Al reconnect la mod forza l'handshake online-mode di Mojang solo per quell'username: se valido il profilo viene convertito nell'UUID offline dello stesso nome (mantenendo skin e dati) e il player entra senza password (<code>Accesso premium verificato: bentornato ...</code>); un client cracked con username premium viene rifiutato (<code>Failed to log in: Invalid session</code>). Se Mojang non risponde o l'account non è premium il join viene rifiutato; <code>/utils login unpremium &lt;player&gt;</code> rimuove il flag e riporta al login con password.</li>
+        <li><strong>Admin</strong>: <code>/utils login settings</code> (o <code>/utils login</code>) mostra <code>Login: timer di autenticazione=120s, blocco tentativi=60s, tentativi massimi=5, password=8-64 caratteri</code>; <code>timeout &lt;durata&gt;</code>, <code>lockout &lt;durata&gt;</code>, <code>status &lt;player&gt;</code> (registrato/premium/ultimo accesso/blocco), <code>reset &lt;player&gt;</code> (azzera password; kick se online; avvisa se premium), <code>unpremium &lt;player&gt;</code> (rimuove premium; kick se online).</li>
+        <li><strong>Modulo off/on</strong>: <code>disable</code> sblocca subito i player online, ripristina l'invulnerabilità, azzera le sessioni, nasconde comandi/help (<code>login=off</code>, 15/16); <code>enable</code> ri-blocca subito i player online e chiede login/registrazione (senza handshake premium finché non si riconnettono; 16/16).</li>
+        <li><strong>Limiti e sicurezza</strong>: il blocco è interamente lato server; lockout in memoria (nome+IP, si azzera al riavvio); su server offline un nome non ancora registrato può essere registrato dal primo che lo usa (registrarsi presto e usare <code>/premium</code> per proteggere i nomi premium). La verifica Mojang riuscita richiede un account premium valido e i server Mojang raggiungibili; la variante Fabric Loader 0.19.2 è compilata ma non ritestata a runtime nella 0.25.1.</li>
+      </ul>
+
       <h2>Aggiornamento automatico (0.25.0)</h2>
       <ul>
         <li><strong>Comandi</strong> (admin, sempre disponibili come <code>/utils reload</code>, nessun modulo richiesto): <code>/utils update</code> controlla l'ultima release GitHub e, se più recente, scarica, verifica e installa il nuovo jar in <code>mods/</code>; <code>/utils update check</code> fa solo il controllo mostrando versione installata, ultima release e nome del file.</li>
@@ -179,7 +192,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.25.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.25.1 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

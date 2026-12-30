@@ -2,16 +2,18 @@
 
 ## File di configurazione
 
-Le opzioni sono divise in otto file nella cartella `config/` (nome storico `serverwelcome-*`, invariato anche dopo il rebranding in Server Utils):
+Le opzioni sono divise in dieci file nella cartella `config/` (nome storico `serverwelcome-*`, invariato anche dopo il rebranding in Server Utils):
 
 - **`config/serverwelcome-common.toml`** (file principale, gestito da NeoForge `ModConfigSpec` di tipo `COMMON`; su Fabric da `TomlConfigSpec`). Contiene `[welcome]`, `[prefix]`, `[perms]` (solo `enabled`, `defaultGroup`, `firstJoinOnly`), `[interaction]`, `[economy]`, `[teleportation]` (con `[teleportation.homes]`, `[teleportation.warps]`, `[teleportation.tpa]`), `[player]`, `[broadcast]`, `[sounds]`, `[integration]`. Viene creato con i valori predefiniti al primo avvio e ricaricato automaticamente quando il file cambia.
 - **`config/serverwelcome-groups.toml`** (gruppi interni, letto/scritto con NightConfig). Contiene gli array di tabelle `[[perms.groups]]`. File separato perché `ModConfigSpec` non supporta gli array di tabelle: il file viene creato con i gruppi predefiniti (`member`, `vip`) al primo avvio.
 - **`config/serverwelcome-kits.toml`** (kit, letto/scritto con NightConfig). Contiene gli array di tabelle `[[kits]]` con `id`, `displayName`, `type`, `price`, `cooldownSeconds` (0.20.0; 0 = nessun cooldown) e gli oggetti in SNBT; viene creato vuoto (`kits = []`) al primo avvio e si gestisce da comando (vedi sezione Kit). I file senza `cooldownSeconds` restano validi (vale 0).
-- **`config/serverwelcome-modules.toml`** (stati on/off dei moduli, letto/scritto con NightConfig). Contiene la tabella `[modules]` con una chiave booleana per ogni modulo (`welcome`, `prefix`, `perms`, `interaction`, `economy`, `kits`, `teleportation`, `homes`, `warps`, `tpa`, `player`, `broadcast`, `shortcommands`, `spawn`, `clearlag`); viene creato con tutti i moduli attivi al primo avvio e si gestisce da comando (vedi sezione Moduli).
+- **`config/serverwelcome-modules.toml`** (stati on/off dei moduli, letto/scritto con NightConfig). Contiene la tabella `[modules]` con una chiave booleana per ogni modulo (`welcome`, `prefix`, `perms`, `interaction`, `economy`, `kits`, `teleportation`, `homes`, `warps`, `tpa`, `player`, `broadcast`, `shortcommands`, `spawn`, `clearlag`, `login`); viene creato con tutti i moduli attivi al primo avvio e si gestisce da comando (vedi sezione Moduli).
 - **`config/serverwelcome-warps.toml`** (warp globali, letto/scritto con NightConfig). Contiene gli array di tabelle `[[warps]]` (`name`, `world`, `x`, `y`, `z`, `yaw`, `pitch`, `price`); viene creato vuoto (`warps = []`) al primo avvio e si gestisce da comando (vedi sezione Warp).
 - **`config/serverwelcome-broadcasts.toml`** (messaggi automatici, 0.16.0; per-broadcast 0.19.0; letto/scritto con NightConfig, stesso formato su NeoForge e Fabric). Contiene `worlds` (globale) e le tabelle `[[broadcasts]]` con `text`, `intervalSeconds` (secondi oppure, dalla 0.21.0, durata breve `"15m"`/`"1d"`), `soundEnabled`, `soundId`, `soundVolume`, `soundPitch` per ogni broadcast; viene creato con 2 broadcast predefiniti (300 s, suono ding attivo) e `["*"]` al primo avvio, si gestisce da comando (vedi sezione Messaggi automatici) e migra automaticamente i file 0.16-0.18.
 - **`config/serverwelcome-spawn.toml`** (spawn del server, 0.23.0; letto/scritto con NightConfig, stesso formato su NeoForge e Fabric). Contiene `active` (`true` dopo il primo `/utils setspawn`), `world` (dimensione, es. `"minecraft:overworld"`), `x`, `y`, `z` (blocco intero) e `yaw`, `pitch` (rotazione); viene creato con `active = false` al primo avvio e aggiornato da `/utils setspawn [player]` (vedi sezione Spawn).
 - **`config/serverwelcome-clearlag.toml`** (ClearLag, 0.24.0; letto/scritto con NightConfig, stesso formato su NeoForge e Fabric). Contiene `enabled`, `intervalSeconds`, `warningEnabled`, `warningSeconds`, `warningText`, `cleanupMessageEnabled`, `cleanupMessageText`, `minAgeSeconds`, `excludedItems` e `worlds`; viene creato con i valori predefiniti al primo avvio, si modifica da `/utils clearlag ...` (riscritto in formato canonico) oppure a mano + `/utils reload` (vedi sezione ClearLag).
+- **`config/serverwelcome-login.toml`** (Login, 0.25.1; letto/scritto con NightConfig, stesso formato su NeoForge e Fabric). Contiene `minPasswordLength`, `maxPasswordLength`, `maxLoginAttempts`, `lockoutSeconds` e `loginTimeoutSeconds` (timer di autenticazione); creato con i default al primo avvio, modificabile a mano + `/utils reload` oppure da `/utils login timeout|lockout <durata>` (riscritto in formato canonico).
+- **`config/serverwelcome-login-accounts.toml`** (account Login, 0.25.1; letto/scritto con NightConfig). Contiene le tabelle `[[accounts]]` con `name`, `premium`, `salt`, `hash` (PBKDF2-HMAC-SHA256), `iterations` e `lastLogin`; creato vuoto al primo avvio e gestito dalla mod (`/register`, `/login`, `/changepassword`, `/premium`, `/utils login ...`). Non condividere il file: contiene gli hash delle password (non in chiaro).
 
 Tutti i file sono creati automaticamente al primo avvio.
 
@@ -316,8 +318,9 @@ Ogni funzione principale di Server Utils è un **modulo** indipendente, attivo d
 | `shortcommands` | ShortCommands: scorciatoie `/day`, `/night`, `/creative`, `/survival`, `/adventure`, `/spectator [player]` | I comandi abbreviati spariscono dall'albero e non sono eseguibili (nemmeno da console/`execute`); nessun dato da salvare, alla riattivazione tornano disponibili subito |
 | `spawn` | Spawn del server: `/utils setspawn [player]` e spawn al join | `/utils setspawn` non disponibile e nessun teletrasporto al join; `serverwelcome-spawn.toml` e lo spawn della world restano invariati e tornano attivi alla riattivazione |
 | `clearlag` | ClearLag: pulizia periodica dei drop a terra (`/utils clearlag ...`) | Timer fermo (nessuna pulizia automatica né avviso), comandi `clearlag` non disponibili; `serverwelcome-clearlag.toml` resta invariato e torna operativo alla riattivazione (lo stato `enabled` del file è preservato) |
+| `login` | Login: autenticazione con password per server offline-mode, `/premium`, gestione account (`/utils login ...`) | Accesso libero senza richiesta di password (nessun blocco, nessun handshake premium), comandi `/login`/`/register`/`/premium` e `/utils login` non disponibili; i player online vengono sbloccati subito e le sessioni azzerate; account e impostazioni restano nei file e tornano operativi alla riattivazione (i player online vengono subito bloccati e invitati a login/registrazione) |
 
-- **File**: `[modules]` con `welcome`, `prefix`, `perms`, `interaction`, `economy`, `kits`, `teleportation`, `homes`, `warps`, `tpa`, `player`, `broadcast`, `shortcommands`, `spawn`, `clearlag` (tutti `true` di default). Il file viene creato al primo avvio e riscritto a ogni `/utils module enable|disable` (commenti per ogni modulo). **Migrazione automatica**: se il file esistente non contiene i moduli nuovi (es. `teleportation`/`homes`/`warps`/`tpa` dopo un aggiornamento, `player`, `broadcast`, `shortcommands`, `spawn` o `clearlag`) vengono aggiunti con `true` e il file viene aggiornato. Modifiche manuali al file vengono lette con `/utils reload`; una chiave sconosciuta viene ignorata con un avviso, un file non valido viene ignorato mantenendo gli stati precedenti.
+- **File**: `[modules]` con `welcome`, `prefix`, `perms`, `interaction`, `economy`, `kits`, `teleportation`, `homes`, `warps`, `tpa`, `player`, `broadcast`, `shortcommands`, `spawn`, `clearlag`, `login` (tutti `true` di default). Il file viene creato al primo avvio e riscritto a ogni `/utils module enable|disable` (commenti per ogni modulo). **Migrazione automatica**: se il file esistente non contiene i moduli nuovi (es. `teleportation`/`homes`/`warps`/`tpa` dopo un aggiornamento, `player`, `broadcast`, `shortcommands`, `spawn`, `clearlag` o `login`) vengono aggiunti con `true` e il file viene aggiornato. Modifiche manuali al file vengono lette con `/utils reload`; una chiave sconosciuta viene ignorata con un avviso, un file non valido viene ignorato mantenendo gli stati precedenti.
 - **Gerarchia**: `teleportation` è il modulo padre di `homes`, `warps`, `tpa`. Disattivare il padre disattiva i sottomoduli senza perdere il loro stato; un sottomodulo non può essere attivato mentre il padre è disattivato (`Impossibile attivare 'homes': richiede i moduli teleportation`). Disattivare un sottomodulo non tocca gli altri. `/utils module list` mostra i sottomoduli indentati e la nota `(bloccato dal modulo principale teleportation)` quando il padre è spento.
 - **Doppio interruttore**: il modulo è l'interruttore principale; restano validi anche i flag `enabled` delle sezioni di `serverwelcome-common.toml` (es. `economy.enabled`, `teleportation.enabled`, `teleportation.homes.enabled`). Una funzione è operativa solo se il modulo (e il padre) è attivo **e** il flag di config è `true`; disattivare un modulo non modifica il file `serverwelcome-common.toml` (riattivandolo riparte con le stesse impostazioni). `/utils module list` segnala `[config: enabled=false]` se il modulo è attivo ma il flag di config lo tiene spento. Per `clearlag` il flag equivalente è `enabled` in `serverwelcome-clearlag.toml`: con `enabled = false` il modulo resta attivo (comandi disponibili, `clearlag` conteggiato tra i moduli attivi) ma la pulizia automatica è sospesa; `/utils info` mostra `clearlag=off` nella riga Funzioni e `/utils clearlag now` continua a funzionare.
 - **Dipendenze**: i moduli possono dichiarare dipendenze obbligatorie (attivazione bloccata se mancano; disattivazione bloccata se un modulo attivo le richiede) e opzionali (il modulo si adatta). I moduli attuali non hanno dipendenze obbligatorie; `kits`, `homes`, `warps` e `tpa` dipendono in modo opzionale da `economy`.
@@ -420,6 +423,64 @@ worlds = ["*"]
 | `/utils clearlag worlds remove <dimensione>` | Rimuove un mondo (l'ultimo rimosso riporta a tutti i mondi) |
 
 **Messaggi IT/EN**: chiavi `clearlag.*` (`clearlag.status.*`, `clearlag.now.ok` con `clearlag.now.messageOn/off`, `clearlag.on/off/alreadyOn/alreadyOff`, `warning.*`, `message.*`, `minage.ok`, `err.*`, `exclude.*`, `worlds.*`, `last.*`); help `/utils help` con la riga `utils.help.admin.clearlag`; `/utils info` con `clearlag=on/off` in Funzioni e Moduli.
+
+### Login (`login`, 0.25.1)
+
+Modulo `login` (nome **Login**, 16° modulo, attivo di default, disattivabile con `/utils module disable login`): autenticazione sicura per **server offline-mode (cracked)** e riconoscimento **premium** tramite verifica Mojang. Poiché il modulo è attivo di default dopo l'aggiornamento, al primo avvio (e per ogni nuovo player) serve registrarsi con `/register`; l'owner può disattivarlo con `/utils module disable login` (accesso libero senza richiesta di password). Su server online-mode tutti i player sono già verificati da Mojang e non vengono bloccati.
+
+**Cosa succede al join**
+
+- Con modulo attivo e server offline-mode, il player non autenticato viene **bloccato lato server** finché non esegue `/register <password> <conferma>` (se non ha un account registrato) oppure `/login <password>` (se registrato). Il messaggio di benvenuto indica comando e secondi disponibili (`Hai N secondi`).
+- Durante il blocco il player **non può muoversi** (pacchetti di movimento/veicolo annullati e posizione riportata al punto di join ogni tick, delta movement/fall distance azzerati, eventuale veicolo abbandonato), **non può scrivere in chat** o usare comandi diversi da `/login` (alias `/l`), `/register` (alias `/reg`) e `/premium` (`LoginGuardMixin` annulla chat, comandi, movimento, input, animazioni, uso oggetti/blocchi, attacco/interazione entità, click inventario, creativa, libri, cartelli, trade, ecc.; `ItemEntityPickupMixin` impedisce di raccogliere drop); è reso invulnerabile (lo stato originale viene ripristinato dopo il login). Chat e comandi non consentiti non raggiungono gli altri player né vengono eseguiti; il player riceve un promemoria `[Login] Devi prima effettuare il login ...` (con throttling di 1,5 s).
+- **Timer di autenticazione**: se il player non completa registrazione/login entro `loginTimeoutSeconds` (default 120 s) viene disconnesso con `Tempo scaduto per il login: riconnettiti e usa /login o /register.`. Il timer è configurabile da file o con `/utils login timeout <durata>` (10..3600 s, anche `30s`, `2m`, `5m`, `1h`) e viene applicato subito anche alle sessioni in attesa.
+- **Tentativi falliti**: ogni password errata risponde `Password errata. Tentativi rimasti: N.`; raggiunto `maxLoginAttempts` (default 5) il player viene disconnesso con `Troppi tentativi di login falliti: riprova tra N secondi.` e bloccato per `lockoutSeconds` (default 60 s; chiave nome+IP in memoria). Un nuovo join durante il blocco viene rifiutato con lo stesso messaggio e i secondi rimanenti; scaduto il blocco si può riprovare. Anche il blocco è configurabile con `/utils login lockout <durata>` (1..86400 s, anche durate).
+
+**Account e password**
+
+- File `config/serverwelcome-login.toml` (impostazioni):
+
+```toml
+minPasswordLength = 8
+maxPasswordLength = 64
+maxLoginAttempts = 5
+lockoutSeconds = 60
+loginTimeoutSeconds = 120
+```
+
+- File `config/serverwelcome-login-accounts.toml` (account, gestito dalla mod): una tabella `[[accounts]]` per player con `name`, `premium` (`true`/`false`), `salt` e `hash` (PBKDF2-HMAC-SHA256, chiave 256 bit, 210.000 iterazioni, salt casuale di 16 byte per account), `iterations` e `lastLogin` (epoch millis; 0 = mai). Le password **non** sono mai salvate in chiaro né scritte nei log; il confronto è in tempo costante. Un account senza `hash`/`salt` è "non registrato": al join verrà chiesto `/register`. Il file contiene dati sensibili (hash): non condividerlo e non modificarlo a mano se non necessario.
+- Validazione password: lunghezza tra `minPasswordLength` e `maxPasswordLength` (default 8..64), conferma uguale in `/register`, password diversa dal nome utente; in `/changepassword` la vecchia password deve essere corretta e la nuova diversa dalla vecchia. Valori non validi in `serverwelcome-login.toml` → default con avviso `[serverwelcome-login.toml] ...`; TOML malformato → impostazioni e account precedenti mantenuti (log `Reload Login fallita ...`).
+- La password viene digitata in chat come argomento del comando (resta nella cronologia del client, non nei log del server): usare una password robusta e non riutilizzata; nessuno spazio (argomento `word`).
+
+**Comandi player** (registrati solo con modulo attivo):
+
+| Comando | Descrizione |
+|---|---|
+| `/register <password> <conferma>` (alias `/reg`) | Primo accesso: crea l'account con password (hash PBKDF2) e autentica subito il player. Rifiutato se l'account esiste già o il player è già autenticato |
+| `/login <password>` (alias `/l`) | Autentica un account registrato; errori per account non registrato, password errata (tentativi rimasti) o blocco attivo |
+| `/changepassword <vecchia> <nuova>` | (solo autenticato) Verifica la vecchia password e salva la nuova con nuovo salt/hash |
+| `/premium` | Mostra l'avviso: per attivare l'accesso premium (verifica Mojang al prossimo accesso) eseguire `/premium confirm`; se l'account non è premium originale non farlo (si resterebbe bloccati finché un admin non esegue `/utils login unpremium <nome>`) |
+| `/premium confirm` | (solo autenticato, server offline-mode) Marca l'account `premium = true`, salva e disconnette il player con `Account premium attivato: riconnettiti per la verifica Mojang.` |
+
+**Come funziona il premium**
+
+- Al reconnect di un username con `premium = true` su server offline-mode, `ServerLoginPacketListenerImplMixin` forza l'handshake online-mode di Mojang solo per quell'username (come se il server fosse online-mode per quel login): il client deve dimostrare la sessione Mojang valida.
+- Se la verifica riesce (`hasJoinedServer`), il profilo Mojang (UUID online, proprietà skin) viene convertito nell'**UUID offline dello stesso nome** mantenendo le proprietà skin e la verifica viene registrata in attesa del join: il player entra già autenticato (`Accesso premium verificato: bentornato <nome>!`), senza password, e conserva playerdata/inventario (stesso UUID offline). Ogni accesso successivo ripete la verifica Mojang.
+- Se il client non è un account premium valido (es. client cracked che usa un username premium) il flusso vanilla rifiuta il join (`Failed to log in: Invalid session`); se i server Mojang non sono raggiungibili il join viene rifiutato (fail-closed). In questi casi l'admin può rimuovere il flag con `/utils login unpremium <player>` per far tornare il player al login con password. Un account `premium = true` con password resettata continua a riconoscersi da solo: per forzare il login con password usare prima `unpremium`.
+- `/premium` e il blocco sono pensati per server offline-mode; su server online-mode tutti i player sono già verificati e i comandi rispondono che non è necessario.
+
+**Comandi admin** (`/utils login ...`, modulo attivo, permesso admin):
+
+| Comando | Descrizione |
+|---|---|
+| `/utils login` oppure `/utils login settings` | Mostra: timer di autenticazione, durata blocco tentativi, tentativi massimi, lunghezza password (es. `Login: timer di autenticazione=120s, blocco tentativi=60s, tentativi massimi=5, password=8-64 caratteri`) |
+| `/utils login timeout <durata>` | Imposta il timer di autenticazione (`loginTimeoutSeconds`, 10..3600 s; anche `30s`, `2m`, `5m`, `1h`), salva `serverwelcome-login.toml` e applica subito |
+| `/utils login lockout <durata>` | Imposta la durata del blocco dopo troppi tentativi (`lockoutSeconds`, 1..86400 s; anche durate), salva e applica subito |
+| `/utils login status <player>` | Stato account: registrato sì/no, premium sì/no, ultimo accesso (data/ora o `mai`), blocco attivo (secondi se il player è online) |
+| `/utils login reset <player>` | Azzera la password dell'account (dovrà registrarsi di nuovo al prossimo accesso); se il player è online lo disconnette; se l'account è premium avvisa che si riconoscerà da solo (usare `unpremium` per forzare il login con password) |
+| `/utils login unpremium <player>` | Rimuove il flag premium (al prossimo accesso servirà la password); se il player è online lo disconnette per fargli rifare il login |
+
+- **Modulo disattivato/riattivato a runtime**: `/utils module disable login` sblocca subito i player online, ripristina l'invulnerabilità originale, azzera le sessioni e nasconde comandi pubblici/admin e riga di help; `/utils module enable login` blocca subito i player online e li invita a `/login` o `/register` (senza handshake premium finché non si riconnettono). I file di config/account restano invariati.
+- **Sicurezza e limiti**: il blocco è interamente lato server (nessun affidamento sul client); password con hash PBKDF2-HMAC-SHA256 salato (210.000 iterazioni) e confronto in tempo costante; tentativi limitati con lockout nome+IP (in memoria: si azzera al riavvio); timer di autenticazione; nessun log di password. Su server offline-mode un username non ancora registrato può essere "rivendicato" dal primo che si registra con quel nome: registrare i propri account appena possibile e usare `/premium` per proteggere i nomi premium; un admin può sempre resettare password o rimuovere il premium. La verifica premium riuscita richiede un account Mojang valido e accesso ai server Mojang; il primo passaggio alla 0.25.1 da un server con modulo nuovo attivo richiede ai player di registrarsi (o disattivare il modulo).
 
 ### Aggiornamento automatico (`/utils update`, 0.25.0)
 
@@ -687,9 +748,9 @@ Comando principale **`/utils`** (alias `/serverutils` e `/serverwelcome`). `/uti
 |---|---|
 | `/utils help` | (pubblico) Elenco comandi pubblici; per gli admin anche i comandi admin e gli alias. IT/EN |
 | `/utils info` | (pubblico) Nome Server Utils, versione (da FML), versione NeoForge, stato di caricamento (mod/config/kit), stato delle funzioni, comandi principali. IT/EN |
-| `/utils reload` | Ricarica la config (inclusi gruppi, `serverwelcome-modules.toml`, `serverwelcome-warps.toml`, `serverwelcome-broadcasts.toml`, `serverwelcome-spawn.toml` e `serverwelcome-clearlag.toml`), riapplica il prefisso ai player online e aggiorna l'albero comandi |
+| `/utils reload` | Ricarica la config (inclusi gruppi, `serverwelcome-modules.toml`, `serverwelcome-warps.toml`, `serverwelcome-broadcasts.toml`, `serverwelcome-spawn.toml`, `serverwelcome-clearlag.toml` e i file Login), riapplica il prefisso ai player online e aggiorna l'albero comandi |
 | `/utils update [check]` | (admin, 0.25.0) Controlla l'ultima release GitHub e, senza `check`, scarica, verifica (dimensione, SHA-256, metadati) e installa il jar adatto al loader in `mods/`; poi basta riavviare il server. `check` fa solo il controllo. Vedi sezione Aggiornamento automatico |
-| `/utils module list` | Elenca i 15 moduli con stato (attivo/disattivo), gerarchia (sottomoduli di `teleportation`), dipendenze e nota se il flag `enabled` di config li tiene spenti |
+| `/utils module list` | Elenca i 16 moduli con stato (attivo/disattivo), gerarchia (sottomoduli di `teleportation`), dipendenze e nota se il flag `enabled` di config li tiene spenti |
 | `/utils module enable <modulo>` | Attiva un modulo (verifica dipendenze obbligatorie e modulo padre), salva `serverwelcome-modules.toml` e applica subito gli effetti |
 | `/utils module disable <modulo>` | Disattiva un modulo (rifiuta se richiesto da un altro modulo attivo; il padre disattiva i sottomoduli preservandone lo stato), salva e applica subito gli effetti |
 | `/utils player enable` / `/utils player disable` | Scorciatoia per attivare/disattivare il modulo Player Management (equivale a `/utils module enable\|disable player`; sempre disponibile per gli admin) |
@@ -707,6 +768,8 @@ Comando principale **`/utils`** (alias `/serverutils` e `/serverwelcome`). `/uti
 | `/utils group perm add\|remove <group> <permesso>` | Aggiunge/rimuove un permesso dal gruppo (validazione e suggerimenti Tab con nodi interni + permessi dei plugin/mod del catalogo rilevati; aggiorna l'albero comandi) |
 | `/utils setspawn [player]` | (modulo `spawn`, admin) Imposta lo spawn del server sul blocco esatto dove si trova il player (o il player indicato) e lo salva in `serverwelcome-spawn.toml`; da quel momento chi entra spawna lì (vedi sezione Spawn) |
 | `/utils clearlag status\|list`, `now\|clear`, `on\|off`, `interval <durata>`, `warning [on\|off\|delay <durata>\|text <testo...>]`, `message [on\|off\|text <testo...>]`, `minage <durata>`, `exclude list\|add\|remove <pattern>`, `worlds all\|add\|remove <dimensione>` | (modulo `clearlag`, admin) Stato, pulizia manuale, pulizia automatica on/off, intervallo, avviso (on/off, anticipo, testo), messaggio di pulizia (on/off, testo), età minima dei drop, esclusioni e mondi; tutto salvato in `serverwelcome-clearlag.toml` (vedi sezione ClearLag) |
+| `/utils login settings\|timeout <durata>\|lockout <durata>\|status\|reset\|unpremium <player>` | (modulo `login`, admin, 0.25.1) Impostazioni Login, timer di autenticazione, durata blocco tentativi, stato account, reset password, rimozione flag premium (vedi sezione Login) |
+| `/register <password> <conferma>` (alias `/reg`), `/login <password>` (alias `/l`), `/changepassword <vecchia> <nuova>`, `/premium [confirm]` | (pubblici, modulo `login` attivo) Registrazione, accesso, cambio password e attivazione della verifica premium Mojang (vedi sezione Login) |
 | `/utils group displayname <group> <nome...>` | Cambia il nome visualizzato del gruppo (parola di `{rank}` per i principali, etichetta in `prefix.addonFormat` per i secondari), lo salva e aggiorna subito il prefisso dei player online |
 | `/utils interaction list` | Mostra flag e liste correnti delle restrizioni di interazione |
 | `/utils interaction block add\|remove <valore>` | Aggiunge/rimuove un blocco, tag o wildcard da `interaction.blockedBlocks` (salvato in `serverwelcome-common.toml`, attivo subito) |
@@ -868,6 +931,29 @@ Risultato: il kit `starter` (anche gratuito) potrà essere riscattato al massimo
 
 Risultato: pulizia automatica dei drop solo nell'Overworld ogni 900 s; avviso colorato 30 s prima con i secondi effettivi e il nome del server; messaggio di fine pulizia con il numero di drop rimossi anche se 0; diamanti e spade restano a terra. Per una pulizia immediata: `/utils clearlag now` (azzera il timer). Per sospendere solo la pulizia automatica: `/utils clearlag off`; per spegnere tutto il modulo: `/utils module disable clearlag`.
 
+### Login: timer, registrazione e premium
+
+```text
+# Admin: imposta timer di autenticazione a 2 minuti e blocco tentativi a 90 secondi
+/utils login timeout 2m
+/utils login lockout 90s
+/utils login settings
+
+# Player al primo join (bloccato finché non si registra)
+/register Password123 Password123
+/changepassword Password123 NewPassword456
+
+# Player premium (dopo il login): attiva la verifica Mojang e riconnettiti
+/premium confirm
+
+# Admin: stato account, reset password, rimozione premium
+/utils login status Dev
+/utils login reset Dev
+/utils login unpremium Dev
+```
+
+Risultato: il player non autenticato non può muoversi, interagire, scrivere in chat o usare comandi (tranne `/login`, `/register`, `/premium`); allo scadere del timer viene disconnesso. Dopo `/premium confirm` e riconnessione, l'account premium viene verificato con Mojang e il player entra senza password mantenendo i dati; un client cracked con lo stesso nome viene rifiutato. Per sospendere tutto senza perdere account/config: `/utils module disable login`.
+
 ## Note operative su ArcLight
 
 - **Nessuna dipendenza da LuckPerms**: il gruppo è interno alla mod. Gruppo e flag (`serverwelcome:group`, `serverwelcome:initialized`, ...) sono salvati nel persistent data del player sotto `PlayerPersisted` (`NeoForgeData.PlayerPersisted` nel playerdata): sopravvivono a restart, morti e respawn.
@@ -882,7 +968,7 @@ Risultato: pulizia automatica dei drop solo nell'Overworld ogni 900 s; avviso co
 
 ## Note operative su Fabric
 
-La versione Fabric 1.21.11 (`fabric/`) usa **gli stessi file e le stesse chiavi** della versione NeoForge: `config/serverwelcome-common.toml`, `serverwelcome-groups.toml`, `serverwelcome-kits.toml`, `serverwelcome-modules.toml`, `serverwelcome-warps.toml`, `serverwelcome-broadcasts.toml`, `serverwelcome-spawn.toml` e `serverwelcome-clearlag.toml` (cartella config di Fabric Loader). I file generati da NeoForge possono essere copiati così come sono.
+La versione Fabric 1.21.11 (`fabric/`) usa **gli stessi file e le stesse chiavi** della versione NeoForge: `config/serverwelcome-common.toml`, `serverwelcome-groups.toml`, `serverwelcome-kits.toml`, `serverwelcome-modules.toml`, `serverwelcome-warps.toml`, `serverwelcome-broadcasts.toml`, `serverwelcome-spawn.toml`, `serverwelcome-clearlag.toml`, `serverwelcome-login.toml` e `serverwelcome-login-accounts.toml` (cartella config di Fabric Loader). I file generati da NeoForge possono essere copiati così come sono.
 
 - **Hot reload**: `serverwelcome-common.toml` viene controllato ogni 20 tick (circa 1 s) tramite data/dimensione del file; alla modifica vengono applicati gli stessi effetti del reload FML (validazione, log, riapplicazione prefisso, `PlayerManager.onConfigReloadScheduled`) e, con `debug=true`, il log riporta `Configurazione ricaricata (file modificato)`. `/utils reload` funziona allo stesso modo e rilegge anche il common da disco.
 - **`prefix.mode = "events"`**: su Fabric non esistono `NameFormat`/`TabListNameFormat`/`ServerChatEvent`; il prefisso arriva da 3 mixin (`Player.getDisplayName`, `ServerPlayer.getTabListDisplayName`, `ServerGamePacketListenerImpl.broadcastChatMessage`). Stesso comportamento e stessi limiti: il nametag resta scoperto, `applyToDisplayName` mette il prefisso davanti al nome in chat/messaggi, `applyToChat` davanti al solo corpo del messaggio (non attivarli insieme). Il cambio prefisso aggiorna subito la tab list con `ClientboundPlayerInfoUpdatePacket(UPDATE_DISPLAY_NAME)`.

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Comandi — Server Utils</title>
-  <meta name="description" content="Riferimento completo dei comandi di Server Utils: /utils, economia, kit, home, warp, TPA, broadcast, player management, shortcommands, spawn, ClearLag, aggiornamento automatico.">
+  <meta name="description" content="Riferimento completo dei comandi di Server Utils: /utils, economia, kit, home, warp, TPA, broadcast, player management, shortcommands, spawn, ClearLag, Login, aggiornamento automatico.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -29,7 +29,7 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.25.0</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.25.1</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
@@ -47,7 +47,7 @@
         <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
         <tbody>
           <tr><td><code>/utils help</code></td><td>Elenca i comandi pubblici; per gli admin anche i comandi admin e gli alias. IT/EN</td></tr>
-          <tr><td><code>/utils info</code></td><td>Versione, stato caricamento, stato funzioni, moduli attivi (es. <code>15/15 attivi</code>), comandi. IT/EN</td></tr>
+          <tr><td><code>/utils info</code></td><td>Versione, stato caricamento, stato funzioni, moduli attivi (es. <code>16/16 attivi</code>), comandi. IT/EN</td></tr>
           <tr><td><code>/balance</code> (<code>/bal</code>, <code>/money</code>)</td><td>Mostra il proprio saldo; <code>/balance &lt;player&gt;</code> (admin) quello di un altro</td></tr>
           <tr><td><code>/serverkits</code> / <code>/serverkits shop</code></td><td>Apre il negozio kit (GUI 9x6)</td></tr>
           <tr><td><code>/serverkits list</code></td><td>Elenca i kit con tipo, prezzo, stato e cooldown</td></tr>
@@ -69,6 +69,10 @@
           <tr><td><code>/invsee &lt;player&gt;</code></td><td><code>serverutils.invsee</code>: inventario del giocatore (sola lettura o modificabile con <code>player.invseeEditable</code>)</td></tr>
           <tr><td><code>/trash</code></td><td><code>serverutils.trash</code>: cestino temporaneo svuotato alla chiusura</td></tr>
           <tr><td><code>/repair [all]</code></td><td><code>serverutils.repair</code>; <code>all</code> richiede <code>serverutils.repair.all</code> e <code>player.repairAllEnabled</code></td></tr>
+          <tr><td><code>/register &lt;password&gt; &lt;conferma&gt;</code> (alias <code>/reg</code>)</td><td>Modulo <code>login</code> (0.25.1): primo accesso, crea l'account con password (PBKDF2, minimo 8 caratteri, nessuno spazio) e autentica il player</td></tr>
+          <tr><td><code>/login &lt;password&gt;</code> (alias <code>/l</code>)</td><td>Modulo <code>login</code>: accesso a un account registrato; dopo troppi tentativi scatta il blocco temporaneo</td></tr>
+          <tr><td><code>/changepassword &lt;vecchia&gt; &lt;nuova&gt;</code></td><td>Modulo <code>login</code> (autenticato): cambia la password verificando quella attuale</td></tr>
+          <tr><td><code>/premium</code> / <code>/premium confirm</code></td><td>Modulo <code>login</code> (autenticato): mostra l'avviso / attiva la verifica premium Mojang e disconnette per il riconoscimento al prossimo accesso</td></tr>
           <tr><td><code>/day</code>, <code>/night</code></td><td>Modulo <code>shortcommands</code>: orario a giorno (1000 tick) / notte (13000 tick) nella dimensione del chiamante</td></tr>
           <tr><td><code>/creative [player]</code>, <code>/survival [player]</code>, <code>/adventure [player]</code>, <code>/spectator [player]</code></td><td>Modulo <code>shortcommands</code>: modalità di gioco</td></tr>
         </tbody>
@@ -83,7 +87,7 @@
         <tbody>
           <tr><td><code>/utils reload</code></td><td>Ricarica gruppi, config, moduli, warp, broadcast, spawn e ClearLag; riapplica il prefisso ai player online e aggiorna l'albero comandi</td></tr>
           <tr><td><code>/utils update [check]</code></td><td>Controlla l'ultima release GitHub e, senza <code>check</code>, scarica, verifica (dimensione, SHA-256, metadati) e installa il jar adatto al loader in <code>mods/</code>: poi basta riavviare il server. <code>check</code> fa solo il controllo. Vedi la sezione Aggiornamento automatico nella pagina <a href="configuration.html">Configurazione</a></td></tr>
-          <tr><td><code>/utils module list</code> / <code>enable &lt;modulo&gt;</code> / <code>disable &lt;modulo&gt;</code></td><td>Stato, attivazione e disattivazione dei 15 moduli</td></tr>
+          <tr><td><code>/utils module list</code> / <code>enable &lt;modulo&gt;</code> / <code>disable &lt;modulo&gt;</code></td><td>Stato, attivazione e disattivazione dei 16 moduli</td></tr>
           <tr><td><code>/utils player enable</code> / <code>disable</code></td><td>Scorciatoia per il modulo Player Management</td></tr>
           <tr><td><code>/utils welcome &lt;player&gt;</code></td><td>Invia il dialog di benvenuto manualmente</td></tr>
         </tbody>
@@ -199,12 +203,26 @@
           <tr><td><code>/utils clearlag worlds remove &lt;dimensione&gt;</code></td><td>Rimuove un mondo; rimuovendo l'ultimo si torna a tutti i mondi</td></tr>
         </tbody>
       </table>
+
+      <h3>Login</h3>
+      <p>Modulo <code>login</code> (0.25.1): autenticazione per server offline-mode, blocco dei player non autenticati, timer e gestione account. Disponibile solo con il modulo attivo.</p>
+      <table>
+        <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>/utils login</code> (o <code>/utils login settings</code>)</td><td>Mostra timer di autenticazione, durata blocco tentativi, tentativi massimi e lunghezza password (es. <code>Login: timer di autenticazione=120s, blocco tentativi=60s, tentativi massimi=5, password=8-64 caratteri</code>)</td></tr>
+          <tr><td><code>/utils login timeout &lt;durata&gt;</code></td><td>Imposta il timer di autenticazione (<code>loginTimeoutSeconds</code>, 10..3600 secondi; anche <code>30s</code>, <code>2m</code>, <code>5m</code>, <code>1h</code>): allo scadere i player non autenticati vengono disconnessi; salva <code>serverwelcome-login.toml</code> e applica subito</td></tr>
+          <tr><td><code>/utils login lockout &lt;durata&gt;</code></td><td>Imposta la durata del blocco dopo troppi tentativi falliti (<code>lockoutSeconds</code>, 1..86400 secondi; anche durate)</td></tr>
+          <tr><td><code>/utils login status &lt;player&gt;</code></td><td>Stato account: registrato sì/no, premium sì/no, ultimo accesso, blocco attivo (secondi se online)</td></tr>
+          <tr><td><code>/utils login reset &lt;player&gt;</code></td><td>Azzera la password: il player dovrà registrarsi di nuovo al prossimo accesso; se online viene disconnesso; se l'account è premium avvisa di usare <code>unpremium</code> per forzare il login con password</td></tr>
+          <tr><td><code>/utils login unpremium &lt;player&gt;</code></td><td>Rimuove il flag premium (al prossimo accesso servirà la password); se online disconnette il player</td></tr>
+        </tbody>
+      </table>
     </main>
   </div>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.25.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.25.1 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

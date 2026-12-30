@@ -29,7 +29,7 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.25.0</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.25.1</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
@@ -84,6 +84,11 @@
       </div>
 
       <div class="qa">
+        <h3>Come funziona il Login per i player cracked e come evitare il login ai premium?</h3>
+        <p>Il modulo <code>login</code> (attivo di default dalla 0.25.1, disattivabile con <code>/utils module disable login</code>) chiede la password a ogni player che entra su server offline-mode: finché non esegue <code>/register &lt;password&gt; &lt;conferma&gt;</code> (primo accesso, minimo 8 caratteri) o <code>/login &lt;password&gt;</code> non può muoversi, interagire, raccogliere drop, scrivere in chat o usare comandi (tranne <code>/login</code>, <code>/register</code>, <code>/premium</code>). Il timer di autenticazione (default 120 s) disconnette chi non si autentica; allo scadere dei tentativi (5) scatta un blocco temporaneo (default 60 s). L'owner può modificare timer e blocco con <code>/utils login timeout &lt;durata&gt;</code> e <code>/utils login lockout &lt;durata&gt;</code> (anche <code>30s</code>, <code>2m</code>, <code>5m</code>, <code>1h</code>) e vedere tutto con <code>/utils login settings</code>. I player premium, dopo il login, eseguono <code>/premium</code> e <code>/premium confirm</code>: l'account viene marcato premium e, riconnettendosi, la mod verifica la sessione Mojang e li fa entrare senza password mantenendo i dati; un client cracked con username premium viene rifiutato (<code>Invalid session</code>). Un admin può azzerare la password con <code>/utils login reset &lt;player&gt;</code> e rimuovere il premium con <code>/utils login unpremium &lt;player&gt;</code>; per cambiare la propria password: <code>/changepassword &lt;vecchia&gt; &lt;nuova&gt;</code>. Le password sono salvate solo come hash PBKDF2-HMAC-SHA256 con salt. Dettagli in <a href="configuration.html">Configurazione</a> e <a href="commands.html">Comandi</a>.</p>
+      </div>
+
+      <div class="qa">
         <h3>Come aggiorno Server Utils senza togliere e rimettere il jar a mano?</h3>
         <p>Dalla versione 0.25.0 in poi usa <code>/utils update</code> (admin, anche da console/RCON): controlla l'ultima release GitHub, sceglie l'asset giusto per il loader (<code>-neoforge</code>, <code>-fabric</code> o <code>-fabric-loader0.19.2</code>), scarica il jar in <code>config/serverwelcome-update/</code> verificando dimensione, SHA-256 e metadati, e lo installa in <code>mods/</code> con il nome canonico <code>serverutils-&lt;ver&gt;-&lt;suffix&gt;.jar</code>. Poi <strong>basta riavviare il server</strong>: su Linux il file viene sostituito subito; su Windows, dove il jar in esecuzione è bloccato, la mod avvia in background <code>apply-update.ps1</code> che attende la chiusura del processo del server e completa lo scambio all'arresto. <code>/utils update check</code> fa solo il controllo. La 0.24.0 non contiene il comando, quindi per passare alla 0.25.0 va ancora sostituito una volta il jar a mano; dalle versioni successive si usa il comando. Dettagli in <a href="configuration.html">Configurazione</a> e <a href="commands.html">Comandi</a>.</p>
       </div>
@@ -102,7 +107,7 @@
         <h3>Il server non avvia la mod. Cosa verifico?</h3>
         <ol>
           <li>NeoForge 21.11.42 con Minecraft 1.21.11 e Java 21 JDK (oppure Fabric Loader ≥ 0.20.1 + Fabric API 0.141.7+1.21.11).</li>
-          <li>Il JAR <code>serverutils-0.25.0-neoforge.jar</code> (o <code>serverutils-0.25.0-fabric.jar</code>) nella cartella <code>mods/</code> del server dedicato, non in quella del client.</li>
+          <li>Il JAR <code>serverutils-0.25.1-neoforge.jar</code> (o <code>serverutils-0.25.1-fabric.jar</code>) nella cartella <code>mods/</code> del server dedicato, non in quella del client.</li>
           <li>Eventuali avvisi di validazione della configurazione nel log: <code>ServerWelcomeConfig.validate</code> segnala gruppo predefinito mancante o secondario, formati non validi e valori incoerenti tra case e cooldown TPA.</li>
           <li>Conflitti di mod ID: l'ID interno è <code>serverwelcome</code>, mentre il nome dell'artefatto è <code>serverutils</code>.</li>
         </ol>
@@ -114,7 +119,8 @@
           <li>Non è un plugin Bukkit/Paper: è una mod NeoForge/Fabric (su ArcLight, server ibrido, può rilevare anche i plugin Bukkit per i suggerimenti permessi).</li>
           <li>Il rilevamento dei plugin Bukkit via reflection non è stato provato su un ArcLight reale nell'ambiente di sviluppo (su NeoForge/Fabric puro il controllo restituisce semplicemente “assente”).</li>
           <li>I suggerimenti permessi sono solo suggerimenti Tab: non concedono permessi da soli.</li>
-          <li>Su Fabric la variante per Fabric Loader 0.19.2 è compilata con <code>fabricloader &gt;=0.19.2</code>; il jar standard richiede Loader ≥ 0.20.1. Nella 0.25.0 la variante 0.19.2 è stata ricompilata ma non ritestata a runtime.</li>
+          <li>Su Fabric la variante per Fabric Loader 0.19.2 è compilata con <code>fabricloader &gt;=0.19.2</code>; il jar standard richiede Loader ≥ 0.20.1. Nella 0.25.1 la variante 0.19.2 è stata ricompilata ma non ritestata a runtime.</li>
+          <li>Login: il modulo è attivo di default dopo l'aggiornamento (i player devono registrarsi al primo accesso; disattivabile con <code>/utils module disable login</code>). La verifica Mojang riuscita con un account premium reale non è stata testata nell'ambiente di sviluppo (testato il rifiuto di un client cracked con username premium); su server offline un nome non ancora registrato può essere registrato dal primo che lo usa.</li>
           <li><code>/utils update</code> funziona dalla 0.25.0 in poi: la 0.25.0 va installata una volta a mano se si arriva dalla 0.24.0. Richiede HTTPS verso GitHub (senza token: 60 richieste/ora per IP); in ambiente di sviluppo l'installazione non è disponibile (<code>update check</code> sì). Su Windows con riavvio automatico istantaneo attendere qualche secondo tra stop e start perché lo script completi lo scambio; non c'è rollback automatico (reinstallare la versione precedente da Releases in caso di problemi).</li>
           <li>ClearLag rimuove i drop a terra nei mondi gestiti: non tocca blocchi, inventari o player. Per non perdere oggetti rari usare esclusioni, <code>minAgeSeconds</code> e filtro mondi, tenere attivo l'avviso e non affiancarlo a un altro sistema di pulizia drop.</li>
           <li>La mod è solo lato server: non va installata sul client.</li>
@@ -127,7 +133,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.25.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.25.1 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

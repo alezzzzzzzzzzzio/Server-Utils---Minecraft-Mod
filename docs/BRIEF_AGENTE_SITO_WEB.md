@@ -2,7 +2,7 @@
 
 > **A cosa serve questo file**: è la fonte unica e autosufficiente per un agente (LLM o sviluppatore) che deve scrivere o aggiornare il **sito web** di Server Utils. Contiene identità, numeri di versione, funzionalità, configurazione, comandi, permessi, esempi di setup su un server, stato del sito attuale e regole da rispettare. I dettagli ancora più tecnici sono nei documenti collegati in fondo.
 >
-> **Versione di riferimento**: **0.25.0** (30/12/2026). Se il progetto è più avanti, aggiornare versione, nomi dei jar e changelog con i dati della release più recente.
+> **Versione di riferimento**: **0.25.1** (30/12/2026). Se il progetto è più avanti, aggiornare versione, nomi dei jar e changelog con i dati della release più recente.
 
 ---
 
@@ -13,9 +13,9 @@
 | Nome | **Server Utils** |
 | Mod id interno | `serverwelcome` (storico, invariato) |
 | Comando principale | `/utils` (alias `/serverutils`, `/serverwelcome`) |
-| Versione corrente | **0.25.0** (30/12/2026) |
+| Versione corrente | **0.25.1** (30/12/2026) |
 | Piattaforme | **NeoForge 21.11.42** (pensato per **ArcLight 1.21.11** e server ibridi) e **Fabric** (Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11) |
-| Variante Fabric extra | `serverutils-0.25.0-fabric-loader0.19.2.jar` per **Fabric Loader 0.19.2** (`fabricloader >=0.19.2`) |
+| Variante Fabric extra | `serverutils-0.25.1-fabric-loader0.19.2.jar` per **Fabric Loader 0.19.2** (`fabricloader >=0.19.2`) |
 | Minecraft | **1.21.11** |
 | Java | **21** (per compilare Fabric, Gradle gira con JVM 25) |
 | Tipo di mod | **Solo lato server** (`dist = DEDICATED_SERVER` su NeoForge, `environment = "server"` su Fabric): i giocatori non installano nulla sul client |
@@ -23,18 +23,18 @@
 | Messaggi ai player | Italiano / inglese in base alla lingua del client; log del server sempre in italiano |
 | Repository GitHub | https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod |
 | Sito (GitHub Pages) | https://alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod/ |
-| Release | https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest (tag `v0.25.0`) |
+| Release | https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest (tag `v0.25.1`) |
 | Pagina changelog | `CHANGELOG.md` (NeoForge) e `fabric/CHANGELOG.md` (Fabric) nel repository |
 
-### Asset della release 0.25.0
+### Asset della release 0.25.1
 
 | Server | File | Dimensione | Requisiti |
 |---|---|---|---|
-| NeoForge / ArcLight | `serverutils-0.25.0-neoforge.jar` | 481.566 byte | Minecraft 1.21.11, NeoForge 21.11.42, Java 21 |
-| Fabric | `serverutils-0.25.0-fabric.jar` | 893.544 byte | Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21 |
-| Fabric (Loader 0.19.2) | `serverutils-0.25.0-fabric-loader0.19.2.jar` | 893.543 byte | Minecraft 1.21.11, Fabric Loader 0.19.2, Fabric API 0.141.7+1.21.11, Java 21 |
+| NeoForge / ArcLight | `serverutils-0.25.1-neoforge.jar` | 527.373 byte | Minecraft 1.21.11, NeoForge 21.11.42, Java 21 |
+| Fabric | `serverutils-0.25.1-fabric.jar` | 939.167 byte | Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21 |
+| Fabric (Loader 0.19.2) | `serverutils-0.25.1-fabric-loader0.19.2.jar` | 939.167 byte | Minecraft 1.21.11, Fabric Loader 0.19.2, Fabric API 0.141.7+1.21.11, Java 21 |
 
-Il jar va in `mods/` **sul server** (non sul client). I due jar Fabric hanno dimensione quasi identica (1 byte di differenza) ma `fabric.mod.json` diverso (`fabricloader >=0.20.1` vs `>=0.19.2`). Dalla 0.25.0 in poi gli aggiornamenti si possono fare con `/utils update` + riavvio del server; la 0.25.0 stessa va installata una volta a mano (la 0.24.0 non ha il comando).
+Il jar va in `mods/` **sul server** (non sul client). I due jar Fabric hanno dimensione identica ma `fabric.mod.json` diverso (`fabricloader >=0.20.1` vs `>=0.19.2`). Dalla 0.25.0 in poi gli aggiornamenti si possono fare con `/utils update` + riavvio del server (la 0.25.1 si installa da un server 0.25.0 con `/utils update`); il modulo Login è attivo di default dopo l'aggiornamento.
 
 ---
 
@@ -47,24 +47,24 @@ Il jar va in `mods/` **sul server** (non sul client). I due jar Fabric hanno dim
 5. Il primo admin (OP level 2 o gruppo interno `admin`) può configurare tutto da comando: gruppi e permessi, prefissi, restrizioni, economia, kit, negozio, warp/case/TPA, messaggi automatici, spawn, ClearLag.
 
 Compilazione dal sorgente (per la pagina Download/Contribuire):
-- NeoForge (radice): `.\gradlew.bat build` → `build/libs/serverutils-0.25.0.jar` (JDK 21).
-- Fabric (`fabric/`): `.\gradlew.bat build` → `fabric/build/libs/serverutils-0.25.0.jar` (Gradle con JDK 25, toolchain Java 21).
-- Variante Fabric Loader 0.19.2: `.\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2` → `serverutils-fabric-loader0.19.2-0.25.0.jar`.
+- NeoForge (radice): `.\gradlew.bat build` → `build/libs/serverutils-0.25.1.jar` (JDK 21).
+- Fabric (`fabric/`): `.\gradlew.bat build` → `fabric/build/libs/serverutils-0.25.1.jar` (Gradle con JDK 25, toolchain Java 21).
+- Variante Fabric Loader 0.19.2: `.\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2` → `serverutils-fabric-loader0.19.2-0.25.1.jar`.
 
 ---
 
 ## 3. Come funziona (in breve)
 
 - **Mod server-side**: tutti i testi, i menu (dialog vanilla, casse 9x6), i suoni (suoni vanilla di Minecraft) e le configurazioni sono lato server; nessuna registrazione lato client, nessun payload di rete non-optional. Un client vanilla o Fabric/NeoForge senza la mod si connette normalmente.
-- **Configurazione**: 8 file nella cartella `config/` del server (nomi storici `serverwelcome-*`), tutti creati automaticamente al primo avvio; descrizione completa alla sezione 5. `serverwelcome-common.toml` è gestito da FML (hot reload automatico) su NeoForge e da un `TomlConfigSpec` (NightConfig con polling del file) su Fabric; `/utils reload` ricarica tutto.
-- **15 moduli** attivabili/disattivabili da comando (`/utils module list|enable|disable <modulo>`), salvati in `serverwelcome-modules.toml`: disattivare un modulo non perde configurazione né dati.
+- **Configurazione**: 10 file nella cartella `config/` del server (nomi storici `serverwelcome-*`), tutti creati automaticamente al primo avvio; descrizione completa alla sezione 5. `serverwelcome-common.toml` è gestito da FML (hot reload automatico) su NeoForge e da un `TomlConfigSpec` (NightConfig con polling del file) su Fabric; `/utils reload` ricarica tutto.
+- **16 moduli** attivabili/disattivabili da comando (`/utils module list|enable|disable <modulo>`), salvati in `serverwelcome-modules.toml`: disattivare un modulo non perde configurazione né dati.
 - **Permessi**: gruppi interni (principale + aggiuntivi) con nodi `serverwelcome.*` e `serverutils.*`, catena di valutazione **gruppo interno → OP level 2 → provider esterno** (`PermissionAPI` su NeoForge; `fabric-permissions-api`/LuckPerms su Fabric). In più `PermissionAdvisor` suggerisce con il Tab i permessi dei plugin/mod più usati rilevati sul server.
 - **Dati per giocatore**: salvati nel playerdata (`PlayerPersisted` su NeoForge; Data Attachment persistente `serverwelcome:persisted` su Fabric, copiato al respawn), quindi sopravvivono a logout, morte/respawn e riavvii.
 - **Sicurezza**: i comandi admin valutano il **vero chiamante** (non l'entity di `/execute as`) e falliscono in chiuso in caso di errore; nessun dato è modificabile dal client.
 
 ---
 
-## 4. I 15 moduli
+## 4. I 16 moduli
 
 File: `config/serverwelcome-modules.toml`, tabella `[modules]`, un booleano per modulo (tutti `true` di default; un file esistente senza un modulo nuovo viene migrato automaticamente aggiungendolo con `true` e un avviso in console).
 
@@ -85,6 +85,7 @@ File: `config/serverwelcome-modules.toml`, tabella `[modules]`, un booleano per 
 | `shortcommands` | ShortCommands | `/day`, `/night`, `/creative`, `/survival`, `/adventure`, `/spectator [player]` | Comandi rimossi dall'albero; nessun dato |
 | `spawn` | Spawn | `/utils setspawn [player]` e spawn al join (0.23.0) | Comando non disponibile e nessun teletrasporto al join; `serverwelcome-spawn.toml` e spawn della world invariati |
 | `clearlag` | ClearLag | Pulizia periodica dei drop a terra (`/utils clearlag ...`, 0.24.0) | Timer fermo (nessuna pulizia automatica né avviso), comandi `clearlag` non disponibili; `serverwelcome-clearlag.toml` invariato e riattivato al riavvio del modulo |
+| `login` | Login | Autenticazione con password per server offline-mode, blocco player non autenticati, `/premium`, gestione account (`/utils login ...`, 0.25.1) | Accesso libero senza richiesta password né handshake premium; comandi `/login`/`/register`/`/premium` e `/utils login` non disponibili; player online sbloccati subito, sessioni azzerate; account e config restano nei file |
 
 - **Gerarchia**: `teleportation` è il padre di `homes`, `warps`, `tpa`; un sottomodulo non può essere attivato con il padre spento; spegnere il padre spegne i figli senza perdere il loro stato.
 - **Dipendenze opzionali**: `kits`, `homes`, `warps`, `tpa` dipendono da `economy` (si adattano se spenta). Nessuna dipendenza obbligatoria tra i moduli attuali.
@@ -106,6 +107,8 @@ Tutti creati automaticamente al primo avvio.
 | `serverwelcome-broadcasts.toml` | `worlds` globale e array `[[broadcasts]]` con `text`, `intervalSeconds`, `soundEnabled`, `soundId`, `soundVolume`, `soundPitch` | `/utils broadcast ...` o file + `/utils reload` |
 | `serverwelcome-spawn.toml` | `active`, `world`, `x`, `y`, `z`, `yaw`, `pitch` (creato con `active = false`) | `/utils setspawn [player]`; `/utils reload` lo rilegge |
 | `serverwelcome-clearlag.toml` | `enabled`, `intervalSeconds`, `warningEnabled`, `warningSeconds`, `warningText`, `cleanupMessageEnabled`, `cleanupMessageText`, `minAgeSeconds`, `excludedItems`, `worlds` | `/utils clearlag ...` oppure file + `/utils reload` |
+| `serverwelcome-login.toml` | `minPasswordLength` 8, `maxPasswordLength` 64, `maxLoginAttempts` 5, `lockoutSeconds` 60, `loginTimeoutSeconds` 120 (timer di autenticazione) | `/utils login timeout\|lockout <durata>` oppure file + `/utils reload` |
+| `serverwelcome-login-accounts.toml` | Tabelle `[[accounts]]`: `name`, `premium`, `salt`, `hash` (PBKDF2-HMAC-SHA256), `iterations`, `lastLogin` | Gestito dalla mod (`/register`, `/login`, `/changepassword`, `/premium`, `/utils login ...`); non modificare a mano se non necessario |
 
 ### 5.1 `serverwelcome-common.toml` — esempio completo con i default
 
@@ -266,6 +269,32 @@ excludedItems = ["minecraft:diamond", "#minecraft:swords", "*_shulker_box"]
 worlds = ["minecraft:overworld", "minecraft:the_nether"]
 ```
 
+### 5.8 `serverwelcome-login.toml` — default (0.25.1)
+
+```toml
+minPasswordLength = 8
+maxPasswordLength = 64
+maxLoginAttempts = 5
+lockoutSeconds = 60
+loginTimeoutSeconds = 120
+```
+
+Limiti: `minPasswordLength` 4..64, `maxPasswordLength` 8..128, `maxLoginAttempts` 1..20, `lockoutSeconds` 1..86400, `loginTimeoutSeconds` (timer di autenticazione) 10..3600; valori non validi → default con avviso, TOML malformato → impostazioni/account precedenti mantenuti. `/utils login timeout|lockout <durata>` accettano secondi o `30s`/`2m`/`1h`.
+
+### 5.9 `serverwelcome-login-accounts.toml` — esempio (0.25.1)
+
+```toml
+[[accounts]]
+name = "Dev"
+premium = false
+salt = "ZELPm94auQbZy/xCzMMS3Q=="
+hash = "VUpCCgLCoIuj+KHomx1Wpgd+S/FQF41BWQAz+vBsouk="
+iterations = 210000
+lastLogin = 1798661236609
+```
+
+`premium = true` indica un account attivato con `/premium confirm` (verifica Mojang al join). Il file è gestito dalla mod e contiene solo hash PBKDF2-HMAC-SHA256 con salt: non va condiviso.
+
 ---
 
 ## 6. Comandi completi
@@ -277,7 +306,7 @@ Comando principale **`/utils`** (alias `/serverutils`, `/serverwelcome`). `/util
 | Comando | Descrizione |
 |---|---|
 | `/utils help` | Elenco comandi pubblici; per gli admin anche i comandi admin e gli alias. IT/EN |
-| `/utils info` | Versione, stato caricamento, stato funzioni, moduli attivi (es. `15/15 attivi`), comandi. IT/EN |
+| `/utils info` | Versione, stato caricamento, stato funzioni, moduli attivi (es. `16/16 attivi`), comandi. IT/EN |
 | `/balance` (alias `/bal`, `/money`) | Mostra il proprio saldo; `/balance <player>` (admin) quello di un altro |
 | `/serverkits` / `/serverkits shop` | Apre il negozio kit (GUI 9x6) |
 | `/serverkits list` | Elenca i kit con tipo, prezzo, stato e cooldown |
@@ -299,6 +328,10 @@ Comando principale **`/utils`** (alias `/serverutils`, `/serverwelcome`). `/util
 | `/invsee <player>` | `serverutils.invsee`: inventario del giocatore (sola lettura o modificabile con `player.invseeEditable`) |
 | `/trash` | `serverutils.trash`: cestino temporaneo svuotato alla chiusura |
 | `/repair [all]` | `serverutils.repair`; `all` richiede `serverutils.repair.all` e `player.repairAllEnabled` |
+| `/register <password> <conferma>` (alias `/reg`) | (modulo `login`) Primo accesso: crea l'account con password (PBKDF2) e autentica il player; min 8 caratteri, nessuno spazio |
+| `/login <password>` (alias `/l`) | (modulo `login`) Accesso a un account registrato; dopo troppi tentativi scatta il blocco |
+| `/changepassword <vecchia> <nuova>` | (modulo `login`, autenticato) Cambia password verificando la vecchia |
+| `/premium [confirm]` | (modulo `login`, autenticato) `/premium` mostra l'avviso; `/premium confirm` marca l'account premium e disconnette per la verifica Mojang al reconnect |
 
 ### 6.2 Admin (`/utils ...`)
 
@@ -306,7 +339,7 @@ Comando principale **`/utils`** (alias `/serverutils`, `/serverwelcome`). `/util
 |---|---|
 | `/utils reload` | Ricarica gruppi, config, moduli, warp, broadcast, spawn e ClearLag; riapplica il prefisso ai player online e aggiorna l'albero comandi |
 | `/utils update [check]` | (admin, 0.25.0) Controlla l'ultima release GitHub e, senza `check`, scarica, verifica (dimensione, SHA-256, metadati) e installa il jar adatto al loader in `mods/`; poi basta riavviare il server. `check` fa solo il controllo |
-| `/utils module list` / `enable <modulo>` / `disable <modulo>` | Stato, attivazione e disattivazione dei 15 moduli |
+| `/utils module list` / `enable <modulo>` / `disable <modulo>` | Stato, attivazione e disattivazione dei 16 moduli |
 | `/utils player enable` / `disable` | Scorciatoia per il modulo Player Management |
 | `/utils welcome <player>` | Invia il dialog di benvenuto manualmente |
 | `/utils prefix set <player> <testo...>` / `clear <player>` | Override prefisso per un giocatore |
@@ -320,6 +353,7 @@ Comando principale **`/utils`** (alias `/serverutils`, `/serverwelcome`). `/util
 | `/utils group perm add\|remove <gruppo> <permesso>` | Aggiunge/rimuove un permesso; suggerimenti Tab con nodi interni + permessi dei plugin/mod rilevati |
 | `/utils setspawn [player]` | Modulo `spawn`: imposta lo spawn del server sul blocco esatto del player (o del player indicato) |
 | `/utils clearlag status\|list`, `now\|clear`, `on\|off`, `interval <durata>`, `warning [on\|off\|delay <durata>\|text <testo...>]`, `message [on\|off\|text <testo...>]`, `minage <durata>`, `exclude list\|add\|remove <pattern>`, `worlds all\|add\|remove <dimensione>` | Modulo `clearlag`: stato, pulizia manuale, pulizia automatica on/off, intervallo, avviso, messaggio di pulizia, età minima, esclusioni (ID/`#tag`/wildcard), mondi |
+| `/utils login settings\|timeout <durata>\|lockout <durata>\|status\|reset\|unpremium <player>` | Modulo `login` (0.25.1): impostazioni (timer, blocco, tentativi, range password), imposta timer di autenticazione (10..3600 s, anche durate), durata blocco tentativi (1..86400 s), stato account, reset password, rimozione flag premium |
 | `/utils interaction list` | Mostra flag e liste delle restrizioni |
 | `/utils interaction block add\|remove <valore>` | Aggiunge/rimuove un blocco/tag/wildcard da `blockedBlocks` |
 | `/utils interaction entity add\|remove <valore>` | Aggiunge/rimuove un'entità/wildcard da `blockedEntities` |
@@ -454,6 +488,20 @@ Dove indicato (cooldown kit, intervalli broadcast, intervallo economia, file `co
 - **Limiti**: la 0.24.0 non contiene il comando → la **0.25.0 va installata una volta a mano**; dalla 0.25.0 in poi `/utils update` + riavvio. In ambiente di sviluppo (`runServer`/`runClient`) la mod è caricata dalle classi e l'installazione risponde `Aggiornamento automatico non disponibile in ambiente di sviluppo...` (`update check` funziona). Il comando è sincrono, richiede HTTPS verso GitHub (api.github.com, github.com, objects.githubusercontent.com) e senza token il limite API è 60 richieste/ora per IP. Su Windows con riavvio automatico istantaneo attendere qualche secondo tra stop e start perché lo script completi lo scambio; nessun rollback automatico (reinstallare la versione precedente dalla pagina Releases in caso di problemi).
 - **Test 0.25.0**: harness `UpdateCore` 24/24 PASS con API GitHub reale e release v0.24.0 (check/already latest, validazione jar, download+installazione diretta Fabric standard e variante 0.19.2 con SHA-256, jar bloccato su Windows sostituito dallo script PowerShell dopo l'uscita del processo, pulizia all'avvio, errori rete/HTTP/pending/dev); server dev NeoForge e Fabric 0.25.0 + RCON (`/utils info` v0.25.0 15/15, `/utils help`, `/utils update check`/`update` → già aggiornato 0.25.0 vs 0.24.0, log `Aggiornamento: ...`).
 
+### 7.15 Login (`login`, 0.25.1)
+
+- **Cosa fa**: modulo `login` (nome **Login**, 16° modulo, attivo di default, `/utils module disable login`) per **server offline-mode (cracked)**: al join il player non autenticato viene bloccato lato server finché non esegue `/register <password> <conferma>` (primo accesso, minimo 8 caratteri) o `/login <password>`. Su server online-mode tutti i player sono già verificati da Mojang e non vengono bloccati. Il modulo è attivo di default dopo l'aggiornamento: i player devono registrarsi al primo accesso, oppure l'owner può disattivarlo (`/utils module disable login`, accesso libero immediato).
+- **Blocco server-side**: `LoginGuardMixin` annulla movimento (pacchetti movimento/veicolo/input), interazioni, uso oggetti, attacco, inventario, chat e tutti i comandi tranne `/login` (alias `/l`), `/register` (alias `/reg`) e `/premium`; `ItemEntityPickupMixin` blocca la raccolta drop; il tick congela la posizione al punto di join, azzera movimento/caduta, ferma i veicoli e rende invulnerabili (stato originale ripristinato dopo il login). Chat/comandi non consentiti non raggiungono gli altri player né vengono eseguiti; il player riceve un promemoria `[Login] Devi prima effettuare il login ...` (max ogni 1,5 s).
+- **Timer di autenticazione**: `loginTimeoutSeconds` (default 120, 10..3600) — allo scadere il player non autenticato viene disconnesso (`Tempo scaduto per il login...`); il messaggio di benvenuto mostra i secondi (`Hai N secondi`). Configurabile da file o con `/utils login timeout <durata>` (secondi o `30s`/`2m`/`1h`), applicato subito; il file viene riscritto in formato canonico.
+- **Tentativi e lockout**: password errata → `Password errata. Tentativi rimasti: N.`; raggiunti `maxLoginAttempts` (default 5) → disconnessione con `Troppi tentativi di login falliti: riprova tra N secondi.` e blocco nome+IP per `lockoutSeconds` (default 60, 1..86400; `/utils login lockout <durata>`); un join durante il blocco viene rifiutato con i secondi rimanenti; scaduto il blocco si può riprovare. Lockout in memoria (si azzera al riavvio).
+- **Password**: `minPasswordLength` 8 (4..64), `maxPasswordLength` 64 (8..128), nessuno spazio, diversa dal nome utente; `/changepassword <vecchia> <nuova>` (solo autenticato, verifica la vecchia, nuova diversa). Hash PBKDF2-HMAC-SHA256 (210.000 iterazioni, chiave 256 bit, salt casuale 16 byte per account, confronto in tempo costante) in `serverwelcome-login-accounts.toml`; nessuna password in chiaro né nei log. La password resta nella cronologia del client (comando chat), non nei log del server.
+- **Premium**: `/premium` (autenticato) mostra l'avviso; `/premium confirm` marca `premium = true`, salva e disconnette. Al reconnect, `ServerLoginPacketListenerImplMixin` forza l'handshake online-mode Mojang solo per quell'username: se la sessione è valida il profilo viene convertito nell'**UUID offline** dello stesso nome mantenendo le proprietà skin e il player entra già autenticato (`Accesso premium verificato: bentornato ...`) senza password; un client cracked con username premium viene rifiutato (`Failed to log in: Invalid session`). Se i server Mojang non rispondono o l'account non è premium il join viene rifiutato; `/utils login unpremium <player>` rimuove il flag (recupero) e riporta al login con password. Un account premium con password resettata continua a riconoscersi da solo: per forzare il login con password serve prima `unpremium`.
+- **Admin**: `/utils login settings` (o `/utils login`) mostra `Login: timer di autenticazione=120s, blocco tentativi=60s, tentativi massimi=5, password=8-64 caratteri`; `/utils login timeout <durata>`; `/utils login lockout <durata>`; `/utils login status <player>` (`Account X: registrato=sì/no, premium=sì/no, ultimo accesso=..., blocco=nessuno/Ns`); `/utils login reset <player>` (azzera password; se online disconnette; avvisa se premium); `/utils login unpremium <player>` (rimuove premium; se online disconnette). Suggerimenti Tab con player online e nomi account.
+- **Modulo off/on**: `disable` sblocca subito i player online, ripristina l'invulnerabilità, azzera le sessioni, nasconde comandi/help (`login=off`, 15/16); `enable` ri-blocca subito i player online e chiede login/registrazione (senza handshake premium finché non si riconnettono).
+- **File**: `serverwelcome-login.toml` (sezione 5.8) e `serverwelcome-login-accounts.toml` (sezione 5.9). Valori non validi → default con avviso; TOML malformato → impostazioni/account precedenti mantenuti.
+- **Test 0.25.1**: NeoForge e Fabric con server dev + client reali: migrazione 16/16; join bloccato (posizione invariata con W, chat/`/utils info` annullati con promemoria); `/register` con errori e successo; `/changepassword`; `/login` errato (tentativi) e corretto dopo riavvio client; lockout 15s (5 tentativi → kick, join rifiutato durante il blocco, ripresa dopo scadenza); timeout 10s → kick; `/premium confirm` + reconnect rifiutato con client cracked (`Invalid session`) su entrambi i loader; `unpremium`/`reset`/`status`; comandi `settings|timeout|lockout` con validazione; modulo off/on; config fuori range (4 avvisi + fallback) e malformata (mantiene precedenti).
+- **Limiti**: la verifica Mojang riuscita con un account premium reale non è stata testata (nessun account premium nell'ambiente): testato il rifiuto del client cracked; il flusso riusa l'handshake vanilla online-mode. La variante Fabric Loader 0.19.2 è compilata ma non ritestata a runtime nella 0.25.1. Su server offline un nome non ancora registrato può essere registrato dal primo che lo usa (limite intrinseco dell'offline-mode): registrarsi presto e usare `/premium` per proteggere i nomi premium.
+
 ---
 
 ## 8. Dati salvati per giocatore
@@ -469,8 +517,8 @@ Chiavi nel playerdata (namespace `serverwelcome`), dentro `PlayerPersisted` su N
 
 - Cartella **`website/`** del repository: sito statico HTML/CSS/JS senza build, pubblicato da GitHub Pages tramite `.github/workflows/pages.yml` (deploy a ogni push su `main`).
 - Pagine: `index.html` (home), `features.html` (funzionalità), `modules.html` (moduli), `commands.html` (comandi), `configuration.html` (configurazione), `download.html` (download e changelog recente), `installation.html` (installazione), `faq.html` (domande frequenti), `assets/css/style.css`, `assets/js/main.js`, `server.js`, `.nojekyll`.
-- Stile: tema chiaro, `--accent: #234e70`, `--accent-hover: #1a3b55`, `--accent-soft: #f0f5f9`, `--ink: #1c2430`, sfondo `#fafbfc`, font di sistema; sidebar di navigazione con tutte le pagine, riquadro versione (`0.25.0`), footer con `Server Utils 0.25.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)` e `NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21`.
-- Nella sidebar di ogni pagina va mostrata la versione corrente (0.25.0) e le voci: Panoramica, Funzionalità, Moduli, Comandi, Configurazione, Installazione, Download, FAQ.
+- Stile: tema chiaro, `--accent: #234e70`, `--accent-hover: #1a3b55`, `--accent-soft: #f0f5f9`, `--ink: #1c2430`, sfondo `#fafbfc`, font di sistema; sidebar di navigazione con tutte le pagine, riquadro versione (`0.25.1`), footer con `Server Utils 0.25.1 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)` e `NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21`.
+- Nella sidebar di ogni pagina va mostrata la versione corrente (0.25.1) e le voci: Panoramica, Funzionalità, Moduli, Comandi, Configurazione, Installazione, Download, FAQ.
 - Link da usare: repository GitHub, release “latest” (`https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest`), sito Pages (`https://alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod/`).
 - **Cosa aggiornare a ogni nuova release**: numero di versione in tutte le pagine (sidebar, footer, download, tabella jar, esempi di build), nomi dei jar (`serverutils-<ver>-neoforge.jar`, `serverutils-<ver>-fabric.jar`, `serverutils-<ver>-fabric-loader0.19.2.jar`), dimensioni, sezione “Novità della <ver>” in `download.html`/`features.html`, elenco moduli (oggi 15), elenco comandi, FAQ.
 
@@ -478,7 +526,7 @@ Chiavi nel playerdata (namespace `serverwelcome`), dentro `PlayerPersisted` su N
 
 ## 10. Setup tipico di un server (esempio passo-passo per la guida)
 
-1. Installare il jar in `mods/` e avviare il server; verificare con `/utils info` (`15/15 attivi`).
+1. Installare il jar in `mods/` e avviare il server; verificare con `/utils info` (`16/16 attivi`).
 2. **Gruppi e permessi** (esempio Moderator):
    - `/utils group create moderator primary Moderator`
    - `/utils group set <player> moderator`
@@ -493,8 +541,9 @@ Chiavi nel playerdata (namespace `serverwelcome`), dentro `PlayerPersisted` su N
 9. **Messaggi automatici**: `/utils broadcast add &6[Server Utils] &fBenvenuto su &e{server}&f!`, `/utils broadcast interval 1 15m`, `/utils broadcast sound 1 on`.
 10. **Spawn**: posizionarsi sul blocco voluto e `/utils setspawn` (oppure `/utils setspawn <player>`); da quel momento chi entra spawna lì; `/utils module disable spawn` per spegnere.
 11. **ClearLag**: `/utils clearlag interval 15m`, `/utils clearlag warning delay 30s`, `/utils clearlag warning text &e[ClearLag] &fPulizia drop tra &c{seconds}s`, `/utils clearlag message text &a[Pulizia] &fRimossi &e{count} &fdrop.`, `/utils clearlag exclude add minecraft:diamond`, `/utils clearlag exclude add #minecraft:swords`, `/utils clearlag status`; pulizia immediata con `/utils clearlag now`, sospensione automatica con `/utils clearlag off`.
-12. **Aggiornamenti**: `/utils update check` per vedere se c'è una nuova versione; `/utils update` per scaricarla, verificarla e installarla; poi riavviare il server (su Windows lo script di supporto completa lo scambio all'arresto). La 0.25.0 va installata una volta a mano se si arriva dalla 0.24.0.
-13. **Backup/config**: i file sono in `config/serverwelcome-*.toml`; `/utils reload` ricarica dopo modifiche manuali.
+12. **Aggiornamenti**: `/utils update check` per vedere se c'è una nuova versione; `/utils update` per scaricarla, verificarla e installarla; poi riavviare il server (su Windows lo script di supporto completa lo scambio all'arresto). La 0.25.0/0.25.1 si installa con `/utils update` da un server 0.25.0; da 0.24.0 serve una volta l'installazione manuale.
+13. **Login**: con il modulo attivo (default) i player si registrano al primo join con `/register <password> <conferma>`; l'owner imposta timer e blocco con `/utils login timeout 2m`, `/utils login lockout 90s` e controlla con `/utils login settings`; i player premium dopo il login eseguono `/premium confirm` e si riconnettono; per reset password `/utils login reset <player>`, per rimuovere il premium `/utils login unpremium <player>`; per disattivare tutto `/utils module disable login`.
+14. **Backup/config**: i file sono in `config/serverwelcome-*.toml`; `/utils reload` ricarica dopo modifiche manuali.
 
 ---
 
@@ -503,7 +552,8 @@ Chiavi nel playerdata (namespace `serverwelcome`), dentro `PlayerPersisted` su N
 - Non è un plugin Bukkit/Paper: è una mod NeoForge/Fabric (su ArcLight, server ibrido, può rilevare anche i plugin Bukkit per i suggerimenti permessi).
 - Il rilevamento dei plugin Bukkit via reflection non è stato provato su un ArcLight reale nell'ambiente di sviluppo (su NeoForge/Fabric puro il controllo restituisce semplicemente “assente”).
 - I suggerimenti permessi sono solo suggerimenti Tab: non concedono permessi da soli.
-- Su Fabric la variante per Fabric Loader 0.19.2 è compilata con `fabricloader >=0.19.2`; il jar standard richiede Loader ≥ 0.20.1. Nella 0.25.0 la variante 0.19.2 è stata ricompilata ma non ritestata a runtime.
+- Su Fabric la variante per Fabric Loader 0.19.2 è compilata con `fabricloader >=0.19.2`; il jar standard richiede Loader ≥ 0.20.1. Nella 0.25.1 la variante 0.19.2 è stata ricompilata ma non ritestata a runtime.
+- Login: il modulo è attivo di default dopo l'aggiornamento (i player devono registrarsi al primo accesso; disattivabile con `/utils module disable login`). La verifica Mojang riuscita con un account premium reale non è stata testata nell'ambiente di sviluppo: è stato verificato il rifiuto di un client cracked con username premium (`Invalid session`) e il codice riusa l'handshake online-mode vanilla. Su server offline un nome non ancora registrato può essere registrato dal primo che lo usa. Le password sono comandi chat (restano nella cronologia del client, non nei log del server) e sono salvate solo come hash PBKDF2-HMAC-SHA256 salato.
 - `/utils update` funziona dalla 0.25.0 in poi (la 0.24.0 non ha il comando): la 0.25.0 va installata una volta a mano. In ambiente di sviluppo l'installazione non è disponibile (`DEV_ENV`); il test end-to-end su un server di produzione con riavvio non è stato eseguito (download/verifica/installazione e sostituzione del jar bloccato su Windows sono coperti dall'harness con API GitHub reale e release v0.24.0).
 - ClearLag rimuove i drop a terra (`minecraft:item`) nei mondi gestiti: non tocca blocchi, entità diverse dagli item, inventari o player. Per evitare la perdita di oggetti rari usare esclusioni/minAge/mondi e tenere attivo l'avviso; non usarlo insieme a un altro sistema di pulizia drop.
 - La mod è solo lato server: non va installata sul client.
@@ -519,10 +569,10 @@ Chiavi nel playerdata (namespace `serverwelcome`), dentro `PlayerPersisted` su N
 | `README.md` | Panoramica del progetto, funzionalità, struttura, build, requisiti |
 | `CHANGELOG.md` / `fabric/CHANGELOG.md` | Changelog dettagliato per versione (NeoForge / Fabric), con test eseguiti |
 | `docs/CONFIGURAZIONE.md` | Guida completa a configurazione, opzioni, comandi, esempi |
-| `docs/ARCHITETTURA_TECNICA.md` | Architettura e dettagli implementativi (sezioni 1–28, incluse §25 spawn, §26 PermissionAdvisor, §27 ClearLag e §28 aggiornamento automatico) |
-| `docs/VERIFICHE_TECNICHE.md` | Verifiche e test eseguiti (sezione §37 per la 0.25.0) |
+| `docs/ARCHITETTURA_TECNICA.md` | Architettura e dettagli implementativi (sezioni 1–29, incluse §25 spawn, §26 PermissionAdvisor, §27 ClearLag, §28 aggiornamento automatico e §29 Login) |
+| `docs/VERIFICHE_TECNICHE.md` | Verifiche e test eseguiti (sezione §38 per la 0.25.1) |
 | `docs/RISCHI_E_TEST.md` | Rischi, compatibilità, piano di test e checklist |
-| `docs/PIANO_E_PIPELINE.md` | Fasi di sviluppo e pipeline operativa (Fase 31 per la 0.25.0) |
+| `docs/PIANO_E_PIPELINE.md` | Fasi di sviluppo e pipeline operativa (Fase 32 per la 0.25.1) |
 | `docs/PORTING_FABRIC.md` | Parità NeoForge ↔ Fabric e differenze strutturali |
 | `docs/NEOFORGE.md` | Note su ambiente NeoForge/ArcLight |
 | `docs/README.md` | Indice della documentazione e stato per versione |

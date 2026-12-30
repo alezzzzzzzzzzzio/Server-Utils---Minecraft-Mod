@@ -172,6 +172,9 @@ public final class ServerWelcomeCommands {
 
         // ShortCommands (0.22.0): /day, /night, /creative, /survival, /adventure, /spectator [player].
         ShortCommands.register(dispatcher);
+
+        // Login (0.25.1): /register, /login, /changepassword, /premium.
+        LoginCommands.registerPublic(dispatcher);
     }
 
     /**
@@ -331,7 +334,8 @@ public final class ServerWelcomeCommands {
                 .then(WarpsCommands.adminNode().requires(adminGate(ModuleId.WARPS)))
                 .then(KitCommands.adminNode().requires(adminGate(ModuleId.KITS)))
                 .then(BroadcastCommands.adminNode().requires(adminGate(ModuleId.BROADCAST)))
-                .then(ClearLagCommands.adminNode().requires(adminGate(ModuleId.CLEARLAG)));
+                .then(ClearLagCommands.adminNode().requires(adminGate(ModuleId.CLEARLAG)))
+                .then(LoginCommands.adminNode().requires(adminGate(ModuleId.LOGIN)));
     }
 
     /**
@@ -1380,6 +1384,9 @@ public final class ServerWelcomeCommands {
             }
             if (ModuleManager.isEnabled(ModuleId.CLEARLAG)) {
                 keys.add("utils.help.admin.clearlag");
+            }
+            if (ModuleManager.isEnabled(ModuleId.LOGIN)) {
+                keys.add("utils.help.admin.login");
             }
             for (String key : keys) {
                 send(source, tr(source, key), ChatFormatting.GRAY);

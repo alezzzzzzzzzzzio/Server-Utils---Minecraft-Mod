@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Moduli — Server Utils</title>
-  <meta name="description" content="15 moduli di Server Utils: stati, dipendenze, gerarchia e gestione a caldo.">
+  <meta name="description" content="16 moduli di Server Utils: stati, dipendenze, gerarchia e gestione a caldo.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -29,13 +29,13 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.25.0</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.25.1</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
       <div class="page-head">
         <h1>Moduli</h1>
-        <p>15 moduli attivabili e disattivabili da comando, salvati in <code>serverwelcome-modules.toml</code>. Disattivare un modulo non perde configurazione né dati.</p>
+        <p>16 moduli attivabili e disattivabili da comando, salvati in <code>serverwelcome-modules.toml</code>. Disattivare un modulo non perde configurazione né dati.</p>
       </div>
 
       <h2>Moduli e sottomoduli</h2>
@@ -57,6 +57,7 @@
           <tr><td><code>shortcommands</code></td><td>ShortCommands</td><td><code>/day</code>, <code>/night</code>, <code>/creative</code>, <code>/survival</code>, <code>/adventure</code>, <code>/spectator [player]</code></td><td>Comandi rimossi dall'albero; nessun dato</td></tr>
           <tr><td><code>spawn</code></td><td>Spawn</td><td><code>/utils setspawn [player]</code> e spawn al join (0.23.0)</td><td>Comando non disponibile e nessun teletrasporto al join; <code>serverwelcome-spawn.toml</code> e spawn della world invariati</td></tr>
           <tr><td><code>clearlag</code></td><td>ClearLag</td><td>Pulizia periodica dei drop a terra (<code>/utils clearlag ...</code>, 0.24.0)</td><td>Timer fermo (nessun avviso né pulizia automatica), comandi <code>clearlag</code> non disponibili; <code>serverwelcome-clearlag.toml</code> invariato e riattivato col modulo (lo stato <code>enabled</code> resta)</td></tr>
+          <tr><td><code>login</code></td><td>Login</td><td>Autenticazione con password per server offline-mode, blocco player non autenticati, <code>/premium</code>, gestione account (<code>/utils login ...</code>, 0.25.1)</td><td>Accesso libero senza richiesta password né handshake premium; comandi <code>/login</code>/<code>/register</code>/<code>/premium</code> e <code>/utils login</code> non disponibili; player online sbloccati subito, sessioni azzerate; account e config restano nei file</td></tr>
         </tbody>
       </table>
 
@@ -91,7 +92,8 @@
           <tr><td>0.22.0</td><td>Aggiunti <code>player</code>, <code>broadcast</code>, <code>shortcommands</code></td></tr>
           <tr><td>0.23.0</td><td>Aggiunto <code>spawn</code> (spawn al join e <code>/utils setspawn</code>); <code>PermissionAdvisor</code> per i suggerimenti permessi nel Tab</td></tr>
           <tr><td>0.24.0</td><td>Aggiunto <code>clearlag</code> (pulizia periodica dei drop a terra, con avviso, messaggio, esclusioni, età minima e filtro mondi)</td></tr>
-          <tr><td>0.25.0</td><td>Nessun nuovo modulo: aggiunto il comando <code>/utils update</code> per aggiornare la mod (15 moduli)</td></tr>
+          <tr><td>0.25.0</td><td>Nessun nuovo modulo: aggiunto il comando <code>/utils update</code> per aggiornare la mod</td></tr>
+          <tr><td>0.25.1</td><td>Aggiunto <code>login</code> (autenticazione sicura per server offline-mode, blocco player non autenticati, timer configurabile, premium con <code>/premium</code>, reset password admin)</td></tr>
         </tbody>
       </table>
     </main>
@@ -99,7 +101,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.25.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.25.1 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

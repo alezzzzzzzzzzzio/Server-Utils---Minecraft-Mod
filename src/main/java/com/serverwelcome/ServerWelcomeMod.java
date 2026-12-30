@@ -10,6 +10,7 @@ import com.serverwelcome.economy.EconomyManager;
 import com.serverwelcome.interaction.InteractionManager;
 import com.serverwelcome.join.JoinScheduler;
 import com.serverwelcome.kit.KitManager;
+import com.serverwelcome.login.LoginManager;
 import com.serverwelcome.perms.PermissionAdvisor;
 import com.serverwelcome.perms.PermissionNodes;
 import com.serverwelcome.player.PlayerManager;
@@ -79,6 +80,10 @@ public class ServerWelcomeMod {
         NeoForge.EVENT_BUS.addListener(SpawnManager::onPlayerLoggedInEvent);
         // ClearLag: timer a tick (avviso con anticipo, pulizia periodica dei drop a terra).
         NeoForge.EVENT_BUS.addListener(ClearLagManager::onServerTickEvent);
+        // Login: blocco dei player non autenticati (join/logout/tick).
+        NeoForge.EVENT_BUS.addListener(LoginManager::onPlayerLoggedInEvent);
+        NeoForge.EVENT_BUS.addListener(LoginManager::onPlayerLoggedOutEvent);
+        NeoForge.EVENT_BUS.addListener(LoginManager::onServerTickEvent);
         // Suggerimenti permessi: all'avvio logga i plugin/mod del catalogo rilevati sul server.
         NeoForge.EVENT_BUS.addListener(PermissionAdvisor::onServerStarted);
 
