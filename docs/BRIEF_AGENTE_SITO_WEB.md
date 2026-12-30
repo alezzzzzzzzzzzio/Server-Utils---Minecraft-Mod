@@ -1,0 +1,477 @@
+# Server Utils — Brief completo per un agente che deve costruire/aggiornare il sito web
+
+> **A cosa serve questo file**: è la fonte unica e autosufficiente per un agente (LLM o sviluppatore) che deve scrivere o aggiornare il **sito web** di Server Utils. Contiene identità, numeri di versione, funzionalità, configurazione, comandi, permessi, esempi di setup su un server, stato del sito attuale e regole da rispettare. I dettagli ancora più tecnici sono nei documenti collegati in fondo.
+>
+> **Versione di riferimento**: **0.23.0** (30/12/2026). Se il progetto è più avanti, aggiornare versione, nomi dei jar e changelog con i dati della release più recente.
+
+---
+
+## 1. Identità e numeri chiave
+
+| Voce | Valore |
+|---|---|
+| Nome | **Server Utils** |
+| Mod id interno | `serverwelcome` (storico, invariato) |
+| Comando principale | `/utils` (alias `/serverutils`, `/serverwelcome`) |
+| Versione corrente | **0.23.0** (30/12/2026) |
+| Piattaforme | **NeoForge 21.11.42** (pensato per **ArcLight 1.21.11** e server ibridi) e **Fabric** (Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11) |
+| Variante Fabric extra | `serverutils-0.23.0-fabric-loader0.19.2.jar` per **Fabric Loader 0.19.2** (`fabricloader >=0.19.2`) |
+| Minecraft | **1.21.11** |
+| Java | **21** (per compilare Fabric, Gradle gira con JVM 25) |
+| Tipo di mod | **Solo lato server** (`dist = DEDICATED_SERVER` su NeoForge, `environment = "server"` su Fabric): i giocatori non installano nulla sul client |
+| Licenza | **All Rights Reserved** (© 2026 alezzzzzzzzzzzio / Server Utils) + `README.txt` sul copyright e librerie di terze parti incluso nella radice di entrambi i jar |
+| Messaggi ai player | Italiano / inglese in base alla lingua del client; log del server sempre in italiano |
+| Repository GitHub | https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod |
+| Sito (GitHub Pages) | https://alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod/ |
+| Release | https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest (tag `v0.23.0`) |
+| Pagina changelog | `CHANGELOG.md` (NeoForge) e `fabric/CHANGELOG.md` (Fabric) nel repository |
+
+### Asset della release 0.23.0
+
+| Server | File | Dimensione | Requisiti |
+|---|---|---|---|
+| NeoForge / ArcLight | `serverutils-0.23.0-neoforge.jar` | 406.125 byte | Minecraft 1.21.11, NeoForge 21.11.42, Java 21 |
+| Fabric | `serverutils-0.23.0-fabric.jar` | 817.974 byte | Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21 |
+| Fabric (Loader 0.19.2) | `serverutils-0.23.0-fabric-loader0.19.2.jar` | 817.974 byte | Minecraft 1.21.11, Fabric Loader 0.19.2, Fabric API 0.141.7+1.21.11, Java 21 |
+
+Il jar va in `mods/` **sul server** (non sul client). I due jar Fabric hanno dimensione identica ma `fabric.mod.json` diverso (`fabricloader >=0.20.1` vs `>=0.19.2`).
+
+---
+
+## 2. Installazione e primo avvio (da raccontare nella pagina Installazione)
+
+1. Requisiti: server Minecraft **1.21.11**, **Java 21**, **NeoForge 21.11.42** (es. ArcLight) oppure **Fabric Loader ≥ 0.20.1 + Fabric API 0.141.7+1.21.11**.
+2. Mettere il jar scelto nella cartella `mods/` del server.
+3. Avviare il server: la mod crea al primo avvio i file di configurazione in `config/` (`serverwelcome-*.toml`); nessuna configurazione è obbligatoria per partire (tutti i moduli sono attivi di default, i kit partono vuoti).
+4. In gioco (o da console/RCON) eseguire `/utils info` per verificare versione, stato e moduli attivi, e `/utils help` per l'elenco comandi.
+5. Il primo admin (OP level 2 o gruppo interno `admin`) può configurare tutto da comando: gruppi e permessi, prefissi, restrizioni, economia, kit, negozio, warp/case/TPA, messaggi automatici, spawn.
+
+Compilazione dal sorgente (per la pagina Download/Contribuire):
+- NeoForge (radice): `.\gradlew.bat build` → `build/libs/serverutils-0.23.0.jar` (JDK 21).
+- Fabric (`fabric/`): `.\gradlew.bat build` → `fabric/build/libs/serverutils-0.23.0.jar` (Gradle con JDK 25, toolchain Java 21).
+- Variante Fabric Loader 0.19.2: `.\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2` → `serverutils-fabric-loader0.19.2-0.23.0.jar`.
+
+---
+
+## 3. Come funziona (in breve)
+
+- **Mod server-side**: tutti i testi, i menu (dialog vanilla, casse 9x6), i suoni (suoni vanilla di Minecraft) e le configurazioni sono lato server; nessuna registrazione lato client, nessun payload di rete non-optional. Un client vanilla o Fabric/NeoForge senza la mod si connette normalmente.
+- **Configurazione**: 7 file nella cartella `config/` del server (nomi storici `serverwelcome-*`), tutti creati automaticamente al primo avvio; descrizione completa alla sezione 5. `serverwelcome-common.toml` è gestito da FML (hot reload automatico) su NeoForge e da un `TomlConfigSpec` (NightConfig con polling del file) su Fabric; `/utils reload` ricarica tutto.
+- **14 moduli** attivabili/disattivabili da comando (`/utils module list|enable|disable <modulo>`), salvati in `serverwelcome-modules.toml`: disattivare un modulo non perde configurazione né dati.
+- **Permessi**: gruppi interni (principale + aggiuntivi) con nodi `serverwelcome.*` e `serverutils.*`, catena di valutazione **gruppo interno → OP level 2 → provider esterno** (`PermissionAPI` su NeoForge; `fabric-permissions-api`/LuckPerms su Fabric). In più `PermissionAdvisor` suggerisce con il Tab i permessi dei plugin/mod più usati rilevati sul server.
+- **Dati per giocatore**: salvati nel playerdata (`PlayerPersisted` su NeoForge; Data Attachment persistente `serverwelcome:persisted` su Fabric, copiato al respawn), quindi sopravvivono a logout, morte/respawn e riavvii.
+- **Sicurezza**: i comandi admin valutano il **vero chiamante** (non l'entity di `/execute as`) e falliscono in chiuso in caso di errore; nessun dato è modificabile dal client.
+
+---
+
+## 4. I 14 moduli
+
+File: `config/serverwelcome-modules.toml`, tabella `[modules]`, un booleano per modulo (tutti `true` di default; un file esistente senza un modulo nuovo viene migrato automaticamente aggiungendolo con `true` e un avviso in console).
+
+| Id | Nome | Funzione | Se disattivato |
+|---|---|---|---|
+| `welcome` | Benvenuto | Dialog di benvenuto al join (`/utils welcome`) | Nessun dialog; `/utils welcome` non disponibile |
+| `prefix` | Prefisso | Prefisso in tab list/chat/nametag (`/utils prefix`) | Prefisso rimosso dai player online; comandi `prefix` non disponibili |
+| `perms` | Gruppi e permessi | Assegnazione gruppo al join e comandi `/utils group` | Nessuna assegnazione; comandi `group` non disponibili; permessi interni e dati restano validi |
+| `interaction` | Restrizioni interazione | Blocco interazioni in survival (`/utils interaction`) | Nessun blocco; liste restano in config |
+| `economy` | Economia | Saldo, guadagni, `/balance`, `/utils economy` | Nessun guadagno; saldo salvato visibile; kit/case/warp/TPA a pagamento si disattivano da soli (restano gratuiti o già sbloccati) |
+| `kits` | Kit | `/serverkits`, `/utils kit` | Comandi kit non disponibili; il negozio `/shop` resta per altre categorie; kit e sblocchi restano |
+| `teleportation` | Teleportazione | Modulo padre di `homes`, `warps`, `tpa` | Disattiva tutti i sottomoduli (stato salvato preservato); comandi non disponibili |
+| `homes` | Case | `/sethome`, `/home`, `/delhome`, `/homes` | Comandi e teletrasporti case non disponibili; dati salvati |
+| `warps` | Warp | `/warp`, `/warps`, `/setwarp`, `/delwarp`, `/utils warp` | Comandi non disponibili; warp restano nel file |
+| `tpa` | TPA | `/tpa`, `/tpaccept`, `/tpdeny`, `/tpcancel` | Comandi non disponibili; richieste in attesa annullate |
+| `player` | Player Management | 12 comandi (`/feed` … `/repair`) e `/utils player enable\|disable` | Comandi e menu non disponibili, volo/god rimossi, playtime in pausa; dati persistiti intatti |
+| `broadcast` | Messaggi automatici | `/utils broadcast ...` | Timer fermo, comandi non disponibili; broadcast restano nel file |
+| `shortcommands` | ShortCommands | `/day`, `/night`, `/creative`, `/survival`, `/adventure`, `/spectator [player]` | Comandi rimossi dall'albero; nessun dato |
+| `spawn` | Spawn | `/utils setspawn [player]` e spawn al join (0.23.0) | Comando non disponibile e nessun teletrasporto al join; `serverwelcome-spawn.toml` e spawn della world invariati |
+
+- **Gerarchia**: `teleportation` è il padre di `homes`, `warps`, `tpa`; un sottomodulo non può essere attivato con il padre spento; spegnere il padre spegne i figli senza perdere il loro stato.
+- **Dipendenze opzionali**: `kits`, `homes`, `warps`, `tpa` dipendono da `economy` (si adattano se spenta). Nessuna dipendenza obbligatoria tra i moduli attuali.
+- **Comandi modulo** (sempre disponibili per gli admin): `/utils module list`, `/utils module enable <modulo>`, `/utils module disable <modulo>`; scorciatoia `/utils player enable|disable`.
+
+---
+
+## 5. File di configurazione (cartella `config/`)
+
+Tutti creati automaticamente al primo avvio.
+
+| File | Contenuto | Modifica |
+|---|---|---|
+| `serverwelcome-common.toml` | Impostazioni generali: `[welcome]`, `[prefix]`, `[perms]`, `[interaction]`, `[economy]`, `[teleportation]` (con `homes`, `warps`, `tpa`), `[player]`, `[broadcast]`, `[sounds]`, `[integration]` | Hot reload automatico; molti valori modificabili da comando; `/utils reload` |
+| `serverwelcome-groups.toml` | Array `[[perms.groups]]`: `id`, `displayName`, `type` (`primary`/`secondary`), `permissions` | `/utils group ...` oppure file + `/utils reload` |
+| `serverwelcome-kits.toml` | Array `[[kits]]`: `id`, `displayName`, `type` (`free`/`permanent`/`single`), `price`, `cooldownSeconds`, `items` (SNBT) | `/utils kit ...` (riscritto a ogni modifica) |
+| `serverwelcome-modules.toml` | Tabella `[modules]` con un booleano per modulo | `/utils module enable\|disable`, `/utils player enable\|disable`, o file + `/utils reload` |
+| `serverwelcome-warps.toml` | Array `[[warps]]`: `name`, `world`, `x`, `y`, `z`, `yaw`, `pitch`, `price` | `/setwarp`, `/delwarp`, `/utils warp ...`, `/utils reload` |
+| `serverwelcome-broadcasts.toml` | `worlds` globale e array `[[broadcasts]]` con `text`, `intervalSeconds`, `soundEnabled`, `soundId`, `soundVolume`, `soundPitch` | `/utils broadcast ...` o file + `/utils reload` |
+| `serverwelcome-spawn.toml` | `active`, `world`, `x`, `y`, `z`, `yaw`, `pitch` (creato con `active = false`) | `/utils setspawn [player]`; `/utils reload` lo rilegge |
+
+### 5.1 `serverwelcome-common.toml` — esempio completo con i default
+
+```toml
+[welcome]
+enabled = true
+serverName = "Server ArcLight"
+title = "Benvenuto su {server}!"
+body = "Ciao {player}, buona avventura!"
+button = "Continua"
+# titleEnglish / bodyEnglish / buttonEnglish: varianti per client inglese (vuote = usano title/body/button)
+delayTicks = 20
+firstJoinOnly = true
+fallbackToChat = true
+
+[prefix]
+enabled = true
+mode = "scoreboard"             # scoreboard | events
+format = "§6[{rank}] §f"        # colori legacy § o &
+applyToTabList = true           # solo mode = "events"
+applyToDisplayName = true       # solo mode = "events"
+applyToChat = false             # solo mode = "events" (non insieme a applyToDisplayName)
+customOverridesEnabled = true
+addonFormat = "§b[{addon}] §f"  # etichetta dei gruppi aggiuntivi (secondari)
+
+[perms]
+enabled = true
+defaultGroup = "member"
+firstJoinOnly = true
+
+[interaction]
+enabled = true
+survivalOnly = true
+blockAdventure = false
+blockedBlocks = ["minecraft:barrel", "#minecraft:beds"]
+blockedEntities = ["minecraft:item_frame", "minecraft:glow_item_frame"]
+preventBreakingBlockedBlocks = false
+preventAttackingBlockedEntities = false
+message = "Non puoi interagire con questo."
+messageEnglish = "You can't interact with this."
+actionBar = true
+
+[economy]
+enabled = true
+currencySymbol = "$"
+startingBalance = 0.0
+playtimeRewardIntervalSeconds = 300
+playtimeRewardAmount = 10.0
+mobKillReward = 2.0
+playerKillReward = 25.0
+notifyEarnings = true
+
+[integration]
+debug = false
+```
+
+Altre sezioni presenti nel file (generate con i default):
+- `[teleportation]` → `[teleportation.homes]`, `[teleportation.warps]`, `[teleportation.tpa]`: vedi sezione 7.5.
+- `[player]`: flag per ogni comando (`feed`, `heal`, `fly`, `god`, `enderchest`, `workbench`, `hat`, `ping`, `playtime`, `invsee`, `trash`, `repair`), `invseeEditable = false`, `repairAllEnabled = true`, `flyPersistOnReconnect = true`, `godPersistOnReconnect = true`, `healExtinguishFire = true`, `healEffects = [...]` (17 effetti negativi rimossi da `/heal`). Vedi sezione 7.8.
+- `[broadcast]`: `enabled = true` (l'intervallo e il suono sono per-broadcast nel file `serverwelcome-broadcasts.toml`).
+- `[sounds]`: `enabled = true`, `volume = 1.0` (moltiplicatore 0..2).
+
+### 5.2 `serverwelcome-groups.toml` — default
+
+```toml
+[[perms.groups]]
+id = "member"
+displayName = "Novizio"
+type = "primary"
+permissions = []
+
+[[perms.groups]]
+id = "vip"
+displayName = "VIP"
+type = "secondary"
+permissions = ["serverwelcome.bypass.interaction"]
+
+[[perms.groups]]
+id = "admin"
+displayName = "Admin"
+type = "primary"
+permissions = ["serverwelcome.admin"]
+```
+
+### 5.3 `serverwelcome-kits.toml` — esempio
+
+```toml
+[[kits]]
+id = "starter"
+displayName = "Kit iniziale"
+type = "free"
+price = 0.0
+cooldownSeconds = "1h"   # equivalente a 3600; numero intero = secondi
+items = [
+    "{count:1,id:\"minecraft:diamond_sword\"}",
+]
+```
+
+### 5.4 `serverwelcome-broadcasts.toml` — formato 0.19
+
+```toml
+worlds = ["*"]
+
+[[broadcasts]]
+text = "&6[Server Utils] &fBenvenuto su &e{server}&f!"
+intervalSeconds = 300      # 5..604800, oppure "30s", "15m", "2h", "1d", "1h 30m"
+soundEnabled = true
+soundId = "minecraft:block.note_block.pling"
+soundVolume = 0.9
+soundPitch = 1.4
+```
+
+### 5.5 `serverwelcome-spawn.toml` — esempio (dopo `/utils setspawn`)
+
+```toml
+active = true
+world = "minecraft:overworld"
+x = 11
+y = 66
+z = -5
+yaw = 18.150326
+pitch = -7.800027
+```
+
+### 5.6 `serverwelcome-warps.toml` — esempio
+
+```toml
+[[warps]]
+name = "cappella"
+world = "minecraft:overworld"
+x = 120.5
+y = 70.0
+z = -30.5
+yaw = 90.0
+pitch = 0.0
+price = 0.0
+```
+
+---
+
+## 6. Comandi completi
+
+Comando principale **`/utils`** (alias `/serverutils`, `/serverwelcome`). `/utils help` e `/utils info` sono pubblici; tutti gli altri sottocomandi admin richiedono `serverwelcome.admin` (gruppo interno, OP level 2 o provider esterno). I comandi delle funzioni modulari compaiono solo con il relativo modulo attivo.
+
+### 6.1 Pubblici (tutti i giocatori)
+
+| Comando | Descrizione |
+|---|---|
+| `/utils help` | Elenco comandi pubblici; per gli admin anche i comandi admin e gli alias. IT/EN |
+| `/utils info` | Versione, stato caricamento, stato funzioni, moduli attivi (es. `14/14 attivi`), comandi. IT/EN |
+| `/balance` (alias `/bal`, `/money`) | Mostra il proprio saldo; `/balance <player>` (admin) quello di un altro |
+| `/serverkits` / `/serverkits shop` | Apre il negozio kit (GUI 9x6) |
+| `/serverkits list` | Elenca i kit con tipo, prezzo, stato e cooldown |
+| `/serverkits claim <kit>` | Riscatta un kit gratuito o un permanente già sbloccato |
+| `/serverkits buy <kit>` | Riscatta o acquista il kit (gratuito, permanente, singolo) |
+| `/shop` / `/shop buy <offerta>` | Apre il negozio generico a schede (Kit, Case, TPA) / acquista un'offerta (`homes_slot`, `tpa_cooldown`, ...) |
+| `/sethome [nome]`, `/home [nome]`, `/delhome [nome]`, `/homes` | Case del giocatore (modulo `homes`) |
+| `/warp [nome]`, `/warps` | Warp globali (modulo `warps`) |
+| `/tpa <player>`, `/tpaccept [player]`, `/tpdeny [player]`, `/tpcancel` | Richieste di teletrasporto (modulo `tpa`) |
+| `/feed [player]` | Modulo `player`, `serverutils.feed` / `.others`: fame 20, saturazione 20; non tocca la salute |
+| `/heal [player]` | `serverutils.heal` / `.others`: salute al massimo, rimuove effetti negativi di `healEffects`, spegne il fuoco |
+| `/fly [player]` | `serverutils.fly` / `.others`: volo in Sopravvivenza/Avventura; stato mantenuto a respawn/cambio dimensione |
+| `/god [player]` | `serverutils.god` / `.others`: invulnerabilità (anche `/kill`) |
+| `/enderchest [player]` | `serverutils.enderchest` / `.others`: ender chest proprio; altrui in sola lettura |
+| `/workbench` | `serverutils.workbench`: crafting table virtuale |
+| `/hat` | `serverutils.hat`: scambia l'oggetto in mano con lo slot testa |
+| `/ping [player]` | `serverutils.ping` / `.others`: latenza in ms |
+| `/playtime [player]` | `serverutils.playtime` / `.others`: tempo di gioco (anche offline) |
+| `/invsee <player>` | `serverutils.invsee`: inventario del giocatore (sola lettura o modificabile con `player.invseeEditable`) |
+| `/trash` | `serverutils.trash`: cestino temporaneo svuotato alla chiusura |
+| `/repair [all]` | `serverutils.repair`; `all` richiede `serverutils.repair.all` e `player.repairAllEnabled` |
+
+### 6.2 Admin (`/utils ...`)
+
+| Comando | Descrizione |
+|---|---|
+| `/utils reload` | Ricarica gruppi, config, moduli, warp, broadcast e spawn; riapplica il prefisso ai player online e aggiorna l'albero comandi |
+| `/utils module list` / `enable <modulo>` / `disable <modulo>` | Stato, attivazione e disattivazione dei 14 moduli |
+| `/utils player enable` / `disable` | Scorciatoia per il modulo Player Management |
+| `/utils welcome <player>` | Invia il dialog di benvenuto manualmente |
+| `/utils prefix set <player> <testo...>` / `clear <player>` | Override prefisso per un giocatore |
+| `/utils group list` / `get <player>` | Elenco gruppi / dettaglio gruppi e permessi effettivi di un player |
+| `/utils group create <id> <primary\|secondary> [displayName...]` | Crea un gruppo vuoto (`id` `[a-z0-9_-]`, max 32) |
+| `/utils group delete <gruppo>` | Elimina un gruppo (rifiuta il predefinito o il principale di un player online) |
+| `/utils group set <player> <gruppo>` | Imposta il gruppo **principale** (solo `primary`) |
+| `/utils group add <player> <gruppo>` / `remove <player> <gruppo>` | Aggiunge/rimuove un gruppo **aggiuntivo** (solo `secondary`) |
+| `/utils group type <gruppo> <primary\|secondary>` | Cambia il tipo di un gruppo |
+| `/utils group displayname <gruppo> <nome...>` | Cambia il nome mostrato (parola di `{rank}` o etichetta aggiuntiva) |
+| `/utils group perm add\|remove <gruppo> <permesso>` | Aggiunge/rimuove un permesso; suggerimenti Tab con nodi interni + permessi dei plugin/mod rilevati |
+| `/utils setspawn [player]` | Modulo `spawn`: imposta lo spawn del server sul blocco esatto del player (o del player indicato) |
+| `/utils interaction list` | Mostra flag e liste delle restrizioni |
+| `/utils interaction block add\|remove <valore>` | Aggiunge/rimuove un blocco/tag/wildcard da `blockedBlocks` |
+| `/utils interaction entity add\|remove <valore>` | Aggiunge/rimuove un'entità/wildcard da `blockedEntities` |
+| `/utils economy list` | Mostra le impostazioni dell'economia |
+| `/utils economy interval <durata>` | Intervallo ricompensa tempo giocato (0..604800 s, `0` = off; anche `30s`, `15m`, `2h`, `1d`) |
+| `/utils economy playreward <importo>` / `mobreward <importo>` / `playerreward <importo>` | Importi delle ricompense |
+| `/utils economy give\|take\|set <player> <importo>` | Gestione manuale del saldo |
+| `/utils warp list` / `/utils warp setprice <warp> <prezzo>` | Elenco warp / prezzo di utilizzo (0 = gratuito) |
+| `/utils kit create <id> [nome...]` / `replace <id>` / `delete <id>` | Crea un kit dall'inventario / sostituisce oggetti / elimina |
+| `/utils kit displayname <id> <nome...>` | Nome mostrato del kit |
+| `/utils kit set <id> free` / `permanent <prezzo>` / `single <prezzo>` | Tipo e prezzo (mantiene il cooldown) |
+| `/utils kit cooldown <id> <durata>` | Cooldown del kit (0..604800 s; `0` = nessuno; anche `30s`, `1h`, `7d`, `1h30m`) |
+| `/utils kit list` / `/utils kit give <player> <id>` | Elenco kit / consegna senza costi né cooldown |
+| `/utils broadcast list` | Stato, mondi e per ogni broadcast `[i] (Xs) testo` + suono |
+| `/utils broadcast add\|set\|remove ...` | Aggiunge / aggiorna / rimuove un broadcast (indici 1-based) |
+| `/utils broadcast interval <indice> <durata>` | Intervallo prima di quel broadcast (5..604800 s o durata breve) |
+| `/utils broadcast worlds all \| add <dimensione> \| remove <dimensione>` | Mondi destinatari globali (`*` = tutti) |
+| `/utils broadcast send [indice]` | Invia subito un broadcast |
+| `/utils broadcast sound <indice> [on\|off\|set <suono>\|volume <v>\|pitch <v>]` | Suono di notifica per broadcast (volume 0.1..2.0, pitch 0.5..2.0) |
+| `/day`, `/night` | Modulo `shortcommands`: orario a giorno (1000 tick) / notte (13000 tick) nella dimensione del chiamante |
+| `/creative [player]`, `/survival [player]`, `/adventure [player]`, `/spectator [player]` | Modulo `shortcommands`: modalità di gioco |
+| `/setwarp <nome>`, `/delwarp <nome>` | Modulo `warps`: admin oppure `serverwelcome.warps.admin` |
+
+---
+
+## 7. Dettaglio per sistema
+
+### 7.1 Benvenuto (`welcome`)
+
+- Dialog vanilla `NoticeDialog` (titolo, corpo, pulsante di chiusura; non mette in pausa; nessuna mod client) inviato al join dopo `delayTicks` (default 20), come ultimo passo della pipeline join (gruppo → prefisso → dialog).
+- `firstJoinOnly = true` (default): solo al primo ingresso (flag `serverwelcome:welcomed`); `false`: a ogni join. `fallbackToChat = true`: se l'apertura del dialog fallisce, invia i testi in chat.
+- `title`/`body`/`button` usano `{player}` e `{server}` (da `welcome.serverName`), colori legacy `§`/`&`. Varianti inglesi `titleEnglish`/`bodyEnglish`/`buttonEnglish` (default `Welcome to {server}!`, `Hi {player}, have a great adventure!`, `Continue`).
+- `/utils welcome <player>` invia manualmente ignorando `welcome.enabled` e `firstJoinOnly` (marca il flag).
+
+### 7.2 Prefisso (`prefix`)
+
+- Due modalità: `scoreboard` (default; team vanilla `sw_<uuid>`, prefisso in tab list, nametag e chat) oppure `events` (eventi/mixin granulari: `applyToTabList`, `applyToDisplayName`, `applyToChat`; senza nametag sopra la testa; non attivare `applyToDisplayName` e `applyToChat` insieme).
+- `prefix.format` (default `§6[{rank}] §f`) con `{rank}` = displayName del gruppo principale e `{player}`; colori legacy `§`/`&`.
+- `prefix.addonFormat` (default `§b[{addon}] §f`) accoda le etichette dei gruppi secondari: es. Admin + VIP → `[Admin] [VIP] Dev`.
+- Override per giocatore: `/utils prefix set <player> <testo...>` e `/utils prefix clear <player>` (salvato in `serverwelcome:prefix`, attivo solo con `customOverridesEnabled = true`).
+- Nome visualizzato di un gruppo: `/utils group displayname <gruppo> <nome...>` oppure `displayName` in `serverwelcome-groups.toml` + `/utils reload`.
+
+### 7.3 Gruppi e permessi (`perms`) + `PermissionAdvisor`
+
+- **Gruppi principali (`primary`)**: uno per giocatore (`serverwelcome:group`), dà i permessi base e la parola `{rank}`. Assegnato al primo join (`perms.defaultGroup`, default `member`) o con `/utils group set <player> <gruppo>`.
+- **Gruppi aggiuntivi (`secondary`)**: zero o più per giocatore (`serverwelcome:addon_groups`), si sommano al principale: permessi uniti ed etichetta nel prefisso (`/utils group add|remove <player> <gruppo>`).
+- **Permessi effettivi** = unione principale + aggiuntivi. Catena di valutazione: **gruppo interno → OP level 2 → `PermissionAPI`** (su Fabric `fabric-permissions-api`: se LuckPerms è installato i nodi vengono inoltrati anche a LuckPerms).
+- **Nodi interni**: `serverwelcome.admin` (comandi `/utils ...`), `serverwelcome.bypass.interaction` (bypass restrizioni), `serverwelcome.warps.admin` (gestione warp), `serverwelcome.warps.use` (uso warp se `teleportation.warps.defaultAvailable=false`), e i 20 nodi Player Management `serverutils.*` (sezione 7.8). Sono ammessi nodi personalizzati (es. quelli di altri plugin).
+- Gruppi predefiniti: `member` (primary, “Novizio”, nessun permesso), `vip` (secondary, “VIP”, `serverwelcome.bypass.interaction`), `admin` (primary, “Admin”, `serverwelcome.admin`).
+- Comandi: `/utils group list|get|create|delete|set|add|remove|type|displayname|perm add|remove ...` (vedi 6.2). Modifiche a gruppi/permessi aggiornano subito prefisso e albero comandi dei giocatori online.
+- **Suggerimenti permessi (`PermissionAdvisor`, 0.23.0)**: in `/utils group perm add|remove <gruppo> <permesso>` il Tab suggerisce prima i nodi interni di Server Utils e poi i permessi dei plugin/mod del catalogo **realmente presenti sul server**:
+  - plugin Bukkit/Spigot/Paper (server ibridi tipo ArcLight): **LuckPerms, EssentialsX, WorldEdit, WorldGuard, Vault** (nessun nodo proprio), **CoreProtect, GriefPrevention, CMI, PlaceholderAPI, Dynmap**;
+  - mod Fabric/NeoForge: **LuckPerms**, **FTB Chunks** (`ftbchunks.max_claimed`, `ftbchunks.max_force_loaded`, `ftbchunks.chunk_load_offline`, `ftbchunks.no_wilderness`), **FTB Ranks** (`command.ftbranks`, `ftbranks.admin`).
+  - Rilevamento: plugin via reflection su `org.bukkit.Bukkit`; mod via `ModList` (NeoForge) o `FabricLoader` (Fabric). All'avvio il log indica i plugin/mod rilevati (`Suggerimenti permessi: rilevati ...`); se non c'è nulla restano i soli nodi interni. I suggerimenti non concedono nulla da soli.
+
+### 7.4 Restrizioni di interazione (`interaction`)
+
+- Blocca l'interazione con blocchi/entità in survival: default blocchi `minecraft:barrel` e `#minecraft:beds` (tutti i 16 letti; in 1.21.11 non esiste `minecraft:bed`), entità `minecraft:item_frame` e `minecraft:glow_item_frame`.
+- Voci: ID (`minecraft:chest`), tag (`#minecraft:shulker_boxes`), wildcard (`*_bed`, `minecraft:*_bed`). Modificabili da comando: `/utils interaction block|entity add|remove <valore>`, `/utils interaction list`.
+- Flag: `survivalOnly` (default `true`), `blockAdventure`, `preventBreakingBlockedBlocks`, `preventAttackingBlockedEntities`.
+- Messaggio d'azione: `message` (IT) / `messageEnglish` (EN), `actionBar` (default `true`).
+- Bypass: permesso `serverwelcome.bypass.interaction` (o OP level 2).
+
+### 7.5 Economia, Kit, Negozio
+
+**Economia (`economy`)**: saldo per giocatore in `serverwelcome:balance` (sopravvive a restart/respawn, mai sotto 0, 2 decimali). Guadagni: tempo giocato (`playtimeRewardIntervalSeconds` = 300 s, `playtimeRewardAmount` = 10.0), kill di mob (`mobKillReward` = 2.0), kill di player (`playerKillReward` = 25.0); `notifyEarnings = true` manda un messaggio privato al giocatore che guadagna. `/balance`, `/utils economy list|interval|playreward|mobreward|playerreward|give|take|set`.
+
+**Kit (`kits`)**: tipi `free` (gratis, sempre), `permanent` (si paga una volta e resta sbloccato), `single` (si paga ogni volta). Creazione da inventario con `/utils kit create <id> [nome...]`; `cooldownSeconds` per kit (0..604800, anche `"30s"`, `"15m"`, `"2h"`, `"1d"`, `"1h 30m"`), scadenza salvata per giocatore in `serverwelcome:kit_cooldowns` (sopravvive a logout/restart). Comandi pubblici `/serverkits ...` e admin `/utils kit ...` (6.2).
+
+**Negozio (`/shop`)**: GUI vanilla 9x6 a schede (Kit, Case, TPA), sfondo scuro con cornice ciano; offerte: `kit:<id>` per ogni kit, `homes_unlock`/`homes_slot`/`homes_info` per le case, `tpa_unlock`/`tpa_cooldown`/`tpa_info` per il TPA. `/shop buy <offerta>` esegue lo stesso acquisto del click; tutti gli acquisti sono validati lato server (saldo, limiti, moduli attivi).
+
+### 7.6 Teleportazione (`teleportation` + `homes`, `warps`, `tpa`)
+
+**Case (`homes`)**: `/sethome [nome]`, `/home [nome]`, `/delhome [nome]`, `/homes`. Chiavi `[teleportation.homes]`: `enabled = true`, `defaultAvailable = true`, `initialHomes = 1`, `maxHomes = 5`, `unlockCost = 100.0`, `slotUpgradeCost = 50.0`, `slotUpgradeCostStep = 25.0`, `teleportDelaySeconds = 3`, `teleportCooldownSeconds = 5`, `cancelOnMove = true`, `cancelOnDamage = true`, `cancelOnLogout = true`, `crossDimension = true`.
+
+**Warp (`warps`)**: `/warp [nome]`, `/warps`, `/setwarp <nome>`, `/delwarp <nome>` (admin o `serverwelcome.warps.admin`), `/utils warp list|setprice`. File `serverwelcome-warps.toml`. Chiavi `[teleportation.warps]`: `enabled = true`, `defaultAvailable = true` (`false` richiede `serverwelcome.warps.use`), `teleportDelaySeconds = 3`, `teleportCooldownSeconds = 5`, `cancelOnMove/cancelOnDamage/cancelOnLogout = true`. Prezzo > 0 addebitato solo al teletrasporto riuscito (richiede `economy` attiva).
+
+**TPA (`tpa`)**: `/tpa <player>` (una richiesta in uscita per player, no self, notifica al destinatario), `/tpaccept [player]`, `/tpdeny [player]`, `/tpcancel`. Chiavi `[teleportation.tpa]`: `enabled = true`, `defaultAvailable = true`, `unlockCost = 100.0`, `baseCooldownSeconds = 30`, `cooldownUpgradeCost = 75.0`, `cooldownUpgradeCostStep = 50.0`, `cooldownUpgradeStepSeconds = 10`, `maxCooldownUpgrades = 3`, `minCooldownSeconds = 5`, `teleportDelaySeconds = 3`, `requestExpireSeconds = 60`, `cancelOnMove/cancelOnDamage/cancelOnLogout = true`.
+
+**Motore teletrasporti**: delay configurabile, annullamento su movimento/danno/logout, cooldown, suoni vanilla di attesa/successo/annullamento; messaggi IT/EN.
+
+### 7.7 Suoni (`[sounds]`)
+
+Solo suoni vanilla di Minecraft riprodotti dal server (`enabled = true`, `volume = 1.0`, range 0..2). Esempi di eventi: click scheda/negozio (`ui.button.click`), acquisto riuscito (`player.levelup`), riscatto kit (`item.pickup`), casa/warp impostato (`experience.orb.pickup`), eliminato (`note_block.bass`), errore (`villager.no`), teletrasporto in attesa (`enderman.teleport`), completato (`player.teleport`), annullato (`note_block.bass`), richiesta TPA inviata/ricevuta (`experience.orb.pickup` / `note_block.pling`), accettata (`villager.yes`), rifiutata (`note_block.bass`). Il suono di notifica dei broadcast usa `soundId`/`soundVolume`/`soundPitch` per broadcast ma rispetta `[sounds] enabled` e `volume`.
+
+### 7.8 Player Management (`player`)
+
+12 comandi: `/feed`, `/heal`, `/fly`, `/god`, `/enderchest`, `/workbench`, `/hat`, `/ping`, `/playtime`, `/invsee`, `/trash`, `/repair` (`[all]`).
+
+- Flag per comando in `[player]` (`feed = true` … `repair = true`); disattivando un flag il comando sparisce dall'albero e dai suggerimenti; `fly`/`god` usano persistenza su riconnessione (`flyPersistOnReconnect`/`godPersistOnReconnect`), `playtime` è salvato in `serverwelcome:playtime`, `invseeEditable = false` (copia in sola lettura) o `true` (menu live modificabile), `repairAllEnabled = true`, `healExtinguishFire = true`, `healEffects` (17 effetti negativi rimossi da `/heal`).
+- Permessi: `serverutils.feed`/`.others`, `serverutils.heal`/`.others`, `serverutils.fly`/`.others`, `serverutils.god`/`.others`, `serverutils.enderchest`/`.others`, `serverutils.workbench`, `serverutils.hat`, `serverutils.ping`/`.others`, `serverutils.playtime`/`.others`, `serverutils.invsee`, `serverutils.trash`, `serverutils.repair` + `serverutils.repair.all`.
+- `/utils player enable|disable` oppure `/utils module disable|enable player`.
+
+### 7.9 Messaggi automatici (`broadcast`)
+
+Broadcast a rotazione con **testo, intervallo e suono indipendenti per ogni broadcast** (`worlds` globale: `["*"]` = tutti i mondi oppure elenco di dimensioni). Max 512 caratteri per testo, max 100 broadcast, colori `&`/`§`, `{server}` = `welcome.serverName`. `intervalSeconds` 5..604800. Il timer invia il prossimo broadcast nei mondi scelti; se non ci sono destinatari l'indice non avanza. Comandi `/utils broadcast list|add|set|remove|interval|worlds|send|sound ...`. I file 0.16-0.18 vengono migrati automaticamente.
+
+### 7.10 Formati durata (0.21.0)
+
+Dove indicato (cooldown kit, intervalli broadcast, intervallo economia, file `cooldownSeconds`/`intervalSeconds`) si può usare un numero intero di secondi oppure una durata breve: `s` secondi, `m` minuti, `h` ore, `d` giorni, anche composte (`30s`, `15m`, `2h`, `1d`, `7d`, `1h30m`, `2m30s`, `1d 12h`, con spazi tra virgolette `"1h 30m"`). Massimo 7 giorni dove previsto.
+
+### 7.11 ShortCommands (`shortcommands`, 0.22.0)
+
+`/day` (1000 tick), `/night` (13000 tick), `/creative [player]`, `/survival [player]`, `/adventure [player]`, `/spectator [player]`; stessi permessi admin, gate del modulo, funzionano nella dimensione del chiamante / con `[player]` anche da console.
+
+### 7.12 Spawn del server (`spawn`, 0.23.0)
+
+- `/utils setspawn [player]` (admin, modulo attivo): senza argomento usa il player che esegue il comando; salva il **blocco esatto** dove si trova (`floor` di x/y/z) con `yaw`/`pitch` in `serverwelcome-spawn.toml` (`active = true`) e aggiorna lo spawn della world (`level.dat`, quindi anche il rispawn dopo la morte senza letto/ancora usa lo stesso punto). Con `<player>` usa la posizione di quel player (anche da console/RCON). Da console senza argomenti: messaggio solo-player.
+- **Spawn al join**: con il modulo attivo e `active = true`, ogni player che entra viene teletrasportato al centro del blocco dello spawn (`x+0.5, y, z+0.5`) nella dimensione e con la rotazione salvate; con `active = false` (spawn mai impostato) il join resta vanilla.
+- `/utils module disable spawn`: comando e spawn al join si spengono senza toccare file né spawn della world; `enable` riattiva tutto. `/utils reload` rilegge il file. `/utils info` mostra `spawn=on/off`.
+
+---
+
+## 8. Dati salvati per giocatore
+
+Chiavi nel playerdata (namespace `serverwelcome`), dentro `PlayerPersisted` su NeoForge e `fabric:attachments` → `serverwelcome:persisted` su Fabric (copiato al respawn):
+
+- `serverwelcome:group` (gruppo principale), `serverwelcome:addon_groups` (gruppi aggiuntivi), `serverwelcome:initialized`, `serverwelcome:welcomed` (flag benvenuto), `serverwelcome:prefix` (override prefisso), `serverwelcome:balance` (saldo), `serverwelcome:kits` (kit permanenti sbloccati), `serverwelcome:kit_cooldowns` (scadenze cooldown kit), `serverwelcome:homes` / `homes:unlocked` / `homes:bonus` (case), `serverwelcome:tpa:unlocked` / `tpa:cooldown_upgrades` (TPA), `serverwelcome:playtime` (secondi), `serverwelcome:fly` e `serverwelcome:god` (flag persistenza).
+- I file `config/serverwelcome-*.toml` sono interscambiabili tra NeoForge e Fabric; i dati player no (meccanismi di persistenza diversi).
+
+---
+
+## 9. Sito web attuale (cosa esiste già e come aggiornarlo)
+
+- Cartella **`website/`** del repository: sito statico HTML/CSS/JS senza build, pubblicato da GitHub Pages tramite `.github/workflows/pages.yml` (deploy a ogni push su `main`).
+- Pagine: `index.html` (home), `features.html` (funzionalità), `modules.html` (moduli), `commands.html` (comandi), `configuration.html` (configurazione), `download.html` (download e changelog recente), `installation.html` (installazione), `faq.html` (domande frequenti), `assets/css/style.css`, `assets/js/main.js`, `server.js`, `.nojekyll`.
+- Stile: tema chiaro, `--accent: #234e70`, `--accent-hover: #1a3b55`, `--accent-soft: #f0f5f9`, `--ink: #1c2430`, sfondo `#fafbfc`, font di sistema; sidebar di navigazione con tutte le pagine, riquadro versione (`0.23.0`), footer con `Server Utils 0.23.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)` e `NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21`.
+- Nella sidebar di ogni pagina va mostrata la versione corrente (0.23.0) e le voci: Panoramica, Funzionalità, Moduli, Comandi, Configurazione, Installazione, Download, FAQ.
+- Link da usare: repository GitHub, release “latest” (`https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest`), sito Pages (`https://alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod/`).
+- **Cosa aggiornare a ogni nuova release**: numero di versione in tutte le pagine (sidebar, footer, download, tabella jar, esempi di build), nomi dei jar (`serverutils-<ver>-neoforge.jar`, `serverutils-<ver>-fabric.jar`, `serverutils-<ver>-fabric-loader0.19.2.jar`), dimensioni, sezione “Novità della <ver>” in `download.html`/`features.html`, elenco moduli (oggi 14), elenco comandi, FAQ.
+
+---
+
+## 10. Setup tipico di un server (esempio passo-passo per la guida)
+
+1. Installare il jar in `mods/` e avviare il server; verificare con `/utils info` (`14/14 attivi`).
+2. **Gruppi e permessi** (esempio Moderator):
+   - `/utils group create moderator primary Moderator`
+   - `/utils group set <player> moderator`
+   - `/utils group perm add moderator serverwelcome.warps.admin` (e altri nodi; il Tab suggerisce anche quelli di LuckPerms/WorldEdit/EssentialsX ecc. se installati)
+   - `/utils group add <player> vip` per mantenere i vantaggi VIP → prefisso `[Moderator] [VIP]` e permessi uniti.
+3. **Prefisso**: `/utils group displayname member Membro`; formato in `prefix.format` (`§6[{rank}] §f`); override con `/utils prefix set <player> ...`.
+4. **Restrizioni**: `/utils interaction list`, `block add minecraft:chest`, `block remove #minecraft:beds`, `entity add minecraft:armor_stand`.
+5. **Economia**: `/utils economy interval 15m`, `/utils economy playreward 5`, `/utils economy mobreward 2`, `/utils economy playerreward 50`; saldo con `/balance`.
+6. **Kit**: `/utils kit create starter Kit iniziale` (dall'inventario), `/utils kit set starter free`, `/utils kit cooldown starter 1h`; acquisti con `/serverkits`.
+7. **Warp e case**: `/setwarp cappella`, `/utils warp setprice cappella 0`; i giocatori usano `/sethome casa`, `/home casa`.
+8. **TPA**: `/tpa <player>`, `/tpaccept`, `/tpdeny`, `/tpcancel` (delay/cooldown in `[teleportation.tpa]`).
+9. **Messaggi automatici**: `/utils broadcast add &6[Server Utils] &fBenvenuto su &e{server}&f!`, `/utils broadcast interval 1 15m`, `/utils broadcast sound 1 on`.
+10. **Spawn**: posizionarsi sul blocco voluto e `/utils setspawn` (oppure `/utils setspawn <player>`); da quel momento chi entra spawna lì; `/utils module disable spawn` per spegnere.
+11. **Backup/config**: i file sono in `config/serverwelcome-*.toml`; `/utils reload` ricarica dopo modifiche manuali.
+
+---
+
+## 11. Cosa NON dire / limiti noti
+
+- Non è un plugin Bukkit/Paper: è una mod NeoForge/Fabric (su ArcLight, server ibrido, può rilevare anche i plugin Bukkit per i suggerimenti permessi).
+- Il rilevamento dei plugin Bukkit via reflection non è stato provato su un ArcLight reale nell'ambiente di sviluppo (su NeoForge/Fabric puro il controllo restituisce semplicemente “assente”).
+- I suggerimenti permessi sono solo suggerimenti Tab: non concedono permessi da soli.
+- Su Fabric la variante per Fabric Loader 0.19.2 è compilata con `fabricloader >=0.19.2`; il jar standard richiede Loader ≥ 0.20.1.
+- La mod è solo lato server: non va installata sul client.
+- `README.txt` sul copyright (© 2026 alezzzzzzzzzzzio / Server Utils, All Rights Reserved) è incluso in entrambi i jar; il progetto non è affiliato a Mojang/Microsoft/NeoForge/Fabric.
+- Testi in italiano/inglese in base alla lingua del client; i log del server sono in italiano.
+
+---
+
+## 12. Documenti di dettaglio nel repository
+
+| File | Contenuto |
+|---|---|
+| `README.md` | Panoramica del progetto, funzionalità, struttura, build, requisiti |
+| `CHANGELOG.md` / `fabric/CHANGELOG.md` | Changelog dettagliato per versione (NeoForge / Fabric), con test eseguiti |
+| `docs/CONFIGURAZIONE.md` | Guida completa a configurazione, opzioni, comandi, esempi |
+| `docs/ARCHITETTURA_TECNICA.md` | Architettura e dettagli implementativi (sezioni 1–26, incluse §25 spawn e §26 PermissionAdvisor) |
+| `docs/VERIFICHE_TECNICHE.md` | Verifiche e test eseguiti (sezione §35 per la 0.23.0) |
+| `docs/RISCHI_E_TEST.md` | Rischi, compatibilità, piano di test e checklist |
+| `docs/PIANO_E_PIPELINE.md` | Fasi di sviluppo e pipeline operativa (Fasi 28–29 per la 0.23.0) |
+| `docs/PORTING_FABRIC.md` | Parità NeoForge ↔ Fabric e differenze strutturali |
+| `docs/NEOFORGE.md` | Note su ambiente NeoForge/ArcLight |
+| `docs/README.md` | Indice della documentazione e stato per versione |
+| `fabric/README.md` | Dettagli del progetto Fabric |
+| `website/` | Sito statico attuale (HTML/CSS/JS) |

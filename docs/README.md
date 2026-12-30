@@ -167,6 +167,7 @@ Differenze rispetto a NeoForge (solo strutturali): `fabric.mod.json`/`ModInitial
 - `RISCHI_E_TEST.md` — rischi, compatibilità, piano di test e checklist.
 - `VERIFICHE_TECNICHE.md` — fonti, simboli verificati e correzioni rispetto alla prima bozza.
 - `PORTING_FABRIC.md` — piano, mappa API NeoForge→Fabric ed esito del port Fabric 1.21.11.
+- `BRIEF_AGENTE_SITO_WEB.md` — brief completo e autosufficiente (identità, funzionalità, configurazione, comandi, permessi, setup tipico di un server, stato del sito web) pensato per un agente che deve costruire o aggiornare il sito web.
 
 ## Stato
 
