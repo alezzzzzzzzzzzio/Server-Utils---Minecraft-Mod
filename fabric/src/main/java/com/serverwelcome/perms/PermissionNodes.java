@@ -31,6 +31,10 @@ public final class PermissionNodes {
     public static final PermissionNode<Boolean> WARPS_USE =
             create("warps.use", "Uso dei warp non disponibili a tutti");
 
+    /** Accesso al menu Custom Heads ({@code serverwelcome.customheads.use}). */
+    public static final PermissionNode<Boolean> CUSTOMHEADS_USE =
+            create("customheads.use", "Accesso al menu Custom Heads (/customheads)");
+
     private PermissionNodes() {}
 
     private static PermissionNode<Boolean> create(String path, String description) {
@@ -39,9 +43,10 @@ public final class PermissionNodes {
 
     /** Log dei nodi disponibili (chiamato all'avvio, come il log di registrazione NeoForge). */
     public static void logAvailable() {
-        ServerWelcomeMod.LOGGER.info("PermissionNode disponibili ({}): {}, {}, {}, {} + {} nodi Player Management (serverutils.*)",
-                4 + PlayerPermissions.all().size(),
+        ServerWelcomeMod.LOGGER.info("PermissionNode disponibili ({}): {}, {}, {}, {}, {} + {} nodi Player Management (serverutils.*)",
+                5 + PlayerPermissions.all().size(),
                 ADMIN.getNodeName(), BYPASS_INTERACTION.getNodeName(),
-                WARPS_ADMIN.getNodeName(), WARPS_USE.getNodeName(), PlayerPermissions.all().size());
+                WARPS_ADMIN.getNodeName(), WARPS_USE.getNodeName(), CUSTOMHEADS_USE.getNodeName(),
+                PlayerPermissions.all().size());
     }
 }

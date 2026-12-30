@@ -29,7 +29,7 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.25.1</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.26.0</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
@@ -89,6 +89,11 @@
       </div>
 
       <div class="qa">
+        <h3>Come funziona il menu Custom Heads e come aggiungo teste, nomi e categorie?</h3>
+        <p>Il modulo <code>customheads</code> (attivo di default dalla 0.26.0, disattivabile con <code>/utils module disable customheads</code>) aggiunge il menu <code>/customheads [categoria]</code>: schede delle categorie in alto, teste con texture personalizzate al centro (28 per pagina), frecce pagina e libro informativo. Un click su una testa consegna un normale <code>minecraft:player_head</code> con il componente profilo <code>textures</code> e il nome colorato: nessun nuovo blocco o oggetto e nessuna mod client; la testa piazzata conserva texture e nome. Il menu richiede il permesso <code>serverwelcome.customheads.use</code> (gruppo interno, OP level 2 o LuckPerms/PermissionAPI; es. <code>/utils group perm add member serverwelcome.customheads.use</code>). Gli admin gestiscono tutto da comando, senza modificare il codice: <code>/utils heads category add drinks Bevande</code>, <code>category seticon drinks minecraft:cake</code>, <code>add apple food &lt;texture&gt;</code> (la texture può essere il valore Base64 della proprietà <code>textures</code>, un URL <code>http(s)</code> dell'immagine o l'hash Mojang), <code>rename apple Mela &amp;cRossa</code>, <code>settexture</code>, <code>setcategory</code>, <code>remove</code>, <code>give &lt;player&gt; &lt;id&gt;</code>, <code>category move</code>; il catalogo è in <code>serverwelcome-customheads.toml</code> e <code>/utils reload</code> o <code>/utils heads reload</code> lo rileggono da disco. Il file nasce con 5 categorie predefinite (Decorazioni, Oggetti, Animali, Cibo, Simboli) e nessuna testa; ogni testa usa il proprio nome e la propria texture (verificato per-testa). Dettagli in <a href="configuration.html">Configurazione</a> e <a href="commands.html">Comandi</a>.</p>
+      </div>
+
+      <div class="qa">
         <h3>Come aggiorno Server Utils senza togliere e rimettere il jar a mano?</h3>
         <p>Dalla versione 0.25.0 in poi usa <code>/utils update</code> (admin, anche da console/RCON): controlla l'ultima release GitHub, sceglie l'asset giusto per il loader (<code>-neoforge</code>, <code>-fabric</code> o <code>-fabric-loader0.19.2</code>), scarica il jar in <code>config/serverwelcome-update/</code> verificando dimensione, SHA-256 e metadati, e lo installa in <code>mods/</code> con il nome canonico <code>serverutils-&lt;ver&gt;-&lt;suffix&gt;.jar</code>. Poi <strong>basta riavviare il server</strong>: su Linux il file viene sostituito subito; su Windows, dove il jar in esecuzione è bloccato, la mod avvia in background <code>apply-update.ps1</code> che attende la chiusura del processo del server e completa lo scambio all'arresto. <code>/utils update check</code> fa solo il controllo. La 0.24.0 non contiene il comando, quindi per passare alla 0.25.0 va ancora sostituito una volta il jar a mano; dalle versioni successive si usa il comando. Dettagli in <a href="configuration.html">Configurazione</a> e <a href="commands.html">Comandi</a>.</p>
       </div>
@@ -107,7 +112,7 @@
         <h3>Il server non avvia la mod. Cosa verifico?</h3>
         <ol>
           <li>NeoForge 21.11.42 con Minecraft 1.21.11 e Java 21 JDK (oppure Fabric Loader ≥ 0.20.1 + Fabric API 0.141.7+1.21.11).</li>
-          <li>Il JAR <code>serverutils-0.25.1-neoforge.jar</code> (o <code>serverutils-0.25.1-fabric.jar</code>) nella cartella <code>mods/</code> del server dedicato, non in quella del client.</li>
+          <li>Il JAR <code>serverutils-0.26.0-neoforge.jar</code> (o <code>serverutils-0.26.0-fabric.jar</code>) nella cartella <code>mods/</code> del server dedicato, non in quella del client.</li>
           <li>Eventuali avvisi di validazione della configurazione nel log: <code>ServerWelcomeConfig.validate</code> segnala gruppo predefinito mancante o secondario, formati non validi e valori incoerenti tra case e cooldown TPA.</li>
           <li>Conflitti di mod ID: l'ID interno è <code>serverwelcome</code>, mentre il nome dell'artefatto è <code>serverutils</code>.</li>
         </ol>
@@ -119,7 +124,8 @@
           <li>Non è un plugin Bukkit/Paper: è una mod NeoForge/Fabric (su ArcLight, server ibrido, può rilevare anche i plugin Bukkit per i suggerimenti permessi).</li>
           <li>Il rilevamento dei plugin Bukkit via reflection non è stato provato su un ArcLight reale nell'ambiente di sviluppo (su NeoForge/Fabric puro il controllo restituisce semplicemente “assente”).</li>
           <li>I suggerimenti permessi sono solo suggerimenti Tab: non concedono permessi da soli.</li>
-          <li>Su Fabric la variante per Fabric Loader 0.19.2 è compilata con <code>fabricloader &gt;=0.19.2</code>; il jar standard richiede Loader ≥ 0.20.1. Nella 0.25.1 la variante 0.19.2 è stata testata a runtime su un server dedicato reale con Fabric Loader 0.19.2 + Fabric API 0.141.7+1.21.11 e client reale: avvio senza errori, 16/16 moduli, join/movimento/chat bloccati, registrazione, login, <code>/premium</code> (rifiuto <code>Invalid session</code> con client cracked), lockout, timeout, modulo off/on, reset admin, <code>/utils update check</code>.</li>
+          <li>Su Fabric la variante per Fabric Loader 0.19.2 è compilata con <code>fabricloader &gt;=0.19.2</code>; il jar standard richiede Loader ≥ 0.20.1. Nella 0.25.1 la variante 0.19.2 è stata testata a runtime su un server dedicato reale con Fabric Loader 0.19.2 + Fabric API 0.141.7+1.21.11 e client reale (Login: 16/16 moduli, blocco, premium, lockout, timeout, modulo off/on, reset); nella 0.26.0 è stata testata allo stesso modo con Custom Heads (17/17 moduli, menu <code>/customheads</code>, click scheda/testa → <code>player_head</code> con texture, <code>give</code>, modulo off/on, reload).</li>
+          <li>Custom Heads: il modulo è attivo di default ma il file nasce con 5 categorie e nessuna testa (nessun catalogo di teste incluso: le aggiunge l'admin). Le teste sono <code>player_head</code> vanilla con profilo <code>textures</code>: i client devono poter raggiungere l'URL della skin. Il menu richiede il permesso <code>serverwelcome.customheads.use</code> (non concesso automaticamente a chi ha solo <code>serverwelcome.admin</code>). Massimo 9 categorie e 28 teste per pagina, niente ricerca. Ogni testa ha nome (colori <code>&amp;</code>/<code>§</code>, rifiutati i nomi di soli codici colore) e texture validati e costruita dal proprio record; non testato con più player simultanei su menu diversi.</li>
           <li>Login: il modulo è attivo di default dopo l'aggiornamento (i player devono registrarsi al primo accesso; disattivabile con <code>/utils module disable login</code>). La verifica Mojang riuscita con un account premium reale non è stata testata nell'ambiente di sviluppo (testato il rifiuto di un client cracked con username premium); su server offline un nome non ancora registrato può essere registrato dal primo che lo usa.</li>
           <li><code>/utils update</code> funziona dalla 0.25.0 in poi: la 0.25.0 va installata una volta a mano se si arriva dalla 0.24.0. Richiede HTTPS verso GitHub (senza token: 60 richieste/ora per IP); in ambiente di sviluppo l'installazione non è disponibile (<code>update check</code> sì). Su Windows con riavvio automatico istantaneo attendere qualche secondo tra stop e start perché lo script completi lo scambio; non c'è rollback automatico (reinstallare la versione precedente da Releases in caso di problemi).</li>
           <li>ClearLag rimuove i drop a terra nei mondi gestiti: non tocca blocchi, inventari o player. Per non perdere oggetti rari usare esclusioni, <code>minAgeSeconds</code> e filtro mondi, tenere attivo l'avviso e non affiancarlo a un altro sistema di pulizia drop.</li>
@@ -133,7 +139,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.25.1 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.26.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

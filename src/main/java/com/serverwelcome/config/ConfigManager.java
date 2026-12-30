@@ -3,6 +3,7 @@ package com.serverwelcome.config;
 import com.serverwelcome.ServerWelcomeMod;
 import com.serverwelcome.broadcast.BroadcastManager;
 import com.serverwelcome.clearlag.ClearLagManager;
+import com.serverwelcome.customheads.CustomHeadsManager;
 import com.serverwelcome.login.LoginManager;
 import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
@@ -75,6 +76,9 @@ public final class ConfigManager {
 
         // Login (serverwelcome-login.toml + serverwelcome-login-accounts.toml): crea i file se assenti.
         LoginManager.initialize();
+
+        // Custom Heads (serverwelcome-customheads.toml): crea il file con le categorie predefinite se assente.
+        CustomHeadsManager.initialize();
 
         // Aggiornamento automatico: ripulisce backup/temporanei e verifica un update in sospeso.
         UpdateManager.cleanupOnStart();
@@ -183,6 +187,8 @@ public final class ConfigManager {
         warnings.addAll(ClearLagManager.reloadFromDisk());
         // Rilegge anche impostazioni e account Login (in caso di errore mantiene i dati precedenti).
         warnings.addAll(LoginManager.reloadFromDisk());
+        // Rilegge anche il catalogo Custom Heads (in caso di errore mantiene il catalogo precedente).
+        warnings.addAll(CustomHeadsManager.reloadFromDisk());
         if (ServerWelcomeConfig.SPEC.isLoaded()) {
             refreshFromMainConfig();
             warnings.addAll(ServerWelcomeConfig.validate(groups));
@@ -191,11 +197,12 @@ public final class ConfigManager {
             ServerWelcomeMod.LOGGER.warn("Reload: {}", warning);
         }
 
-        ServerWelcomeMod.LOGGER.info("Configurazione ricaricata: {} gruppi ({}); moduli={}/{}; warp={}; broadcast={}; spawn={}; clearlag={}; login={}; debug={}",
+        ServerWelcomeMod.LOGGER.info("Configurazione ricaricata: {} gruppi ({}); moduli={}/{}; warp={}; broadcast={}; spawn={}; clearlag={}; login={}; heads={}; debug={}",
                 groups.size(), String.join(", ", groups.ids()), ModuleManager.countEnabled(),
                 ModuleId.values().length, WarpManager.warps().size(), BroadcastManager.broadcasts().size(),
                 SpawnManager.isSet() ? "impostato" : "non impostato",
-                ClearLagManager.isEnabled() ? "on" : "off", LoginManager.summary(), debug);
+                ClearLagManager.isEnabled() ? "on" : "off", LoginManager.summary(),
+                CustomHeadsManager.summary(), debug);
         // Il refresh del prefisso ai player online viene eseguito dal comando (thread server) con PrefixManager.refreshAll.
         return new ReloadOutcome(true, load.created(), null, List.copyOf(warnings), groups.size(), groups.ids());
     }

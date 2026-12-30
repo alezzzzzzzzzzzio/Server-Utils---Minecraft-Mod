@@ -37,6 +37,10 @@ public final class PermissionNodes {
     public static final PermissionNode<Boolean> WARPS_USE =
             create("warps.use", "Uso dei warp non disponibili a tutti");
 
+    /** Accesso al menu Custom Heads ({@code serverwelcome.customheads.use}). */
+    public static final PermissionNode<Boolean> CUSTOMHEADS_USE =
+            create("customheads.use", "Accesso al menu Custom Heads (/customheads)");
+
     private PermissionNodes() {}
 
     // Il costruttore di PermissionNode ha varargs generici (PermissionDynamicContextKey...):
@@ -54,11 +58,12 @@ public final class PermissionNodes {
     }
 
     public static void onGatherNodes(PermissionGatherEvent.Nodes event) {
-        event.addNodes(ADMIN, BYPASS_INTERACTION, WARPS_ADMIN, WARPS_USE);
+        event.addNodes(ADMIN, BYPASS_INTERACTION, WARPS_ADMIN, WARPS_USE, CUSTOMHEADS_USE);
         PlayerPermissions.onGatherNodes(event);
-        ServerWelcomeMod.LOGGER.info("PermissionNode registrati ({}): {}, {}, {}, {} + {} nodi Player Management (serverutils.*)",
-                4 + PlayerPermissions.all().size(),
+        ServerWelcomeMod.LOGGER.info("PermissionNode registrati ({}): {}, {}, {}, {}, {} + {} nodi Player Management (serverutils.*)",
+                5 + PlayerPermissions.all().size(),
                 ADMIN.getNodeName(), BYPASS_INTERACTION.getNodeName(),
-                WARPS_ADMIN.getNodeName(), WARPS_USE.getNodeName(), PlayerPermissions.all().size());
+                WARPS_ADMIN.getNodeName(), WARPS_USE.getNodeName(), CUSTOMHEADS_USE.getNodeName(),
+                PlayerPermissions.all().size());
     }
 }

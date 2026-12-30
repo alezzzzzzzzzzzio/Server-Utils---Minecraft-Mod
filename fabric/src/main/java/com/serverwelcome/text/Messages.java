@@ -489,6 +489,7 @@ public final class Messages {
         put("module.name.spawn", "Spawn", "Spawn");
         put("module.name.clearlag", "ClearLag", "ClearLag");
         put("module.name.login", "Login", "Login");
+        put("module.name.customheads", "Custom Heads", "Custom Heads");
 
         // Comuni e help/info aggiornati (teleportazione e negozio)
         put("common.playerOnly", "Solo un player può usare questo comando.",
@@ -504,6 +505,9 @@ public final class Messages {
                 "/tpa <player> | /tpaccept [player] | /tpdeny [player] | /tpcancel — teleport requests");
         put("utils.help.public.shop", "/shop [buy <offerta>] — negozio (kit, case, TPA)",
                 "/shop [buy <offer>] — shop (kits, homes, TPA)");
+        put("utils.help.public.customheads",
+                "/customheads [categoria] — menu Custom Heads (teste con texture personalizzate)",
+                "/customheads [category] — Custom Heads menu (custom-textured heads)");
         put("utils.help.admin.warp", "/utils warp list | setprice <warp> <prezzo> — gestione warp",
                 "/utils warp list | setprice <warp> <price> — warp management");
         put("utils.help.admin.broadcast",
@@ -521,12 +525,15 @@ public final class Messages {
         put("utils.help.admin.login",
                 "/utils login settings|timeout <durata>|lockout <durata>|status|reset|unpremium <player> - gestisce il modulo Login (timer, blocco, account, reset password, premium)",
                 "/utils login settings|timeout <duration>|lockout <duration>|status|reset|unpremium <player> - manages the Login module (timer, lockout, accounts, password reset, premium)");
+        put("utils.help.admin.heads",
+                "/utils heads list|info|add|remove|rename|settexture|setcategory|give|reload | category list|add|rename|seticon|remove|move - gestione Custom Heads",
+                "/utils heads list|info|add|remove|rename|settexture|setcategory|give|reload | category list|add|rename|seticon|remove|move - Custom Heads management");
         put("utils.info.features",
-                "Funzioni: benvenuto=%s, prefisso=%s (%s), gruppi=%s (%s gruppi), restrizioni=%s, economia=%s, kit=%s (%s kit), teleportazione=%s (case=%s, warp=%s, tpa=%s), player=%s (%s/12 comandi), broadcast=%s (%s messaggi), spawn=%s, clearlag=%s",
-                "Features: welcome=%s, prefix=%s (%s), groups=%s (%s groups), restrictions=%s, economy=%s, kits=%s (%s kits), teleportation=%s (homes=%s, warps=%s, tpa=%s), player=%s (%s/12 commands), broadcast=%s (%s messages), spawn=%s, clearlag=%s");
+                "Funzioni: benvenuto=%s, prefisso=%s (%s), gruppi=%s (%s gruppi), restrizioni=%s, economia=%s, kit=%s (%s kit), teleportazione=%s (case=%s, warp=%s, tpa=%s), player=%s (%s/12 comandi), broadcast=%s (%s messaggi), spawn=%s, clearlag=%s, customheads=%s (%s teste)",
+                "Features: welcome=%s, prefix=%s (%s), groups=%s (%s groups), restrictions=%s, economy=%s, kits=%s (%s kits), teleportation=%s (homes=%s, warps=%s, tpa=%s), player=%s (%s/12 commands), broadcast=%s (%s messages), spawn=%s, clearlag=%s, customheads=%s (%s heads)");
         put("utils.info.commands",
-                "Comandi: /utils help, /utils info | player: /balance, /serverkits, /shop, /home, /warp, /tpa, /feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair",
-                "Commands: /utils help, /utils info | players: /balance, /serverkits, /shop, /home, /warp, /tpa, /feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair");
+                "Comandi: /utils help, /utils info | player: /balance, /serverkits, /shop, /customheads, /home, /warp, /tpa, /feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair",
+                "Commands: /utils help, /utils info | players: /balance, /serverkits, /shop, /customheads, /home, /warp, /tpa, /feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair");
 
         // Negozio generico (categorie, offerte, acquisti)
         put("shop.title", "Negozio Server Utils", "Server Utils Shop");
@@ -1076,5 +1083,109 @@ public final class Messages {
         put("login.admin.kickedUnpremium",
                 "La verifica premium è stata rimossa da un amministratore: riconnettiti e accedi con la password.",
                 "Premium verification was removed by an administrator: reconnect and log in with your password.");
+
+        // Custom Heads (modulo customheads, 0.26.0): menu teste vanilla con texture personalizzate
+        put("customheads.title", "Custom Heads", "Custom Heads");
+        put("customheads.tab.selected", "Categoria selezionata", "Selected category");
+        put("customheads.tab.click", "Clicca per aprire questa categoria", "Click to open this category");
+        put("customheads.head.loreCategory", "Categoria: %s", "Category: %s");
+        put("customheads.head.loreClick", "Clicca per ottenere questa testa", "Click to get this head");
+        put("customheads.page", "Pagina %s/%s", "Page %s/%s");
+        put("customheads.page.prev", "Pagina precedente", "Previous page");
+        put("customheads.page.next", "Pagina successiva", "Next page");
+        put("customheads.info.category", "Categoria: %s", "Category: %s");
+        put("customheads.info.count", "Teste in questa categoria: %s (totale: %s)",
+                "Heads in this category: %s (total: %s)");
+        put("customheads.info.hint", "Clicca una testa per riceverla; clicca le schede in alto per cambiare categoria.",
+                "Click a head to get it; click the tabs above to switch category.");
+        put("customheads.empty.title", "Nessuna testa in questa categoria", "No heads in this category");
+        put("customheads.empty.lore", "Un admin può aggiungerne con /utils heads add",
+                "An admin can add some with /utils heads add");
+        put("customheads.given", "Hai ricevuto: %s", "You received: %s");
+        put("customheads.giveDropped", "Inventario pieno: la testa è stata lasciata a terra.",
+                "Inventory full: the head was dropped on the ground.");
+        put("customheads.err.noPermission", "Non hai il permesso per usare Custom Heads (serverwelcome.customheads.use).",
+                "You don't have permission to use Custom Heads (serverwelcome.customheads.use).");
+        put("customheads.err.noCategories", "Nessuna categoria Custom Heads configurata.",
+                "No Custom Heads categories configured.");
+        put("customheads.err.disabled", "Il modulo Custom Heads è disattivato.",
+                "The Custom Heads module is disabled.");
+        put("customheads.err.unknownCategory", "Categoria '%s' inesistente. Disponibili: %s.",
+                "Category '%s' does not exist. Available: %s.");
+        put("customheads.err.categoryNotFound", "Categoria '%s' inesistente. Disponibili: %s.",
+                "Category '%s' does not exist. Available: %s.");
+        put("customheads.err.headNotFound", "Testa '%s' inesistente. Disponibili: %s.",
+                "Head '%s' does not exist. Available: %s.");
+        put("customheads.err.headExists", "Esiste già una testa con id '%s'.",
+                "A head with ID '%s' already exists.");
+        put("customheads.err.categoryExists", "Esiste già una categoria con id '%s'.",
+                "A category with ID '%s' already exists.");
+        put("customheads.err.invalidId", "Id non valido '%s': usa [a-z0-9_-], massimo 32 caratteri.",
+                "Invalid ID '%s': use [a-z0-9_-], max 32 characters.");
+        put("customheads.err.invalidName", "Nome non valido: vuoto o più di %s caratteri.",
+                "Invalid name: empty or longer than %s characters.");
+        put("customheads.err.invalidTexture",
+                "Texture non valida: usa il valore Base64 della proprietà textures, un URL http(s) dell'immagine o l'hash della texture Mojang.",
+                "Invalid texture: use the Base64 value of the textures property, an http(s) image URL or the Mojang texture hash.");
+        put("customheads.err.invalidIcon", "Oggetto icona non valido '%s' (es. minecraft:apple, minecraft:chest).",
+                "Invalid icon item '%s' (e.g. minecraft:apple, minecraft:chest).");
+        put("customheads.err.categoryNotEmpty",
+                "Impossibile rimuovere la categoria: contiene %s teste (spostale o rimuovile prima).",
+                "Cannot remove the category: it contains %s heads (move or remove them first).");
+        put("customheads.err.lastCategory", "Impossibile rimuovere l'ultima categoria: deve restarne almeno una.",
+                "Cannot remove the last category: at least one must remain.");
+        put("customheads.err.categoryLimit",
+                "Limite di %s categorie raggiunto (le schede del menu stanno in una riga).",
+                "Limit of %s categories reached (menu tabs fit in one row).");
+        put("customheads.err.headLimit", "Limite di %s teste raggiunto.",
+                "Limit of %s heads reached.");
+        put("customheads.err.saveFailed",
+                "Salvataggio di serverwelcome-customheads.toml fallito: %s (dati precedenti mantenuti, dettagli in console).",
+                "Saving serverwelcome-customheads.toml failed: %s (previous data kept, details in console).");
+        put("customheads.err.playerNotFound", "Player non trovato o non online.",
+                "Player not found or not online.");
+        put("customheads.err.generic", "Operazione Custom Heads non riuscita.", "Custom Heads operation failed.");
+        put("customheads.admin.added", "Testa '%s' (%s) aggiunta alla categoria '%s'.",
+                "Head '%s' (%s) added to category '%s'.");
+        put("customheads.admin.removed", "Testa '%s' rimossa.", "Head '%s' removed.");
+        put("customheads.admin.renamed", "Testa '%s' rinominata: %s.", "Head '%s' renamed: %s.");
+        put("customheads.admin.textureSet", "Texture della testa '%s' aggiornata.",
+                "Texture of head '%s' updated.");
+        put("customheads.admin.categorySet", "Testa '%s' spostata nella categoria '%s'.",
+                "Head '%s' moved to category '%s'.");
+        put("customheads.admin.given", "Testa '%s' data a %s.", "Head '%s' given to %s.");
+        put("customheads.admin.listHeader", "Teste custom (%s) in %s categorie:",
+                "Custom heads (%s) in %s categories:");
+        put("customheads.admin.listEmpty",
+                "Nessuna testa configurata. Aggiungine una con /utils heads add <id> <categoria> <texture> (poi /utils heads rename <id> <nome...>).",
+                "No heads configured. Add one with /utils heads add <id> <category> <texture> (then /utils heads rename <id> <name...>).");
+        put("customheads.admin.listEmptyCategory", "Nessuna testa nella categoria '%s'.",
+                "No heads in category '%s'.");
+        put("customheads.admin.listEntry", "- %s | %s | categoria=%s | texture=%s",
+                "- %s | %s | category=%s | texture=%s");
+        put("customheads.admin.infoTitle", "Testa '%s':", "Head '%s':");
+        put("customheads.admin.infoEntry", "  %s = %s", "  %s = %s");
+        put("customheads.field.id", "id", "id");
+        put("customheads.field.name", "nome", "name");
+        put("customheads.field.category", "categoria", "category");
+        put("customheads.field.texture", "texture (URL)", "texture (URL)");
+        put("customheads.field.textureValue", "texture (Base64)", "texture (Base64)");
+        put("customheads.admin.categoryListHeader", "Categorie Custom Heads (%s):",
+                "Custom Heads categories (%s):");
+        put("customheads.admin.categoryEntry", "- %s | %s | icona=%s | teste=%s",
+                "- %s | %s | icon=%s | heads=%s");
+        put("customheads.admin.categoryAdded", "Categoria '%s' (%s) aggiunta.",
+                "Category '%s' (%s) added.");
+        put("customheads.admin.categoryRenamed", "Categoria '%s' rinominata: %s.",
+                "Category '%s' renamed: %s.");
+        put("customheads.admin.categoryIconSet", "Icona della categoria '%s' impostata su %s.",
+                "Icon of category '%s' set to %s.");
+        put("customheads.admin.categoryRemoved", "Categoria '%s' rimossa.", "Category '%s' removed.");
+        put("customheads.admin.categoryMoved", "Categoria '%s' spostata in posizione %s.",
+                "Category '%s' moved to position %s.");
+        put("customheads.admin.reloaded", "Custom Heads ricaricate: %s teste in %s categorie.",
+                "Custom Heads reloaded: %s heads in %s categories.");
+        put("customheads.admin.reloadFailed", "Reload Custom Heads fallita: %s (mantengo i dati precedenti).",
+                "Custom Heads reload failed: %s (previous data kept).");
     }
 }

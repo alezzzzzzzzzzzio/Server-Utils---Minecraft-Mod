@@ -29,7 +29,7 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.25.1</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.26.0</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
@@ -47,7 +47,7 @@
         <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
         <tbody>
           <tr><td><code>/utils help</code></td><td>Elenca i comandi pubblici; per gli admin anche i comandi admin e gli alias. IT/EN</td></tr>
-          <tr><td><code>/utils info</code></td><td>Versione, stato caricamento, stato funzioni, moduli attivi (es. <code>16/16 attivi</code>), comandi. IT/EN</td></tr>
+          <tr><td><code>/utils info</code></td><td>Versione, stato caricamento, stato funzioni (incluso <code>customheads=on (N teste)</code>), moduli attivi (es. <code>17/17 attivi</code>), comandi. IT/EN</td></tr>
           <tr><td><code>/balance</code> (<code>/bal</code>, <code>/money</code>)</td><td>Mostra il proprio saldo; <code>/balance &lt;player&gt;</code> (admin) quello di un altro</td></tr>
           <tr><td><code>/serverkits</code> / <code>/serverkits shop</code></td><td>Apre il negozio kit (GUI 9x6)</td></tr>
           <tr><td><code>/serverkits list</code></td><td>Elenca i kit con tipo, prezzo, stato e cooldown</td></tr>
@@ -73,6 +73,7 @@
           <tr><td><code>/login &lt;password&gt;</code> (alias <code>/l</code>)</td><td>Modulo <code>login</code>: accesso a un account registrato; dopo troppi tentativi scatta il blocco temporaneo</td></tr>
           <tr><td><code>/changepassword &lt;vecchia&gt; &lt;nuova&gt;</code></td><td>Modulo <code>login</code> (autenticato): cambia la password verificando quella attuale</td></tr>
           <tr><td><code>/premium</code> / <code>/premium confirm</code></td><td>Modulo <code>login</code> (autenticato): mostra l'avviso / attiva la verifica premium Mojang e disconnette per il riconoscimento al prossimo accesso</td></tr>
+          <tr><td><code>/customheads [categoria]</code></td><td>Modulo <code>customheads</code> (0.26.0, permesso <code>serverwelcome.customheads.use</code>): apre il menu Custom Heads (schede categoria, teste su 28 per pagina, libro info); clicca una testa per ricevere il <code>minecraft:player_head</code> con la sua texture e il suo nome</td></tr>
           <tr><td><code>/day</code>, <code>/night</code></td><td>Modulo <code>shortcommands</code>: orario a giorno (1000 tick) / notte (13000 tick) nella dimensione del chiamante</td></tr>
           <tr><td><code>/creative [player]</code>, <code>/survival [player]</code>, <code>/adventure [player]</code>, <code>/spectator [player]</code></td><td>Modulo <code>shortcommands</code>: modalità di gioco</td></tr>
         </tbody>
@@ -85,9 +86,9 @@
       <table>
         <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
         <tbody>
-          <tr><td><code>/utils reload</code></td><td>Ricarica gruppi, config, moduli, warp, broadcast, spawn e ClearLag; riapplica il prefisso ai player online e aggiorna l'albero comandi</td></tr>
+          <tr><td><code>/utils reload</code></td><td>Ricarica gruppi, config, moduli, warp, broadcast, spawn, ClearLag, Login e Custom Heads; riapplica il prefisso ai player online e aggiorna l'albero comandi</td></tr>
           <tr><td><code>/utils update [check]</code></td><td>Controlla l'ultima release GitHub e, senza <code>check</code>, scarica, verifica (dimensione, SHA-256, metadati) e installa il jar adatto al loader in <code>mods/</code>: poi basta riavviare il server. <code>check</code> fa solo il controllo. Vedi la sezione Aggiornamento automatico nella pagina <a href="configuration.html">Configurazione</a></td></tr>
-          <tr><td><code>/utils module list</code> / <code>enable &lt;modulo&gt;</code> / <code>disable &lt;modulo&gt;</code></td><td>Stato, attivazione e disattivazione dei 16 moduli</td></tr>
+          <tr><td><code>/utils module list</code> / <code>enable &lt;modulo&gt;</code> / <code>disable &lt;modulo&gt;</code></td><td>Stato, attivazione e disattivazione dei 17 moduli</td></tr>
           <tr><td><code>/utils player enable</code> / <code>disable</code></td><td>Scorciatoia per il modulo Player Management</td></tr>
           <tr><td><code>/utils welcome &lt;player&gt;</code></td><td>Invia il dialog di benvenuto manualmente</td></tr>
         </tbody>
@@ -217,12 +218,35 @@
           <tr><td><code>/utils login unpremium &lt;player&gt;</code></td><td>Rimuove il flag premium (al prossimo accesso servirà la password); se online disconnette il player</td></tr>
         </tbody>
       </table>
+
+      <h3>Custom Heads</h3>
+      <p>Modulo <code>customheads</code> (0.26.0): menu di teste di player con texture personalizzate in categorie e gestione completa di teste e categorie. I comandi admin sono disponibili solo con il modulo attivo e il permesso admin; il menu <code>/customheads</code> richiede il permesso <code>serverwelcome.customheads.use</code> (gruppo interno, OP level 2 o LuckPerms/PermissionAPI).</p>
+      <table>
+        <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>/utils heads list [categoria]</code></td><td>Elenca le teste (id, nome, categoria, URL della texture); con una categoria filtra</td></tr>
+          <tr><td><code>/utils heads info &lt;id&gt;</code></td><td>Dettagli di una testa: id, nome, categoria, URL e valore Base64 della texture</td></tr>
+          <tr><td><code>/utils heads add &lt;id&gt; &lt;categoria&gt; &lt;texture&gt;</code></td><td>Aggiunge una testa: la texture può essere il valore Base64 della proprietà <code>textures</code>, un URL <code>http(s)</code> dell'immagine o l'hash della texture Mojang (normalizzati in Base64 canonico); il nome iniziale è l'id, poi si usa <code>rename</code></td></tr>
+          <tr><td><code>/utils heads remove &lt;id&gt;</code></td><td>Rimuove una testa</td></tr>
+          <tr><td><code>/utils heads rename &lt;id&gt; &lt;nome...&gt;</code></td><td>Cambia il nome visualizzato (colori <code>&amp;</code>/<code>§</code>; un nome fatto solo di codici colore è rifiutato)</td></tr>
+          <tr><td><code>/utils heads settexture &lt;id&gt; &lt;texture&gt;</code></td><td>Cambia la texture (Base64, URL o hash)</td></tr>
+          <tr><td><code>/utils heads setcategory &lt;id&gt; &lt;categoria&gt;</code></td><td>Sposta la testa in un'altra categoria</td></tr>
+          <tr><td><code>/utils heads give &lt;player&gt; &lt;id&gt;</code></td><td>Consegna direttamente la testa al player indicato</td></tr>
+          <tr><td><code>/utils heads reload</code></td><td>Ricarica <code>serverwelcome-customheads.toml</code> da disco (avvisi in console)</td></tr>
+          <tr><td><code>/utils heads category list</code></td><td>Elenca le categorie con id, nome, icona e numero di teste</td></tr>
+          <tr><td><code>/utils heads category add &lt;id&gt; [nome...]</code></td><td>Crea una categoria vuota (icona iniziale <code>minecraft:chest</code>; massimo 9 categorie)</td></tr>
+          <tr><td><code>/utils heads category rename &lt;id&gt; &lt;nome...&gt;</code></td><td>Cambia il nome della categoria (colori <code>&amp;</code>/<code>§</code>)</td></tr>
+          <tr><td><code>/utils heads category seticon &lt;id&gt; &lt;oggetto&gt;</code></td><td>Imposta l'icona della scheda (es. <code>minecraft:cake</code>)</td></tr>
+          <tr><td><code>/utils heads category remove &lt;id&gt;</code></td><td>Elimina una categoria (rifiutata se contiene teste o se è l'ultima)</td></tr>
+          <tr><td><code>/utils heads category move &lt;id&gt; up|down</code></td><td>Sposta la scheda della categoria di una posizione</td></tr>
+        </tbody>
+      </table>
     </main>
   </div>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.25.1 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.26.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

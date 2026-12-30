@@ -29,7 +29,7 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.25.1</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.26.0</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
@@ -47,7 +47,7 @@
       </ul>
 
       <h2>Sistema modulare</h2>
-      <p>16 moduli attivabili e disattivabili da comando, salvati in <code>serverwelcome-modules.toml</code>. Disattivare un modulo non perde configurazione né dati. Vedi la pagina <a href="modules.html">Moduli</a> per la tabella completa e la gerarchia.</p>
+      <p>17 moduli attivabili e disattivabili da comando, salvati in <code>serverwelcome-modules.toml</code>. Disattivare un modulo non perde configurazione né dati. Vedi la pagina <a href="modules.html">Moduli</a> per la tabella completa e la gerarchia.</p>
 
       <h2>Prefissi e gruppi</h2>
       <ul>
@@ -153,6 +153,19 @@
         <li><strong>Validazione e log</strong>: testi max 512 caratteri senza a capo; valori non validi → default con avviso <code>[serverwelcome-clearlag.toml] ...</code>; TOML malformato → impostazioni precedenti mantenute; <code>/utils reload</code> rilegge il file. Log: <code>ClearLag caricate|ricaricate: ...</code>, <code>ClearLag (automatica|manuale): rimossi N drop in M mondi (esclusi X, troppo recenti Y, player raggiunti dal messaggio Z)</code> (con 0 rimossi solo con <code>debug=true</code>), <code>ClearLag: avviso di pulizia inviato a N player (Xs alla pulizia)</code> solo se almeno un player viene raggiunto.</li>
       </ul>
 
+      <h2>Custom Heads (0.26.0)</h2>
+      <p>Modulo <code>customheads</code> (nome <strong>Custom Heads</strong>, 17° modulo, attivo di default, <code>/utils module disable customheads</code>): menu <code>/customheads [categoria]</code> per distribuire <strong>teste di player con texture personalizzate</strong> (oggetti, decorazioni, animali, cibo, simboli, ecc.) organizzate in categorie. Le teste sono <strong><code>minecraft:player_head</code> vanilla</strong> con il componente <code>minecraft:profile</code> (proprietà <code>textures</code>): nessun nuovo blocco o oggetto, nessuna mod lato client; la testa ricevuta conserva texture e nome anche quando viene piazzata.</p>
+      <ul>
+        <li><strong>Menu a schede</strong>: in alto una scheda per categoria (icona della categoria, nome oro con <code>» </code> e glint se selezionata; fino a 9 categorie); al centro le teste della categoria selezionata, centrate, <strong>28 per pagina</strong>; in basso frecce pagina precedente/successiva e libro informativo (pagina, categoria, teste nella categoria e totale). Categoria vuota → icona "Nessuna testa in questa categoria".</li>
+        <li><strong>Click solo lato server</strong>: scheda → cambia categoria e torna a pagina 1; testa → ricevi l'oggetto (<code>Hai ricevuto: &lt;nome&gt;</code>, in inventario o a terra se pieno); frecce → cambiano pagina; nessun oggetto della GUI può essere preso o spostato.</li>
+        <li><strong>Permesso</strong>: <code>serverwelcome.customheads.use</code> (gruppo interno → OP level 2 → PermissionAPI/LuckPerms; suggerito in <code>/utils group perm add|remove</code>); si concede ad esempio con <code>/utils group perm add member serverwelcome.customheads.use</code>. Non è concesso automaticamente a chi ha solo <code>serverwelcome.admin</code>. Se il player perde il permesso o il modulo viene spento, il menu aperto si chiude.</li>
+        <li><strong>Catalogo</strong> in <code>config/serverwelcome-customheads.toml</code>: <code>[[categories]]</code> (<code>id</code>, <code>name</code> con colori, <code>icon</code> id oggetto) e <code>[[heads]]</code> (<code>id</code>, <code>name</code>, <code>category</code>, <code>texture</code>); alla creazione 5 categorie predefinite (<em>Decorazioni</em>, <em>Oggetti</em>, <em>Animali</em>, <em>Cibo</em>, <em>Simboli</em>) e nessuna testa. Limiti: 9 categorie, 1000 teste, nomi 64 caratteri (rifiutati i nomi di soli codici colore; fallback all'id in caricamento con avviso).</li>
+        <li><strong>Texture</strong>: valore Base64 della proprietà <code>textures</code>, URL <code>http(s)</code> dell'immagine oppure hash della texture Mojang (<code>textures.minecraft.net/texture/&lt;hash&gt;</code>); validazione JSON (<code>textures.SKIN.url</code>) e normalizzazione in Base64 canonico. Ogni testa è costruita dal proprio record: nome in <code>minecraft:custom_name</code> (colori <code>&amp;</code>/<code>§</code>) e texture in <code>minecraft:profile</code>, con UUID deterministico da id + texture (teste identiche si impilano, texture aggiornata non usa la cache vecchia del client).</li>
+        <li><strong>Gestione admin</strong>: <code>/utils heads list [categoria]</code>, <code>info &lt;id&gt;</code>, <code>add &lt;id&gt; &lt;categoria&gt; &lt;texture&gt;</code> (Base64/URL/hash), <code>remove &lt;id&gt;</code>, <code>rename &lt;id&gt; &lt;nome...&gt;</code>, <code>settexture &lt;id&gt; &lt;texture&gt;</code>, <code>setcategory &lt;id&gt; &lt;categoria&gt;</code>, <code>give &lt;player&gt; &lt;id&gt;</code>, <code>reload</code>; categorie: <code>category list|add|rename|seticon|remove|move</code> (una categoria con teste o l'ultima non può essere rimossa). Ogni modifica riscrive il file, lo rilegge e in caso di errore ripristina il backup; <code>/utils reload</code> ricarica anche il catalogo; TOML malformato → catalogo precedente mantenuto con avviso.</li>
+        <li><strong>Modulo off/on</strong>: <code>disable</code> chiude subito i menu aperti, nasconde <code>/customheads</code> e <code>/utils heads</code> (<code>customheads=off</code>); <code>enable</code> li riattiva; il catalogo resta invariato.</li>
+        <li><strong>Test e limiti</strong>: verificato su NeoForge, Fabric e variante Fabric Loader 0.19.2 con server e client reali (click su schede/teste/pagine, consegna <code>player_head</code>, foto delle texture nel menu, 8 teste distinte verificate per nome/colore/profilo/texture via NBT, rename/settexture, impilamento selettivo, file malformato/manomesso). Nessun catalogo di teste predefinito (solo categorie), i client devono raggiungere l'URL della skin, max 9 categorie e 28 teste per pagina, niente ricerca.</li>
+      </ul>
+
       <h2>Login (0.25.1)</h2>
       <p>Modulo <code>login</code> (nome <strong>Login</strong>, 16° modulo, attivo di default, <code>/utils module disable login</code>): autenticazione sicura per server offline-mode (cracked) e riconoscimento premium tramite verifica Mojang. Dopo l'aggiornamento il modulo è attivo: al primo accesso i player si registrano con <code>/register</code> (oppure l'owner disattiva il modulo con <code>/utils module disable login</code> per accesso libero). Su server online-mode i player sono già verificati da Mojang e non vengono bloccati.</p>
       <ul>
@@ -162,7 +175,7 @@
         <li><strong>Password e account</strong>: <code>minPasswordLength</code> 8 (4..64), <code>maxPasswordLength</code> 64 (8..128), nessuno spazio, diversa dal nome utente; <code>/changepassword &lt;vecchia&gt; &lt;nuova&gt;</code> (solo autenticato). Hash <strong>PBKDF2-HMAC-SHA256</strong> (210.000 iterazioni, chiave 256 bit, salt casuale 16 byte per account, confronto in tempo costante) in <code>serverwelcome-login-accounts.toml</code>; nessuna password in chiaro né nei log del server (resta nella cronologia chat del client).</li>
         <li><strong>Premium (<code>/premium</code>)</strong>: dopo il login, <code>/premium</code> mostra l'avviso; <code>/premium confirm</code> imposta <code>premium = true</code>, salva e disconnette. Al reconnect la mod forza l'handshake online-mode di Mojang solo per quell'username: se valido il profilo viene convertito nell'UUID offline dello stesso nome (mantenendo skin e dati) e il player entra senza password (<code>Accesso premium verificato: bentornato ...</code>); un client cracked con username premium viene rifiutato (<code>Failed to log in: Invalid session</code>). Se Mojang non risponde o l'account non è premium il join viene rifiutato; <code>/utils login unpremium &lt;player&gt;</code> rimuove il flag e riporta al login con password.</li>
         <li><strong>Admin</strong>: <code>/utils login settings</code> (o <code>/utils login</code>) mostra <code>Login: timer di autenticazione=120s, blocco tentativi=60s, tentativi massimi=5, password=8-64 caratteri</code>; <code>timeout &lt;durata&gt;</code>, <code>lockout &lt;durata&gt;</code>, <code>status &lt;player&gt;</code> (registrato/premium/ultimo accesso/blocco), <code>reset &lt;player&gt;</code> (azzera password; kick se online; avvisa se premium), <code>unpremium &lt;player&gt;</code> (rimuove premium; kick se online).</li>
-        <li><strong>Modulo off/on</strong>: <code>disable</code> sblocca subito i player online, ripristina l'invulnerabilità, azzera le sessioni, nasconde comandi/help (<code>login=off</code>, 15/16); <code>enable</code> ri-blocca subito i player online e chiede login/registrazione (senza handshake premium finché non si riconnettono; 16/16).</li>
+        <li><strong>Modulo off/on</strong>: <code>disable</code> sblocca subito i player online, ripristina l'invulnerabilità, azzera le sessioni, nasconde comandi/help (<code>login=off</code>, 16/17); <code>enable</code> ri-blocca subito i player online e chiede login/registrazione (senza handshake premium finché non si riconnettono; 17/17).</li>
         <li><strong>Limiti e sicurezza</strong>: il blocco è interamente lato server; lockout in memoria (nome+IP, si azzera al riavvio); su server offline un nome non ancora registrato può essere registrato dal primo che lo usa (registrarsi presto e usare <code>/premium</code> per proteggere i nomi premium). La verifica Mojang riuscita richiede un account premium valido e i server Mojang raggiungibili (non testata con un account premium reale nell'ambiente di sviluppo). La variante Fabric Loader 0.19.2 è stata testata a runtime nella 0.25.1 su un server dedicato con Fabric Loader 0.19.2 + Fabric API 0.141.7+1.21.11 e client reale (join/movimento/chat bloccati, registrazione, login, premium, lockout, timeout, modulo off/on).</li>
       </ul>
 
@@ -192,7 +205,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.25.1 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.26.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

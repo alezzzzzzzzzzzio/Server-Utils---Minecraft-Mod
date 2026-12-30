@@ -2,18 +2,19 @@
 
 ## File di configurazione
 
-Le opzioni sono divise in dieci file nella cartella `config/` (nome storico `serverwelcome-*`, invariato anche dopo il rebranding in Server Utils):
+Le opzioni sono divise in undici file nella cartella `config/` (nome storico `serverwelcome-*`, invariato anche dopo il rebranding in Server Utils):
 
 - **`config/serverwelcome-common.toml`** (file principale, gestito da NeoForge `ModConfigSpec` di tipo `COMMON`; su Fabric da `TomlConfigSpec`). Contiene `[welcome]`, `[prefix]`, `[perms]` (solo `enabled`, `defaultGroup`, `firstJoinOnly`), `[interaction]`, `[economy]`, `[teleportation]` (con `[teleportation.homes]`, `[teleportation.warps]`, `[teleportation.tpa]`), `[player]`, `[broadcast]`, `[sounds]`, `[integration]`. Viene creato con i valori predefiniti al primo avvio e ricaricato automaticamente quando il file cambia.
 - **`config/serverwelcome-groups.toml`** (gruppi interni, letto/scritto con NightConfig). Contiene gli array di tabelle `[[perms.groups]]`. File separato perché `ModConfigSpec` non supporta gli array di tabelle: il file viene creato con i gruppi predefiniti (`member`, `vip`) al primo avvio.
 - **`config/serverwelcome-kits.toml`** (kit, letto/scritto con NightConfig). Contiene gli array di tabelle `[[kits]]` con `id`, `displayName`, `type`, `price`, `cooldownSeconds` (0.20.0; 0 = nessun cooldown) e gli oggetti in SNBT; viene creato vuoto (`kits = []`) al primo avvio e si gestisce da comando (vedi sezione Kit). I file senza `cooldownSeconds` restano validi (vale 0).
-- **`config/serverwelcome-modules.toml`** (stati on/off dei moduli, letto/scritto con NightConfig). Contiene la tabella `[modules]` con una chiave booleana per ogni modulo (`welcome`, `prefix`, `perms`, `interaction`, `economy`, `kits`, `teleportation`, `homes`, `warps`, `tpa`, `player`, `broadcast`, `shortcommands`, `spawn`, `clearlag`, `login`); viene creato con tutti i moduli attivi al primo avvio e si gestisce da comando (vedi sezione Moduli).
+- **`config/serverwelcome-modules.toml`** (stati on/off dei moduli, letto/scritto con NightConfig). Contiene la tabella `[modules]` con una chiave booleana per ogni modulo (`welcome`, `prefix`, `perms`, `interaction`, `economy`, `kits`, `teleportation`, `homes`, `warps`, `tpa`, `player`, `broadcast`, `shortcommands`, `spawn`, `clearlag`, `login`, `customheads`); viene creato con tutti i moduli attivi al primo avvio e si gestisce da comando (vedi sezione Moduli).
 - **`config/serverwelcome-warps.toml`** (warp globali, letto/scritto con NightConfig). Contiene gli array di tabelle `[[warps]]` (`name`, `world`, `x`, `y`, `z`, `yaw`, `pitch`, `price`); viene creato vuoto (`warps = []`) al primo avvio e si gestisce da comando (vedi sezione Warp).
 - **`config/serverwelcome-broadcasts.toml`** (messaggi automatici, 0.16.0; per-broadcast 0.19.0; letto/scritto con NightConfig, stesso formato su NeoForge e Fabric). Contiene `worlds` (globale) e le tabelle `[[broadcasts]]` con `text`, `intervalSeconds` (secondi oppure, dalla 0.21.0, durata breve `"15m"`/`"1d"`), `soundEnabled`, `soundId`, `soundVolume`, `soundPitch` per ogni broadcast; viene creato con 2 broadcast predefiniti (300 s, suono ding attivo) e `["*"]` al primo avvio, si gestisce da comando (vedi sezione Messaggi automatici) e migra automaticamente i file 0.16-0.18.
 - **`config/serverwelcome-spawn.toml`** (spawn del server, 0.23.0; letto/scritto con NightConfig, stesso formato su NeoForge e Fabric). Contiene `active` (`true` dopo il primo `/utils setspawn`), `world` (dimensione, es. `"minecraft:overworld"`), `x`, `y`, `z` (blocco intero) e `yaw`, `pitch` (rotazione); viene creato con `active = false` al primo avvio e aggiornato da `/utils setspawn [player]` (vedi sezione Spawn).
 - **`config/serverwelcome-clearlag.toml`** (ClearLag, 0.24.0; letto/scritto con NightConfig, stesso formato su NeoForge e Fabric). Contiene `enabled`, `intervalSeconds`, `warningEnabled`, `warningSeconds`, `warningText`, `cleanupMessageEnabled`, `cleanupMessageText`, `minAgeSeconds`, `excludedItems` e `worlds`; viene creato con i valori predefiniti al primo avvio, si modifica da `/utils clearlag ...` (riscritto in formato canonico) oppure a mano + `/utils reload` (vedi sezione ClearLag).
 - **`config/serverwelcome-login.toml`** (Login, 0.25.1; letto/scritto con NightConfig, stesso formato su NeoForge e Fabric). Contiene `minPasswordLength`, `maxPasswordLength`, `maxLoginAttempts`, `lockoutSeconds` e `loginTimeoutSeconds` (timer di autenticazione); creato con i default al primo avvio, modificabile a mano + `/utils reload` oppure da `/utils login timeout|lockout <durata>` (riscritto in formato canonico).
 - **`config/serverwelcome-login-accounts.toml`** (account Login, 0.25.1; letto/scritto con NightConfig). Contiene le tabelle `[[accounts]]` con `name`, `premium`, `salt`, `hash` (PBKDF2-HMAC-SHA256), `iterations` e `lastLogin`; creato vuoto al primo avvio e gestito dalla mod (`/register`, `/login`, `/changepassword`, `/premium`, `/utils login ...`). Non condividere il file: contiene gli hash delle password (non in chiaro).
+- **`config/serverwelcome-customheads.toml`** (Custom Heads, 0.26.0; letto/scritto con NightConfig, stesso formato su NeoForge e Fabric). Contiene `[[categories]]` (`id`, `name`, `icon` id oggetto Minecraft) e `[[heads]]` (`id`, `name`, `category`, `texture`); creato con 5 categorie predefinite (`decorations` Decorazioni, `objects` Oggetti, `animals` Animali, `food` Cibo, `symbols` Simboli) e `heads = []` al primo avvio; si gestisce da `/utils heads ...` (riscritto in formato canonico) oppure a mano + `/utils reload`/`/utils heads reload` (vedi sezione Custom Heads).
 
 Tutti i file sono creati automaticamente al primo avvio.
 
@@ -482,6 +483,63 @@ loginTimeoutSeconds = 120
 - **Modulo disattivato/riattivato a runtime**: `/utils module disable login` sblocca subito i player online, ripristina l'invulnerabilità originale, azzera le sessioni e nasconde comandi pubblici/admin e riga di help; `/utils module enable login` blocca subito i player online e li invita a `/login` o `/register` (senza handshake premium finché non si riconnettono). I file di config/account restano invariati.
 - **Sicurezza e limiti**: il blocco è interamente lato server (nessun affidamento sul client); password con hash PBKDF2-HMAC-SHA256 salato (210.000 iterazioni) e confronto in tempo costante; tentativi limitati con lockout nome+IP (in memoria: si azzera al riavvio); timer di autenticazione; nessun log di password. Su server offline-mode un username non ancora registrato può essere "rivendicato" dal primo che si registra con quel nome: registrare i propri account appena possibile e usare `/premium` per proteggere i nomi premium; un admin può sempre resettare password o rimuovere il premium. La verifica premium riuscita richiede un account Mojang valido e accesso ai server Mojang; il primo passaggio alla 0.25.1 da un server con modulo nuovo attivo richiede ai player di registrarsi (o disattivare il modulo).
 
+### Custom Heads (`customheads`, 0.26.0)
+
+Modulo `customheads` (nome **Custom Heads**, 17° modulo, attivo di default, disattivabile con `/utils module disable customheads`): menu di teste di player con **texture personalizzate** (oggetti, decorazioni, animali, cibo, simboli, ecc.) organizzate in categorie. Le teste sono **`minecraft:player_head` vanilla** con il componente `minecraft:profile` (proprietà `textures`): nessun nuovo blocco o oggetto e nessuna mod lato client. La testa ricevuta dal menu (o data da un admin) può essere piazzata, conserva texture e nome personalizzato e si impila con le teste identiche.
+
+**Menu `/customheads [categoria]`** (permesso `serverwelcome.customheads.use`, modulo attivo):
+
+- GUI a cassa vanilla 9x6: in alto una scheda per categoria (icona della categoria, nome oro con `» ` e glint se selezionata; fino a 9 categorie); al centro le teste della categoria selezionata, centrate, 28 per pagina (griglia 4x7); in basso frecce pagina precedente/successiva (slot 45/53) e libro informativo (slot 49: pagina, categoria, teste nella categoria e totale). Categoria vuota → icona "Nessuna testa in questa categoria".
+- Click su una scheda → cambia categoria e torna a pagina 1; click su una testa → ricevi l'oggetto (`Hai ricevuto: <nome>`, in inventario o a terra se pieno); frecce → cambiano pagina; ogni altro click è ignorato e nessun oggetto della GUI può essere preso o spostato.
+- Il permesso `serverwelcome.customheads.use` segue il sistema permessi della mod (gruppo interno → OP level 2 → PermissionAPI/LuckPerms; suggerito in `/utils group perm add <gruppo> serverwelcome.customheads.use`). `/customheads <categoria>` apre direttamente una categoria (errore con elenco se inesistente). Con `/execute as <player> run customheads` viene verificato il permesso del chiamante reale. Se il modulo viene disattivato o il player perde il permesso, il menu aperto viene chiuso.
+
+**File `config/serverwelcome-customheads.toml`** (esempio):
+
+```toml
+[[categories]]
+id = "decorations"
+name = "Decorazioni"
+icon = "minecraft:lantern"
+
+[[categories]]
+id = "food"
+name = "Cibo"
+icon = "minecraft:apple"
+
+[[heads]]
+id = "apple"
+name = "Mela &cRossa"
+category = "food"
+texture = "ewogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvLi4uIgogICAgfQogIH0KfQ=="
+```
+
+- **ID**: minuscoli `[a-z0-9_-]`, max 32 caratteri, univoci (teste e categorie hanno namespace separati). **Nomi**: fino a 64 caratteri, colori legacy `&`/`§`; un nome fatto solo di codici colore è rifiutato (`Nome non valido`) e in caricamento usa l'id con avviso. **Categoria**: deve esistere (in caricamento, categoria inesistente → prima categoria con avviso). **Icona**: id oggetto Minecraft (default `minecraft:chest`; icona non valida in caricamento → `minecraft:chest` con avviso; `seticon` rifiuta oggetti inesistenti/aria).
+- **Texture**: si può indicare il valore Base64 della proprietà `textures` (es. `ewogICJ0ZXh0dXJlcyI6...`), un URL `http(s)` dell'immagine della skin oppure l'hash della texture Mojang (`<hash>` → `http://textures.minecraft.net/texture/<hash>`). Il valore viene validato (JSON con `textures.SKIN.url` http/https) e normalizzato nel **Base64 canonico** salvato nel file; `texture` non valida → testa ignorata in caricamento / errore `Texture non valida` nei comandi. Le texture vengono scaricate dai client dall'URL della skin, come per le teste vanilla.
+- **Limiti**: 9 categorie (una riga di schede), 1000 teste, nomi 64 caratteri. Voci non valide ignorate con avviso in console; TOML malformato → `Reload Custom Heads fallita ...` e catalogo precedente mantenuto. Ogni modifica da comando riscrive il file in formato canonico, lo rilegge e in caso di errore ripristina il backup.
+- **Permesso e modulo**: `/utils heads ...` richiede permesso admin e modulo attivo; disattivando il modulo (`/utils module disable customheads`) i menu aperti vengono chiusi, `/customheads` e `/utils heads` spariscono e i dati restano invariati; `/utils reload` ricarica anche il catalogo (`heads=N teste in M categorie` nel log).
+
+**Comandi admin** (`/utils heads ...`, modulo attivo, permesso admin):
+
+| Comando | Descrizione |
+|---|---|
+| `/utils heads list [categoria]` | Elenca le teste (id, nome, categoria, URL texture); con una categoria filtra |
+| `/utils heads info <id>` | Dettagli: id, nome, categoria, URL e valore Base64 della texture |
+| `/utils heads add <id> <categoria> <texture>` | Aggiunge una testa (nome iniziale = id; `<texture>` accetta Base64, URL o hash senza virgolette) |
+| `/utils heads remove <id>` | Rimuove una testa |
+| `/utils heads rename <id> <nome...>` | Cambia il nome visualizzato (colori `&`/`§`) |
+| `/utils heads settexture <id> <texture>` | Cambia la texture (Base64, URL o hash) |
+| `/utils heads setcategory <id> <categoria>` | Sposta la testa in un'altra categoria |
+| `/utils heads give <player> <id>` | Dà direttamente la testa al player indicato |
+| `/utils heads reload` | Ricarica `serverwelcome-customheads.toml` da disco (warning in console) |
+| `/utils heads category list` | Elenca le categorie (id, nome, icona, numero teste) |
+| `/utils heads category add <id> [nome...]` | Crea una categoria (icona iniziale `minecraft:chest`; max 9 categorie) |
+| `/utils heads category rename <id> <nome...>` | Cambia il nome della categoria |
+| `/utils heads category seticon <id> <oggetto>` | Imposta l'icona della scheda (es. `minecraft:cake`) |
+| `/utils heads category remove <id>` | Elimina una categoria (rifiutata se contiene teste o se è l'ultima) |
+| `/utils heads category move <id> up\|down` | Sposta la scheda di una posizione |
+
+**Comando pubblico**: `/customheads [categoria]` — apre il menu (permesso `serverwelcome.customheads.use`).
+
 ### Aggiornamento automatico (`/utils update`, 0.25.0)
 
 Comando admin sempre disponibile (stesso permesso di `/utils reload`: `serverwelcome.admin`, OP level 2, `PermissionAPI`/provider esterno o console/RCON; controllo sul chiamante reale) che aggiorna Server Utils senza rimuovere/rimettere a mano il jar:
@@ -748,9 +806,9 @@ Comando principale **`/utils`** (alias `/serverutils` e `/serverwelcome`). `/uti
 |---|---|
 | `/utils help` | (pubblico) Elenco comandi pubblici; per gli admin anche i comandi admin e gli alias. IT/EN |
 | `/utils info` | (pubblico) Nome Server Utils, versione (da FML), versione NeoForge, stato di caricamento (mod/config/kit), stato delle funzioni, comandi principali. IT/EN |
-| `/utils reload` | Ricarica la config (inclusi gruppi, `serverwelcome-modules.toml`, `serverwelcome-warps.toml`, `serverwelcome-broadcasts.toml`, `serverwelcome-spawn.toml`, `serverwelcome-clearlag.toml` e i file Login), riapplica il prefisso ai player online e aggiorna l'albero comandi |
+| `/utils reload` | Ricarica la config (inclusi gruppi, `serverwelcome-modules.toml`, `serverwelcome-warps.toml`, `serverwelcome-broadcasts.toml`, `serverwelcome-spawn.toml`, `serverwelcome-clearlag.toml`, i file Login e `serverwelcome-customheads.toml`), riapplica il prefisso ai player online e aggiorna l'albero comandi |
 | `/utils update [check]` | (admin, 0.25.0) Controlla l'ultima release GitHub e, senza `check`, scarica, verifica (dimensione, SHA-256, metadati) e installa il jar adatto al loader in `mods/`; poi basta riavviare il server. `check` fa solo il controllo. Vedi sezione Aggiornamento automatico |
-| `/utils module list` | Elenca i 16 moduli con stato (attivo/disattivo), gerarchia (sottomoduli di `teleportation`), dipendenze e nota se il flag `enabled` di config li tiene spenti |
+| `/utils module list` | Elenca i 17 moduli con stato (attivo/disattivo), gerarchia (sottomoduli di `teleportation`), dipendenze e nota se il flag `enabled` di config li tiene spenti |
 | `/utils module enable <modulo>` | Attiva un modulo (verifica dipendenze obbligatorie e modulo padre), salva `serverwelcome-modules.toml` e applica subito gli effetti |
 | `/utils module disable <modulo>` | Disattiva un modulo (rifiuta se richiesto da un altro modulo attivo; il padre disattiva i sottomoduli preservandone lo stato), salva e applica subito gli effetti |
 | `/utils player enable` / `/utils player disable` | Scorciatoia per attivare/disattivare il modulo Player Management (equivale a `/utils module enable\|disable player`; sempre disponibile per gli admin) |
@@ -770,6 +828,8 @@ Comando principale **`/utils`** (alias `/serverutils` e `/serverwelcome`). `/uti
 | `/utils clearlag status\|list`, `now\|clear`, `on\|off`, `interval <durata>`, `warning [on\|off\|delay <durata>\|text <testo...>]`, `message [on\|off\|text <testo...>]`, `minage <durata>`, `exclude list\|add\|remove <pattern>`, `worlds all\|add\|remove <dimensione>` | (modulo `clearlag`, admin) Stato, pulizia manuale, pulizia automatica on/off, intervallo, avviso (on/off, anticipo, testo), messaggio di pulizia (on/off, testo), età minima dei drop, esclusioni e mondi; tutto salvato in `serverwelcome-clearlag.toml` (vedi sezione ClearLag) |
 | `/utils login settings\|timeout <durata>\|lockout <durata>\|status\|reset\|unpremium <player>` | (modulo `login`, admin, 0.25.1) Impostazioni Login, timer di autenticazione, durata blocco tentativi, stato account, reset password, rimozione flag premium (vedi sezione Login) |
 | `/register <password> <conferma>` (alias `/reg`), `/login <password>` (alias `/l`), `/changepassword <vecchia> <nuova>`, `/premium [confirm]` | (pubblici, modulo `login` attivo) Registrazione, accesso, cambio password e attivazione della verifica premium Mojang (vedi sezione Login) |
+| `/customheads [categoria]` | (pubblico, modulo `customheads` attivo, permesso `serverwelcome.customheads.use`) Apre il menu Custom Heads, sulla categoria indicata o sulla prima (vedi sezione Custom Heads) |
+| `/utils heads list\|info\|add\|remove\|rename\|settexture\|setcategory\|give\|reload` e `/utils heads category list\|add\|rename\|seticon\|remove\|move` | (modulo `customheads`, admin, 0.26.0) Gestione teste e categorie Custom Heads: elenco/dettagli, aggiunta (Base64/URL/hash), rimozione, rinomina, texture, categoria, consegna diretta, ricarica; categorie (max 9) con icona e ordine (vedi sezione Custom Heads) |
 | `/utils group displayname <group> <nome...>` | Cambia il nome visualizzato del gruppo (parola di `{rank}` per i principali, etichetta in `prefix.addonFormat` per i secondari), lo salva e aggiorna subito il prefisso dei player online |
 | `/utils interaction list` | Mostra flag e liste correnti delle restrizioni di interazione |
 | `/utils interaction block add\|remove <valore>` | Aggiunge/rimuove un blocco, tag o wildcard da `interaction.blockedBlocks` (salvato in `serverwelcome-common.toml`, attivo subito) |
@@ -953,6 +1013,41 @@ Risultato: pulizia automatica dei drop solo nell'Overworld ogni 900 s; avviso co
 ```
 
 Risultato: il player non autenticato non può muoversi, interagire, scrivere in chat o usare comandi (tranne `/login`, `/register`, `/premium`); allo scadere del timer viene disconnesso. Dopo `/premium confirm` e riconnessione, l'account premium viene verificato con Mojang e il player entra senza password mantenendo i dati; un client cracked con lo stesso nome viene rifiutato. Per sospendere tutto senza perdere account/config: `/utils module disable login`.
+
+### Custom Heads: aggiungere teste, categorie e permessi
+
+```text
+# Admin: crea una nuova categoria e aggiunge teste (Base64, URL o hash; il nome iniziale è l'id)
+/utils heads category add drinks Bevande
+/utils heads category seticon drinks minecraft:cake
+/utils heads add apple food ewogICJ0ZXh0dXJlcyI6...
+/utils heads add lantern decorations http://textures.minecraft.net/texture/7fd9ba42...
+/utils heads add bone animals 50c410fad8d9d8825ad56b0e443e2777a6b46bfa20dacd1d2f55edc71fbeb06d
+
+# Rinomina con colori e sposta di categoria
+/utils heads rename apple Mela &cRossa
+/utils heads rename lantern &6Lanterna d'oro
+/utils heads setcategory lantern objects
+
+# Consegna diretta e verifica
+/utils heads give Dev apple
+/utils heads info apple
+/utils heads list food
+
+# Permesso ai player (gruppo interno; in alternativa OP level 2 o LuckPerms/PermissionAPI)
+/utils group perm add admin serverwelcome.customheads.use
+/utils group perm add member serverwelcome.customheads.use
+
+# Player: apre il menu (o direttamente una categoria)
+/customheads
+/customheads food
+
+# Modifica manuale del file + ricarica
+/utils heads reload
+/utils reload
+```
+
+Risultato: ogni testa è un `minecraft:player_head` con la texture e il nome configurati per quell'id (non quelli di altre teste); il menu mostra le schede delle categorie, le teste giuste con il proprio nome/colore e i tooltip corrispondenti, e il click consegna l'oggetto. Le teste con la stessa texture ma nome diverso restano separate; solo le teste identiche si impilano. Per disattivare tutto senza perdere il catalogo: `/utils module disable customheads`.
 
 ## Note operative su ArcLight
 

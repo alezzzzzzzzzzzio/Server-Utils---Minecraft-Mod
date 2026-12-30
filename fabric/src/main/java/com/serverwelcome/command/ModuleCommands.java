@@ -9,6 +9,7 @@ import com.serverwelcome.ServerWelcomeMod;
 import com.serverwelcome.broadcast.BroadcastManager;
 import com.serverwelcome.clearlag.ClearLagManager;
 import com.serverwelcome.config.ConfigManager;
+import com.serverwelcome.customheads.CustomHeadsManager;
 import com.serverwelcome.economy.EconomyManager;
 import com.serverwelcome.login.LoginManager;
 import com.serverwelcome.module.ModuleId;
@@ -184,6 +185,7 @@ public final class ModuleCommands {
             case BROADCAST -> BroadcastManager.resetTimer();
             case CLEARLAG -> ClearLagManager.resetTimer();
             case LOGIN -> LoginManager.onModuleStateChanged(server, enabled);
+            case CUSTOMHEADS -> CustomHeadsManager.onModuleStateChanged(server, enabled);
             default -> {
             }
         }

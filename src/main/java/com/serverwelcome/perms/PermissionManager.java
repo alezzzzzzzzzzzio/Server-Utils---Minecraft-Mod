@@ -45,6 +45,10 @@ public final class PermissionManager {
         return hasPermission(player, PermissionNodes.BYPASS_INTERACTION);
     }
 
+    public static boolean canUseCustomHeads(ServerPlayer player) {
+        return hasPermission(player, PermissionNodes.CUSTOMHEADS_USE);
+    }
+
     /**
      * Controllo permesso con fallback, nell'ordine:
      * <ol>

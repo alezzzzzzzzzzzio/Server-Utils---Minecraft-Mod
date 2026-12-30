@@ -16,6 +16,7 @@ import com.serverwelcome.config.GroupsConfig;
 import com.serverwelcome.config.GroupsConfig.Group;
 import com.serverwelcome.config.GroupsConfig.GroupType;
 import com.serverwelcome.config.ServerWelcomeConfig;
+import com.serverwelcome.customheads.CustomHeadsManager;
 import com.serverwelcome.dialog.WelcomeDialog;
 import com.serverwelcome.economy.EconomyManager;
 import com.serverwelcome.interaction.InteractionRules;
@@ -90,7 +91,8 @@ public final class ServerWelcomeCommands {
     private static List<String> buildPermissionCandidates() {
         List<String> candidates = new ArrayList<>(List.of(
                 "serverwelcome.admin", "serverwelcome.bypass.interaction",
-                "serverwelcome.warps.admin", "serverwelcome.warps.use"));
+                "serverwelcome.warps.admin", "serverwelcome.warps.use",
+                "serverwelcome.customheads.use"));
         for (PermissionNode<Boolean> node : PlayerPermissions.all()) {
             candidates.add(node.getNodeName());
         }
@@ -175,6 +177,9 @@ public final class ServerWelcomeCommands {
 
         // Login (0.25.1): /register, /login, /changepassword, /premium.
         LoginCommands.registerPublic(dispatcher);
+
+        // Custom Heads (0.26.0): /customheads [categoria] apre il menu delle teste.
+        CustomHeadsCommands.registerPublic(dispatcher);
     }
 
     /**
@@ -335,7 +340,8 @@ public final class ServerWelcomeCommands {
                 .then(KitCommands.adminNode().requires(adminGate(ModuleId.KITS)))
                 .then(BroadcastCommands.adminNode().requires(adminGate(ModuleId.BROADCAST)))
                 .then(ClearLagCommands.adminNode().requires(adminGate(ModuleId.CLEARLAG)))
-                .then(LoginCommands.adminNode().requires(adminGate(ModuleId.LOGIN)));
+                .then(LoginCommands.adminNode().requires(adminGate(ModuleId.LOGIN)))
+                .then(CustomHeadsCommands.adminNode().requires(adminGate(ModuleId.CUSTOMHEADS)));
     }
 
     /**
@@ -1337,6 +1343,9 @@ public final class ServerWelcomeCommands {
         if (ShopCatalog.shopAvailable()) {
             send(source, tr(source, "utils.help.public.shop"), ChatFormatting.GRAY);
         }
+        if (ModuleManager.isEnabled(ModuleId.CUSTOMHEADS)) {
+            send(source, tr(source, "utils.help.public.customheads"), ChatFormatting.GRAY);
+        }
         if (ModuleManager.isEnabled(ModuleId.PLAYER)) {
             String playerCommands = PlayerCommands.availableCommandsSummary(source);
             if (!playerCommands.isEmpty()) {
@@ -1388,6 +1397,9 @@ public final class ServerWelcomeCommands {
             if (ModuleManager.isEnabled(ModuleId.LOGIN)) {
                 keys.add("utils.help.admin.login");
             }
+            if (ModuleManager.isEnabled(ModuleId.CUSTOMHEADS)) {
+                keys.add("utils.help.admin.heads");
+            }
             for (String key : keys) {
                 send(source, tr(source, key), ChatFormatting.GRAY);
             }
@@ -1430,7 +1442,9 @@ public final class ServerWelcomeCommands {
                 onOff(ModuleManager.isActive(ModuleId.BROADCAST)),
                 String.valueOf(BroadcastManager.broadcasts().size()),
                 onOff(ModuleManager.isActive(ModuleId.SPAWN)),
-                onOff(ModuleManager.isActive(ModuleId.CLEARLAG))),
+                onOff(ModuleManager.isActive(ModuleId.CLEARLAG)),
+                onOff(ModuleManager.isActive(ModuleId.CUSTOMHEADS)),
+                String.valueOf(CustomHeadsManager.heads().size())),
                 ChatFormatting.GRAY);
         send(source, tr(source, "utils.info.modules", modulesSummary(),
                 String.valueOf(ModuleManager.countEnabled()), String.valueOf(ModuleId.values().length)),

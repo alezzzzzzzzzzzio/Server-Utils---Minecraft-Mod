@@ -74,6 +74,8 @@ public final class ModulesConfig {
                 "ClearLag: pulizia periodica dei drop a terra per liberare RAM, con intervallo, avviso e messaggio personalizzabili ed esclusioni (/utils clearlag).");
         DESCRIPTIONS.put(ModuleId.LOGIN,
                 "Login: autenticazione con password per server offline-mode (cracked), verifica premium con /premium e reset password da admin (/utils login).");
+        DESCRIPTIONS.put(ModuleId.CUSTOMHEADS,
+                "Custom Heads: menu /customheads con teste di player e texture personalizzate organizzate in categorie; gestione di teste e categorie con /utils heads.");
     }
 
     private ModulesConfig() {}

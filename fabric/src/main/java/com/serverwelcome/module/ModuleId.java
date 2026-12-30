@@ -51,7 +51,8 @@ public enum ModuleId {
     SHORT_COMMANDS("shortcommands"),
     SPAWN("spawn"),
     CLEARLAG("clearlag"),
-    LOGIN("login");
+    LOGIN("login"),
+    CUSTOMHEADS("customheads");
 
     private final String id;
 

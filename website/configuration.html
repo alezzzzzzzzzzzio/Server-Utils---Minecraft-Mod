@@ -29,13 +29,13 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.25.1</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.26.0</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
       <div class="page-head">
         <h1>Configurazione</h1>
-        <p>Dieci file TOML creati automaticamente al primo avvio in <code>config/</code> (nomi storici <code>serverwelcome-*</code>). Tutti ricaricabili con <code>/utils reload</code>; <code>serverwelcome-common.toml</code> è gestito da FML (hot reload automatico) su NeoForge e da un <code>TomlConfigSpec</code> (NightConfig con polling del file) su Fabric.</p>
+        <p>Undici file TOML creati automaticamente al primo avvio in <code>config/</code> (nomi storici <code>serverwelcome-*</code>). Tutti ricaricabili con <code>/utils reload</code>; <code>serverwelcome-common.toml</code> è gestito da FML (hot reload automatico) su NeoForge e da un <code>TomlConfigSpec</code> (NightConfig con polling del file) su Fabric.</p>
       </div>
 
       <h2>serverwelcome-common.toml</h2>
@@ -202,7 +202,7 @@ worlds = ["minecraft:overworld", "minecraft:the_nether"]</code></pre>
         <li><strong>Password e account</strong>: <code>minPasswordLength</code> 8 (4..64), <code>maxPasswordLength</code> 64 (8..128), nessuno spazio, diversa dal nome utente; <code>/changepassword &lt;vecchia&gt; &lt;nuova&gt;</code> per cambiarla. Le password sono salvate solo come hash <strong>PBKDF2-HMAC-SHA256</strong> (210.000 iterazioni, chiave 256 bit) con salt casuale di 16 byte per account in <code>serverwelcome-login-accounts.toml</code>; confronto in tempo costante, nessuna password in chiaro né nei log del server (restano nella cronologia chat del client).</li>
         <li><strong>Premium (<code>/premium</code>)</strong>: dopo il login, <code>/premium</code> mostra l'avviso e <code>/premium confirm</code> marca l'account <code>premium = true</code>, salva e disconnette. Al reconnect la mod forza l'handshake online-mode di Mojang solo per quell'username: se la sessione è valida il profilo viene convertito nell'UUID offline dello stesso nome (mantenendo skin e dati) e il player entra senza password (<code>Accesso premium verificato: bentornato ...</code>); un client cracked con username premium viene rifiutato (<code>Failed to log in: Invalid session</code>). Se Mojang non è raggiungibile o l'account non è premium il join viene rifiutato; <code>/utils login unpremium &lt;player&gt;</code> rimuove il flag e riporta al login con password.</li>
         <li><strong>Comandi admin</strong>: <code>/utils login settings</code> (mostra timer, blocco, tentativi, range password), <code>timeout &lt;durata&gt;</code>, <code>lockout &lt;durata&gt;</code>, <code>status &lt;player&gt;</code> (registrato/premium/ultimo accesso/blocco), <code>reset &lt;player&gt;</code> (azzera la password; se online disconnette; avvisa se premium), <code>unpremium &lt;player&gt;</code> (rimuove il premium; se online disconnette).</li>
-        <li><strong>Modulo off/on</strong>: <code>/utils module disable login</code> sblocca subito i player online, ripristina l'invulnerabilità, azzera le sessioni e nasconde comandi/help (<code>login=off</code>, 15/16); <code>enable</code> ri-blocca subito i player online e chiede login/registrazione (16/16).</li>
+        <li><strong>Modulo off/on</strong>: <code>/utils module disable login</code> sblocca subito i player online, ripristina l'invulnerabilità, azzera le sessioni e nasconde comandi/help (<code>login=off</code>, 16/17); <code>enable</code> ri-blocca subito i player online e chiede login/registrazione (17/17).</li>
       </ul>
       <p>File <code>serverwelcome-login.toml</code> (impostazioni):</p>
       <pre><code>minPasswordLength = 8
@@ -220,6 +220,49 @@ iterations = 210000
 lastLogin = 1798661236609</code></pre>
       <p>Non condividere <code>serverwelcome-login-accounts.toml</code> (contiene gli hash). Comandi player: <code>/register &lt;password&gt; &lt;conferma&gt;</code> (alias <code>/reg</code>), <code>/login &lt;password&gt;</code> (alias <code>/l</code>), <code>/changepassword &lt;vecchia&gt; &lt;nuova&gt;</code>, <code>/premium [confirm]</code>. Un account senza hash è "non registrato" e al join richiede <code>/register</code>.</p>
 
+      <h2>Custom Heads (<code>customheads</code>, 0.26.0)</h2>
+      <p>Modulo <code>customheads</code> (nome <strong>Custom Heads</strong>, 17° modulo, attivo di default, <code>/utils module disable customheads</code>): menu <code>/customheads [categoria]</code> con teste di player e texture personalizzate in categorie. Le teste sono <code>minecraft:player_head</code> vanilla con componente <code>minecraft:profile</code> (proprietà <code>textures</code>); il menu richiede il permesso <code>serverwelcome.customheads.use</code> (gruppo interno, OP level 2 o PermissionAPI/LuckPerms; es. <code>/utils group perm add member serverwelcome.customheads.use</code>).</p>
+      <ul>
+        <li><strong>Menu</strong>: schede delle categorie in alto (icona, nome, glint sulla selezionata; fino a 9 categorie), teste centrate 28 per pagina, barriera se la categoria è vuota, frecce pagina precedente/successiva e libro informativo. Click lato server: scheda → cambia categoria, testa → ricevi l'oggetto (in inventario o a terra se pieno), frecce → pagina; nessun oggetto della GUI può essere preso.</li>
+        <li><strong>Teste</strong>: ogni testa è costruita dal proprio record (nome in <code>minecraft:custom_name</code> con colori <code>&amp;</code>/<code>§</code>, texture in <code>minecraft:profile</code> con UUID deterministico da id + texture: teste identiche si impilano, texture aggiornata non usa la cache vecchia del client). Nomi di soli codici colore rifiutati (in caricamento fallback all'id con avviso).</li>
+        <li><strong>Comandi admin</strong>: <code>/utils heads list [categoria]</code>, <code>info &lt;id&gt;</code>, <code>add &lt;id&gt; &lt;categoria&gt; &lt;texture&gt;</code>, <code>remove &lt;id&gt;</code>, <code>rename &lt;id&gt; &lt;nome...&gt;</code>, <code>settexture &lt;id&gt; &lt;texture&gt;</code>, <code>setcategory &lt;id&gt; &lt;categoria&gt;</code>, <code>give &lt;player&gt; &lt;id&gt;</code>, <code>reload</code>; <code>category list|add &lt;id&gt; [nome...]|rename &lt;id&gt; &lt;nome...&gt;|seticon &lt;id&gt; &lt;oggetto&gt;|remove &lt;id&gt;|move &lt;id&gt; up|down</code>.</li>
+        <li><strong>Modulo off/on</strong>: <code>disable</code> chiude subito i menu aperti e nasconde <code>/customheads</code> e <code>/utils heads</code>; <code>enable</code> li riattiva; il catalogo resta invariato. <code>/utils reload</code> ricarica anche <code>serverwelcome-customheads.toml</code>.</li>
+      </ul>
+      <p>File <code>serverwelcome-customheads.toml</code> (categorie predefinite, nessuna testa):</p>
+      <pre><code>[[categories]]
+id = "decorations"
+name = "Decorazioni"
+icon = "minecraft:lantern"
+
+[[categories]]
+id = "objects"
+name = "Oggetti"
+icon = "minecraft:chest"
+
+[[categories]]
+id = "animals"
+name = "Animali"
+icon = "minecraft:bone"
+
+[[categories]]
+id = "food"
+name = "Cibo"
+icon = "minecraft:apple"
+
+[[categories]]
+id = "symbols"
+name = "Simboli"
+icon = "minecraft:nether_star"
+
+heads = []</code></pre>
+      <p>Esempio di testa (<code>texture</code> = valore Base64 canonico della proprietà <code>textures</code>; in alternativa il file accetta anche URL <code>http(s)</code> dell'immagine o hash Mojang, normalizzati in memoria):</p>
+      <pre><code>[[heads]]
+id = "apple"
+name = "Mela &amp;cRossa"
+category = "food"
+texture = "ewogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvLi4uIgogICAgfQogIH0KfQ=="</code></pre>
+      <p>Limiti: ID <code>[a-z0-9_-]{1,32}</code>, nomi max 64 caratteri, 9 categorie, 1000 teste; icona default <code>minecraft:chest</code>; categoria inesistente → prima categoria con avviso, texture non valida → testa ignorata con avviso. Valori non validi → avvisi in console <code>[serverwelcome-customheads.toml] ...</code>; TOML malformato → catalogo precedente mantenuto (<code>Reload Custom Heads fallita ...</code>). Ogni modifica da comando riscrive il file in formato canonico, lo rilegge e in caso di errore ripristina il backup.</p>
+
       <h2>Aggiornamento automatico (<code>/utils update</code>, 0.25.0)</h2>
       <p>Comando admin sempre disponibile (stesso permesso di <code>/utils reload</code>): <code>/utils update</code> controlla l'ultima release GitHub e, se più recente, scarica, verifica e installa il nuovo jar in <code>mods/</code>; <code>/utils update check</code> fa solo il controllo. Non richiede configurazione aggiuntiva né token GitHub.</p>
       <ul>
@@ -234,7 +277,7 @@ lastLogin = 1798661236609</code></pre>
 /utils update</code></pre>
 
       <h2>serverwelcome-modules.toml</h2>
-      <p>Tabella <code>[modules]</code> con un booleano per modulo (tutti <code>true</code> di default; un file esistente senza un modulo nuovo viene migrato automaticamente aggiungendolo con <code>true</code> e un avviso in console). 16 voci in totale.</p>
+      <p>Tabella <code>[modules]</code> con un booleano per modulo (tutti <code>true</code> di default; un file esistente senza un modulo nuovo viene migrato automaticamente aggiungendolo con <code>true</code> e un avviso in console). 17 voci in totale.</p>
       <pre><code>[modules]
 welcome = true
 prefix = true
@@ -251,13 +294,14 @@ broadcast = true
 shortcommands = true
 spawn = true
 clearlag = true
-login = true</code></pre>
+login = true
+customheads = true</code></pre>
     </main>
   </div>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.25.1 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.26.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>
