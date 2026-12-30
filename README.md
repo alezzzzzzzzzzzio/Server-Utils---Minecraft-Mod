@@ -47,7 +47,7 @@ La guida completa a configurazione e comandi è in [`docs/CONFIGURAZIONE.md`](do
 
 ## Download e build
 
-Le release con i jar precompilati sono nella pagina **Releases** di GitHub: `serverutils-0.25.1-neoforge.jar`, `serverutils-0.25.1-fabric.jar` (Fabric Loader ≥ 0.20.1) e `serverutils-0.25.1-fabric-loader0.19.2.jar` (variante per Fabric Loader 0.19.2); il jar va in `mods/` sul server; **non** sul client. Dalla 0.25.0 in poi gli aggiornamenti si possono installare da `/utils update` (seguito da un riavvio del server).
+Le release con i jar precompilati sono nella pagina **Releases** di GitHub: `serverutils-0.25.1-neoforge.jar`, `serverutils-0.25.1-fabric.jar` (Fabric Loader ≥ 0.20.1) e `serverutils-0.25.1-fabric-loader0.19.2.jar` (variante per Fabric Loader 0.19.2, testata a runtime con server Fabric Loader 0.19.2 + client reale nella 0.25.1); il jar va in `mods/` sul server; **non** sul client. Dalla 0.25.0 in poi gli aggiornamenti si possono installare da `/utils update` (seguito da un riavvio del server).
 
 Compilazione dal sorgente:
 
