@@ -37,10 +37,16 @@ public final class CustomHeadsConfig {
     public static final int MAX_CATEGORIES = 9;
     public static final int MAX_HEADS = 1000;
     public static final int MAX_NAME_LENGTH = 64;
+    /** Versione del catalogo: 2 = catalogo predefinito di 28 teste e chiavi root corrette (0.26.1). */
+    public static final int CATALOG_VERSION = 2;
 
     private static final String HEADER = """
             # Custom Heads di Server Utils: teste di player con texture personalizzate,
             # organizzate in categorie e mostrate nel menu /customheads.
+            #
+            # Alla prima creazione il file contiene 5 categorie e 28 teste predefinite
+            # (ogni testa ha nome e texture abbinati: cibo, animali, oggetti, decorazioni,
+            # simboli). catalogVersion = 2 indica il catalogo predefinito corrente.
             #
             # Il modulo si attiva/disattiva con /utils module enable|disable customheads.
             # I contenuti si gestiscono da comando, senza modificare il codice:
@@ -76,11 +82,11 @@ public final class CustomHeadsConfig {
         }
 
         public static Catalog defaults() {
-            return new Catalog(HeadCategory.defaults(), List.of());
+            return new Catalog(HeadCategory.defaults(), CustomHeadsDefaults.heads());
         }
     }
 
-    public record LoadResult(Catalog catalog, boolean created, List<String> warnings) {}
+    public record LoadResult(Catalog catalog, boolean created, boolean upgradedDefaults, List<String> warnings) {}
 
     public static Catalog defaults() {
         return Catalog.defaults();
@@ -96,7 +102,7 @@ public final class CustomHeadsConfig {
         if (!Files.exists(file)) {
             Catalog defaults = Catalog.defaults();
             save(file, defaults);
-            return new LoadResult(defaults, true, List.of());
+            return new LoadResult(defaults, true, false, List.of());
         }
 
         CommentedConfig root;
@@ -105,13 +111,44 @@ public final class CustomHeadsConfig {
         }
 
         List<String> warnings = new ArrayList<>();
+        int version = readCatalogVersion(root);
         List<HeadCategory> categories = parseCategories(root, warnings);
         if (categories.isEmpty()) {
             warnings.add("nessuna categoria valida in [[categories]]: uso le categorie predefinite");
             categories = HeadCategory.defaults();
         }
         List<CustomHead> heads = parseHeads(root, categories, warnings);
-        return new LoadResult(new Catalog(categories, heads), false, List.copyOf(warnings));
+        // Migrazione 0.26.0 -> 0.26.1: i file creati dalla 0.26.0 nascono con le 5 categorie
+        // predefinite e nessuna testa (il vecchio save scriveva heads = [] dentro l'ultima
+        // categoria). Solo in questo caso (categorie predefinite, nessuna testa, versione < 2)
+        // aggiungo il catalogo predefinito e riscrivo il file in formato canonico.
+        if (version < CATALOG_VERSION && heads.isEmpty() && hasDefaultCategoryIds(categories)) {
+            Catalog migrated = new Catalog(categories, CustomHeadsDefaults.heads());
+            save(file, migrated);
+            return new LoadResult(migrated, false, true, List.copyOf(warnings));
+        }
+        return new LoadResult(new Catalog(categories, heads), false, false, List.copyOf(warnings));
+    }
+
+    private static int readCatalogVersion(CommentedConfig root) {
+        Object raw = root == null ? null : root.get("catalogVersion");
+        if (raw instanceof Number number) {
+            return number.intValue();
+        }
+        return 0;
+    }
+
+    private static boolean hasDefaultCategoryIds(List<HeadCategory> categories) {
+        List<HeadCategory> defaults = HeadCategory.defaults();
+        if (categories.size() != defaults.size()) {
+            return false;
+        }
+        for (int i = 0; i < defaults.size(); i++) {
+            if (!categories.get(i).id().equals(defaults.get(i).id())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static List<HeadCategory> parseCategories(CommentedConfig root, List<String> warnings) {
@@ -275,26 +312,29 @@ public final class CustomHeadsConfig {
             Files.createDirectories(file.getParent());
         }
         StringBuilder sb = new StringBuilder(HEADER).append('\n');
+        // Le chiavi semplici (catalogVersion, categories/heads vuoti) vanno PRIMA delle
+        // tabelle [[categories]]/[[heads]]: in TOML dopo un'intestazione di tabella le
+        // chiavi appartengono a quella tabella, non alla radice.
+        sb.append("catalogVersion = ").append(CATALOG_VERSION).append('\n');
         if (catalog.categories().isEmpty()) {
-            sb.append("categories = []\n\n");
-        } else {
-            for (HeadCategory category : catalog.categories()) {
-                sb.append("[[categories]]\n");
-                sb.append("id = \"").append(escapeToml(category.id())).append("\"\n");
-                sb.append("name = \"").append(escapeToml(category.name())).append("\"\n");
-                sb.append("icon = \"").append(escapeToml(category.icon())).append("\"\n\n");
-            }
+            sb.append("categories = []\n");
         }
         if (catalog.heads().isEmpty()) {
             sb.append("heads = []\n");
-        } else {
-            for (CustomHead head : catalog.heads()) {
-                sb.append("[[heads]]\n");
-                sb.append("id = \"").append(escapeToml(head.id())).append("\"\n");
-                sb.append("name = \"").append(escapeToml(head.name())).append("\"\n");
-                sb.append("category = \"").append(escapeToml(head.category())).append("\"\n");
-                sb.append("texture = \"").append(escapeToml(head.texture())).append("\"\n\n");
-            }
+        }
+        sb.append('\n');
+        for (HeadCategory category : catalog.categories()) {
+            sb.append("[[categories]]\n");
+            sb.append("id = \"").append(escapeToml(category.id())).append("\"\n");
+            sb.append("name = \"").append(escapeToml(category.name())).append("\"\n");
+            sb.append("icon = \"").append(escapeToml(category.icon())).append("\"\n\n");
+        }
+        for (CustomHead head : catalog.heads()) {
+            sb.append("[[heads]]\n");
+            sb.append("id = \"").append(escapeToml(head.id())).append("\"\n");
+            sb.append("name = \"").append(escapeToml(head.name())).append("\"\n");
+            sb.append("category = \"").append(escapeToml(head.category())).append("\"\n");
+            sb.append("texture = \"").append(escapeToml(head.texture())).append("\"\n\n");
         }
         Files.writeString(file, sb.toString(), StandardCharsets.UTF_8,
                 StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE);

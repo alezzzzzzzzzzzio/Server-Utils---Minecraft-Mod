@@ -29,7 +29,7 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.26.0</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.26.1</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
@@ -58,7 +58,7 @@
           <tr><td><code>spawn</code></td><td>Spawn</td><td><code>/utils setspawn [player]</code> e spawn al join (0.23.0)</td><td>Comando non disponibile e nessun teletrasporto al join; <code>serverwelcome-spawn.toml</code> e spawn della world invariati</td></tr>
           <tr><td><code>clearlag</code></td><td>ClearLag</td><td>Pulizia periodica dei drop a terra (<code>/utils clearlag ...</code>, 0.24.0)</td><td>Timer fermo (nessun avviso né pulizia automatica), comandi <code>clearlag</code> non disponibili; <code>serverwelcome-clearlag.toml</code> invariato e riattivato col modulo (lo stato <code>enabled</code> resta)</td></tr>
           <tr><td><code>login</code></td><td>Login</td><td>Autenticazione con password per server offline-mode, blocco player non autenticati, <code>/premium</code>, gestione account (<code>/utils login ...</code>, 0.25.1)</td><td>Accesso libero senza richiesta password né handshake premium; comandi <code>/login</code>/<code>/register</code>/<code>/premium</code> e <code>/utils login</code> non disponibili; player online sbloccati subito, sessioni azzerate; account e config restano nei file</td></tr>
-          <tr><td><code>customheads</code></td><td>Custom Heads</td><td>Menu <code>/customheads [categoria]</code> con teste di player e texture personalizzate in categorie, consegna teste vanilla (<code>player_head</code>), gestione teste e categorie con <code>/utils heads ...</code> (0.26.0)</td><td>Menu aperti chiusi subito; <code>/customheads</code> e <code>/utils heads</code> non disponibili; catalogo in <code>serverwelcome-customheads.toml</code> e teste già consegnate restano invariati</td></tr>
+          <tr><td><code>customheads</code></td><td>Custom Heads</td><td>Menu <code>/customheads [categoria]</code> con teste di player e texture personalizzate in categorie, consegna teste vanilla (<code>player_head</code>), dalla 0.26.1 28 teste predefinite con texture abbiate al nome, gestione teste e categorie con <code>/utils heads ...</code> (0.26.0-0.26.1)</td><td>Menu aperti chiusi subito; <code>/customheads</code> e <code>/utils heads</code> non disponibili; catalogo in <code>serverwelcome-customheads.toml</code> e teste già consegnate restano invariati</td></tr>
         </tbody>
       </table>
 
@@ -95,7 +95,8 @@
           <tr><td>0.24.0</td><td>Aggiunto <code>clearlag</code> (pulizia periodica dei drop a terra, con avviso, messaggio, esclusioni, età minima e filtro mondi)</td></tr>
           <tr><td>0.25.0</td><td>Nessun nuovo modulo: aggiunto il comando <code>/utils update</code> per aggiornare la mod</td></tr>
           <tr><td>0.25.1</td><td>Aggiunto <code>login</code> (autenticazione sicura per server offline-mode, blocco player non autenticati, timer configurabile, premium con <code>/premium</code>, reset password admin)</td></tr>
-          <tr><td>0.26.0</td><td>Aggiunto <code>customheads</code> (menu <code>/customheads</code> con teste di player e texture personalizzate in categorie, gestione teste/categorie da comando)</td></tr>
+          <tr><td>0.26.1</td><td>Custom Heads: catalogo predefinito di 28 teste con texture abbiate al nome (Lanterna, Vaso di fiori, Falò, ...; Mela, Torta, ...; Stella, Cuore, ...), <code>catalogVersion = 2</code> e migrazione automatica dei file 0.26.0 con le sole categorie predefinite e nessuna testa</td></tr>
+<tr><td>0.26.0</td><td>Aggiunto <code>customheads</code> (menu <code>/customheads</code> con teste di player e texture personalizzate in categorie, gestione teste/categorie da comando)</td></tr>
         </tbody>
       </table>
     </main>
@@ -103,7 +104,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.26.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.26.1 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

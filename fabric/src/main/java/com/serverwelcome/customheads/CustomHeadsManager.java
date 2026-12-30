@@ -76,6 +76,9 @@ public final class CustomHeadsManager {
         if (load.created()) {
             ServerWelcomeMod.LOGGER.info("Creato file Custom Heads predefinito: {}", filePath);
         }
+        if (load.upgradedDefaults()) {
+            ServerWelcomeMod.LOGGER.info("Custom Heads: aggiunto il catalogo predefinito di {} teste (migrazione file 0.26.0)", catalog.heads().size());
+        }
         logWarnings(load.warnings());
         logLoaded("caricate");
     }
@@ -98,6 +101,9 @@ public final class CustomHeadsManager {
         catalog = load.catalog();
         if (load.created()) {
             ServerWelcomeMod.LOGGER.info("Creato file Custom Heads predefinito: {}", filePath);
+        }
+        if (load.upgradedDefaults()) {
+            ServerWelcomeMod.LOGGER.info("Custom Heads: aggiunto il catalogo predefinito di {} teste (migrazione file 0.26.0)", catalog.heads().size());
         }
         logWarnings(load.warnings());
         logLoaded("ricaricate");
@@ -145,7 +151,8 @@ public final class CustomHeadsManager {
         return current.heads().size() + " teste in " + current.categories().size() + " categorie";
     }
 
-    private record DiskLoad(CustomHeadsConfig.Catalog catalog, boolean created, List<String> warnings, String error) {
+    private record DiskLoad(CustomHeadsConfig.Catalog catalog, boolean created, boolean upgradedDefaults,
+            List<String> warnings, String error) {
         boolean ok() {
             return error == null;
         }
@@ -154,10 +161,10 @@ public final class CustomHeadsManager {
     private static DiskLoad loadFromDisk() {
         try {
             CustomHeadsConfig.LoadResult result = CustomHeadsConfig.loadOrCreate(filePath);
-            return new DiskLoad(result.catalog(), result.created(), result.warnings(), null);
+            return new DiskLoad(result.catalog(), result.created(), result.upgradedDefaults(), result.warnings(), null);
         } catch (Exception e) {
             ServerWelcomeMod.LOGGER.debug("Dettaglio errore lettura {}: {}", filePath, e.toString());
-            return new DiskLoad(CustomHeadsConfig.defaults(), false, List.of(), compactMessage(e));
+            return new DiskLoad(CustomHeadsConfig.defaults(), false, false, List.of(), compactMessage(e));
         }
     }
 

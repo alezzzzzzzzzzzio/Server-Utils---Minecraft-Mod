@@ -29,7 +29,7 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.26.0</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.26.1</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
@@ -220,16 +220,18 @@ iterations = 210000
 lastLogin = 1798661236609</code></pre>
       <p>Non condividere <code>serverwelcome-login-accounts.toml</code> (contiene gli hash). Comandi player: <code>/register &lt;password&gt; &lt;conferma&gt;</code> (alias <code>/reg</code>), <code>/login &lt;password&gt;</code> (alias <code>/l</code>), <code>/changepassword &lt;vecchia&gt; &lt;nuova&gt;</code>, <code>/premium [confirm]</code>. Un account senza hash è "non registrato" e al join richiede <code>/register</code>.</p>
 
-      <h2>Custom Heads (<code>customheads</code>, 0.26.0)</h2>
-      <p>Modulo <code>customheads</code> (nome <strong>Custom Heads</strong>, 17° modulo, attivo di default, <code>/utils module disable customheads</code>): menu <code>/customheads [categoria]</code> con teste di player e texture personalizzate in categorie. Le teste sono <code>minecraft:player_head</code> vanilla con componente <code>minecraft:profile</code> (proprietà <code>textures</code>); il menu richiede il permesso <code>serverwelcome.customheads.use</code> (gruppo interno, OP level 2 o PermissionAPI/LuckPerms; es. <code>/utils group perm add member serverwelcome.customheads.use</code>).</p>
+      <h2>Custom Heads (<code>customheads</code>, 0.26.0, catalogo predefinito 0.26.1)</h2>
+      <p>Modulo <code>customheads</code> (nome <strong>Custom Heads</strong>, 17° modulo, attivo di default, <code>/utils module disable customheads</code>): menu <code>/customheads [categoria]</code> con teste di player e texture personalizzate in categorie; dalla 0.26.1 il catalogo nasce con <strong>28 teste predefinite con texture abbiate al nome</strong> (Lanterna, Vaso di fiori, Falò, Candela, Lampada / Baule, Botte, Libro, Orologio, Chiave / Gatto, Cane, Panda, Ape, Pinguino / Mela, Torta, Ciambella, Gelato, Carota, Anguria, Pizza, Biscotto / Stella, Cuore, Diamante, Corona, Faccina felice). Le teste sono <code>minecraft:player_head</code> vanilla con componente <code>minecraft:profile</code> (proprietà <code>textures</code>); il menu richiede il permesso <code>serverwelcome.customheads.use</code> (gruppo interno, OP level 2 o PermissionAPI/LuckPerms; es. <code>/utils group perm add member serverwelcome.customheads.use</code>).</p>
       <ul>
         <li><strong>Menu</strong>: schede delle categorie in alto (icona, nome, glint sulla selezionata; fino a 9 categorie), teste centrate 28 per pagina, barriera se la categoria è vuota, frecce pagina precedente/successiva e libro informativo. Click lato server: scheda → cambia categoria, testa → ricevi l'oggetto (in inventario o a terra se pieno), frecce → pagina; nessun oggetto della GUI può essere preso.</li>
         <li><strong>Teste</strong>: ogni testa è costruita dal proprio record (nome in <code>minecraft:custom_name</code> con colori <code>&amp;</code>/<code>§</code>, texture in <code>minecraft:profile</code> con UUID deterministico da id + texture: teste identiche si impilano, texture aggiornata non usa la cache vecchia del client). Nomi di soli codici colore rifiutati (in caricamento fallback all'id con avviso).</li>
         <li><strong>Comandi admin</strong>: <code>/utils heads list [categoria]</code>, <code>info &lt;id&gt;</code>, <code>add &lt;id&gt; &lt;categoria&gt; &lt;texture&gt;</code>, <code>remove &lt;id&gt;</code>, <code>rename &lt;id&gt; &lt;nome...&gt;</code>, <code>settexture &lt;id&gt; &lt;texture&gt;</code>, <code>setcategory &lt;id&gt; &lt;categoria&gt;</code>, <code>give &lt;player&gt; &lt;id&gt;</code>, <code>reload</code>; <code>category list|add &lt;id&gt; [nome...]|rename &lt;id&gt; &lt;nome...&gt;|seticon &lt;id&gt; &lt;oggetto&gt;|remove &lt;id&gt;|move &lt;id&gt; up|down</code>.</li>
         <li><strong>Modulo off/on</strong>: <code>disable</code> chiude subito i menu aperti e nasconde <code>/customheads</code> e <code>/utils heads</code>; <code>enable</code> li riattiva; il catalogo resta invariato. <code>/utils reload</code> ricarica anche <code>serverwelcome-customheads.toml</code>.</li>
       </ul>
-      <p>File <code>serverwelcome-customheads.toml</code> (categorie predefinite, nessuna testa):</p>
-      <pre><code>[[categories]]
+      <p>File <code>serverwelcome-customheads.toml</code> (formato canonico 0.26.1: <code>catalogVersion = 2</code> e chiavi semplici alla radice <em>prima</em> delle tabelle; alla creazione seguono 5 categorie e 28 tabelle <code>[[heads]]</code> predefinite con texture abbiate al nome):</p>
+      <pre><code>catalogVersion = 2
+
+[[categories]]
 id = "decorations"
 name = "Decorazioni"
 icon = "minecraft:lantern"
@@ -254,13 +256,20 @@ id = "symbols"
 name = "Simboli"
 icon = "minecraft:nether_star"
 
-heads = []</code></pre>
-      <p>Esempio di testa (<code>texture</code> = valore Base64 canonico della proprietà <code>textures</code>; in alternativa il file accetta anche URL <code>http(s)</code> dell'immagine o hash Mojang, normalizzati in memoria):</p>
+# Seguono 28 [[heads]] predefinite (id, nome colorato, categoria, texture Base64 canonica):
+# Decorazioni: lantern Lanterna, flower_pot Vaso di fiori, campfire Falò, candle Candela, lamp Lampada
+# Oggetti: chest Baule, barrel Botte, book Libro, clock Orologio, key Chiave
+# Animali: cat Gatto, dog Cane, panda Panda, bee Ape, penguin Pinguino
+# Cibo: apple Mela, cake Torta, donut Ciambella, ice_cream Gelato, carrot Carota,
+#       watermelon Anguria, pizza Pizza, cookie Biscotto
+# Simboli: star Stella, heart Cuore, diamond Diamante, crown Corona, smiley Faccina felice</code></pre>
+      <p>Esempio di testa (la <code>texture</code> è il valore Base64 canonico della proprietà <code>textures</code>; in alternativa il file accetta anche URL <code>http(s)</code> dell'immagine o hash Mojang, normalizzati in memoria):</p>
       <pre><code>[[heads]]
 id = "apple"
-name = "Mela &amp;cRossa"
+name = "&amp;cMela"
 category = "food"
-texture = "ewogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvLi4uIgogICAgfQogIH0KfQ=="</code></pre>
+texture = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYjM0NDczOGQ1MDJlMTc3NDYxMTQ1MjY2N2QzODBlOTQ2ODIwMmIxZjc3Yjk2YzdjNGFlZmFjNjViZGMwODJlNCJ9fX0="</code></pre>
+      <p><strong>Migrazione 0.26.0 → 0.26.1</strong>: un file senza <code>catalogVersion</code> con le 5 categorie predefinite (stessi id e ordine) e nessuna testa riceve il catalogo al primo avvio o a <code>/utils reload</code>/<code>/utils heads reload</code> (log <code>Custom Heads: aggiunto il catalogo predefinito di 28 teste (migrazione file 0.26.0)</code>) e viene riscritto canonico; un file 0.26.1 con <code>catalogVersion = 2</code> e <code>heads = []</code> resta vuoto; file con categorie o teste personalizzate non vengono toccati.</p>
       <p>Limiti: ID <code>[a-z0-9_-]{1,32}</code>, nomi max 64 caratteri, 9 categorie, 1000 teste; icona default <code>minecraft:chest</code>; categoria inesistente → prima categoria con avviso, texture non valida → testa ignorata con avviso. Valori non validi → avvisi in console <code>[serverwelcome-customheads.toml] ...</code>; TOML malformato → catalogo precedente mantenuto (<code>Reload Custom Heads fallita ...</code>). Ogni modifica da comando riscrive il file in formato canonico, lo rilegge e in caso di errore ripristina il backup.</p>
 
       <h2>Aggiornamento automatico (<code>/utils update</code>, 0.25.0)</h2>
@@ -301,7 +310,7 @@ customheads = true</code></pre>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.26.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.26.1 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

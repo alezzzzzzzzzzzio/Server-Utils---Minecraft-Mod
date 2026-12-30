@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Download — Server Utils</title>
-  <meta name="description" content="Scarica Server Utils 0.26.0 per Minecraft 1.21.11 / NeoForge 21.11.42 o Fabric.">
+  <meta name="description" content="Scarica Server Utils 0.26.1 per Minecraft 1.21.11 / NeoForge 21.11.42 o Fabric.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -29,13 +29,13 @@
           <li><a href="download.html" class="active">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.26.0</strong> · 30/12/2026</div>
+      <div class="sidebar-meta"><strong>0.26.1</strong> · 30/12/2026</div>
     </aside>
 
     <main class="content">
       <div class="page-head">
         <h1>Download</h1>
-        <p>Versione 0.26.0 (30/12/2026) per Minecraft 1.21.11. Mod ID interno <code>serverwelcome</code>. Solo lato server: il JAR va in <code>mods/</code> sul server dedicato. Dalla 0.25.0 in poi gli aggiornamenti si possono fare con <code>/utils update</code> + riavvio del server. La 0.26.0 aggiunge il modulo <strong>Custom Heads</strong>: menu <code>/customheads</code> con teste di player e texture personalizzate in categorie, gestione di teste e categorie da comando (nessun nuovo blocco o oggetto: usa il <code>player_head</code> vanilla).</p>
+        <p>Versione 0.26.1 (30/12/2026) per Minecraft 1.21.11. Mod ID interno <code>serverwelcome</code>. Solo lato server: il JAR va in <code>mods/</code> sul server dedicato. Dalla 0.25.0 in poi gli aggiornamenti si possono fare con <code>/utils update</code> + riavvio del server. La 0.26.1 aggiorna il modulo <strong>Custom Heads</strong> (introdotto nella 0.26.0) con un <strong>catalogo predefinito di 28 teste con texture abbiate al nome</strong> (Lanterna, Vaso di fiori, Falò, ... Mela, Torta, ... Stella, Cuore, ...), <code>catalogVersion = 2</code> e migrazione automatica dei file 0.26.0 senza teste; menu <code>/customheads</code> e gestione di teste e categorie da comando restano invariati (nessun nuovo blocco o oggetto: usa il <code>player_head</code> vanilla).</p>
       </div>
 
       <h2>Piattaforme</h2>
@@ -47,34 +47,34 @@
         </div>
         <div class="card">
           <h3>GitHub Releases</h3>
-          <p>Release più recente (tag <code>v0.26.0</code>) con tutti gli asset.</p>
+          <p>Release più recente (tag <code>v0.26.1</code>) con tutti gli asset.</p>
           <div class="card-cta"><a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest" class="btn btn-primary" target="_blank" rel="noopener">Apri la release</a></div>
         </div>
       </div>
 
-      <h2>Asset della release 0.26.0</h2>
+      <h2>Asset della release 0.26.1</h2>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Server</th><th>File</th><th>Dimensione</th><th>Requisiti</th></tr></thead>
           <tbody>
-            <tr><td>NeoForge / ArcLight</td><td><code>serverutils-0.26.0-neoforge.jar</code></td><td>581.852 byte</td><td>Minecraft 1.21.11, NeoForge 21.11.42, Java 21</td></tr>
-            <tr><td>Fabric</td><td><code>serverutils-0.26.0-fabric.jar</code></td><td>993.898 byte</td><td>Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
-            <tr><td>Fabric (Loader 0.19.2)</td><td><code>serverutils-0.26.0-fabric-loader0.19.2.jar</code></td><td>993.896 byte</td><td>Minecraft 1.21.11, Fabric Loader 0.19.2, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
+            <tr><td>NeoForge / ArcLight</td><td><code>serverutils-0.26.1-neoforge.jar</code></td><td>586.342 byte</td><td>Minecraft 1.21.11, NeoForge 21.11.42, Java 21</td></tr>
+            <tr><td>Fabric</td><td><code>serverutils-0.26.1-fabric.jar</code></td><td>998.443 byte</td><td>Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
+            <tr><td>Fabric (Loader 0.19.2)</td><td><code>serverutils-0.26.1-fabric-loader0.19.2.jar</code></td><td>998.443 byte</td><td>Minecraft 1.21.11, Fabric Loader 0.19.2, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
           </tbody>
         </table>
       </div>
-      <p>I due jar Fabric hanno dimensione quasi identica (2 byte di differenza) ma <code>fabric.mod.json</code> diverso (<code>fabricloader &gt;=0.20.1</code> vs <code>&gt;=0.19.2</code>). Il jar va in <code>mods/</code> sul server, non sul client. La variante Loader 0.19.2 è compilata con lo stesso codice ed è stata testata a runtime nella 0.26.0 su un server dedicato con Fabric Loader 0.19.2 + Fabric API 0.141.7+1.21.11 e client reale (17/17 moduli, menu <code>/customheads</code>, click scheda/testa → <code>player_head</code> con texture, <code>/utils heads give</code>, modulo off/on, reload). La 0.26.0 si installa da un server 0.25.0/0.25.1 con <code>/utils update</code> + riavvio; da un server 0.24.0 serve una volta l'installazione manuale.</p>
+      <p>I due jar Fabric hanno dimensione identica (998.443 byte) ma <code>fabric.mod.json</code> diverso (<code>fabricloader &gt;=0.20.1</code> vs <code>&gt;=0.19.2</code>). Il jar va in <code>mods/</code> sul server, non sul client. La variante Loader 0.19.2 è compilata con lo stesso codice ed è stata testata a runtime nella 0.26.0 e nella 0.26.1 su un server dedicato con Fabric Loader 0.19.2 + Fabric API 0.141.7+1.21.11 e client reale (17/17 moduli, menu <code>/customheads</code> con le 5 categorie e le 28 teste predefinite verificate a schermo e via NBT, click scheda/testa → <code>player_head</code> con texture, <code>/utils heads give</code>, modulo off/on, reload). La 0.26.1 si installa con <code>/utils update</code> da un server 0.25.0 o successivo (inclusa la 0.26.0); da un server 0.24.0 serve una volta l'installazione manuale.</p>
 
       <h2>Compilazione dal sorgente</h2>
       <pre><code># NeoForge (radice)
-.\gradlew.bat build                      # build/libs/serverutils-0.26.0.jar (JDK 21)
+.\gradlew.bat build                      # build/libs/serverutils-0.26.1.jar (JDK 21)
 
 # Fabric (cartella fabric/)
-.\gradlew.bat build                      # fabric/build/libs/serverutils-0.26.0.jar (Gradle con JDK 25, toolchain Java 21)
+.\gradlew.bat build                      # fabric/build/libs/serverutils-0.26.1.jar (Gradle con JDK 25, toolchain Java 21)
 
 # Variante Fabric Loader 0.19.2
 .\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2
-# → serverutils-fabric-loader0.19.2-0.26.0.jar</code></pre>
+# → serverutils-fabric-loader0.19.2-0.26.1.jar</code></pre>
 
       <h2>Dopo il download</h2>
       <ol>
@@ -83,14 +83,20 @@
         <li>Verificare con <code>/utils info</code> e i comandi disponibili con <code>/utils help</code>.</li>
       </ol>
 
+      <h2>Novità della 0.26.1</h2>
+      <ul>
+        <li><strong>Catalogo predefinito di 28 teste con texture abbinate al nome</strong>: alla prima creazione <code>config/serverwelcome-customheads.toml</code> contiene <code>catalogVersion = 2</code>, le 5 categorie e 28 teste già pronte — Decorazioni: Lanterna, Vaso di fiori, Falò, Candela, Lampada; Oggetti: Baule, Botte, Libro, Orologio, Chiave; Animali: Gatto, Cane (Shiba), Panda, Ape (bombo), Pinguino; Cibo: Mela, Torta, Ciambella, Gelato (cono), Carota, Anguria, Pizza, Biscotto; Simboli: Stella, Cuore, Diamante, Corona, Faccina felice. Ogni nome ha la texture dell'oggetto corrispondente (skin su <code>textures.minecraft.net</code>, selezionate da un contact sheet di candidati e verificate su client reale).</li>
+        <li><strong>Migrazione automatica dei file 0.26.0</strong>: un file senza <code>catalogVersion</code> con le 5 categorie predefinite e nessuna testa riceve il catalogo al primo avvio o a <code>/utils reload</code>/<code>/utils heads reload</code> (log <code>Custom Heads: aggiunto il catalogo predefinito di 28 teste (migrazione file 0.26.0)</code>) e viene riscritto in formato canonico (<code>catalogVersion</code> e array vuoti alla radice prima delle tabelle). Un file 0.26.1 con <code>catalogVersion = 2</code> e <code>heads = []</code> resta vuoto; categorie e teste personalizzate non vengono toccate.</li>
+        <li><strong>Verifiche</strong>: NeoForge 0.26.1, Fabric 1.21.11 e variante Fabric Loader 0.19.2 con server + client reali: menu <code>/customheads</code> con le 5 categorie e le texture corrette a schermo, verifica NBT di tutte le 28 teste (nome, colore, <code>profile.name</code>, <code>textures</code> Base64) → <strong>28/28 PASS</strong> su tutti e tre i runtime; le 28 teste restano rinominabili, modificabili o rimovibili con <code>/utils heads ...</code>.</li>
+      </ul>
       <h2>Novità della 0.26.0</h2>
       <ul>
         <li><strong>Nuovo modulo <code>customheads</code></strong> (nome <strong>Custom Heads</strong>, 17° modulo, attivo di default, <code>/utils module disable customheads</code>): menu <code>/customheads [categoria]</code> (cassa vanilla 9x6, nessuna mod client) con una scheda per categoria in alto (icona, nome, glint sulla selezionata; fino a 9 categorie), le teste della categoria centrate (griglia 4x7, <strong>28 per pagina</strong>), frecce pagina precedente/successiva e libro informativo (pagina, categoria, conteggi). Click su una scheda per cambiare categoria, su una testa per riceverla (<code>Hai ricevuto: &lt;nome&gt;</code>, in inventario o a terra se pieno), sulle frecce per cambiare pagina; nessun oggetto della GUI può essere preso.</li>
         <li><strong>Teste vanilla con texture personalizzate</strong>: ogni testa è un <code>minecraft:player_head</code> con il componente <code>minecraft:profile</code> (proprietà <code>textures</code>, URL della skin) e <code>minecraft:custom_name</code> con colori <code>&amp;</code>/<code>§</code>; nessun nuovo blocco o oggetto, la testa piazzata conserva texture e nome. UUID deterministico da id + texture: le teste identiche si impilano, una texture aggiornata non usa la cache vecchia del client. Ogni testa è costruita dal proprio record (nome, colore, profilo e texture corretti, verificati per-testa via NBT e tooltip).</li>
-        <li><strong>Catalogo in <code>config/serverwelcome-customheads.toml</code></strong>: <code>[[categories]]</code> (<code>id</code>, <code>name</code>, <code>icon</code> oggetto Minecraft) e <code>[[heads]]</code> (<code>id</code>, <code>name</code>, <code>category</code>, <code>texture</code>); alla creazione 5 categorie predefinite (<em>Decorazioni</em>, <em>Oggetti</em>, <em>Animali</em>, <em>Cibo</em>, <em>Simboli</em>) e nessuna testa. La texture può essere il valore Base64 della proprietà <code>textures</code>, un URL <code>http(s)</code> dell'immagine o l'hash della texture Mojang: viene validata e normalizzata in Base64 canonico. Limiti: 9 categorie, 1000 teste, nomi 64 caratteri (rifiutati i nomi di soli codici colore; fallback all'id con avviso in caricamento); file malformato → catalogo precedente mantenuto; ogni modifica da comando riscrive il file, lo rilegge e in caso di errore ripristina il backup.</li>
+        <li><strong>Catalogo in <code>config/serverwelcome-customheads.toml</code></strong>: <code>[[categories]]</code> (<code>id</code>, <code>name</code>, <code>icon</code> oggetto Minecraft) e <code>[[heads]]</code> (<code>id</code>, <code>name</code>, <code>category</code>, <code>texture</code>); alla creazione 5 categorie predefinite (<em>Decorazioni</em>, <em>Oggetti</em>, <em>Animali</em>, <em>Cibo</em>, <em>Simboli</em>); dalla 0.26.1 il file nasce anche con 28 teste predefinite con texture abbiate al nome. La texture può essere il valore Base64 della proprietà <code>textures</code>, un URL <code>http(s)</code> dell'immagine o l'hash della texture Mojang: viene validata e normalizzata in Base64 canonico. Limiti: 9 categorie, 1000 teste, nomi 64 caratteri (rifiutati i nomi di soli codici colore; fallback all'id con avviso in caricamento); file malformato → catalogo precedente mantenuto; ogni modifica da comando riscrive il file, lo rilegge e in caso di errore ripristina il backup.</li>
         <li><strong>Permesso <code>serverwelcome.customheads.use</code></strong> (gruppo interno → OP level 2 → PermissionAPI/LuckPerms, suggerito in <code>/utils group perm add|remove</code>; non concesso automaticamente a chi ha solo <code>serverwelcome.admin</code>). <code>/customheads</code> verifica il chiamante reale; se il player perde il permesso o il modulo viene spento il menu si chiude.</li>
         <li><strong>Gestione admin senza toccare il codice</strong>: <code>/utils heads list [categoria]</code>, <code>info &lt;id&gt;</code>, <code>add &lt;id&gt; &lt;categoria&gt; &lt;texture&gt;</code> (Base64/URL/hash), <code>remove &lt;id&gt;</code>, <code>rename &lt;id&gt; &lt;nome...&gt;</code>, <code>settexture &lt;id&gt; &lt;texture&gt;</code>, <code>setcategory &lt;id&gt; &lt;categoria&gt;</code>, <code>give &lt;player&gt; &lt;id&gt;</code>, <code>reload</code>; <code>/utils heads category list|add &lt;id&gt; [nome...]|rename &lt;id&gt; &lt;nome...&gt;|seticon &lt;id&gt; &lt;oggetto&gt;|remove &lt;id&gt;|move &lt;id&gt; up|down</code>. <code>/utils reload</code> ricarica anche il catalogo.</li>
-        <li><strong>Prima attivazione e limiti</strong>: il modulo è attivo di default ma il file nasce con le 5 categorie e nessuna testa (è l'admin ad aggiungerle); i client devono raggiungere l'URL della skin; max 9 categorie e 28 teste per pagina, niente ricerca. Variante Fabric Loader 0.19.2 testata a runtime su server dedicato + client reale anche nella 0.26.0.</li>
+        <li><strong>Prima attivazione e limiti</strong>: il modulo è attivo di default; dalla 0.26.1 il file nasce con le 5 categorie e 28 teste predefinite con texture corrette (modificabili dagli admin); i client devono raggiungere l'URL della skin (es. <code>textures.minecraft.net</code>); max 9 categorie e 28 teste per pagina, niente ricerca. Variante Fabric Loader 0.19.2 testata a runtime su server dedicato + client reale anche nella 0.26.0 e nella 0.26.1.</li>
       </ul>
       <h3>Versioni precedenti</h3>
       <ul>
@@ -107,7 +113,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.26.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.26.1 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

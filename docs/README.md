@@ -2,9 +2,9 @@
 
 Documentazione di progetto per **Server Utils** (mod id interno `serverwelcome`, nome storico poi rinominato), una **mod solo lato server** (i player non devono installare *questa* mod) pensata per un server ibrido **ArcLight** su **Minecraft 1.21.11**. Comando principale `/utils` (alias `/serverutils`, `/serverwelcome`).
 
-Sono disponibili due progetti con la stessa versione (**0.26.0**) e lo stesso comportamento di gioco, organizzati nello stesso repository GitHub:
+Sono disponibili due progetti con la stessa versione (**0.26.1**) e lo stesso comportamento di gioco, organizzati nello stesso repository GitHub:
 - radice del repository (ex `server-welcome-mod/`) — versione **NeoForge 21.11.42** (riferimento, per ArcLight), vedi `NEOFORGE.md`;
-- `fabric/` (ex `server-welcome-fabric/`) — versione **Fabric** (Loader 0.20.1, Fabric API 0.141.7+1.21.11), stesso mod id/versione/artefatto `serverutils-0.26.0.jar`; dettagli e differenze strutturali in `PORTING_FABRIC.md` e `fabric/README.md`.
+- `fabric/` (ex `server-welcome-fabric/`) - versione **Fabric** (Loader 0.20.1, Fabric API 0.141.7+1.21.11), stesso mod id/versione/artefatto `serverutils-0.26.1.jar`; dettagli e differenze strutturali in `PORTING_FABRIC.md` e `fabric/README.md`.
 
 > **Percorsi in questa documentazione**: i documenti storici citano `server-welcome-mod/` e `server-welcome-fabric/` come cartelle locali; nel repository GitHub il progetto NeoForge è nella **radice** e il progetto Fabric è in **`fabric/`** (i file di configurazione e i percorsi interni come `run/config/...` o `build/libs/...` restano invariati nelle rispettive cartelle). La documentazione è in `docs/`, il sito in `website/`.
 
@@ -53,7 +53,7 @@ Sono disponibili due progetti con la stessa versione (**0.26.0**) e lo stesso co
 - **Attenzione**: in 1.21.11 i letti sono 16 blocchi separati (`white_bed` … `black_bed`), non esiste `minecraft:bed`. In config si usa il tag `#minecraft:beds` (oppure wildcard `*_bed`).
 - Gli item frame sono **entità** (`minecraft:item_frame`, `minecraft:glow_item_frame`), non blocchi.
 
-## Struttura repository (stato 0.26.0 — Server Utils: Fase 6 + economia + kit con cooldown e formati durata + help/info + moduli + teleportazione + negozio + suoni + permessi multi-gruppo + player management + messaggi automatici per-broadcast con suono + ShortCommands + hardening sicurezza permessi + modulo spawn + suggerimenti permessi da plugin/mod + modulo ClearLag + aggiornamento automatico + modulo Login + modulo Custom Heads)
+## Struttura repository (stato 0.26.1 - Server Utils: Fase 6 + economia + kit con cooldown e formati durata + help/info + moduli + teleportazione + negozio + suoni + permessi multi-gruppo + player management + messaggi automatici per-broadcast con suono + ShortCommands + hardening sicurezza permessi + modulo spawn + suggerimenti permessi da plugin/mod + modulo ClearLag + aggiornamento automatico + modulo Login + modulo Custom Heads)
 
 ```
 server-welcome-mod/
@@ -107,8 +107,9 @@ server-welcome-mod/
 │  ├─ customheads/
 │  │  ├─ CustomHead.java / HeadCategory.java # modello: testa (id, name, category, texture Base64) e categoria (id, name, icon)
 │  │  ├─ HeadTextures.java                   # normalizzazione/validazione texture: Base64 textures, URL http(s) o hash Mojang → Base64 canonico
-│  │  ├─ CustomHeadsConfig.java              # serverwelcome-customheads.toml ([[categories]], [[heads]]) con validazione e avvisi
-│  │  ├─ CustomHeadsManager.java             # catalogo, CRUD con backup/ripristino, testa vanilla (profile + custom_name), giveHead (0.26.0)
+│  │  ├─ CustomHeadsConfig.java              # serverwelcome-customheads.toml (catalogVersion, [[categories]], [[heads]]) con validazione, avvisi e migrazione 0.26.0
+│  │  ├─ CustomHeadsDefaults.java            # catalogo predefinito: 28 teste con texture abbinate al nome nelle 5 categorie (0.26.1)
+│  │  ├─ CustomHeadsManager.java             # catalogo, CRUD con backup/ripristino, testa vanilla (profile + custom_name), giveHead, log migrazione (0.26.0-0.26.1)
 │  │  └─ CustomHeadsMenu.java                # GUI 9x6 a schede: categorie in alto, teste 4x7 per pagina, frecce pagina, libro info
 │  ├─ shop/
 │  │  ├─ ShopCategory.java                  # categorie del negozio (kits, homes, tpa; estensibile)
@@ -153,14 +154,14 @@ server-welcome-mod/
 │     └─ CustomHeadsCommands.java           # /customheads [categoria] e /utils heads list|info|add|remove|rename|settexture|setcategory|give|reload, category list|add|rename|seticon|remove|move (0.26.0)
 ├─ run/                                     # server dev (ignorata da Git): eula, server.properties, config/
 ├─ run-client/                              # client dev (ignorata da Git), separata da run/
-├─ build/libs/serverutils-0.26.0.jar        # build/release 0.26.0 (include modulo Login e Custom Heads)
+├─ build/libs/serverutils-0.26.1.jar        # build/release 0.26.1 (include modulo Login, Custom Heads e catalogo predefinito)
 ├─ CHANGELOG.md
 └─ README.md
 ```
 
 Pianificati: estensione opzionale `optional-bridge-plugin/` (plugin Bukkit bridge, Fase 9).
 
-### Progetto Fabric (`server-welcome-fabric/`, 0.26.0)
+### Progetto Fabric (`server-welcome-fabric/`, 0.26.1)
 
 ```
 server-welcome-fabric/
@@ -177,7 +178,7 @@ server-welcome-fabric/
 │  ├─ mixin/ServerGamePacketListenerImplChatMixin.java   # events: corpo messaggio di chat
 │  └─ … (stessi package/classi di server-welcome-mod: config, module, join, dialog, economy, interaction, kit, sound, shop, teleport, perms, player, prefix, text, broadcast, command, login, customheads)
 ├─ run/ e run-client/                                    # ambienti dev Fabric (ignorati da Git)
-├─ build/libs/serverutils-0.26.0.jar                     # 993.898 byte, include META-INF/jars/{core,toml,fabric-permissions-api}
+├─ build/libs/serverutils-0.26.1.jar                     # 998.443 byte, include META-INF/jars/{core,toml,fabric-permissions-api}
 ├─ CHANGELOG.md
 └─ README.md
 ```
@@ -197,16 +198,17 @@ Differenze rispetto a NeoForge (solo strutturali): `fabric.mod.json`/`ModInitial
 ## Stato
 
 - Documentazione completa in questa root.
-- **Modulo Custom Heads 0.26.0** (NeoForge + Fabric; `ARCHITETTURA_TECNICA.md` §30, `VERIFICHE_TECNICHE.md` §39, `RISCHI_E_TEST.md` rischio 23 + checklist, `CONFIGURAZIONE.md`, `PORTING_FABRIC.md` §5.12, `CHANGELOG.md` [0.26.0] dei due progetti):
+- **Modulo Custom Heads 0.26.0 + catalogo predefinito 0.26.1** (NeoForge + Fabric; `ARCHITETTURA_TECNICA.md` §30, `VERIFICHE_TECNICHE.md` §39, `RISCHI_E_TEST.md` rischio 23 + checklist, `CONFIGURAZIONE.md`, `PORTING_FABRIC.md` §5.12, `CHANGELOG.md` [0.26.1] e [0.26.0] dei due progetti):
   - **modulo `customheads`** (nome **Custom Heads**, 17° modulo, di primo livello, attivo di default, `/utils module disable customheads`): `serverwelcome-modules.toml` migrato automaticamente (`customheads = true`); `ModuleManager.isActive(CUSTOMHEADS)` = modulo attivo; disattivandolo i menu aperti vengono chiusi, comandi/help spariscono e i dati restano;
-  - **file `serverwelcome-customheads.toml`** (`customheads/CustomHeadsConfig`): `[[categories]]` (`id`, `name` con colori `&`/`§`, `icon` id oggetto) e `[[heads]]` (`id`, `name`, `category`, `texture`); alla creazione 5 categorie predefinite (`decorations` Decorazioni, `objects` Oggetti, `animals` Animali, `food` Cibo, `symbols` Simboli) e `heads = []`; limiti 9 categorie, 1000 teste, nomi 64 caratteri; nome fatto solo di codici colore → rifiutato dai comandi/fallback id in caricamento con avviso; voci non valide ignorate con avviso (categoria inesistente → prima categoria, icona non valida → `minecraft:chest`); TOML malformato → catalogo precedente mantenuto;
+  - **file `serverwelcome-customheads.toml`** (`customheads/CustomHeadsConfig`): `[[categories]]` (`id`, `name` con colori `&`/`§`, `icon` id oggetto) e `[[heads]]` (`id`, `name`, `category`, `texture`); alla creazione 5 categorie predefinite (`decorations` Decorazioni, `objects` Oggetti, `animals` Animali, `food` Cibo, `symbols` Simboli) e, dalla 0.26.1, **28 teste predefinite** con texture abbinata al nome (`CustomHeadsDefaults`, `catalogVersion = 2`: Lanterna, Vaso di fiori, Falò, Candela, Lampada / Baule, Botte, Libro, Orologio, Chiave / Gatto, Cane, Panda, Ape, Pinguino / Mela, Torta, Ciambella, Gelato, Carota, Anguria, Pizza, Biscotto / Stella, Cuore, Diamante, Corona, Faccina felice); i file 0.26.0 con le sole categorie predefinite e `heads = []` vengono migrati al primo avvio (log `Custom Heads: aggiunto il catalogo predefinito di 28 teste`) e riscritti canonici, un file 0.26.1 con `heads = []` resta vuoto; `save` scrive `catalogVersion` e gli array vuoti alla radice prima delle tabelle; limiti 9 categorie, 1000 teste, nomi 64 caratteri; nome fatto solo di codici colore → rifiutato dai comandi/fallback id in caricamento con avviso; voci non valide ignorate con avviso (categoria inesistente → prima categoria, icona non valida → `minecraft:chest`); TOML malformato → catalogo precedente mantenuto;
   - **texture** (`customheads/HeadTextures`): input accettato Base64 della proprietà `textures`, URL `http(s)` dell'immagine o hash Mojang (`textures.minecraft.net/texture/<hash>`), validazione JSON `textures.SKIN.url`, normalizzazione a Base64 canonico;
   - **teste vanilla**: `minecraft:player_head` con `minecraft:profile` (`ResolvableProfile.createResolved` + `GameProfile`/`PropertyMap` con proprietà `textures`) e `minecraft:custom_name` colorato; UUID deterministico da id + texture (teste identiche si impilano, texture aggiornata non usa cache vecchia); nessun nuovo blocco/oggetto; la testa piazzata conserva profilo e nome;
   - **menu `/customheads [categoria]`** (`CustomHeadsMenu`, cassa vanilla 9x6): schede categoria in alto (icona, nome oro con `» ` e glint se selezionata), teste centrate 4x7 = 28 per pagina, icona "Nessuna testa in questa categoria" se vuota, frecce pagina (slot 45/53), libro info (slot 49); click lato server (scheda → categoria, testa → consegna, frecce → pagina), nessun oggetto asportabile; se il player perde il permesso o il modulo viene spento il menu si chiude;
   - **permessi**: nodo `serverwelcome.customheads.use` (25 nodi totali con i 20 `serverutils.*` + 4 storici + nuovo), fallback gruppo interno → OP level 2 → PermissionAPI/LuckPerms; `/customheads` verifica il chiamante reale; `/utils heads` sotto `adminGate(ModuleId.CUSTOMHEADS)`;
   - **comandi admin**: `/utils heads list [categoria]`, `info <id>`, `add <id> <categoria> <texture>` (testo libero Base64/URL/hash; nome iniziale = id), `remove <id>`, `rename <id> <nome...>`, `settexture <id> <texture>`, `setcategory <id> <categoria>`, `give <player> <id>`, `reload`; `category list`, `category add <id> [nome...]`, `category rename <id> <nome...>`, `category seticon <id> <oggetto>`, `category remove <id>`, `category move <id> up|down`;
+  - **verificato 0.26.1 (NeoForge + Fabric 1.21.11 + variante Loader 0.19.2, server + client reali)**: catalogo predefinito creato con 28 teste (`catalogVersion = 2`), migrazione del file 0.26.0 all'avvio e con `/utils heads reload`, file 0.26.1 svuotato che resta vuoto; menu `/customheads` con le 5 categorie e texture corrette a schermo su tutti e tre i runtime; verifica NBT di ogni slot dopo `clear Dev` + `/utils heads give Dev <id>` per 28 teste → nome, colore, `profile.name` e `textures` Base64 attesi: **28/28 PASS** su NeoForge, Fabric 1.21.11 e variante 0.19.2;
   - **verificato (NeoForge 0.26.0 e Fabric 0.26.0, server dev + client reali; variante 0.19.2 su server dedicato)**: migrazione 17/17, file e log default, `PermissionNode` 25; comandi admin (Base64/URL/hash, rename con colori, settexture, setcategory, category add/rename/seticon/remove/move, errori e limiti); menu su client reale NeoForge e Fabric con click reali su scheda/testa/pagina, consegna `player_head` con `minecraft:profile` e `custom_name` corretti, testo renderizzato, stack; 30 teste in `objects` → pagina 1/2 con frecce e click su `extra29` in pagina 2; modulo off/on con menu chiuso e comando rimosso; reload, file malformato, file manomesso con avvisi; **verifica per-testa**: 8 teste con 4 texture e nomi colorati → NBT `custom_name` (testo+colore), `profile.name` e `profile.properties[textures].value` identici ai dati della testa (8/8 PASS), tooltip del menu abbinati correttamente alle texture, rename/settexture e impilamento selettivo verificati; variante Fabric Loader 0.19.2: 17/17, menu, consegna testa, `give`, modulo off/on, reload;
-  - **note**: nessun catalogo di teste predefinito (solo categorie): gli admin aggiungono le teste da comando o file; le texture richiedono che i client raggiungano l'URL della skin; max 9 categorie e 28 teste per pagina; niente ricerca.
+  - **note**: dalla 0.26.1 il catalogo predefinito contiene 28 teste con texture abbinate al nome (skin ospitate su `textures.minecraft.net`); gli admin possono rinominarle, cambiarne la texture, spostarle o rimuoverle da comando o file; le texture richiedono che i client raggiungano l'URL della skin; max 9 categorie e 28 teste per pagina; niente ricerca.
 - **Modulo Login 0.25.1** (NeoForge + Fabric; `ARCHITETTURA_TECNICA.md` §29, `VERIFICHE_TECNICHE.md` §38, `RISCHI_E_TEST.md` rischio 22 + checklist, `CONFIGURAZIONE.md`, `PORTING_FABRIC.md` §5.11, `CHANGELOG.md` [0.25.1] dei due progetti) — sempre linea 0.25:
   - **modulo `login`** (nome **Login**, 16° modulo, di primo livello, attivo di default, `/utils module disable login`): `serverwelcome-modules.toml` migrato automaticamente (`login = true`); `ModuleManager.isActive(LOGIN)` = modulo attivo (nessun flag legacy);
   - **file `serverwelcome-login.toml`** (`LoginConfig`): `minPasswordLength` 8 (4..64), `maxPasswordLength` 64 (8..128), `maxLoginAttempts` 5 (1..20), `lockoutSeconds` 60 (1..86400), `loginTimeoutSeconds` 120 (10..3600); valori non validi → default con avviso, TOML malformato → impostazioni/account precedenti mantenuti;

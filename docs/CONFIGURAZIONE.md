@@ -14,7 +14,7 @@ Le opzioni sono divise in undici file nella cartella `config/` (nome storico `se
 - **`config/serverwelcome-clearlag.toml`** (ClearLag, 0.24.0; letto/scritto con NightConfig, stesso formato su NeoForge e Fabric). Contiene `enabled`, `intervalSeconds`, `warningEnabled`, `warningSeconds`, `warningText`, `cleanupMessageEnabled`, `cleanupMessageText`, `minAgeSeconds`, `excludedItems` e `worlds`; viene creato con i valori predefiniti al primo avvio, si modifica da `/utils clearlag ...` (riscritto in formato canonico) oppure a mano + `/utils reload` (vedi sezione ClearLag).
 - **`config/serverwelcome-login.toml`** (Login, 0.25.1; letto/scritto con NightConfig, stesso formato su NeoForge e Fabric). Contiene `minPasswordLength`, `maxPasswordLength`, `maxLoginAttempts`, `lockoutSeconds` e `loginTimeoutSeconds` (timer di autenticazione); creato con i default al primo avvio, modificabile a mano + `/utils reload` oppure da `/utils login timeout|lockout <durata>` (riscritto in formato canonico).
 - **`config/serverwelcome-login-accounts.toml`** (account Login, 0.25.1; letto/scritto con NightConfig). Contiene le tabelle `[[accounts]]` con `name`, `premium`, `salt`, `hash` (PBKDF2-HMAC-SHA256), `iterations` e `lastLogin`; creato vuoto al primo avvio e gestito dalla mod (`/register`, `/login`, `/changepassword`, `/premium`, `/utils login ...`). Non condividere il file: contiene gli hash delle password (non in chiaro).
-- **`config/serverwelcome-customheads.toml`** (Custom Heads, 0.26.0; letto/scritto con NightConfig, stesso formato su NeoForge e Fabric). Contiene `[[categories]]` (`id`, `name`, `icon` id oggetto Minecraft) e `[[heads]]` (`id`, `name`, `category`, `texture`); creato con 5 categorie predefinite (`decorations` Decorazioni, `objects` Oggetti, `animals` Animali, `food` Cibo, `symbols` Simboli) e `heads = []` al primo avvio; si gestisce da `/utils heads ...` (riscritto in formato canonico) oppure a mano + `/utils reload`/`/utils heads reload` (vedi sezione Custom Heads).
+- **`config/serverwelcome-customheads.toml`** (Custom Heads, 0.26.0-0.26.1; letto/scritto con NightConfig, stesso formato su NeoForge e Fabric). Contiene `catalogVersion` (`2` dalla 0.26.1), `[[categories]]` (`id`, `name`, `icon` id oggetto Minecraft) e `[[heads]]` (`id`, `name`, `category`, `texture`); creato al primo avvio con 5 categorie predefinite (`decorations` Decorazioni, `objects` Oggetti, `animals` Animali, `food` Cibo, `symbols` Simboli) e, dalla 0.26.1, 28 teste predefinite con texture abbinata al nome (`CustomHeadsDefaults`: Lanterna, Vaso di fiori, Falò, Candela, Lampada / Baule, Botte, Libro, Orologio, Chiave / Gatto, Cane, Panda, Ape, Pinguino / Mela, Torta, Ciambella, Gelato, Carota, Anguria, Pizza, Biscotto / Stella, Cuore, Diamante, Corona, Faccina felice); i file creati dalla 0.26.0 (senza `catalogVersion`, 5 categorie predefinite, `heads = []`) ricevono il catalogo al primo avvio con log `Custom Heads: aggiunto il catalogo predefinito di 28 teste (migrazione file 0.26.0)`. Si gestisce da `/utils heads ...` (riscritto in formato canonico) oppure a mano + `/utils reload`/`/utils heads reload` (vedi sezione Custom Heads).
 
 Tutti i file sono creati automaticamente al primo avvio.
 
@@ -483,9 +483,9 @@ loginTimeoutSeconds = 120
 - **Modulo disattivato/riattivato a runtime**: `/utils module disable login` sblocca subito i player online, ripristina l'invulnerabilità originale, azzera le sessioni e nasconde comandi pubblici/admin e riga di help; `/utils module enable login` blocca subito i player online e li invita a `/login` o `/register` (senza handshake premium finché non si riconnettono). I file di config/account restano invariati.
 - **Sicurezza e limiti**: il blocco è interamente lato server (nessun affidamento sul client); password con hash PBKDF2-HMAC-SHA256 salato (210.000 iterazioni) e confronto in tempo costante; tentativi limitati con lockout nome+IP (in memoria: si azzera al riavvio); timer di autenticazione; nessun log di password. Su server offline-mode un username non ancora registrato può essere "rivendicato" dal primo che si registra con quel nome: registrare i propri account appena possibile e usare `/premium` per proteggere i nomi premium; un admin può sempre resettare password o rimuovere il premium. La verifica premium riuscita richiede un account Mojang valido e accesso ai server Mojang; il primo passaggio alla 0.25.1 da un server con modulo nuovo attivo richiede ai player di registrarsi (o disattivare il modulo).
 
-### Custom Heads (`customheads`, 0.26.0)
+### Custom Heads (`customheads`, 0.26.0, catalogo predefinito 0.26.1)
 
-Modulo `customheads` (nome **Custom Heads**, 17° modulo, attivo di default, disattivabile con `/utils module disable customheads`): menu di teste di player con **texture personalizzate** (oggetti, decorazioni, animali, cibo, simboli, ecc.) organizzate in categorie. Le teste sono **`minecraft:player_head` vanilla** con il componente `minecraft:profile` (proprietà `textures`): nessun nuovo blocco o oggetto e nessuna mod lato client. La testa ricevuta dal menu (o data da un admin) può essere piazzata, conserva texture e nome personalizzato e si impila con le teste identiche.
+Modulo `customheads` (nome **Custom Heads**, 17° modulo, attivo di default, disattivabile con `/utils module disable customheads`): menu di teste di player con **texture personalizzate** (oggetti, decorazioni, animali, cibo, simboli, ecc.) organizzate in categorie; dalla 0.26.1 il catalogo iniziale contiene 28 teste già pronte, ognuna con la texture che corrisponde al proprio nome. Le teste sono **`minecraft:player_head` vanilla** con il componente `minecraft:profile` (proprietà `textures`): nessun nuovo blocco o oggetto e nessuna mod lato client. La testa ricevuta dal menu (o data da un admin) può essere piazzata, conserva texture e nome personalizzato e si impila con le teste identiche.
 
 **Menu `/customheads [categoria]`** (permesso `serverwelcome.customheads.use`, modulo attivo):
 
@@ -496,6 +496,9 @@ Modulo `customheads` (nome **Custom Heads**, 17° modulo, attivo di default, dis
 **File `config/serverwelcome-customheads.toml`** (esempio):
 
 ```toml
+# Chiavi semplici (catalogVersion, categories/heads vuoti) PRIMA delle tabelle.
+catalogVersion = 2
+
 [[categories]]
 id = "decorations"
 name = "Decorazioni"
@@ -507,11 +510,19 @@ name = "Cibo"
 icon = "minecraft:apple"
 
 [[heads]]
+id = "lantern"
+name = "&6Lanterna"
+category = "decorations"
+texture = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYWQ4ZDFlNWFjYzNmM2NjMzUyNjY4NTMzNDJlYTQ2NGMyZGZkOWYxNjE2MjM3ZjBlZGI4MGE0MTRjNWQ4M2U2In19fQ=="
+
+[[heads]]
 id = "apple"
-name = "Mela &cRossa"
+name = "&cMela"
 category = "food"
-texture = "ewogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvLi4uIgogICAgfQogIH0KfQ=="
+texture = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYjM0NDczOGQ1MDJlMTc3NDYxMTQ1MjY2N2QzODBlOTQ2ODIwMmIxZjc3Yjk2YzdjNGFlZmFjNjViZGMwODJlNCJ9fX0="
 ```
+
+- **Catalogo predefinito e migrazione (0.26.1)**: alla prima creazione il file contiene `catalogVersion = 2`, le 5 categorie e 28 teste predefinite (`customheads/CustomHeadsDefaults`, Base64 canonici di skin su `textures.minecraft.net`): `decorations` — `lantern` Lanterna, `flower_pot` Vaso di fiori, `campfire` Falò, `candle` Candela, `lamp` Lampada; `objects` — `chest` Baule, `barrel` Botte, `book` Libro, `clock` Orologio, `key` Chiave; `animals` — `cat` Gatto, `dog` Cane, `panda` Panda, `bee` Ape, `penguin` Pinguino; `food` — `apple` Mela, `cake` Torta, `donut` Ciambella, `ice_cream` Gelato, `carrot` Carota, `watermelon` Anguria, `pizza` Pizza, `cookie` Biscotto; `symbols` — `star` Stella, `heart` Cuore, `diamond` Diamante, `crown` Corona, `smiley` Faccina felice. All'avvio o a `/utils reload`/`/utils heads reload`, un file senza `catalogVersion` (o con valore < 2) che ha esattamente le 5 categorie predefinite e nessuna testa viene aggiornato con il catalogo e riscritto in formato canonico (log `Custom Heads: aggiunto il catalogo predefinito di 28 teste (migrazione file 0.26.0)`); un file 0.26.1 con `catalogVersion = 2` e `heads = []` resta vuoto (catalogo svuotato dall'admin); file con categorie personalizzate o teste proprie non vengono modificati. `save` scrive `catalogVersion` e gli eventuali `categories = []`/`heads = []` alla radice prima delle tabelle `[[categories]]`/`[[heads]]` (in TOML una chiave dopo un'intestazione appartiene a quella tabella).
 
 - **ID**: minuscoli `[a-z0-9_-]`, max 32 caratteri, univoci (teste e categorie hanno namespace separati). **Nomi**: fino a 64 caratteri, colori legacy `&`/`§`; un nome fatto solo di codici colore è rifiutato (`Nome non valido`) e in caricamento usa l'id con avviso. **Categoria**: deve esistere (in caricamento, categoria inesistente → prima categoria con avviso). **Icona**: id oggetto Minecraft (default `minecraft:chest`; icona non valida in caricamento → `minecraft:chest` con avviso; `seticon` rifiuta oggetti inesistenti/aria).
 - **Texture**: si può indicare il valore Base64 della proprietà `textures` (es. `ewogICJ0ZXh0dXJlcyI6...`), un URL `http(s)` dell'immagine della skin oppure l'hash della texture Mojang (`<hash>` → `http://textures.minecraft.net/texture/<hash>`). Il valore viene validato (JSON con `textures.SKIN.url` http/https) e normalizzato nel **Base64 canonico** salvato nel file; `texture` non valida → testa ignorata in caricamento / errore `Texture non valida` nei comandi. Le texture vengono scaricate dai client dall'URL della skin, come per le teste vanilla.
@@ -829,7 +840,7 @@ Comando principale **`/utils`** (alias `/serverutils` e `/serverwelcome`). `/uti
 | `/utils login settings\|timeout <durata>\|lockout <durata>\|status\|reset\|unpremium <player>` | (modulo `login`, admin, 0.25.1) Impostazioni Login, timer di autenticazione, durata blocco tentativi, stato account, reset password, rimozione flag premium (vedi sezione Login) |
 | `/register <password> <conferma>` (alias `/reg`), `/login <password>` (alias `/l`), `/changepassword <vecchia> <nuova>`, `/premium [confirm]` | (pubblici, modulo `login` attivo) Registrazione, accesso, cambio password e attivazione della verifica premium Mojang (vedi sezione Login) |
 | `/customheads [categoria]` | (pubblico, modulo `customheads` attivo, permesso `serverwelcome.customheads.use`) Apre il menu Custom Heads, sulla categoria indicata o sulla prima (vedi sezione Custom Heads) |
-| `/utils heads list\|info\|add\|remove\|rename\|settexture\|setcategory\|give\|reload` e `/utils heads category list\|add\|rename\|seticon\|remove\|move` | (modulo `customheads`, admin, 0.26.0) Gestione teste e categorie Custom Heads: elenco/dettagli, aggiunta (Base64/URL/hash), rimozione, rinomina, texture, categoria, consegna diretta, ricarica; categorie (max 9) con icona e ordine (vedi sezione Custom Heads) |
+| `/utils heads list\|info\|add\|remove\|rename\|settexture\|setcategory\|give\|reload` e `/utils heads category list\|add\|rename\|seticon\|remove\|move` | (modulo `customheads`, admin, 0.26.0-0.26.1) Gestione teste e categorie Custom Heads: elenco/dettagli, aggiunta (Base64/URL/hash), rimozione, rinomina, texture, categoria, consegna diretta, ricarica; categorie (max 9) con icona e ordine (vedi sezione Custom Heads) |
 | `/utils group displayname <group> <nome...>` | Cambia il nome visualizzato del gruppo (parola di `{rank}` per i principali, etichetta in `prefix.addonFormat` per i secondari), lo salva e aggiorna subito il prefisso dei player online |
 | `/utils interaction list` | Mostra flag e liste correnti delle restrizioni di interazione |
 | `/utils interaction block add\|remove <valore>` | Aggiunge/rimuove un blocco, tag o wildcard da `interaction.blockedBlocks` (salvato in `serverwelcome-common.toml`, attivo subito) |
@@ -1014,9 +1025,13 @@ Risultato: pulizia automatica dei drop solo nell'Overworld ogni 900 s; avviso co
 
 Risultato: il player non autenticato non può muoversi, interagire, scrivere in chat o usare comandi (tranne `/login`, `/register`, `/premium`); allo scadere del timer viene disconnesso. Dopo `/premium confirm` e riconnessione, l'account premium viene verificato con Mojang e il player entra senza password mantenendo i dati; un client cracked con lo stesso nome viene rifiutato. Per sospendere tutto senza perdere account/config: `/utils module disable login`.
 
-### Custom Heads: aggiungere teste, categorie e permessi
+### Custom Heads: usare le teste predefinite, aggiungere teste, categorie e permessi
 
 ```text
+# Dalla 0.26.1 il file creato all'avvio contiene già 5 categorie e 28 teste predefinite
+# con texture abbiate al nome (Mela, Lanterna, Baule, Gatto, Stella, ...): si aprono con /customheads.
+# Per aggiungere altre teste o modificare quelle predefinite:
+
 # Admin: crea una nuova categoria e aggiunge teste (Base64, URL o hash; il nome iniziale è l'id)
 /utils heads category add drinks Bevande
 /utils heads category seticon drinks minecraft:cake
@@ -1047,7 +1062,7 @@ Risultato: il player non autenticato non può muoversi, interagire, scrivere in 
 /utils reload
 ```
 
-Risultato: ogni testa è un `minecraft:player_head` con la texture e il nome configurati per quell'id (non quelli di altre teste); il menu mostra le schede delle categorie, le teste giuste con il proprio nome/colore e i tooltip corrispondenti, e il click consegna l'oggetto. Le teste con la stessa texture ma nome diverso restano separate; solo le teste identiche si impilano. Per disattivare tutto senza perdere il catalogo: `/utils module disable customheads`.
+Risultato: ogni testa è un `minecraft:player_head` con la texture e il nome configurati per quell'id (non quelli di altre teste); il menu mostra le schede delle categorie, le teste giuste con il proprio nome/colore e i tooltip corrispondenti, e il click consegna l'oggetto. Le 28 teste predefinite della 0.26.1 hanno ciascuna la texture che rappresenta il proprio nome (es. `apple` Mela → texture di mela, `chest` Baule → baule, `penguin` Pinguino → pinguino, `ice_cream` Gelato → cono gelato) e si possono rinominare, cambiare di texture, spostare o rimuovere come qualsiasi altra testa. Le teste con la stessa texture ma nome diverso restano separate; solo le teste identiche si impilano. Per disattivare tutto senza perdere il catalogo: `/utils module disable customheads`.
 
 ## Note operative su ArcLight
 
