@@ -492,4 +492,5 @@ eoforge.mods.toml\/\abric.mod.json\, licenza \All Rights Reserved\/\All-Rights-
 - [x] Config: valori fuori range → 4 avvisi + fallback; file malformato → impostazioni/account precedenti mantenuti; file eliminato + reload → default ricreati.
 - [x] Build 0.25.1: NeoForge 527.373 byte (189 voci, 78 sorgenti), Fabric 939.167 byte (204 voci, 84 sorgenti), variante Loader 0.19.2 939.167 byte (`fabricloader >=0.19.2`); file condivisi identici tra i loader.
 - [x] Pulizia: server/client chiusi, porte 25565/25576 libere, config Login ai default, file account dei test rimosso, `login = true`.
+- [x] Verifica post-release v0.25.1 (5/5 PASS): `checkOnly` 0.25.0 → 0.25.1 per asset Fabric standard e variante 0.19.2; 0.25.1 già aggiornato; download e installazione diretta dei jar pubblicati NeoForge 0.25.1 (527.373 byte, SHA-256 `e8d1825d...`) e Fabric 0.25.1 (939.167 byte, SHA-256 `3707d9e7...`) con digest API verificati.
 - [ ] (da fare su server reale) Verifica Mojang riuscita con un account premium reale (auto-login senza password e skin mantenuta) e variante Fabric Loader 0.19.2 a runtime.
