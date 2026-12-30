@@ -70,6 +70,8 @@ public final class ModulesConfig {
                 "ShortCommands: scorciatoie /day, /night, /creative, /survival, /adventure, /spectator [player] per i comandi admin piu' usati.");
         DESCRIPTIONS.put(ModuleId.SPAWN,
                 "Spawn del server: /utils setspawn imposta lo spawn della world; con lo spawn impostato i player che entrano vengono portati li'.");
+        DESCRIPTIONS.put(ModuleId.CLEARLAG,
+                "ClearLag: pulizia periodica dei drop a terra per liberare RAM, con intervallo, avviso e messaggio personalizzabili ed esclusioni (/utils clearlag).");
     }
 
     private ModulesConfig() {}

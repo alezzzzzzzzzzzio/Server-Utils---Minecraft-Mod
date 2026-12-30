@@ -2,15 +2,16 @@
 
 ## File di configurazione
 
-Le opzioni sono divise in sette file nella cartella `config/` (nome storico `serverwelcome-*`, invariato anche dopo il rebranding in Server Utils):
+Le opzioni sono divise in otto file nella cartella `config/` (nome storico `serverwelcome-*`, invariato anche dopo il rebranding in Server Utils):
 
 - **`config/serverwelcome-common.toml`** (file principale, gestito da NeoForge `ModConfigSpec` di tipo `COMMON`; su Fabric da `TomlConfigSpec`). Contiene `[welcome]`, `[prefix]`, `[perms]` (solo `enabled`, `defaultGroup`, `firstJoinOnly`), `[interaction]`, `[economy]`, `[teleportation]` (con `[teleportation.homes]`, `[teleportation.warps]`, `[teleportation.tpa]`), `[player]`, `[broadcast]`, `[sounds]`, `[integration]`. Viene creato con i valori predefiniti al primo avvio e ricaricato automaticamente quando il file cambia.
 - **`config/serverwelcome-groups.toml`** (gruppi interni, letto/scritto con NightConfig). Contiene gli array di tabelle `[[perms.groups]]`. File separato perché `ModConfigSpec` non supporta gli array di tabelle: il file viene creato con i gruppi predefiniti (`member`, `vip`) al primo avvio.
 - **`config/serverwelcome-kits.toml`** (kit, letto/scritto con NightConfig). Contiene gli array di tabelle `[[kits]]` con `id`, `displayName`, `type`, `price`, `cooldownSeconds` (0.20.0; 0 = nessun cooldown) e gli oggetti in SNBT; viene creato vuoto (`kits = []`) al primo avvio e si gestisce da comando (vedi sezione Kit). I file senza `cooldownSeconds` restano validi (vale 0).
-- **`config/serverwelcome-modules.toml`** (stati on/off dei moduli, letto/scritto con NightConfig). Contiene la tabella `[modules]` con una chiave booleana per ogni modulo (`welcome`, `prefix`, `perms`, `interaction`, `economy`, `kits`, `teleportation`, `homes`, `warps`, `tpa`, `player`, `broadcast`, `shortcommands`, `spawn`); viene creato con tutti i moduli attivi al primo avvio e si gestisce da comando (vedi sezione Moduli).
+- **`config/serverwelcome-modules.toml`** (stati on/off dei moduli, letto/scritto con NightConfig). Contiene la tabella `[modules]` con una chiave booleana per ogni modulo (`welcome`, `prefix`, `perms`, `interaction`, `economy`, `kits`, `teleportation`, `homes`, `warps`, `tpa`, `player`, `broadcast`, `shortcommands`, `spawn`, `clearlag`); viene creato con tutti i moduli attivi al primo avvio e si gestisce da comando (vedi sezione Moduli).
 - **`config/serverwelcome-warps.toml`** (warp globali, letto/scritto con NightConfig). Contiene gli array di tabelle `[[warps]]` (`name`, `world`, `x`, `y`, `z`, `yaw`, `pitch`, `price`); viene creato vuoto (`warps = []`) al primo avvio e si gestisce da comando (vedi sezione Warp).
 - **`config/serverwelcome-broadcasts.toml`** (messaggi automatici, 0.16.0; per-broadcast 0.19.0; letto/scritto con NightConfig, stesso formato su NeoForge e Fabric). Contiene `worlds` (globale) e le tabelle `[[broadcasts]]` con `text`, `intervalSeconds` (secondi oppure, dalla 0.21.0, durata breve `"15m"`/`"1d"`), `soundEnabled`, `soundId`, `soundVolume`, `soundPitch` per ogni broadcast; viene creato con 2 broadcast predefiniti (300 s, suono ding attivo) e `["*"]` al primo avvio, si gestisce da comando (vedi sezione Messaggi automatici) e migra automaticamente i file 0.16-0.18.
 - **`config/serverwelcome-spawn.toml`** (spawn del server, 0.23.0; letto/scritto con NightConfig, stesso formato su NeoForge e Fabric). Contiene `active` (`true` dopo il primo `/utils setspawn`), `world` (dimensione, es. `"minecraft:overworld"`), `x`, `y`, `z` (blocco intero) e `yaw`, `pitch` (rotazione); viene creato con `active = false` al primo avvio e aggiornato da `/utils setspawn [player]` (vedi sezione Spawn).
+- **`config/serverwelcome-clearlag.toml`** (ClearLag, 0.24.0; letto/scritto con NightConfig, stesso formato su NeoForge e Fabric). Contiene `enabled`, `intervalSeconds`, `warningEnabled`, `warningSeconds`, `warningText`, `cleanupMessageEnabled`, `cleanupMessageText`, `minAgeSeconds`, `excludedItems` e `worlds`; viene creato con i valori predefiniti al primo avvio, si modifica da `/utils clearlag ...` (riscritto in formato canonico) oppure a mano + `/utils reload` (vedi sezione ClearLag).
 
 Tutti i file sono creati automaticamente al primo avvio.
 
@@ -314,10 +315,11 @@ Ogni funzione principale di Server Utils è un **modulo** indipendente, attivo d
 | `broadcast` | Messaggi automatici (`/utils broadcast ...`) | Timer fermo (nessun invio automatico), `/utils broadcast ...` non disponibile, `send` rifiutato; messaggi, intervallo e mondi restano in `serverwelcome-broadcasts.toml` e tornano alla riattivazione |
 | `shortcommands` | ShortCommands: scorciatoie `/day`, `/night`, `/creative`, `/survival`, `/adventure`, `/spectator [player]` | I comandi abbreviati spariscono dall'albero e non sono eseguibili (nemmeno da console/`execute`); nessun dato da salvare, alla riattivazione tornano disponibili subito |
 | `spawn` | Spawn del server: `/utils setspawn [player]` e spawn al join | `/utils setspawn` non disponibile e nessun teletrasporto al join; `serverwelcome-spawn.toml` e lo spawn della world restano invariati e tornano attivi alla riattivazione |
+| `clearlag` | ClearLag: pulizia periodica dei drop a terra (`/utils clearlag ...`) | Timer fermo (nessuna pulizia automatica né avviso), comandi `clearlag` non disponibili; `serverwelcome-clearlag.toml` resta invariato e torna operativo alla riattivazione (lo stato `enabled` del file è preservato) |
 
-- **File**: `[modules]` con `welcome`, `prefix`, `perms`, `interaction`, `economy`, `kits`, `teleportation`, `homes`, `warps`, `tpa`, `player`, `broadcast`, `shortcommands`, `spawn` (tutti `true` di default). Il file viene creato al primo avvio e riscritto a ogni `/utils module enable|disable` (commenti per ogni modulo). **Migrazione automatica**: se il file esistente non contiene i moduli nuovi (es. `teleportation`/`homes`/`warps`/`tpa` dopo un aggiornamento, `player`, `broadcast`, `shortcommands` o `spawn`) vengono aggiunti con `true` e il file viene aggiornato. Modifiche manuali al file vengono lette con `/utils reload`; una chiave sconosciuta viene ignorata con un avviso, un file non valido viene ignorato mantenendo gli stati precedenti.
+- **File**: `[modules]` con `welcome`, `prefix`, `perms`, `interaction`, `economy`, `kits`, `teleportation`, `homes`, `warps`, `tpa`, `player`, `broadcast`, `shortcommands`, `spawn`, `clearlag` (tutti `true` di default). Il file viene creato al primo avvio e riscritto a ogni `/utils module enable|disable` (commenti per ogni modulo). **Migrazione automatica**: se il file esistente non contiene i moduli nuovi (es. `teleportation`/`homes`/`warps`/`tpa` dopo un aggiornamento, `player`, `broadcast`, `shortcommands`, `spawn` o `clearlag`) vengono aggiunti con `true` e il file viene aggiornato. Modifiche manuali al file vengono lette con `/utils reload`; una chiave sconosciuta viene ignorata con un avviso, un file non valido viene ignorato mantenendo gli stati precedenti.
 - **Gerarchia**: `teleportation` è il modulo padre di `homes`, `warps`, `tpa`. Disattivare il padre disattiva i sottomoduli senza perdere il loro stato; un sottomodulo non può essere attivato mentre il padre è disattivato (`Impossibile attivare 'homes': richiede i moduli teleportation`). Disattivare un sottomodulo non tocca gli altri. `/utils module list` mostra i sottomoduli indentati e la nota `(bloccato dal modulo principale teleportation)` quando il padre è spento.
-- **Doppio interruttore**: il modulo è l'interruttore principale; restano validi anche i flag `enabled` delle sezioni di `serverwelcome-common.toml` (es. `economy.enabled`, `teleportation.enabled`, `teleportation.homes.enabled`). Una funzione è operativa solo se il modulo (e il padre) è attivo **e** il flag di config è `true`; disattivare un modulo non modifica il file `serverwelcome-common.toml` (riattivandolo riparte con le stesse impostazioni). `/utils module list` segnala `[config: enabled=false]` se il modulo è attivo ma il flag di config lo tiene spento.
+- **Doppio interruttore**: il modulo è l'interruttore principale; restano validi anche i flag `enabled` delle sezioni di `serverwelcome-common.toml` (es. `economy.enabled`, `teleportation.enabled`, `teleportation.homes.enabled`). Una funzione è operativa solo se il modulo (e il padre) è attivo **e** il flag di config è `true`; disattivare un modulo non modifica il file `serverwelcome-common.toml` (riattivandolo riparte con le stesse impostazioni). `/utils module list` segnala `[config: enabled=false]` se il modulo è attivo ma il flag di config lo tiene spento. Per `clearlag` il flag equivalente è `enabled` in `serverwelcome-clearlag.toml`: con `enabled = false` il modulo resta attivo (comandi disponibili, `clearlag` conteggiato tra i moduli attivi) ma la pulizia automatica è sospesa; `/utils info` mostra `clearlag=off` nella riga Funzioni e `/utils clearlag now` continua a funzionare.
 - **Dipendenze**: i moduli possono dichiarare dipendenze obbligatorie (attivazione bloccata se mancano; disattivazione bloccata se un modulo attivo le richiede) e opzionali (il modulo si adatta). I moduli attuali non hanno dipendenze obbligatorie; `kits`, `homes`, `warps` e `tpa` dipendono in modo opzionale da `economy`.
 - **Comandi**: `/utils module list`, `/utils module enable <modulo>`, `/utils module disable <modulo>` (sempre disponibili per gli admin, anche con tutti i moduli disattivati). Per il modulo `player` esiste anche la scorciatoia `/utils player enable` e `/utils player disable` (stessa logica). Le modifiche sono applicate subito: prefisso rimosso/riapplicato, timer economia azzerato, stati di volo/god e menu del modulo Player Management gestiti, albero comandi dei player online aggiornato (`Commands.sendCommands`).
 - **Aggiungere un nuovo modulo** (per sviluppatori): aggiungere una costante in `module/ModuleId` (con eventuali dipendenze), usare `ModuleManager.isEnabled`/`isActive` nel punto della funzione e aggiungere le chiavi nome/messaggi in `text/Messages`; file di config, comando `module`, `/utils help` e `/utils info` lo includono automaticamente (per i comandi usare `adminGate`/`moduleGate` in `ServerWelcomeCommands`).
@@ -351,6 +353,73 @@ Modulo `spawn` (nome **Spawn**, 14° modulo, attivo di default, disattivabile co
 - **Spawn al join**: dal primo `/utils setspawn` (`active = true` nel file), con il modulo `spawn` attivo, ogni player che entra nel server viene teletrasportato **esattamente nel blocco dello spawn** (centro del blocco: `x + 0.5`, `y`, `z + 0.5`, nella dimensione salvata, con la rotazione salvata): su NeoForge all'evento `PlayerEvent.PlayerLoggedInEvent`, su Fabric a `ServerPlayConnectionEvents.JOIN`. Con `active = false` (spawn mai impostato con il comando) il join resta quello vanilla.
 - **Disattivazione**: `/utils module disable spawn` toglie il comando e il teletrasporto al join senza modificare `serverwelcome-spawn.toml` né lo spawn della world; `/utils module enable spawn` riattiva subito comando e spawn al join con lo stesso spawn. `/utils reload` rilegge il file (in caso di errore mantiene lo spawn precedente). `/utils info` mostra `spawn=on/off` nella riga Funzioni.
 - **File** `serverwelcome-spawn.toml`: `active`, `world`, `x`, `y`, `z`, `yaw`, `pitch`; il file viene riscritto da `/utils setspawn` (non serve modificarlo a mano).
+
+### ClearLag (`clearlag`, 0.24.0)
+
+Modulo `clearlag` (nome **ClearLag**, 15° modulo, attivo di default, disattivabile con `/utils module disable clearlag`): ogni `intervalSeconds` secondi rimuove tutti i drop a terra (`ItemEntity`) nei mondi configurati per liberare RAM. Tutto è personalizzabile da `/utils clearlag ...` oppure modificando `config/serverwelcome-clearlag.toml` e usando `/utils reload` (in caso di TOML malformato mantiene le impostazioni precedenti; i valori non validi usano il default con un avviso `[serverwelcome-clearlag.toml] ...` in console).
+
+File predefinito `serverwelcome-clearlag.toml`:
+
+```toml
+enabled = true
+intervalSeconds = 300
+warningEnabled = true
+warningSeconds = 10
+warningText = "&e[ClearLag] &fI drop a terra verranno rimossi tra &c{seconds} &fsecondi!"
+cleanupMessageEnabled = true
+cleanupMessageText = "&a[ClearLag] &fRimossi &e{count} &fdrop dal terreno."
+minAgeSeconds = 0
+excludedItems = []
+worlds = ["*"]
+```
+
+| Campo | Default | Descrizione |
+|---|---|---|
+| `enabled` | `true` | Abilita la **pulizia automatica**. Con `false` (comando `on|off`) il timer è fermo e non parte né avviso né pulizia automatica, ma il modulo resta attivo e `/utils clearlag now` funziona; `/utils info` mostra `clearlag=off` |
+| `intervalSeconds` | `300` | Secondi tra due pulizie: 5..604800 (7 giorni). Accetta anche durate stringa (`"30s"`, `"5m"`, `"1h"`, `"1d"`) |
+| `warningEnabled` | `true` | Invia un messaggio di **avvertenza** prima della pulizia automatica (per la pulizia manuale `now` no) |
+| `warningSeconds` | `10` | Secondi di anticipo dell'avvertenza: 1..3600 (anche durata). Se è ≥ `intervalSeconds`, l'avviso parte subito dopo la pulizia precedente con i secondi effettivi mancanti |
+| `warningText` | `&e[ClearLag] &fI drop a terra verranno rimossi tra &c{seconds} &fsecondi!` | Testo dell'avvertenza: max 512 caratteri, senza a capo; `{seconds}` = secondi mancanti, `{server}` = `welcome.serverName`; colori legacy `&`/`§` |
+| `cleanupMessageEnabled` | `true` | Invia un messaggio ai player a fine pulizia (automatica o manuale), anche con 0 drop rimossi (`{count}` = 0) |
+| `cleanupMessageText` | `&a[ClearLag] &fRimossi &e{count} &fdrop dal terreno.` | Testo del messaggio di pulizia: max 512 caratteri, senza a capo; `{count}` = drop rimossi, `{server}`; colori `&`/`§` |
+| `minAgeSeconds` | `0` | Età minima dei drop da rimuovere: 0 = tutti (0..86400 = 24 ore; anche durata). I drop più recenti (`item.getAge() < minAgeSeconds * 20` tick) restano a terra e vengono contati come "troppo recenti" |
+| `excludedItems` | `[]` | Oggetti esclusi dalla pulizia (max 200): ID esatto (`minecraft:diamond`), tag (`#minecraft:swords`), wildcard (`*_sword`, `minecraft:*_ore`). Lista vuota = nessuna esclusione |
+| `worlds` | `["*"]` | Mondi in cui pulire: `["*"]` = tutti i mondi, oppure elenco di dimensioni (es. `["minecraft:overworld", "minecraft:the_nether"]`) |
+
+**Comportamento**
+
+- **Timer e avviso**: il timer è a tick sul thread server (come i messaggi automatici). Quando mancano al massimo `warningSeconds` secondi l'avviso viene inviato **una sola volta per ciclo** ai player che si trovano nei mondi puliti; allo scadere del tempo i drop vengono rimossi, il timer riparte da `intervalSeconds` e l'avviso può ripartire nel ciclo successivo. Se il modulo o `enabled` sono disattivati il timer resta fermo a fine intervallo (alla riattivazione riparte un intervallo pieno).
+- **Cosa viene rimosso**: solo entità `minecraft:item` non vuote nei mondi accettati; gli oggetti esclusi e i drop troppo recenti restano a terra. `worlds` vale sia per la pulizia sia per i destinatari dei messaggi: avviso e messaggio raggiungono solo i player nei mondi gestiti.
+- **Messaggio di pulizia**: se `cleanupMessageEnabled` è attivo viene inviato anche quando non viene rimosso nulla (`{count}` = 0). `/utils clearlag now` esegue subito una pulizia con gli stessi filtri e lo stesso messaggio, e **azzera il timer** (la prossima pulizia automatica arriva dopo un intervallo pieno); funziona anche con `enabled = false`.
+- **Esclusioni**: un pattern viene normalizzato in minuscolo; senza namespace si intende `minecraft:` (es. `diamond` = `minecraft:diamond`). Tipi: **ID esatto** (`minecraft:diamond`), **tag** (`#minecraft:swords`, tutti gli oggetti del tag), **wildcard** `*` (qualsiasi sequenza di caratteri): `*_sword` è confrontato con il **path** dell'ID (`iron_sword`, `diamond_sword`, ...), `minecraft:*_ore` (con namespace) è confrontato con l'**ID completo** (`minecraft:iron_ore`, ...). Da comando vengono rifiutati ID/tag inesistenti (`Oggetto o tag sconosciuto: ...`) mentre le wildcard sono sempre accettate; il limite è 200 esclusioni.
+- **Mondi**: `worlds all` imposta `["*"]`; `worlds add <dimensione>` aggiunge una dimensione e, se l'elenco era `["*"]`, lo restringe a quella sola dimensione; `worlds remove <dimensione>` toglie la dimensione e, rimuovendo l'ultima, riporta a `["*"]`; con `["*"]` `worlds remove` spiega come restringere prima (`worlds add <dimensione>`). Le dimensioni sono validate come ID (`minecraft:overworld`).
+- **Modulo e flag**: `/utils module disable clearlag` spegne timer, avvisi, pulizia automatica e comandi `clearlag` (in `/utils info` `clearlag=off`, 14/15 attivi) senza toccare `serverwelcome-clearlag.toml`; `/utils module enable clearlag` riattiva subito. `enabled` nel file (o `/utils clearlag on|off`) agisce solo sulla pulizia automatica. I due interruttori sono entrambi richiesti per la pulizia automatica.
+- **Log**: all'avvio/ricarica `ClearLag caricate|ricaricate: pulizia automatica=on|off, intervallo=Ns, avviso=on|off (Ns), messaggio=on|off, eta' minima=Ns, esclusioni=N, mondi=...`; pulizia con drop rimossi `ClearLag (automatica|manuale): rimossi N drop in M mondi (esclusi X, troppo recenti Y, player raggiunti dal messaggio Z)` (con 0 rimossi il log compare solo con `debug=true`); avviso `ClearLag: avviso di pulizia inviato a N player (Xs alla pulizia)` solo se almeno un player viene raggiunto. Ogni modifica da comando viene salvata nel file e loggata.
+
+**Comandi** (`/utils clearlag ...`, admin, modulo attivo; funzionano anche con pulizia automatica disattivata):
+
+| Comando | Descrizione |
+|---|---|
+| `/utils clearlag status` (alias `list`, o nessun argomento) | Stato completo: modulo, pulizia automatica, intervallo, prossima pulizia, avviso (attivo/anticipo/testo), messaggio di pulizia (attivo/testo), età minima, esclusioni, ultima pulizia |
+| `/utils clearlag now` (alias `clear`) | Esegue subito una pulizia e riporta `rimossi N drop, esclusi X, troppo recenti Y, mondi puliti: M`, esito del messaggio e prossima pulizia automatica |
+| `/utils clearlag on` / `off` | Attiva/disattiva la pulizia automatica (`enabled`); `off` non disabilita `now` |
+| `/utils clearlag interval <durata>` | Intervallo tra due pulizie: 5..604800 secondi (anche `30s`, `5m`, `1h`, `1d`); azzera il timer |
+| `/utils clearlag warning` | Mostra le impostazioni dell'avviso |
+| `/utils clearlag warning on\|off` | Attiva/disattiva l'avviso prima della pulizia |
+| `/utils clearlag warning delay <durata>` | Anticipo dell'avviso: 1..3600 secondi (anche `10s`, `30s`, `1m`) |
+| `/utils clearlag warning text <testo...>` | Imposta il testo dell'avviso (`{seconds}`, `{server}`, colori `&`/`§`; max 512 caratteri) |
+| `/utils clearlag message` | Mostra le impostazioni del messaggio di pulizia |
+| `/utils clearlag message on\|off` | Attiva/disattiva il messaggio di fine pulizia |
+| `/utils clearlag message text <testo...>` | Imposta il testo del messaggio di pulizia (`{count}`, `{server}`, colori `&`/`§`; max 512 caratteri) |
+| `/utils clearlag minage <durata>` | Età minima dei drop da rimuovere: 0 = tutti, max 86400 secondi (anche `5s`, `1m`, `1h`) |
+| `/utils clearlag exclude list` | Elenca le esclusioni |
+| `/utils clearlag exclude add <pattern>` | Aggiunge un'esclusione (ID, `#tag` o wildcard; suggerimenti Tab; rifiuta duplicati, oggetti/tag sconosciuti, pattern non validi e il 201° elemento) |
+| `/utils clearlag exclude remove <pattern>` | Rimuove un'esclusione (suggerimenti tra quelle presenti) |
+| `/utils clearlag worlds all` | Pulisce in tutti i mondi (`["*"]`) |
+| `/utils clearlag worlds add <dimensione>` | Aggiunge un mondo (da `*` restringe a quel mondo); suggerimenti con le dimensioni del server |
+| `/utils clearlag worlds remove <dimensione>` | Rimuove un mondo (l'ultimo rimosso riporta a tutti i mondi) |
+
+**Messaggi IT/EN**: chiavi `clearlag.*` (`clearlag.status.*`, `clearlag.now.ok` con `clearlag.now.messageOn/off`, `clearlag.on/off/alreadyOn/alreadyOff`, `warning.*`, `message.*`, `minage.ok`, `err.*`, `exclude.*`, `worlds.*`, `last.*`); help `/utils help` con la riga `utils.help.admin.clearlag`; `/utils info` con `clearlag=on/off` in Funzioni e Moduli.
 
 ### Suggerimenti permessi da plugin/mod (`PermissionAdvisor`, 0.23.0)
 
@@ -592,8 +661,8 @@ Comando principale **`/utils`** (alias `/serverutils` e `/serverwelcome`). `/uti
 |---|---|
 | `/utils help` | (pubblico) Elenco comandi pubblici; per gli admin anche i comandi admin e gli alias. IT/EN |
 | `/utils info` | (pubblico) Nome Server Utils, versione (da FML), versione NeoForge, stato di caricamento (mod/config/kit), stato delle funzioni, comandi principali. IT/EN |
-| `/utils reload` | Ricarica la config (inclusi gruppi, `serverwelcome-modules.toml`, `serverwelcome-warps.toml` e `serverwelcome-broadcasts.toml`), riapplica il prefisso ai player online e aggiorna l'albero comandi |
-| `/utils module list` | Elenca i 13 moduli con stato (attivo/disattivo), gerarchia (sottomoduli di `teleportation`), dipendenze e nota se il flag `enabled` di config li tiene spenti |
+| `/utils reload` | Ricarica la config (inclusi gruppi, `serverwelcome-modules.toml`, `serverwelcome-warps.toml`, `serverwelcome-broadcasts.toml`, `serverwelcome-spawn.toml` e `serverwelcome-clearlag.toml`), riapplica il prefisso ai player online e aggiorna l'albero comandi |
+| `/utils module list` | Elenca i 15 moduli con stato (attivo/disattivo), gerarchia (sottomoduli di `teleportation`), dipendenze e nota se il flag `enabled` di config li tiene spenti |
 | `/utils module enable <modulo>` | Attiva un modulo (verifica dipendenze obbligatorie e modulo padre), salva `serverwelcome-modules.toml` e applica subito gli effetti |
 | `/utils module disable <modulo>` | Disattiva un modulo (rifiuta se richiesto da un altro modulo attivo; il padre disattiva i sottomoduli preservandone lo stato), salva e applica subito gli effetti |
 | `/utils player enable` / `/utils player disable` | Scorciatoia per attivare/disattivare il modulo Player Management (equivale a `/utils module enable\|disable player`; sempre disponibile per gli admin) |
@@ -610,6 +679,7 @@ Comando principale **`/utils`** (alias `/serverutils` e `/serverwelcome`). `/uti
 | `/utils group type <group> <primary\|secondary>` | Cambia il tipo di un gruppo (vincoli: non secondario se gruppo predefinito o principale di un player online) |
 | `/utils group perm add\|remove <group> <permesso>` | Aggiunge/rimuove un permesso dal gruppo (validazione e suggerimenti Tab con nodi interni + permessi dei plugin/mod del catalogo rilevati; aggiorna l'albero comandi) |
 | `/utils setspawn [player]` | (modulo `spawn`, admin) Imposta lo spawn del server sul blocco esatto dove si trova il player (o il player indicato) e lo salva in `serverwelcome-spawn.toml`; da quel momento chi entra spawna lì (vedi sezione Spawn) |
+| `/utils clearlag status\|list`, `now\|clear`, `on\|off`, `interval <durata>`, `warning [on\|off\|delay <durata>\|text <testo...>]`, `message [on\|off\|text <testo...>]`, `minage <durata>`, `exclude list\|add\|remove <pattern>`, `worlds all\|add\|remove <dimensione>` | (modulo `clearlag`, admin) Stato, pulizia manuale, pulizia automatica on/off, intervallo, avviso (on/off, anticipo, testo), messaggio di pulizia (on/off, testo), età minima dei drop, esclusioni e mondi; tutto salvato in `serverwelcome-clearlag.toml` (vedi sezione ClearLag) |
 | `/utils group displayname <group> <nome...>` | Cambia il nome visualizzato del gruppo (parola di `{rank}` per i principali, etichetta in `prefix.addonFormat` per i secondari), lo salva e aggiorna subito il prefisso dei player online |
 | `/utils interaction list` | Mostra flag e liste correnti delle restrizioni di interazione |
 | `/utils interaction block add\|remove <valore>` | Aggiunge/rimuove un blocco, tag o wildcard da `interaction.blockedBlocks` (salvato in `serverwelcome-common.toml`, attivo subito) |
@@ -755,6 +825,22 @@ Risultato: il broadcast #1 (annuncio) viene inviato 120 s dopo il #2 e suona la 
 
 Risultato: il kit `starter` (anche gratuito) potrà essere riscattato al massimo una volta all'ora (3600 s); `vip` (permanente) una volta ogni 10 minuti (600 s); `boom` (acquisto singolo) una volta ogni 30 secondi. Un secondo tentativo immediato viene rifiutato con il tempo restante (`Attendi ancora N secondi...`), senza addebiti; `serverkits list` e la lore del negozio mostrano il cooldown e il tempo rimanente. Per disattivare il cooldown di un kit: `/utils kit cooldown <id> 0`. **Formati durata (0.21.0)**: valgono per kit, broadcast ed economia: numero intero = secondi (`3600`), altrimenti `s` secondi, `m` minuti, `h` ore, `d` giorni, anche composti (`2m30s`, `1h30m`, `1d12h`; con spazi tra virgolette: `"1h 30m"`); massimo 604800 secondi = `7d`.
 
+### ClearLag: pulizia ogni 15 minuti con avviso e diamanti esclusi
+
+```text
+/utils clearlag interval 15m
+/utils clearlag warning on
+/utils clearlag warning delay 30s
+/utils clearlag warning text &e[ClearLag] &fPulizia drop tra &c{seconds}s &7({server})
+/utils clearlag message text &a[Pulizia] &fRimossi &e{count} &fdrop.
+/utils clearlag exclude add minecraft:diamond
+/utils clearlag exclude add #minecraft:swords
+/utils clearlag worlds add minecraft:overworld
+/utils clearlag status
+```
+
+Risultato: pulizia automatica dei drop solo nell'Overworld ogni 900 s; avviso colorato 30 s prima con i secondi effettivi e il nome del server; messaggio di fine pulizia con il numero di drop rimossi anche se 0; diamanti e spade restano a terra. Per una pulizia immediata: `/utils clearlag now` (azzera il timer). Per sospendere solo la pulizia automatica: `/utils clearlag off`; per spegnere tutto il modulo: `/utils module disable clearlag`.
+
 ## Note operative su ArcLight
 
 - **Nessuna dipendenza da LuckPerms**: il gruppo è interno alla mod. Gruppo e flag (`serverwelcome:group`, `serverwelcome:initialized`, ...) sono salvati nel persistent data del player sotto `PlayerPersisted` (`NeoForgeData.PlayerPersisted` nel playerdata): sopravvivono a restart, morti e respawn.
@@ -769,7 +855,7 @@ Risultato: il kit `starter` (anche gratuito) potrà essere riscattato al massimo
 
 ## Note operative su Fabric
 
-La versione Fabric 1.21.11 (`server-welcome-fabric/`) usa **gli stessi file e le stesse chiavi** della versione NeoForge: `config/serverwelcome-common.toml`, `serverwelcome-groups.toml`, `serverwelcome-kits.toml`, `serverwelcome-modules.toml`, `serverwelcome-warps.toml` (cartella config di Fabric Loader). I file generati da NeoForge possono essere copiati così come sono.
+La versione Fabric 1.21.11 (`fabric/`) usa **gli stessi file e le stesse chiavi** della versione NeoForge: `config/serverwelcome-common.toml`, `serverwelcome-groups.toml`, `serverwelcome-kits.toml`, `serverwelcome-modules.toml`, `serverwelcome-warps.toml`, `serverwelcome-broadcasts.toml`, `serverwelcome-spawn.toml` e `serverwelcome-clearlag.toml` (cartella config di Fabric Loader). I file generati da NeoForge possono essere copiati così come sono.
 
 - **Hot reload**: `serverwelcome-common.toml` viene controllato ogni 20 tick (circa 1 s) tramite data/dimensione del file; alla modifica vengono applicati gli stessi effetti del reload FML (validazione, log, riapplicazione prefisso, `PlayerManager.onConfigReloadScheduled`) e, con `debug=true`, il log riporta `Configurazione ricaricata (file modificato)`. `/utils reload` funziona allo stesso modo e rilegge anche il common da disco.
 - **`prefix.mode = "events"`**: su Fabric non esistono `NameFormat`/`TabListNameFormat`/`ServerChatEvent`; il prefisso arriva da 3 mixin (`Player.getDisplayName`, `ServerPlayer.getTabListDisplayName`, `ServerGamePacketListenerImpl.broadcastChatMessage`). Stesso comportamento e stessi limiti: il nametag resta scoperto, `applyToDisplayName` mette il prefisso davanti al nome in chat/messaggi, `applyToChat` davanti al solo corpo del messaggio (non attivarli insieme). Il cambio prefisso aggiorna subito la tab list con `ClientboundPlayerInfoUpdatePacket(UPDATE_DISPLAY_NAME)`.

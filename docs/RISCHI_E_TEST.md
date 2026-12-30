@@ -132,6 +132,18 @@
 - **Mod con id uguale a nomi del catalogo**: una mod qualsiasi con id `luckperms`/`worldedit`/... verrebbe rilevata come l'omonima; nessun effetto collaterale oltre ai suggerimenti.
 - **Nessun bypass dei permessi**: i suggerimenti non concedono nulla; l'aggiunta a un gruppo richiede sempre `/utils group perm add` con permesso admin.
 
+### 20. Modulo `clearlag` (0.24.0)
+
+- **Rimozione di drop desiderati** (oggetti rari lasciati a terra, drop di player o di redstone): ClearLag rimuove tutti i `minecraft:item` nei mondi gestiti che non siano esclusi o troppo recenti. **Mitigazione**: avviso predefinito attivo con anticipo (10 s) e messaggio configurabile, esclusioni per ID/tag/wildcard, `minAgeSeconds` per lasciare a terra i drop appena caduti, `worlds` per limitare la pulizia, `/utils clearlag now` per test manuali; la pulizia automatica si sospende con `/utils clearlag off` senza disattivare il modulo.
+- **Pulizia automatica inattesa dopo il riavvio**: `enabled` e intervallo sono persistiti in `serverwelcome-clearlag.toml`; all'avvio il timer parte da un intervallo pieno. **Mitigazione**: verificare `clearlag on|off` e il log `ClearLag caricate: ...`; la pulizia manuale `now` azzera il timer.
+- **Configurazione errata o TOML malformato**: valori fuori range/non validi → default con avviso `[serverwelcome-clearlag.toml] ...`; TOML non parsabile → impostazioni precedenti mantenute (all'avvio, se il file non è leggibile, default in memoria senza sovrascrivere il file); esclusioni non valide ignorate, oltre 200 ignorate con avviso; `worlds` vuoto o senza voci valide → `["*"]`. **Mitigazione**: controllare gli avvisi in console e `/utils clearlag status`.
+- **Anticipo dell'avviso ≥ intervallo**: se `warningSeconds` è maggiore o uguale a `intervalSeconds`, l'avviso parte subito dopo la pulizia precedente con i secondi effettivi mancanti (una sola volta per ciclo). **Mitigazione**: comportamento documentato e loggato; verificato con i test automatici a intervalli brevi.
+- **Doppia pulizia con altri plugin/mod simili**: se sul server è già attivo un altro sistema di pulizia drop, i drop vengono rimossi due volte (e gli avvisi possono sovrapporsi). **Mitigazione**: tenere attivo un solo sistema oppure disattivare `clearlag` con `/utils module disable clearlag`.
+- **Dimensioni configurate ma non caricate**: `worlds` accetta qualsiasi ID valido; le dimensioni non presenti tra i livelli del server vengono semplicemente ignorate (nessun errore) finché non vengono caricate. **Mitigazione**: usare i suggerimenti Tab di `worlds add/remove` e verificare `status`.
+- **Prestazioni**: la scansione visita tutte le entità dei mondi accettati solo allo scadere dell'intervallo o su `now`; con moltissime entità il singolo tick può essere più lungo. **Mitigazione**: limitare `worlds`, usare `minAgeSeconds`/esclusioni con parsimonia (ogni drop viene confrontato con i pattern), valutare intervalli non troppo brevi (minimo 5 s). Il timer è a tick sul thread server come i messaggi automatici.
+- **Testo con colori/segnaposto**: `{seconds}`/`{count}`/`{server}` vengono sostituiti prima del parsing dei colori `&`/`§`; testi oltre 512 caratteri o con a capo vengono rifiutati da comando e sostituiti dal default se presenti nel file.
+- **Nessun dato player nuovo**: statistiche ultima pulizia solo in memoria (si azzerano al riavvio); nessuna modifica a inventari, playerdata o payload di rete.
+
 ## Piano di test
 
 ### Test unitari (logica pura)
@@ -409,3 +421,15 @@ eoforge.mods.toml\/\abric.mod.json\, licenza \All Rights Reserved\/\All-Rights-
 - [x] Build 0.23.0: NeoForge (406.125 byte), Fabric (817.974 byte), variante Loader 0.19.2 (817.974 byte, `fabricloader >=0.19.2`).
 - [x] Pulizia: server/client chiusi, world spawn ripristinati (NeoForge `(0, 68, 0)`, Fabric `(-96, 66, -48)`), mod di test rimosse, `serverwelcome-spawn.toml` rimosso.
 - [ ] (da fare su server reale) Rilevamento plugin Bukkit su ArcLight con un plugin del catalogo installato.
+
+## Checklist ClearLag (0.24.0, NeoForge + Fabric)
+
+- [x] Migrazione `serverwelcome-modules.toml`: `clearlag` aggiunto con `true`, 15/15 moduli attivi (NeoForge + Fabric); `serverwelcome-clearlag.toml` creato con i default e log `ClearLag caricate: pulizia automatica=on, intervallo=300s, avviso=on (10s), messaggio=on, eta' minima=0s, esclusioni=0, mondi=*`.
+- [x] `/utils info` → `clearlag=on`, 15/15; `/utils module list` → `clearlag (ClearLag)`; `/utils help` → riga ClearLag; `/utils clearlag status` completo (modulo, pulizia automatica, intervallo, prossima pulizia, avviso, messaggio, età minima, esclusioni, ultima pulizia).
+- [x] Script RCON `clearlag-tests.ps1`: 88/88 PASS su NeoForge e 88/88 PASS su Fabric (default, pulizia manuale, esclusioni ID/tag/wildcard con drop residui, errori e limiti, `minage`, `interval`, `warning`/`message` on/off/delay/text, `worlds`, modulo off/on, ricreazione file dopo cancellazione + reload).
+- [x] Test TOML a mano (NeoForge): durate stringa, duplicati, `*` prevalente, valori fuori range → default + avviso, TOML malformato → impostazioni precedenti, limite 200 esclusioni, persistenza dopo riavvio.
+- [x] Test con client reale: `now` e `status` in chat, avviso e messaggio colorati con `{seconds}`/`{count}`/`{server}`, messaggi sospesi fuori dai mondi gestiti, `off` senza avvisi/pulizie automatiche, `now` con solo messaggio di pulizia (screenshot NeoForge e Fabric).
+- [x] Test automatico Fabric con client reale: avviso a 3 s, pulizia automatica (log `rimossi 4 drop in 3 mondi`), esclusione reale `minecraft:diamond` → `rimossi 2 drop ... esclusi 1`.
+- [x] Build 0.24.0: NeoForge (447.596 byte, 164 voci), Fabric (859.340 byte, 179 voci), variante Loader 0.19.2 (859.339 byte, `fabricloader >=0.19.2`, compilata e non ritestata a runtime).
+- [x] Pulizia: server/client chiusi (porte 25565/25576 libere), forceload rimosso in overworld e nether, `serverwelcome-clearlag.toml` ai default su entrambi i loader, `clearlag = true` in `serverwelcome-modules.toml`.
+- [ ] (da fare) Test con più player reali in mondi diversi e verifica della resa con molti drop; variante Fabric Loader 0.19.2 da riavviare a runtime in una prossima verifica.

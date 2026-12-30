@@ -7,6 +7,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.serverwelcome.ServerWelcomeMod;
 import com.serverwelcome.broadcast.BroadcastManager;
+import com.serverwelcome.clearlag.ClearLagManager;
 import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.economy.EconomyManager;
 import com.serverwelcome.module.ModuleId;
@@ -180,6 +181,7 @@ public final class ModuleCommands {
             case TELEPORTATION, HOMES, WARPS, TPA -> TeleportService.onModuleStateChanged();
             case PLAYER -> PlayerManager.onModuleStateChanged(server, enabled);
             case BROADCAST -> BroadcastManager.resetTimer();
+            case CLEARLAG -> ClearLagManager.resetTimer();
             default -> {
             }
         }

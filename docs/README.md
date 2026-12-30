@@ -2,9 +2,9 @@
 
 Documentazione di progetto per **Server Utils** (mod id interno `serverwelcome`, nome storico poi rinominato), una **mod solo lato server** (i player non devono installare *questa* mod) pensata per un server ibrido **ArcLight** su **Minecraft 1.21.11**. Comando principale `/utils` (alias `/serverutils`, `/serverwelcome`).
 
-Sono disponibili due progetti con la stessa versione (**0.22.1**) e lo stesso comportamento di gioco, organizzati nello stesso repository GitHub:
+Sono disponibili due progetti con la stessa versione (**0.24.0**) e lo stesso comportamento di gioco, organizzati nello stesso repository GitHub:
 - radice del repository (ex `server-welcome-mod/`) — versione **NeoForge 21.11.42** (riferimento, per ArcLight), vedi `NEOFORGE.md`;
-- `fabric/` (ex `server-welcome-fabric/`) — versione **Fabric** (Loader 0.20.1, Fabric API 0.141.7+1.21.11), stesso mod id/versione/artefatto `serverutils-0.22.1.jar`; dettagli e differenze strutturali in `PORTING_FABRIC.md` e `fabric/README.md`.
+- `fabric/` (ex `server-welcome-fabric/`) — versione **Fabric** (Loader 0.20.1, Fabric API 0.141.7+1.21.11), stesso mod id/versione/artefatto `serverutils-0.24.0.jar`; dettagli e differenze strutturali in `PORTING_FABRIC.md` e `fabric/README.md`.
 
 > **Percorsi in questa documentazione**: i documenti storici citano `server-welcome-mod/` e `server-welcome-fabric/` come cartelle locali; nel repository GitHub il progetto NeoForge è nella **radice** e il progetto Fabric è in **`fabric/`** (i file di configurazione e i percorsi interni come `run/config/...` o `build/libs/...` restano invariati nelle rispettive cartelle). La documentazione è in `docs/`, il sito in `website/`.
 
@@ -53,7 +53,7 @@ Sono disponibili due progetti con la stessa versione (**0.22.1**) e lo stesso co
 - **Attenzione**: in 1.21.11 i letti sono 16 blocchi separati (`white_bed` … `black_bed`), non esiste `minecraft:bed`. In config si usa il tag `#minecraft:beds` (oppure wildcard `*_bed`).
 - Gli item frame sono **entità** (`minecraft:item_frame`, `minecraft:glow_item_frame`), non blocchi.
 
-## Struttura repository (stato 0.23.0 — Server Utils: Fase 6 + economia + kit con cooldown e formati durata + help/info + moduli + teleportazione + negozio + suoni + permessi multi-gruppo + player management + messaggi automatici per-broadcast con suono + ShortCommands + hardening sicurezza permessi + modulo spawn + suggerimenti permessi da plugin/mod)
+## Struttura repository (stato 0.24.0 — Server Utils: Fase 6 + economia + kit con cooldown e formati durata + help/info + moduli + teleportazione + negozio + suoni + permessi multi-gruppo + player management + messaggi automatici per-broadcast con suono + ShortCommands + hardening sicurezza permessi + modulo spawn + suggerimenti permessi da plugin/mod + modulo ClearLag)
 
 ```
 server-welcome-mod/
@@ -69,7 +69,7 @@ server-welcome-mod/
 │  │  ├─ WarpsConfig.java                   # serverwelcome-warps.toml ([[warps]], prezzo per warp)
 │  │  └─ ConfigManager.java                 # stato runtime, validazione, debug, reload
 │  ├─ module/
-│  │  ├─ ModuleId.java                      # enum moduli (welcome, prefix, perms, interaction, economy, kits, teleportation con homes/warps/tpa, player, broadcast, shortcommands) + gerarchia/dipendenze
+│  │  ├─ ModuleId.java                      # enum moduli (welcome, prefix, perms, interaction, economy, kits, teleportation con homes/warps/tpa, player, broadcast, shortcommands, spawn, clearlag) + gerarchia/dipendenze
 │  │  └─ ModuleManager.java                 # stato moduli (salvato/effettivo), padre/sottomoduli, enable/disable, persistenza, isEnabled/isActive
 │  ├─ join/
 │  │  ├─ JoinScheduler.java                 # coda join pendenti (ServerTickEvent.Post) + logout
@@ -89,6 +89,13 @@ server-welcome-mod/
 │  ├─ broadcast/
 │  │  ├─ BroadcastsConfig.java              # serverwelcome-broadcasts.toml (intervalSeconds, worlds, messages)
 │  │  └─ BroadcastManager.java              # timer a tick, rotazione messaggi, filtro mondi, invio e modifiche persistenti
+│  ├─ spawn/
+│  │  ├─ SpawnConfig.java                   # serverwelcome-spawn.toml (active, world, x, y, z, yaw, pitch)
+│  │  └─ SpawnManager.java                  # /utils setspawn, spawn della world, spawn al join
+│  ├─ clearlag/
+│  │  ├─ ClearLagConfig.java                # serverwelcome-clearlag.toml (enabled, intervalSeconds, avviso, messaggio, minAgeSeconds, esclusioni, mondi)
+│  │  ├─ ClearLagRules.java                 # esclusioni: ID esatto, #tag, wildcard (*_sword, minecraft:*_ore)
+│  │  └─ ClearLagManager.java               # timer a tick, avviso, pulizia drop, messaggio, comandi e log (0.24.0)
 │  ├─ shop/
 │  │  ├─ ShopCategory.java                  # categorie del negozio (kits, homes, tpa; estensibile)
 │  │  ├─ ShopOffer.java / ShopCatalog.java  # offerte (kit, sblocchi, potenziamenti) e acquisti validati
@@ -125,17 +132,19 @@ server-welcome-mod/
 │     ├─ TpaCommands.java                   # /tpa, /tpaccept, /tpdeny, /tpcancel
 │     ├─ ShopCommands.java                  # /shop e /shop buy <offerta>
 │     ├─ PlayerCommands.java                # /feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair e /utils player enable|disable
-│     └─ BroadcastCommands.java             # /utils broadcast list|add|set|remove|interval|worlds|send
+│     ├─ BroadcastCommands.java             # /utils broadcast list|add|set|remove|interval|worlds|send|sound
+│     ├─ ShortCommands.java                 # /day, /night, /creative|/survival|/adventure|/spectator [player]
+│     └─ ClearLagCommands.java              # /utils clearlag status|list|now|clear|on|off|interval|warning|message|minage|exclude|worlds
 ├─ run/                                     # server dev (ignorata da Git): eula, server.properties, config/
 ├─ run-client/                              # client dev (ignorata da Git), separata da run/
-├─ build/libs/serverutils-0.22.1.jar        # release candidata (Server Utils: ... + ShortCommands + formati durata + cooldown kit + broadcast per-voce + hardening sicurezza)
+├─ build/libs/serverutils-0.24.0.jar        # build/release 0.24.0 (include modulo ClearLag)
 ├─ CHANGELOG.md
 └─ README.md
 ```
 
 Pianificati: estensione opzionale `optional-bridge-plugin/` (plugin Bukkit bridge, Fase 9).
 
-### Progetto Fabric (`server-welcome-fabric/`, 0.22.1)
+### Progetto Fabric (`server-welcome-fabric/`, 0.24.0)
 
 ```
 server-welcome-fabric/
@@ -152,7 +161,7 @@ server-welcome-fabric/
 │  ├─ mixin/ServerGamePacketListenerImplChatMixin.java   # events: corpo messaggio di chat
 │  └─ … (stessi package/classi di server-welcome-mod: config, module, join, dialog, economy, interaction, kit, sound, shop, teleport, perms, player, prefix, text, broadcast, command)
 ├─ run/ e run-client/                                    # ambienti dev Fabric (ignorati da Git)
-├─ build/libs/serverutils-0.22.1.jar                     # 796.852 byte, include META-INF/jars/{core,toml,fabric-permissions-api}
+├─ build/libs/serverutils-0.24.0.jar                     # 859.340 byte, include META-INF/jars/{core,toml,fabric-permissions-api}
 ├─ CHANGELOG.md
 └─ README.md
 ```
@@ -172,6 +181,14 @@ Differenze rispetto a NeoForge (solo strutturali): `fabric.mod.json`/`ModInitial
 ## Stato
 
 - Documentazione completa in questa root.
+- **Modulo ClearLag 0.24.0** (NeoForge + Fabric; `ARCHITETTURA_TECNICA.md` §27, `VERIFICHE_TECNICHE.md` §36, `RISCHI_E_TEST.md` rischio 20 + checklist, `CONFIGURAZIONE.md`, `PORTING_FABRIC.md` §5.9, `CHANGELOG.md` [0.24.0] dei due progetti):
+  - **modulo `clearlag`** (nome **ClearLag**, 15° modulo, di primo livello, nessuna dipendenza, attivo di default, `/utils module disable clearlag`): `serverwelcome-modules.toml` migrato automaticamente (`clearlag = true`); `ModuleManager.isActive(CLEARLAG)` richiede modulo attivo e `enabled = true` in `serverwelcome-clearlag.toml`;
+  - **configurazione `serverwelcome-clearlag.toml`** (`ClearLagConfig`): `enabled` (default `true`; pulizia automatica), `intervalSeconds` (default 300, 5..604800, anche durate `s/m/h/d`), `warningEnabled`/`warningSeconds` (default 10, 1..3600)/`warningText` (default `&e[ClearLag] &fI drop a terra verranno rimossi tra &c{seconds} &fsecondi!`), `cleanupMessageEnabled`/`cleanupMessageText` (default `&a[ClearLag] &fRimossi &e{count} &fdrop dal terreno.`), `minAgeSeconds` (0..86400, default 0), `excludedItems` (ID, `#tag`, wildcard `*`; max 200), `worlds` (default `["*"]`); valori non validi → default + avviso `[serverwelcome-clearlag.toml] ...`, TOML malformato → impostazioni precedenti mantenute, testi max 512 caratteri senza a capo;
+  - **`clearlag/ClearLagRules`**: normalizzazione e match di ID esatti, tag (`#minecraft:swords`) e wildcard (`*_sword` sul path, `minecraft:*_ore` sull'ID completo);
+  - **`clearlag/ClearLagManager`**: timer a tick (`ServerTickEvent.Post` su NeoForge, `ServerTickEvents.END_SERVER_TICK` su Fabric), avviso una sola volta per ciclo quando mancano ≤ `warningSeconds` secondi (se l'anticipo ≥ intervallo parte subito dopo la pulizia precedente con i secondi effettivi), pulizia automatica allo scadere con filtri mondi/esclusioni/età minima, messaggio di pulizia anche con 0 drop rimossi ai soli player nei mondi gestiti, `cleanupNow` che azzera il timer e funziona con `enabled = false`; log `ClearLag caricate|ricaricate: ...`, `ClearLag (automatica|manuale): rimossi N drop in M mondi (esclusi X, troppo recenti Y, player raggiunti dal messaggio Z)` (con 0 rimossi solo debug), `ClearLag: avviso di pulizia inviato a N player (Xs alla pulizia)`;
+  - **`command/ClearLagCommands`**: `/utils clearlag status|list|now|clear|on|off|interval <durata>|warning [on|off|delay <durata>|text <testo...>]|message [on|off|text <testo...>]|minage <durata>|exclude list|add|remove <pattern>|worlds all|add|remove <dimensione>` (adminGate modulo, suggerimenti Tab, errori dedicati); messaggi IT/EN `clearlag.*`, help `utils.help.admin.clearlag`, `utils.info.features` con `clearlag=%s`;
+  - **verificato (NeoForge 0.24.0 e Fabric 0.24.0, server + client reali)**: migrazione 15/15; log default; script RCON `clearlag-tests.ps1` **88/88 PASS** su entrambi i loader (default, pulizia, esclusioni ID/tag/wildcard, `minage`, `interval`, `warning`/`message` on/off/delay/text, `worlds`, modulo off/on, ricreazione file); test TOML a mano (durate, duplicati, `*`, fuori range, malformato, limite 200, persistenza dopo riavvio); test client NeoForge (`now`/`status`, avviso e messaggio colorati, filtro mondi, `off`); test automatico Fabric con client reale (avviso a 3 s, pulizia automatica `rimossi 4 drop in 3 mondi`, esclusione reale `minecraft:diamond` → `rimossi 2 drop ... esclusi 1`); config ai default e server/client chiusi;
+  - **note**: la variante Fabric Loader 0.19.2 è stata ricompilata (`fabricloader >=0.19.2`, 859.339 byte) ma non ritestata a runtime nella 0.24.0; test multi-player non eseguito.
 - **Modulo `spawn` e suggerimenti permessi 0.23.0** (NeoForge + Fabric; `ARCHITETTURA_TECNICA.md` §25-26, `VERIFICHE_TECNICHE.md` §35, `RISCHI_E_TEST.md` rischi 18-19 + checklist, `CONFIGURAZIONE.md`, `PORTING_FABRIC.md` §5.8, `CHANGELOG.md` [0.23.0] dei due progetti):
   - **modulo `spawn`** (nome **Spawn**, 14° modulo, di primo livello, nessuna dipendenza, niente flag in `serverwelcome-common.toml`): attivo di default, `/utils module disable spawn`; `serverwelcome-modules.toml` migrato automaticamente (`spawn = true`).
   - **comando `/utils setspawn [player]`** (admin, modulo attivo): salva in `config/serverwelcome-spawn.toml` il blocco esatto del player (chiamante o player indicato) con yaw/pitch (`active = true`, `world`, `x`, `y`, `z`, `yaw`, `pitch`) e aggiorna lo spawn della world (`server.setRespawnData(LevelData.RespawnData.of(...))` → `level.dat`); da console senza argomenti messaggio `spawn.err.playerOnly`; con `<player>` funziona anche da console/RCON.

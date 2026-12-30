@@ -2,6 +2,7 @@ package com.serverwelcome;
 
 import com.mojang.logging.LogUtils;
 import com.serverwelcome.broadcast.BroadcastManager;
+import com.serverwelcome.clearlag.ClearLagManager;
 import com.serverwelcome.command.ServerWelcomeCommands;
 import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.config.ServerWelcomeConfig;
@@ -76,6 +77,8 @@ public class ServerWelcomeMod {
         NeoForge.EVENT_BUS.addListener(BroadcastManager::onServerTickEvent);
         // Spawn del server: al join, con il modulo spawn attivo e lo spawn impostato, il player spawna allo spawn.
         NeoForge.EVENT_BUS.addListener(SpawnManager::onPlayerLoggedInEvent);
+        // ClearLag: timer a tick (avviso con anticipo, pulizia periodica dei drop a terra).
+        NeoForge.EVENT_BUS.addListener(ClearLagManager::onServerTickEvent);
         // Suggerimenti permessi: all'avvio logga i plugin/mod del catalogo rilevati sul server.
         NeoForge.EVENT_BUS.addListener(PermissionAdvisor::onServerStarted);
 

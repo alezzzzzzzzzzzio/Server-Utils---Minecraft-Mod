@@ -322,7 +322,8 @@ public final class ServerWelcomeCommands {
                                                 .executes(context -> economyAdjust(context, EconomyAction.SET))))))
                 .then(WarpsCommands.adminNode().requires(adminGate(ModuleId.WARPS)))
                 .then(KitCommands.adminNode().requires(adminGate(ModuleId.KITS)))
-                .then(BroadcastCommands.adminNode().requires(adminGate(ModuleId.BROADCAST)));
+                .then(BroadcastCommands.adminNode().requires(adminGate(ModuleId.BROADCAST)))
+                .then(ClearLagCommands.adminNode().requires(adminGate(ModuleId.CLEARLAG)));
     }
 
     /**
@@ -1260,6 +1261,9 @@ public final class ServerWelcomeCommands {
             if (ModuleManager.isEnabled(ModuleId.SPAWN)) {
                 keys.add("utils.help.admin.setspawn");
             }
+            if (ModuleManager.isEnabled(ModuleId.CLEARLAG)) {
+                keys.add("utils.help.admin.clearlag");
+            }
             for (String key : keys) {
                 send(source, tr(source, key), ChatFormatting.GRAY);
             }
@@ -1301,7 +1305,8 @@ public final class ServerWelcomeCommands {
                 String.valueOf(ModuleManager.isActive(ModuleId.PLAYER) ? PlayerConfig.enabledCommandCount() : 0),
                 onOff(ModuleManager.isActive(ModuleId.BROADCAST)),
                 String.valueOf(BroadcastManager.broadcasts().size()),
-                onOff(ModuleManager.isActive(ModuleId.SPAWN))),
+                onOff(ModuleManager.isActive(ModuleId.SPAWN)),
+                onOff(ModuleManager.isActive(ModuleId.CLEARLAG))),
                 ChatFormatting.GRAY);
         send(source, tr(source, "utils.info.modules", modulesSummary(),
                 String.valueOf(ModuleManager.countEnabled()), String.valueOf(ModuleId.values().length)),

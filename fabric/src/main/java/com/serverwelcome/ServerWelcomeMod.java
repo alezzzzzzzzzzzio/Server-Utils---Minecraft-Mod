@@ -1,6 +1,7 @@
 package com.serverwelcome;
 
 import com.serverwelcome.broadcast.BroadcastManager;
+import com.serverwelcome.clearlag.ClearLagManager;
 import com.serverwelcome.command.ServerWelcomeCommands;
 import com.serverwelcome.compat.ServerContext;
 import com.serverwelcome.config.ConfigManager;
@@ -90,6 +91,7 @@ public class ServerWelcomeMod implements ModInitializer {
             TpaManager.onServerTick(server);
             PlayerManager.onServerTick(server);
             BroadcastManager.onServerTick(server);
+            ClearLagManager.onServerTick(server);
         });
 
         // Economia: ricompensa kill (equivale a LivingDeathEvent).

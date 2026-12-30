@@ -4,17 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Moduli — Server Utils</title>
-  <meta name="description" content="Sistema modulare di Server Utils: 14 moduli attivabili/disattivabili senza perdere configurazione o dati.">
+  <meta name="description" content="15 moduli di Server Utils: stati, dipendenze, gerarchia e gestione a caldo.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
   <header class="header">
     <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
-    <div class="header-actions">
-      <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod" class="btn">GitHub</a>
-      <a href="download.html" class="btn btn-primary">v0.23.0</a>
-    </div>
+    <div class="header-actions"><a href="index.html" class="btn">Panoramica</a></div>
   </header>
 
   <div class="main">
@@ -32,64 +29,80 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta">
-        <strong>0.23.0</strong> · release candidata<br>
-        NeoForge 21.11.42 · Fabric<br>Minecraft 1.21.11
-      </div>
+      <div class="sidebar-meta"><strong>0.24.0</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
       <div class="page-head">
         <h1>Moduli</h1>
-        <p>Ogni funzione principale è un modulo indipendente, attivo di default e disattivabile/riattivabile da comando senza modificare i file di configurazione né perdere dati. Lo stato è in <code>serverwelcome-modules.toml</code>.</p>
+        <p>15 moduli attivabili e disattivabili da comando, salvati in <code>serverwelcome-modules.toml</code>. Disattivare un modulo non perde configurazione né dati.</p>
       </div>
 
-      <pre><code>/utils module list
-/utils module enable &lt;modulo&gt;
-/utils module disable &lt;modulo&gt;</code></pre>
-
-      <h2>Moduli disponibili (14)</h2>
-      <div class="table-wrap">
+      <h2>Moduli e sottomoduli</h2>
       <table>
-        <thead><tr><th>Modulo</th><th>Funzione</th><th>Dipendenze</th><th>Cosa succede se disattivato</th></tr></thead>
+        <thead><tr><th>Id</th><th>Nome</th><th>Funzione</th><th>Se disattivato</th></tr></thead>
         <tbody>
-          <tr><td><code>welcome</code></td><td>Dialog di benvenuto al primo join</td><td>—</td><td>Nessun dialog; gruppo e flag restano salvati.</td></tr>
-          <tr><td><code>prefix</code></td><td>Prefisso in tab list/chat/nametag</td><td>—</td><td>Nessun prefisso applicato; override e gruppi restano.</td></tr>
-          <tr><td><code>perms</code></td><td>Gruppi interni e permessi</td><td>—</td><td>Comandi gruppo nascosti; i permessi admin restano valutati da OP/provider.</td></tr>
-          <tr><td><code>interaction</code></td><td>Restrizioni blocchi/entità in survival</td><td>—</td><td>Interazioni libere; liste restano in config.</td></tr>
-          <tr><td><code>economy</code></td><td>Saldo, ricompense, <code>/balance</code></td><td>—</td><td>Nessun guadagno; saldo salvato visibile; kit a pagamento non acquistabili.</td></tr>
-          <tr><td><code>kits</code></td><td>Kit, cooldown, negozio kit</td><td><code>economy</code> opzionale</td><td><code>/serverkits</code> e <code>/utils kit</code> non disponibili; kit, sblocchi e cooldown restano salvati.</td></tr>
-          <tr><td><code>teleportation</code></td><td>Padre di <code>homes</code>, <code>warps</code>, <code>tpa</code></td><td><code>economy</code> opzionale</td><td>Si spengono tutti i sottomoduli; case, warp e richieste restano.</td></tr>
-          <tr><td><code>homes</code></td><td>Case del giocatore</td><td>padre <code>teleportation</code></td><td>Comandi <code>/sethome</code>, <code>/home</code>, ... non disponibili; case salvate.</td></tr>
-          <tr><td><code>warps</code></td><td>Warp globali e prezzi</td><td>padre <code>teleportation</code></td><td>Comandi <code>/warp</code>, <code>/setwarp</code>, ... non disponibili; warp salvati.</td></tr>
-          <tr><td><code>tpa</code></td><td>Richieste di teletrasporto tra giocatori</td><td>padre <code>teleportation</code></td><td>Comandi TPA non disponibili; richieste attive scartate.</td></tr>
-          <tr><td><code>player</code></td><td>Player Management (12 comandi)</td><td>—</td><td>Comandi <code>/feed</code>, <code>/heal</code>, ... non disponibili; flag e dati restano.</td></tr>
-          <tr><td><code>broadcast</code></td><td>Messaggi automatici periodici</td><td>—</td><td>Timer fermo e comandi <code>/utils broadcast</code> nascosti; broadcast restano nel file.</td></tr>
-          <tr><td><code>shortcommands</code></td><td>ShortCommands: <code>/day</code>, <code>/night</code>, <code>/creative [player]</code>, <code>/survival [player]</code>, <code>/adventure [player]</code>, <code>/spectator [player]</code></td><td>-</td><td>I comandi abbreviati spariscono dall'albero e non sono eseguibili; nessun dato da preservare.</td></tr>
-          <tr><td><code>spawn</code></td><td>Spawn del server: <code>/utils setspawn [player]</code> e spawn al join</td><td>-</td><td><code>/utils setspawn</code> non disponibile e nessun teletrasporto al join; <code>serverwelcome-spawn.toml</code> e lo spawn della world restano invariati.</td></tr>
+          <tr><td><code>welcome</code></td><td>Benvenuto</td><td>Dialog di benvenuto al join (<code>/utils welcome</code>)</td><td>Nessun dialog; <code>/utils welcome</code> non disponibile</td></tr>
+          <tr><td><code>prefix</code></td><td>Prefisso</td><td>Prefisso in tab list/chat/nametag (<code>/utils prefix</code>)</td><td>Prefisso rimosso dai player online; comandi <code>prefix</code> non disponibili</td></tr>
+          <tr><td><code>perms</code></td><td>Gruppi e permessi</td><td>Assegnazione gruppo al join e comandi <code>/utils group</code></td><td>Nessuna assegnazione; comandi <code>group</code> non disponibili; permessi interni e dati restano validi</td></tr>
+          <tr><td><code>interaction</code></td><td>Restrizioni interazione</td><td>Blocco interazioni in survival (<code>/utils interaction</code>)</td><td>Nessun blocco; liste restano in config</td></tr>
+          <tr><td><code>economy</code></td><td>Economia</td><td>Saldo, guadagni, <code>/balance</code>, <code>/utils economy</code></td><td>Nessun guadagno; saldo salvato visibile; kit/case/warp/TPA a pagamento si disattivano da soli (restano gratuiti o già sbloccati)</td></tr>
+          <tr><td><code>kits</code></td><td>Kit</td><td><code>/serverkits</code>, <code>/utils kit</code></td><td>Comandi kit non disponibili; il negozio <code>/shop</code> resta per altre categorie; kit e sblocchi restano</td></tr>
+          <tr><td><code>teleportation</code></td><td>Teleportazione</td><td>Modulo padre di <code>homes</code>, <code>warps</code>, <code>tpa</code></td><td>Disattiva tutti i sottomoduli (stato salvato preservato); comandi non disponibili</td></tr>
+          <tr><td><code>homes</code></td><td>Case</td><td><code>/sethome</code>, <code>/home</code>, <code>/delhome</code>, <code>/homes</code></td><td>Comandi e teletrasporti case non disponibili; dati salvati</td></tr>
+          <tr><td><code>warps</code></td><td>Warp</td><td><code>/warp</code>, <code>/warps</code>, <code>/setwarp</code>, <code>/delwarp</code>, <code>/utils warp</code></td><td>Comandi non disponibili; warp restano nel file</td></tr>
+          <tr><td><code>tpa</code></td><td>TPA</td><td><code>/tpa</code>, <code>/tpaccept</code>, <code>/tpdeny</code>, <code>/tpcancel</code></td><td>Comandi non disponibili; richieste in attesa annullate</td></tr>
+          <tr><td><code>player</code></td><td>Player Management</td><td>12 comandi (<code>/feed</code> … <code>/repair</code>) e <code>/utils player enable|disable</code></td><td>Comandi e menu non disponibili, volo/god rimossi, playtime in pausa; dati persistiti intatti</td></tr>
+          <tr><td><code>broadcast</code></td><td>Messaggi automatici</td><td><code>/utils broadcast ...</code></td><td>Timer fermo, comandi non disponibili; broadcast restano nel file</td></tr>
+          <tr><td><code>shortcommands</code></td><td>ShortCommands</td><td><code>/day</code>, <code>/night</code>, <code>/creative</code>, <code>/survival</code>, <code>/adventure</code>, <code>/spectator [player]</code></td><td>Comandi rimossi dall'albero; nessun dato</td></tr>
+          <tr><td><code>spawn</code></td><td>Spawn</td><td><code>/utils setspawn [player]</code> e spawn al join (0.23.0)</td><td>Comando non disponibile e nessun teletrasporto al join; <code>serverwelcome-spawn.toml</code> e spawn della world invariati</td></tr>
+          <tr><td><code>clearlag</code></td><td>ClearLag</td><td>Pulizia periodica dei drop a terra (<code>/utils clearlag ...</code>, 0.24.0)</td><td>Timer fermo (nessun avviso né pulizia automatica), comandi <code>clearlag</code> non disponibili; <code>serverwelcome-clearlag.toml</code> invariato e riattivato col modulo (lo stato <code>enabled</code> resta)</td></tr>
         </tbody>
       </table>
-      </div>
 
-      <div class="note">
-        <strong>Dipendenze.</strong> <code>homes</code>, <code>warps</code> e <code>tpa</code> richiedono il modulo padre <code>teleportation</code> attivo; non si possono disattivare se un modulo attivo li richiede. <code>kits</code> e i sottomoduli di teleportazione funzionano anche con <code>economy</code> disattivata: restano attive le funzioni gratuite o già sbloccate, mentre acquisti e costi a pagamento vengono rifiutati con un messaggio dedicato.</div>
+      <h2>Gestione a caldo</h2>
+      <p>I comandi <code>/utils module list</code>, <code>/utils module enable &lt;modulo&gt;</code> e <code>/utils module disable &lt;modulo&gt;</code> sono sempre disponibili per gli admin, anche con tutti i moduli spenti. Ogni modifica viene salvata in <code>serverwelcome-modules.toml</code> e applicata subito: prefissi riapplicati o rimossi, timer economia azzerato, albero comandi aggiornato per i player online tramite <code>Commands.sendCommands</code>.</p>
+      <pre><code>/utils module disable economy
+/utils module enable kits
+/utils module disable warps
+/utils module disable spawn
+/utils module disable clearlag</code></pre>
+      <p>Disattivare <code>teleportation</code> spegne anche <code>homes</code>, <code>warps</code> e <code>tpa</code> preservandone lo stato salvato; un sottomodulo non può essere attivo se il modulo padre è spento. I sottomoduli si gestiscono singolarmente con il proprio ID (<code>homes</code>, <code>warps</code>, <code>tpa</code>), non con percorsi composti.</p>
 
-      <h2>Comandi e stato</h2>
+      <h2>Dipendenze e adattamento</h2>
+      <p>Le dipendenze obbligatorie bloccano l'attivazione se mancano e la disattivazione se un modulo attivo le richiede. Nel progetto attuale non ci sono dipendenze obbligatorie; <code>kits</code>, <code>homes</code>, <code>warps</code> e <code>tpa</code> dipendono in modo opzionale da <code>economy</code>.</p>
       <ul>
-        <li><code>/utils module list</code> mostra per ogni modulo stato, dipendenze e eventuale flag di config (<code>[broadcast] enabled = false</code>).</li>
-        <li><code>/utils module enable|disable &lt;modulo&gt;</code> è sempre disponibile per gli amministratori, anche con tutti i moduli spenti; l'albero dei comandi viene aggiornato subito per i giocatori online.</li>
-        <li><code>/utils help</code> e <code>/utils info</code> si adattano ai moduli attivi; <code>/utils info</code> mostra <code>broadcast=on (N messaggi)</code> e il numero di kit configurati.</li>
-        <li>Disattivare un modulo non cancella configurazione, dati player o file dedicati: riattivandolo tutto torna operativo.</li>
+        <li>Con <code>economy</code> disattivato: i kit gratuiti e i permanenti già sbloccati restano riscattabili, gli acquisti a pagamento sono rifiutati con messaggio dedicato, il negozio segnala "economia disattivata" al posto del saldo. Saldi e sblocchi restano intatti e tornano operativi riattivando il modulo.</li>
+        <li>Con <code>kits</code> disattivato: i comandi <code>/serverkits</code> e <code>/utils kit ...</code> escono dall'albero comandi, kit e sblocchi permanenti sono preservati.</li>
+        <li>Con <code>teleportation</code> disattivato: escono i comandi di case, warp e TPA; dati player e warp configurati restano salvati.</li>
+        <li>Con <code>perms</code> disattivato: i permessi dei gruppi interni non vengono più applicati, ma un admin con OP level 2 o nodo diretto non resta bloccato, e i gruppi salvati non vengono cancellati.</li>
+        <li>Con <code>prefix</code> disattivato: il prefisso viene rimosso dai player online e ripristinato alla riattivazione.</li>
       </ul>
+
+      <h2>Stato salvato e flag di configurazione</h2>
+      <p><code>serverwelcome-modules.toml</code> conserva lo stato on/off scelto dall'admin, mentre i flag <code>enabled</code> nelle sezioni di <code>serverwelcome-common.toml</code> funzionano da interruttore di configurazione. Per <code>clearlag</code> il flag equivalente è <code>enabled</code> in <code>serverwelcome-clearlag.toml</code>: con <code>enabled = false</code> il modulo resta attivo (comandi disponibili) ma la pulizia automatica è sospesa e <code>/utils info</code> mostra <code>clearlag=off</code>. <code>/utils module list</code> segnala sia i moduli spenti per config sia i sottomoduli con padre disattivato. Nessuna disattivazione modifica i dati dei player.</p>
+
+      <h2>Cronologia</h2>
+      <table>
+        <thead><tr><th>Versione</th><th>Modifica</th></tr></thead>
+        <tbody>
+          <tr><td>0.10.0</td><td>Introduzione dei sei moduli principali iniziali e dei comandi <code>/utils module ...</code></td></tr>
+          <tr><td>0.11.0</td><td>Aggiunti <code>teleportation</code> e i sottomoduli <code>homes</code>, <code>warps</code>, <code>tpa</code>; negozio generico a schede al posto del vecchio negozio solo-kit; totale dieci voci in <code>serverwelcome-modules.toml</code></td></tr>
+          <tr><td>0.22.0</td><td>Aggiunti <code>player</code>, <code>broadcast</code>, <code>shortcommands</code></td></tr>
+          <tr><td>0.23.0</td><td>Aggiunto <code>spawn</code> (spawn al join e <code>/utils setspawn</code>); <code>PermissionAdvisor</code> per i suggerimenti permessi nel Tab</td></tr>
+          <tr><td>0.24.0</td><td>Aggiunto <code>clearlag</code> (pulizia periodica dei drop a terra, con avviso, messaggio, esclusioni, età minima e filtro mondi)</td></tr>
+        </tbody>
+      </table>
     </main>
   </div>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.23.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.24.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>
+
   <script src="assets/js/main.js"></script>
 </body>
 </html>

@@ -4,17 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Comandi — Server Utils</title>
-  <meta name="description" content="Elenco completo dei comandi di Server Utils: /utils, /serverkits, /shop, /balance, teleportazione, Player Management e messaggi automatici.">
+  <meta name="description" content="Riferimento completo dei comandi di Server Utils: /utils, economia, kit, home, warp, TPA, broadcast, player management, shortcommands, spawn, ClearLag.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
   <header class="header">
     <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
-    <div class="header-actions">
-      <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod" class="btn">GitHub</a>
-      <a href="download.html" class="btn btn-primary">v0.23.0</a>
-    </div>
+    <div class="header-actions"><a href="index.html" class="btn">Panoramica</a></div>
   </header>
 
   <div class="main">
@@ -32,98 +29,185 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta">
-        <strong>0.23.0</strong> · release candidata<br>
-        NeoForge 21.11.42 · Fabric<br>Minecraft 1.21.11
-      </div>
+      <div class="sidebar-meta"><strong>0.24.0</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
       <div class="page-head">
         <h1>Comandi</h1>
-        <p>Il comando principale è <code>/utils</code> (alias <code>/serverutils</code>, <code>/serverwelcome</code>). <code>help</code> e <code>info</code> sono pubblici; gli altri sottocomandi richiedono il permesso <code>serverwelcome.admin</code> (gruppo interno, OP level 2 o provider esterno) e il modulo attivo.</p>
-      </div>
-
-      <h2>Comandi pubblici</h2>
-      <div class="table-wrap">
-      <table>
-        <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
-        <tbody>
-          <tr><td><code>/utils help</code></td><td>Mostra i comandi disponibili (sezione admin solo per gli amministratori).</td></tr>
-          <tr><td><code>/utils info</code></td><td>Versione, stato caricamento, funzioni e moduli attivi.</td></tr>
-          <tr><td><code>/balance</code> (<code>/bal</code>, <code>/money</code>)</td><td>Mostra il proprio saldo; <code>/balance &lt;player&gt;</code> (admin) quello di un altro giocatore.</td></tr>
-          <tr><td><code>/serverkits</code> / <code>/serverkits shop</code></td><td>Apre il negozio GUI sulla scheda Kit.</td></tr>
-          <tr><td><code>/serverkits list</code></td><td>Elenca i kit con tipo, prezzo, stato e cooldown (con tempo rimanente del giocatore se attivo).</td></tr>
-          <tr><td><code>/serverkits claim &lt;kit&gt;</code></td><td>Riscatta un kit gratuito o un permanente già sbloccato (se non in cooldown).</td></tr>
-          <tr><td><code>/serverkits buy &lt;kit&gt;</code></td><td>Riscatta o acquista il kit (free, permanent, single) con controllo saldo e cooldown.</td></tr>
-          <tr><td><code>/shop</code> / <code>/shop buy &lt;offerta&gt;</code></td><td>Negozio generico a schede (Kit, Case, TPA) / acquisto diretto di un'offerta.</td></tr>
-          <tr><td><code>/sethome [nome]</code>, <code>/home [nome]</code>, <code>/delhome [nome]</code>, <code>/homes</code></td><td>Gestione e teletrasporto alle case del giocatore (modulo <code>homes</code>).</td></tr>
-          <tr><td><code>/warp [nome]</code>, <code>/warps</code></td><td>Teletrasporto ed elenco dei warp globali (modulo <code>warps</code>).</td></tr>
-          <tr><td><code>/tpa &lt;player&gt;</code>, <code>/tpaccept [player]</code>, <code>/tpdeny [player]</code>, <code>/tpcancel</code></td><td>Richieste di teletrasporto tra giocatori (modulo <code>tpa</code>).</td></tr>
-          <tr><td><code>/feed</code>, <code>/heal</code>, <code>/fly</code>, <code>/god</code>, <code>/enderchest</code>, <code>/workbench</code>, <code>/hat</code>, <code>/ping</code>, <code>/playtime</code>, <code>/invsee &lt;player&gt;</code>, <code>/trash</code>, <code>/repair [all]</code></td><td>Player Management: ogni comando ha il permesso <code>serverutils.&lt;comando&gt;</code> e, dove previsto, <code>.others</code> per un altro giocatore.</td></tr>
-        </tbody>
-      </table>
-      </div>
-
-      <h2>ShortCommands — comandi abbreviati (modulo <code>shortcommands</code>, admin)</h2>
-      <div class="table-wrap">
-      <table>
-        <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
-        <tbody>
-          <tr><td><code>/day</code></td><td>Porta l'orario a giorno (1000 tick) nella dimensione del chiamante (come <code>/time set day</code>).</td></tr>
-          <tr><td><code>/night</code></td><td>Porta l'orario a notte (13000 tick) nella dimensione del chiamante (come <code>/time set night</code>).</td></tr>
-          <tr><td><code>/creative [player]</code></td><td>Imposta la modalità Creativa sul chiamante o sul player indicato (come <code>/gamemode creative [player]</code>).</td></tr>
-          <tr><td><code>/survival [player]</code></td><td>Imposta la modalità Sopravvivenza.</td></tr>
-          <tr><td><code>/adventure [player]</code></td><td>Imposta la modalità Avventura.</td></tr>
-          <tr><td><code>/spectator [player]</code></td><td>Imposta la modalità Spettatore.</td></tr>
-        </tbody>
-      </table>
-      </div>
-
-      <h2>Comandi admin (<code>/utils ...</code>)</h2>
-      <div class="table-wrap">
-      <table>
-        <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
-        <tbody>
-          <tr><td><code>/utils reload</code></td><td>Ricarica gruppi, configurazione e messaggi automatici.</td></tr>
-          <tr><td><code>/utils module list | enable &lt;modulo&gt; | disable &lt;modulo&gt;</code></td><td>Stato, attivazione e disattivazione dei moduli.</td></tr>
-          <tr><td><code>/utils welcome &lt;player&gt;</code></td><td>Invia il dialog di benvenuto a un giocatore.</td></tr>
-          <tr><td><code>/utils prefix set &lt;player&gt; &lt;testo...&gt;</code> / <code>clear &lt;player&gt;</code></td><td>Imposta o rimuove il prefisso personalizzato di un giocatore.</td></tr>
-          <tr><td><code>/utils group list|get|create|delete|set|add|remove|type|displayname|perm add|remove ...</code></td><td>Gestione gruppi principali/aggiuntivi e permessi; <code>perm add|remove</code> suggerisce con il Tab i nodi di Server Utils e i permessi dei plugin/mod rilevati sul server (<strong>dalla 0.23.0</strong>).</td></tr>
-          <tr><td><code>/utils setspawn [player]</code></td><td><strong>Dalla 0.23.0 (modulo <code>spawn</code>):</strong> imposta lo spawn del server sul blocco esatto dove si trova il player (o il player indicato) e lo salva in <code>serverwelcome-spawn.toml</code>; da quel momento chi entra spawna lì.</td></tr>
-          <tr><td><code>/utils interaction list</code> / <code>block|entity add|remove &lt;valore&gt;</code></td><td>Blocchi ed entità vietati in survival.</td></tr>
-          <tr><td><code>/utils economy list|interval|playreward|mobreward|playerreward|give|take|set ...</code></td><td>Impostazioni economia e gestione saldi; <code>interval &lt;durata&gt;</code> accetta 0..604800 secondi oppure <code>30s</code>, <code>15m</code>, <code>2h</code>, <code>1d</code> (0 = disattivata).</td></tr>
-          <tr><td><code>/utils kit create &lt;id&gt; [nome...]</code> / <code>replace &lt;id&gt;</code> / <code>delete &lt;id&gt;</code></td><td>Crea un kit dall'inventario, ne sostituisce gli oggetti o lo elimina.</td></tr>
-          <tr><td><code>/utils kit displayname &lt;id&gt; &lt;nome...&gt;</code></td><td>Cambia il nome mostrato del kit.</td></tr>
-          <tr><td><code>/utils kit set &lt;id&gt; free | permanent &lt;prezzo&gt; | single &lt;prezzo&gt;</code></td><td>Tipo e prezzo del kit (mantiene il cooldown).</td></tr>
-          <tr><td><code>/utils kit cooldown &lt;id&gt; &lt;durata&gt;</code></td><td><strong>Dalla 0.20.0:</strong> cooldown del kit (0 = nessuno, max 604800). <strong>0.21.0:</strong> secondi interi oppure <code>30s</code>, <code>15m</code>, <code>2h</code>, <code>1d</code>, <code>7d</code>, <code>1h30m</code> (<code>"1h 30m"</code> tra virgolette).</td></tr>
-          <tr><td><code>/utils kit list</code></td><td>Elenca i kit configurati con tipo, prezzo, oggetti e cooldown.</td></tr>
-          <tr><td><code>/utils kit give &lt;player&gt; &lt;id&gt;</code></td><td>Consegna il kit senza costi, sblocchi o cooldown.</td></tr>
-          <tr><td><code>/utils warp list | setprice &lt;warp&gt; &lt;prezzo&gt;</code></td><td>Warp configurati e prezzo di utilizzo.</td></tr>
-          <tr><td><code>/setwarp &lt;nome&gt;</code> / <code>/delwarp &lt;nome&gt;</code></td><td>Crea/aggiorna o elimina un warp nella posizione attuale (admin o <code>serverwelcome.warps.admin</code>).</td></tr>
-          <tr><td><code>/utils player enable | disable [comando]</code></td><td>Abilita/disabilita i comandi Player Management.</td></tr>
-          <tr><td><code>/utils broadcast list</code></td><td>Mostra stato, mondi e per ogni broadcast <code>[i] (Xs) testo</code> + suono di notifica.</td></tr>
-          <tr><td><code>/utils broadcast add &lt;testo...&gt;</code> / <code>set &lt;indice&gt; &lt;testo...&gt;</code> / <code>remove &lt;indice&gt;</code></td><td>Aggiunge (300 s + ding), aggiorna o rimuove un broadcast.</td></tr>
-          <tr><td><code>/utils broadcast interval &lt;indice&gt; &lt;durata&gt;</code></td><td>Intervallo di attesa prima di quel broadcast (5..604800 = 7 giorni; secondi oppure <code>30s</code>, <code>5m</code>, <code>1h</code>, <code>1d</code>, <code>1h30m</code>).</td></tr>
-          <tr><td><code>/utils broadcast sound &lt;indice&gt; [on|off|set &lt;suono&gt;|volume &lt;v&gt;|pitch &lt;v&gt;]</code></td><td>Stato, attivazione, suono, volume e pitch del singolo broadcast.</td></tr>
-          <tr><td><code>/utils broadcast worlds all | add &lt;dimensione&gt; | remove &lt;dimensione&gt;</code></td><td>Mondi destinatari (globali per tutti i broadcast).</td></tr>
-          <tr><td><code>/utils broadcast send [indice]</code></td><td>Invia subito il prossimo broadcast o quello indicato.</td></tr>
-        </tbody>
-      </table>
+        <p>Comando principale <code>/utils</code> (alias <code>/serverutils</code>, <code>/serverwelcome</code>). <code>/utils help</code> e <code>/utils info</code> sono pubblici; tutti gli altri sottocomandi admin richiedono <code>serverwelcome.admin</code> (gruppo interno, OP level 2 o provider esterno). I comandi delle funzioni modulari compaiono solo con il relativo modulo attivo.</p>
       </div>
 
       <div class="note">
-        In chat i colori si scrivono con <code>&amp;</code> (es. <code>/utils prefix set Dev &amp;6[Capo] &amp;f</code>); nei file di configurazione funziona anche <code>§</code>. I sottocomandi dei moduli compaiono solo con il modulo attivo; con <code>serverwelcome.admin</code> concesso da un gruppo interno i comandi admin funzionano anche senza OP.
+        Nei comandi in chat i colori si scrivono con <code>&amp;</code>, nei file TOML con <code>§</code>. I comandi admin valutano il vero chiamante (non l'entity di <code>/execute as</code>) e falliscono in chiuso in caso di errore.
       </div>
+
+      <h2>Comandi pubblici</h2>
+      <table>
+        <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>/utils help</code></td><td>Elenca i comandi pubblici; per gli admin anche i comandi admin e gli alias. IT/EN</td></tr>
+          <tr><td><code>/utils info</code></td><td>Versione, stato caricamento, stato funzioni, moduli attivi (es. <code>15/15 attivi</code>), comandi. IT/EN</td></tr>
+          <tr><td><code>/balance</code> (<code>/bal</code>, <code>/money</code>)</td><td>Mostra il proprio saldo; <code>/balance &lt;player&gt;</code> (admin) quello di un altro</td></tr>
+          <tr><td><code>/serverkits</code> / <code>/serverkits shop</code></td><td>Apre il negozio kit (GUI 9x6)</td></tr>
+          <tr><td><code>/serverkits list</code></td><td>Elenca i kit con tipo, prezzo, stato e cooldown</td></tr>
+          <tr><td><code>/serverkits claim &lt;kit&gt;</code></td><td>Riscatta un kit gratuito o un permanente già sbloccato</td></tr>
+          <tr><td><code>/serverkits buy &lt;kit&gt;</code></td><td>Riscatta o acquista il kit (gratuito, permanente, singolo)</td></tr>
+          <tr><td><code>/shop</code> / <code>/shop buy &lt;offerta&gt;</code></td><td>Apre il negozio generico a schede (Kit, Case, TPA) / acquista un'offerta (<code>homes_slot</code>, <code>tpa_cooldown</code>, ...)</td></tr>
+          <tr><td><code>/sethome [nome]</code>, <code>/home [nome]</code>, <code>/delhome [nome]</code>, <code>/homes</code></td><td>Case del giocatore (modulo <code>homes</code>)</td></tr>
+          <tr><td><code>/warp [nome]</code>, <code>/warps</code></td><td>Warp globali (modulo <code>warps</code>)</td></tr>
+          <tr><td><code>/tpa &lt;player&gt;</code>, <code>/tpaccept [player]</code>, <code>/tpdeny [player]</code>, <code>/tpcancel</code></td><td>Richieste di teletrasporto (modulo <code>tpa</code>)</td></tr>
+          <tr><td><code>/feed [player]</code></td><td>Modulo <code>player</code>, <code>serverutils.feed</code> / <code>.others</code>: fame 20, saturazione 20; non tocca la salute</td></tr>
+          <tr><td><code>/heal [player]</code></td><td><code>serverutils.heal</code> / <code>.others</code>: salute al massimo, rimuove effetti negativi, spegne il fuoco</td></tr>
+          <tr><td><code>/fly [player]</code></td><td><code>serverutils.fly</code> / <code>.others</code>: volo in Sopravvivenza/Avventura; stato mantenuto a respawn/cambio dimensione</td></tr>
+          <tr><td><code>/god [player]</code></td><td><code>serverutils.god</code> / <code>.others</code>: invulnerabilità (anche <code>/kill</code>)</td></tr>
+          <tr><td><code>/enderchest [player]</code></td><td><code>serverutils.enderchest</code> / <code>.others</code>: ender chest proprio; altrui in sola lettura</td></tr>
+          <tr><td><code>/workbench</code></td><td><code>serverutils.workbench</code>: crafting table virtuale</td></tr>
+          <tr><td><code>/hat</code></td><td><code>serverutils.hat</code>: scambia l'oggetto in mano con lo slot testa</td></tr>
+          <tr><td><code>/ping [player]</code></td><td><code>serverutils.ping</code> / <code>.others</code>: latenza in ms</td></tr>
+          <tr><td><code>/playtime [player]</code></td><td><code>serverutils.playtime</code> / <code>.others</code>: tempo di gioco (anche offline)</td></tr>
+          <tr><td><code>/invsee &lt;player&gt;</code></td><td><code>serverutils.invsee</code>: inventario del giocatore (sola lettura o modificabile con <code>player.invseeEditable</code>)</td></tr>
+          <tr><td><code>/trash</code></td><td><code>serverutils.trash</code>: cestino temporaneo svuotato alla chiusura</td></tr>
+          <tr><td><code>/repair [all]</code></td><td><code>serverutils.repair</code>; <code>all</code> richiede <code>serverutils.repair.all</code> e <code>player.repairAllEnabled</code></td></tr>
+          <tr><td><code>/day</code>, <code>/night</code></td><td>Modulo <code>shortcommands</code>: orario a giorno (1000 tick) / notte (13000 tick) nella dimensione del chiamante</td></tr>
+          <tr><td><code>/creative [player]</code>, <code>/survival [player]</code>, <code>/adventure [player]</code>, <code>/spectator [player]</code></td><td>Modulo <code>shortcommands</code>: modalità di gioco</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Comandi admin — <code>/utils</code></h2>
+      <p>Tutti i sottocomandi richiedono il permesso <code>serverwelcome.admin</code> (o OP level 2) e il modulo corrispondente attivo, fatta eccezione per <code>reload</code> e <code>module</code>, sempre disponibili.</p>
+
+      <h3>Generali</h3>
+      <table>
+        <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>/utils reload</code></td><td>Ricarica gruppi, config, moduli, warp, broadcast, spawn e ClearLag; riapplica il prefisso ai player online e aggiorna l'albero comandi</td></tr>
+          <tr><td><code>/utils module list</code> / <code>enable &lt;modulo&gt;</code> / <code>disable &lt;modulo&gt;</code></td><td>Stato, attivazione e disattivazione dei 15 moduli</td></tr>
+          <tr><td><code>/utils player enable</code> / <code>disable</code></td><td>Scorciatoia per il modulo Player Management</td></tr>
+          <tr><td><code>/utils welcome &lt;player&gt;</code></td><td>Invia il dialog di benvenuto manualmente</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Prefissi e gruppi</h3>
+      <table>
+        <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>/utils prefix set &lt;player&gt; &lt;testo...&gt;</code></td><td>Imposta un prefisso personalizzato, es. <code>/utils prefix set Dev &amp;6[Capo] &amp;f</code></td></tr>
+          <tr><td><code>/utils prefix clear &lt;player&gt;</code></td><td>Rimuove l'override e ripristina il prefisso del gruppo</td></tr>
+          <tr><td><code>/utils group list</code> / <code>get &lt;player&gt;</code></td><td>Elenco gruppi / dettaglio gruppi e permessi effettivi di un player</td></tr>
+          <tr><td><code>/utils group create &lt;id&gt; &lt;primary|secondary&gt; [nome...]</code></td><td>Crea un gruppo vuoto (<code>id</code> <code>[a-z0-9_-]</code>, max 32)</td></tr>
+          <tr><td><code>/utils group delete &lt;gruppo&gt;</code></td><td>Elimina un gruppo (rifiuta il predefinito o il principale di un player online)</td></tr>
+          <tr><td><code>/utils group set &lt;player&gt; &lt;gruppo&gt;</code></td><td>Imposta il gruppo principale (solo <code>primary</code>)</td></tr>
+          <tr><td><code>/utils group add &lt;player&gt; &lt;gruppo&gt;</code> / <code>remove &lt;player&gt; &lt;gruppo&gt;</code></td><td>Aggiunge/rimuove un gruppo aggiuntivo (solo <code>secondary</code>)</td></tr>
+          <tr><td><code>/utils group type &lt;gruppo&gt; &lt;primary|secondary&gt;</code></td><td>Cambia il tipo di un gruppo</td></tr>
+          <tr><td><code>/utils group displayname &lt;gruppo&gt; &lt;nome...&gt;</code></td><td>Cambia il nome mostrato (parola di <code>{rank}</code> o etichetta aggiuntiva)</td></tr>
+          <tr><td><code>/utils group perm add|remove &lt;gruppo&gt; &lt;permesso&gt;</code></td><td>Aggiunge/rimuove un permesso; suggerimenti Tab con nodi interni + permessi dei plugin/mod rilevati</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Restrizioni di interazione</h3>
+      <table>
+        <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>/utils interaction list</code></td><td>Mostra flag e liste delle restrizioni</td></tr>
+          <tr><td><code>/utils interaction block add|remove &lt;valore&gt;</code></td><td>Aggiunge/rimuove un blocco/tag/wildcard da <code>blockedBlocks</code></td></tr>
+          <tr><td><code>/utils interaction entity add|remove &lt;valore&gt;</code></td><td>Aggiunge/rimuove un'entità/wildcard da <code>blockedEntities</code></td></tr>
+        </tbody>
+      </table>
+
+      <h3>Economia</h3>
+      <table>
+        <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>/utils economy list</code></td><td>Mostra le impostazioni dell'economia</td></tr>
+          <tr><td><code>/utils economy interval &lt;durata&gt;</code></td><td>Intervallo ricompensa tempo giocato (0..604800 s, <code>0</code> = off; anche <code>30s</code>, <code>15m</code>, <code>2h</code>, <code>1d</code>)</td></tr>
+          <tr><td><code>/utils economy playreward &lt;importo&gt;</code> / <code>mobreward &lt;importo&gt;</code> / <code>playerreward &lt;importo&gt;</code></td><td>Importi delle ricompense</td></tr>
+          <tr><td><code>/utils economy give|take|set &lt;player&gt; &lt;importo&gt;</code></td><td>Gestione manuale del saldo</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Kit</h3>
+      <table>
+        <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>/utils kit create &lt;id&gt; [nome...]</code></td><td>Salva l'inventario di chi esegue come nuovo kit</td></tr>
+          <tr><td><code>/utils kit replace &lt;id&gt;</code></td><td>Sostituisce gli oggetti di un kit con l'inventario corrente</td></tr>
+          <tr><td><code>/utils kit delete &lt;id&gt;</code></td><td>Elimina un kit</td></tr>
+          <tr><td><code>/utils kit displayname &lt;id&gt; &lt;nome...&gt;</code></td><td>Imposta il nome mostrato del kit</td></tr>
+          <tr><td><code>/utils kit set &lt;id&gt; free</code></td><td>Rende il kit gratuito</td></tr>
+          <tr><td><code>/utils kit set &lt;id&gt; permanent|single &lt;prezzo&gt;</code></td><td>Imposta tipo e prezzo (mantiene il cooldown)</td></tr>
+          <tr><td><code>/utils kit cooldown &lt;id&gt; &lt;durata&gt;</code></td><td>Cooldown del kit (0..604800 s; <code>0</code> = nessuno; anche <code>30s</code>, <code>1h</code>, <code>7d</code>, <code>1h30m</code>)</td></tr>
+          <tr><td><code>/utils kit list</code> / <code>/utils kit give &lt;player&gt; &lt;id&gt;</code></td><td>Elenco kit / consegna senza costi né cooldown</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Warp</h3>
+      <table>
+        <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>/setwarp &lt;nome&gt;</code></td><td>Crea o aggiorna un warp nella posizione corrente (admin o <code>serverwelcome.warps.admin</code>)</td></tr>
+          <tr><td><code>/delwarp &lt;nome&gt;</code></td><td>Elimina un warp (admin o <code>serverwelcome.warps.admin</code>)</td></tr>
+          <tr><td><code>/utils warp list</code></td><td>Elenca tutti i warp globali con coordinate e prezzo</td></tr>
+          <tr><td><code>/utils warp setprice &lt;warp&gt; &lt;prezzo&gt;</code></td><td>Imposta il prezzo di un warp (0.0–1000000.0)</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Messaggi automatici (broadcast)</h3>
+      <table>
+        <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>/utils broadcast list</code></td><td>Stato, mondi e per ogni broadcast <code>[i] (Xs) testo</code> + suono</td></tr>
+          <tr><td><code>/utils broadcast add|set|remove ...</code></td><td>Aggiunge / aggiorna / rimuove un broadcast (indici 1-based)</td></tr>
+          <tr><td><code>/utils broadcast interval &lt;indice&gt; &lt;durata&gt;</code></td><td>Intervallo prima di quel broadcast (5..604800 s o durata breve)</td></tr>
+          <tr><td><code>/utils broadcast worlds all | add &lt;dimensione&gt; | remove &lt;dimensione&gt;</code></td><td>Mondi destinatari globali (<code>*</code> = tutti)</td></tr>
+          <tr><td><code>/utils broadcast send [indice]</code></td><td>Invia subito un broadcast</td></tr>
+          <tr><td><code>/utils broadcast sound &lt;indice&gt; [on|off|set &lt;suono&gt;|volume &lt;v&gt;|pitch &lt;v&gt;]</code></td><td>Suono di notifica per broadcast (volume 0.1..2.0, pitch 0.5..2.0)</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Spawn</h3>
+      <table>
+        <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>/utils setspawn [player]</code></td><td>Modulo <code>spawn</code>: imposta lo spawn del server sul blocco esatto del player (o del player indicato)</td></tr>
+        </tbody>
+      </table>
+
+      <h3>ClearLag</h3>
+      <p>Modulo <code>clearlag</code>: comandi disponibili anche con la pulizia automatica disattivata (<code>enabled = false</code>). Tutte le modifiche sono salvate in <code>serverwelcome-clearlag.toml</code>.</p>
+      <table>
+        <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>/utils clearlag status</code> (alias <code>list</code>, o nessun argomento)</td><td>Stato completo: modulo, pulizia automatica, intervallo, prossima pulizia, avviso (attivo/anticipo/testo), messaggio di pulizia (attivo/testo), età minima, esclusioni, ultima pulizia</td></tr>
+          <tr><td><code>/utils clearlag now</code> (alias <code>clear</code>)</td><td>Esegue subito una pulizia (stessi filtri) e riporta rimossi, esclusi, troppo recenti, mondi puliti, esito del messaggio e prossima pulizia automatica; azzera il timer</td></tr>
+          <tr><td><code>/utils clearlag on</code> / <code>off</code></td><td>Attiva/disattiva la pulizia automatica (<code>enabled</code>); <code>off</code> non disabilita <code>now</code></td></tr>
+          <tr><td><code>/utils clearlag interval &lt;durata&gt;</code></td><td>Intervallo tra due pulizie: 5..604800 secondi (anche <code>30s</code>, <code>5m</code>, <code>1h</code>, <code>1d</code>); azzera il timer</td></tr>
+          <tr><td><code>/utils clearlag warning</code></td><td>Mostra le impostazioni dell'avviso</td></tr>
+          <tr><td><code>/utils clearlag warning on|off</code></td><td>Attiva/disattiva l'avviso prima della pulizia automatica</td></tr>
+          <tr><td><code>/utils clearlag warning delay &lt;durata&gt;</code></td><td>Anticipo dell'avviso: 1..3600 secondi (anche <code>10s</code>, <code>30s</code>, <code>1m</code>)</td></tr>
+          <tr><td><code>/utils clearlag warning text &lt;testo...&gt;</code></td><td>Imposta il testo dell'avviso (<code>{seconds}</code>, <code>{server}</code>, colori <code>&amp;</code>/<code>§</code>; max 512 caratteri)</td></tr>
+          <tr><td><code>/utils clearlag message</code></td><td>Mostra le impostazioni del messaggio di pulizia</td></tr>
+          <tr><td><code>/utils clearlag message on|off</code></td><td>Attiva/disattiva il messaggio di fine pulizia (inviato anche con 0 drop rimossi)</td></tr>
+          <tr><td><code>/utils clearlag message text &lt;testo...&gt;</code></td><td>Imposta il testo del messaggio di pulizia (<code>{count}</code>, <code>{server}</code>, colori <code>&amp;</code>/<code>§</code>; max 512 caratteri)</td></tr>
+          <tr><td><code>/utils clearlag minage &lt;durata&gt;</code></td><td>Età minima dei drop da rimuovere: 0 = tutti, max 86400 secondi (anche <code>5s</code>, <code>1m</code>, <code>1h</code>)</td></tr>
+          <tr><td><code>/utils clearlag exclude list</code></td><td>Elenca le esclusioni</td></tr>
+          <tr><td><code>/utils clearlag exclude add &lt;pattern&gt;</code></td><td>Aggiunge un'esclusione: ID (<code>minecraft:diamond</code>), tag (<code>#minecraft:swords</code>) o wildcard (<code>*_sword</code>, <code>minecraft:*_ore</code>); max 200</td></tr>
+          <tr><td><code>/utils clearlag exclude remove &lt;pattern&gt;</code></td><td>Rimuove un'esclusione</td></tr>
+          <tr><td><code>/utils clearlag worlds all</code></td><td>Pulisce in tutti i mondi (<code>["*"]</code>)</td></tr>
+          <tr><td><code>/utils clearlag worlds add &lt;dimensione&gt;</code></td><td>Aggiunge un mondo; da <code>*</code> restringe la pulizia a quel mondo</td></tr>
+          <tr><td><code>/utils clearlag worlds remove &lt;dimensione&gt;</code></td><td>Rimuove un mondo; rimuovendo l'ultimo si torna a tutti i mondi</td></tr>
+        </tbody>
+      </table>
     </main>
   </div>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.23.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.24.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>
+
   <script src="assets/js/main.js"></script>
 </body>
 </html>

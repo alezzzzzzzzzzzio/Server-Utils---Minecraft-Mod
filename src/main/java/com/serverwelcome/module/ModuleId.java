@@ -49,7 +49,8 @@ public enum ModuleId {
     PLAYER("player"),
     BROADCAST("broadcast"),
     SHORT_COMMANDS("shortcommands"),
-    SPAWN("spawn");
+    SPAWN("spawn"),
+    CLEARLAG("clearlag");
 
     private final String id;
 

@@ -18,7 +18,7 @@ public final class TextParser {
     /** Ampersand (&): alternativa comoda per i comandi in chat (dove § non è digitabile). */
     public static final char AMPERSAND = '&';
 
-    private static final Pattern PLACEHOLDER = Pattern.compile("\\{(player|rank|server)}");
+    private static final Pattern PLACEHOLDER = Pattern.compile("\\{(player|rank|server|seconds|count)}");
 
     private TextParser() {}
 
@@ -34,9 +34,10 @@ public final class TextParser {
     }
 
     /**
-     * Sostituisce i placeholder {@code {player}}, {@code {rank}}, {@code {server}}
-     * presenti in {@code values} in un solo passaggio; i placeholder senza valore
-     * restano letterali e i valori inseriti non vengono reinterpretati.
+     * Sostituisce i placeholder {@code {player}}, {@code {rank}}, {@code {server}},
+     * {@code {seconds}}, {@code {count}} presenti in {@code values} in un solo passaggio;
+     * i placeholder senza valore restano letterali e i valori inseriti non vengono
+     * reinterpretati.
      */
     public static String applyPlaceholders(String template, Map<String, String> values) {
         if (template == null || template.isEmpty()) {

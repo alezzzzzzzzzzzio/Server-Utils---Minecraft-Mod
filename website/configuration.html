@@ -4,17 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Configurazione — Server Utils</title>
-  <meta name="description" content="File di configurazione di Server Utils: serverwelcome-common.toml, gruppi, kit con cooldown, moduli, warp e messaggi automatici per broadcast.">
+  <meta name="description" content="File TOML di Server Utils: chiavi, valori predefiniti e formati effettivi.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
   <header class="header">
     <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
-    <div class="header-actions">
-      <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod" class="btn">GitHub</a>
-      <a href="download.html" class="btn btn-primary">v0.23.0</a>
-    </div>
+    <div class="header-actions"><a href="index.html" class="btn">Panoramica</a></div>
   </header>
 
   <div class="main">
@@ -32,121 +29,198 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta">
-        <strong>0.23.0</strong> · release candidata<br>
-        NeoForge 21.11.42 · Fabric<br>Minecraft 1.21.11
-      </div>
+      <div class="sidebar-meta"><strong>0.24.0</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
       <div class="page-head">
         <h1>Configurazione</h1>
-        <p>Le impostazioni sono divise in sei file <code>serverwelcome-*.toml</code> nella cartella <code>config/</code> del server, con lo stesso formato su NeoForge e Fabric. I file sono creati automaticamente al primo avvio e si possono modificare a mano o da comando.</p>
+        <p>Otto file TOML creati automaticamente al primo avvio in <code>config/</code> (nomi storici <code>serverwelcome-*</code>). Tutti ricaricabili con <code>/utils reload</code>; <code>serverwelcome-common.toml</code> è gestito da FML (hot reload automatico) su NeoForge e da un <code>TomlConfigSpec</code> (NightConfig con polling del file) su Fabric.</p>
       </div>
 
-      <h2>File di configurazione</h2>
-      <div class="table-wrap">
-      <table>
-        <thead><tr><th>File</th><th>Contenuto</th><th>Modifica</th></tr></thead>
-        <tbody>
-          <tr><td><code>serverwelcome-common.toml</code></td><td>Impostazioni generali: <code>[welcome]</code>, <code>[prefix]</code>, <code>[perms]</code>, <code>[interaction]</code>, <code>[economy]</code>, <code>[teleportation]</code> (con <code>homes</code>, <code>warps</code>, <code>tpa</code>), <code>[player]</code>, <code>[broadcast]</code>, <code>[sounds]</code>, <code>[integration]</code></td><td>Hot reload automatico (e <code>/utils reload</code>)</td></tr>
-          <tr><td><code>serverwelcome-groups.toml</code></td><td>Array <code>[[perms.groups]]</code>: <code>id</code>, <code>displayName</code>, <code>type</code> (<code>primary</code>/<code>secondary</code>), <code>permissions</code></td><td><code>/utils group ...</code> o file + <code>/utils reload</code></td></tr>
-          <tr><td><code>serverwelcome-kits.toml</code></td><td>Array <code>[[kits]]</code>: <code>id</code>, <code>displayName</code>, <code>type</code>, <code>price</code>, <code>cooldownSeconds</code>, <code>items</code> (SNBT)</td><td><code>/utils kit ...</code> (riscritto a ogni modifica)</td></tr>
-          <tr><td><code>serverwelcome-modules.toml</code></td><td>Tabella <code>[modules]</code> con un flag booleano per modulo (<code>welcome</code>, <code>prefix</code>, <code>perms</code>, <code>interaction</code>, <code>economy</code>, <code>kits</code>, <code>teleportation</code>, <code>homes</code>, <code>warps</code>, <code>tpa</code>, <code>player</code>, <code>broadcast</code>, <code>shortcommands</code>, <code>spawn</code>; tutti attivi di default)</td><td><code>/utils module enable|disable</code> o file</td></tr>
-          <tr><td><code>serverwelcome-warps.toml</code></td><td>Array <code>[[warps]]</code>: <code>name</code>, <code>world</code>, coordinate, rotazione, <code>price</code></td><td><code>/setwarp</code>, <code>/delwarp</code>, <code>/utils warp ...</code></td></tr>
-          <tr><td><code>serverwelcome-broadcasts.toml</code></td><td><code>worlds</code> globale e array <code>[[broadcasts]]</code> con testo, intervallo e suono per ogni broadcast</td><td><code>/utils broadcast ...</code> o <code>/utils reload</code></td></tr>
-          <tr><td><code>serverwelcome-spawn.toml</code></td><td><strong>Dalla 0.23.0:</strong> spawn del server: <code>active</code>, <code>world</code>, <code>x</code>, <code>y</code>, <code>z</code>, <code>yaw</code>, <code>pitch</code> (creato con <code>active = false</code>)</td><td><code>/utils setspawn [player]</code> (o <code>/utils reload</code> per rileggerlo)</td></tr>
-        </tbody>
-      </table>
-      </div>
+      <h2>serverwelcome-common.toml</h2>
+      <p>Configurazione principale. Esempio completo con i default (sezione 5.1 del brief):</p>
+      <pre><code>[welcome]
+enabled = true
+serverName = "Server ArcLight"
+title = "Benvenuto su {server}!"
+body = "Ciao {player}, buona avventura!"
+button = "Continua"
+# titleEnglish / bodyEnglish / buttonEnglish: varianti per client inglese (vuote = usano title/body/button)
+delayTicks = 20
+firstJoinOnly = true
+fallbackToChat = true
 
-      <h2>Kit e cooldown (<code>serverwelcome-kits.toml</code>)</h2>
-      <p>Ogni kit è una tabella <code>[[kits]]</code>. <code>cooldownSeconds</code> è l'attesa tra un riscatto/acquisto riuscito e il successivo dello stesso kit (0..604800 secondi; <code>0</code> = nessun cooldown; campo mancante = 0 nei file esistenti). Dalla 0.21.0 accetta anche una stringa durata: <code>"30s"</code>, <code>"15m"</code>, <code>"2h"</code>, <code>"1d"</code>, <code>"1h 30m"</code>.</p>
-      <pre><code>[[kits]]
-id = "starter"
-displayName = "Kit iniziale"
-type = "free"          # free | permanent | single
-price = 0.0
-cooldownSeconds = "1h" # 3600 s: 1 ora tra un riscatto e il successivo (oppure 3600)
-items = [
-    "{count:1,id:\"minecraft:diamond_sword\"}",
-]
+[prefix]
+enabled = true
+mode = "scoreboard"             # scoreboard | events
+format = "§6[{rank}] §f"        # colori legacy § o &
+applyToTabList = true           # solo mode = "events"
+applyToDisplayName = true       # solo mode = "events"
+applyToChat = false             # solo mode = "events" (non insieme a applyToDisplayName)
+customOverridesEnabled = true
+addonFormat = "§b[{addon}] §f"  # etichetta dei gruppi aggiuntivi (secondari)
 
-[[kits]]
-id = "vip"
-displayName = "VIP Kit"
-type = "permanent"
-price = 50.0
-cooldownSeconds = "10m" # 600 s
-items = [ ... ]</code></pre>
-      <ul>
-        <li>Il cooldown vale per tutti i tipi di kit; <code>/utils kit give</code> non lo controlla e non lo imposta; <code>replace</code>, <code>set</code>, <code>displayname</code> mantengono il valore.</li>
-        <li>La scadenza è salvata in <code>PlayerPersisted</code> → <code>serverwelcome:kit_cooldowns</code> (kitId → epoch millis): sopravvive a logout, morte e riavvio del server.</li>
-        <li><code>/serverkits list</code> e <code>/utils kit list</code> mostrano <code>cooldown: &lt;Xs|nessuno&gt;</code> (con <code>(disponibile tra N s)</code> per il giocatore); la lore del negozio mostra <code>Cooldown: N s</code> e <code>Disponibile tra: N s</code>.</li>
-        <li>Valori non numerici, non interi, stringhe durata non valide o fuori range vengono corretti a 0 con un avviso in console (<code>kits['&lt;id&gt;'].cooldownSeconds ... uso 0</code>). Il file viene riscritto con i secondi numerici.</li>
-      </ul>
+[perms]
+enabled = true
+defaultGroup = "member"
+firstJoinOnly = true
 
-      <h2>Messaggi automatici (<code>serverwelcome-broadcasts.toml</code>)</h2>
-      <p>Formato 0.19+ (dalla 0.19.0): <code>worlds</code> globale e una tabella <code>[[broadcasts]]</code> per ogni broadcast con impostazioni indipendenti.</p>
-      <pre><code>worlds = ["*"]   # ["*"] = tutti i mondi, oppure es. ["minecraft:overworld", "minecraft:the_nether"]
+[interaction]
+enabled = true
+survivalOnly = true
+blockAdventure = false
+blockedBlocks = ["minecraft:barrel", "#minecraft:beds"]
+blockedEntities = ["minecraft:item_frame", "minecraft:glow_item_frame"]
+preventBreakingBlockedBlocks = false
+preventAttackingBlockedEntities = false
+message = "Non puoi interagire con questo."
+messageEnglish = "You can't interact with this."
+actionBar = true
 
-[[broadcasts]]
-text = "&amp;6[Server Utils] &amp;fBenvenuto su &amp;e{server}&amp;f!"
-intervalSeconds = "5m"   # 300 s: attesa PRIMA di questo broadcast (5..604800 = 7 giorni; anche 30s, 2h, 1d)
-soundEnabled = true
-soundId = "minecraft:block.note_block.pling"
-soundVolume = 0.9        # 0.1..2.0
-soundPitch = 1.4         # 0.5..2.0
+[economy]
+enabled = true
+currencySymbol = "$"
+startingBalance = 0.0
+playtimeRewardIntervalSeconds = 300
+playtimeRewardAmount = 10.0
+mobKillReward = 2.0
+playerKillReward = 25.0
+notifyEarnings = true
 
-[[broadcasts]]
-text = "&amp;bUsa &amp;e/utils help &amp;bper vedere i comandi disponibili."
-intervalSeconds = 2m     # 120 s (oppure 120)
-soundEnabled = false
-soundId = "minecraft:block.note_block.pling"
-soundVolume = 0.9
-soundPitch = 1.4</code></pre>
-      <ul>
-        <li>Dopo l'invio di un broadcast si aspetta l'intervallo del broadcast successivo; se nessun giocatore è nei mondi scelti l'indice non avanza e si riprova dopo lo stesso intervallo.</li>
-        <li>I file 0.16-0.18 (intervallo e suono globali + <code>messages</code>) vengono migrati automaticamente in <code>[[broadcasts]]</code> e riscritti, con log <code>File messaggi automatici in formato 0.16-0.18: convertito a [[broadcasts]] (N broadcast)</code>.</li>
-        <li><strong>Formati durata (0.21.0)</strong>: <code>intervalSeconds</code>, <code>cooldownSeconds</code> e i comandi <code>/utils kit cooldown</code>, <code>/utils broadcast interval</code>, <code>/utils economy interval</code> accettano secondi interi oppure <code>s</code>/<code>m</code>/<code>h</code>/<code>d</code> (es. <code>30s</code>, <code>15m</code>, <code>2h</code>, <code>1d</code>, <code>7d</code>, <code>1h30m</code>; con spazi tra componenti <code>"1h 30m"</code>). Stringhe non valide → default con avviso.</li>
-        <li>Default alla prima creazione: 2 broadcast con 300 s, suono ding attivo (<code>minecraft:block.note_block.pling</code>, volume 0.9, pitch 1.4).</li>
-      </ul>
+[integration]
+debug = false</code></pre>
+      <p>Altre sezioni presenti (generate con i default): <code>[teleportation]</code> → <code>[teleportation.homes]</code>, <code>[teleportation.warps]</code>, <code>[teleportation.tpa]</code> (vedi sezione 7.6 del brief); <code>[player]</code> (flag per ogni comando, <code>invseeEditable = false</code>, <code>repairAllEnabled = true</code>, <code>flyPersistOnReconnect = true</code>, <code>godPersistOnReconnect = true</code>, <code>healExtinguishFire = true</code>, <code>healEffects</code> con 17 effetti negativi rimossi da <code>/heal</code>); <code>[broadcast]</code> (<code>enabled = true</code>); <code>[sounds]</code> (<code>enabled = true</code>, <code>volume = 1.0</code>, moltiplicatore 0..2).</p>
 
-      <h2>Gruppi e permessi (<code>serverwelcome-groups.toml</code>)</h2>
+      <h2>serverwelcome-groups.toml</h2>
+      <p>Gruppi interni, senza dipendenza da LuckPerms. Ogni player ha un gruppo <code>primary</code> e può sommare più gruppi <code>secondary</code>.</p>
       <pre><code>[[perms.groups]]
-id = "admin"
-displayName = "Admin"
-type = "primary"       # primary | secondary
-permissions = ["serverwelcome.admin"]
+id = "member"
+displayName = "Novizio"
+type = "primary"
+permissions = []
 
 [[perms.groups]]
 id = "vip"
 displayName = "VIP"
 type = "secondary"
-permissions = ["serverwelcome.bypass.interaction"]</code></pre>
-      <p>I gruppi aggiuntivi si assegnano con <code>/utils group add &lt;player&gt; &lt;gruppo&gt;</code>; i permessi effettivi sono l'unione di gruppo principale e aggiuntivi.</p>
+permissions = ["serverwelcome.bypass.interaction"]
 
-      <h2>Moduli e suoni</h2>
-      <p>In <code>serverwelcome-common.toml</code>:</p>
-      <pre><code>[broadcast]
-enabled = true        # interruttore di config del modulo broadcast
+[[perms.groups]]
+id = "admin"
+displayName = "Admin"
+type = "primary"
+permissions = ["serverwelcome.admin"]</code></pre>
+      <p>Gestione da comando: <code>/utils group list|create|delete|set|add|remove|type|displayname|perm add|remove</code>. Dopo una modifica manuale eseguire <code>/utils reload</code>.</p>
 
-[sounds]
-enabled = true        # suoni vanilla di feedback
-volume = 1.0          # 0..2, moltiplicato per i volumi dei singoli suoni
+      <h2>serverwelcome-kits.toml</h2>
+      <p>Ogni kit usa <code>id</code>, <code>displayName</code>, <code>type</code> (<code>free</code> | <code>permanent</code> | <code>single</code>), <code>price</code>, <code>cooldownSeconds</code> e <code>items</code> come array di stringhe SNBT.</p>
+      <pre><code>[[kits]]
+id = "starter"
+displayName = "Kit iniziale"
+type = "free"
+price = 0.0
+cooldownSeconds = "1h"   # equivalente a 3600; numero intero = secondi
+items = [
+    "{count:1,id:\"minecraft:diamond_sword\"}",
+]</code></pre>
+      <p>I kit si creano con <code>/utils kit create &lt;id&gt; [nome...]</code>, che converte l'inventario dell'admin in SNBT preservando componenti, incantesimi e NBT.</p>
 
-[integration]
-debug = false         # log dettagliato (kit, broadcast, suono, permessi, ...)</code></pre>
-      <p>Lo stato on/off dei moduli è in <code>serverwelcome-modules.toml</code> e si gestisce con <code>/utils module ...</code>; vedi la pagina <a href="modules.html">Moduli</a>. La guida completa a tutte le chiavi è nel file <code>docs/CONFIGURAZIONE.md</code> del repository.</p>
+      <h2>serverwelcome-broadcasts.toml</h2>
+      <pre><code>worlds = ["*"]
+
+[[broadcasts]]
+text = "&6[Server Utils] &fBenvenuto su &e{server}&f!"
+intervalSeconds = 300      # 5..604800, oppure "30s", "15m", "2h", "1d", "1h 30m"
+soundEnabled = true
+soundId = "minecraft:block.note_block.pling"
+soundVolume = 0.9
+soundPitch = 1.4</code></pre>
+
+      <h2>serverwelcome-spawn.toml</h2>
+      <p>Creato con <code>active = false</code>. Esempio dopo <code>/utils setspawn</code>:</p>
+      <pre><code>active = true
+world = "minecraft:overworld"
+x = 11
+y = 66
+z = -5
+yaw = 18.150326
+pitch = -7.800027</code></pre>
+
+      <h2>serverwelcome-warps.toml</h2>
+      <p>I warp si creano nel punto in cui si trova l'admin con <code>/setwarp &lt;nome&gt;</code> e si eliminano con <code>/delwarp &lt;nome&gt;</code>; il prezzo si modifica con <code>/utils warp setprice</code>.</p>
+      <pre><code>[[warps]]
+name = "cappella"
+world = "minecraft:overworld"
+x = 120.5
+y = 70.0
+z = -30.5
+yaw = 90.0
+pitch = 0.0
+price = 0.0</code></pre>
+      <p>Il prezzo è addebitato solo al completamento del teletrasporto. <code>defaultAvailable=false</code> in <code>[teleportation.warps]</code> richiede il permesso <code>serverwelcome.warps.use</code> o admin.</p>
+
+      <h2>serverwelcome-clearlag.toml</h2>
+      <p>Configurazione del modulo <code>clearlag</code> (0.24.0). File predefinito:</p>
+      <pre><code>enabled = true
+intervalSeconds = 300
+warningEnabled = true
+warningSeconds = 10
+warningText = "&amp;e[ClearLag] &amp;fI drop a terra verranno rimossi tra &amp;c{seconds} &amp;fsecondi!"
+cleanupMessageEnabled = true
+cleanupMessageText = "&amp;a[ClearLag] &amp;fRimossi &amp;e{count} &amp;fdrop dal terreno."
+minAgeSeconds = 0
+excludedItems = []
+worlds = ["*"]</code></pre>
+      <table>
+        <thead><tr><th>Chiave</th><th>Default</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>enabled</code></td><td><code>true</code></td><td>Abilita la pulizia automatica. Con <code>false</code> (<code>/utils clearlag on|off</code>) il timer è fermo, ma il modulo resta attivo e <code>/utils clearlag now</code> funziona; <code>/utils info</code> mostra <code>clearlag=off</code></td></tr>
+          <tr><td><code>intervalSeconds</code></td><td><code>300</code></td><td>Secondi tra due pulizie: 5..604800 (7 giorni). Accetta anche durate stringa (<code>"30s"</code>, <code>"5m"</code>, <code>"1h"</code>, <code>"1d"</code>)</td></tr>
+          <tr><td><code>warningEnabled</code></td><td><code>true</code></td><td>Invia un avviso prima della pulizia automatica (una volta per ciclo; non per <code>now</code>)</td></tr>
+          <tr><td><code>warningSeconds</code></td><td><code>10</code></td><td>Anticipo dell'avviso: 1..3600 secondi (anche durata). Se ≥ <code>intervalSeconds</code>, l'avviso parte subito dopo la pulizia precedente con i secondi effettivi</td></tr>
+          <tr><td><code>warningText</code></td><td><code>&amp;e[ClearLag] &amp;fI drop a terra verranno rimossi tra &amp;c{seconds} &amp;fsecondi!</code></td><td>Testo dell'avviso: max 512 caratteri, senza a capo; <code>{seconds}</code> = secondi mancanti, <code>{server}</code> = <code>welcome.serverName</code>; colori <code>&amp;</code>/<code>§</code></td></tr>
+          <tr><td><code>cleanupMessageEnabled</code></td><td><code>true</code></td><td>Invia un messaggio a fine pulizia (automatica o manuale), anche con 0 drop rimossi (<code>{count}</code> = 0)</td></tr>
+          <tr><td><code>cleanupMessageText</code></td><td><code>&amp;a[ClearLag] &amp;fRimossi &amp;e{count} &amp;fdrop dal terreno.</code></td><td>Testo del messaggio di pulizia: max 512 caratteri, senza a capo; <code>{count}</code> = drop rimossi, <code>{server}</code>; colori <code>&amp;</code>/<code>§</code></td></tr>
+          <tr><td><code>minAgeSeconds</code></td><td><code>0</code></td><td>Età minima dei drop da rimuovere: 0 = tutti (0..86400 = 24 ore; anche durata); i drop più recenti restano a terra</td></tr>
+          <tr><td><code>excludedItems</code></td><td><code>[]</code></td><td>Oggetti esclusi (max 200): ID esatto (<code>minecraft:diamond</code>), tag (<code>#minecraft:swords</code>), wildcard (<code>*_sword</code> sul path, <code>minecraft:*_ore</code> sull'ID completo)</td></tr>
+          <tr><td><code>worlds</code></td><td><code>["*"]</code></td><td>Mondi in cui pulire: <code>["*"]</code> = tutti, oppure elenco di dimensioni (es. <code>["minecraft:overworld", "minecraft:the_nether"]</code>); avviso e messaggio raggiungono solo i player nei mondi gestiti</td></tr>
+        </tbody>
+      </table>
+      <p>Valori non validi → default con avviso <code>[serverwelcome-clearlag.toml] ...</code> in console; TOML malformato → impostazioni precedenti mantenute. Modificabile da comando con <code>/utils clearlag ...</code> (scrittura canonica del file) oppure a mano + <code>/utils reload</code>. Esempio con esclusioni e due mondi:</p>
+      <pre><code>intervalSeconds = "15m"
+warningSeconds = "30s"
+excludedItems = ["minecraft:diamond", "#minecraft:swords", "*_shulker_box"]
+worlds = ["minecraft:overworld", "minecraft:the_nether"]</code></pre>
+
+      <h2>serverwelcome-modules.toml</h2>
+      <p>Tabella <code>[modules]</code> con un booleano per modulo (tutti <code>true</code> di default; un file esistente senza un modulo nuovo viene migrato automaticamente aggiungendolo con <code>true</code> e un avviso in console). 15 voci in totale.</p>
+      <pre><code>[modules]
+welcome = true
+prefix = true
+perms = true
+interaction = true
+economy = true
+kits = true
+teleportation = true
+homes = true
+warps = true
+tpa = true
+player = true
+broadcast = true
+shortcommands = true
+spawn = true
+clearlag = true</code></pre>
     </main>
   </div>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.23.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.24.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>
+
   <script src="assets/js/main.js"></script>
 </body>
 </html>

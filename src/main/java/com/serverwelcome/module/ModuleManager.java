@@ -1,6 +1,7 @@
 package com.serverwelcome.module;
 
 import com.serverwelcome.ServerWelcomeMod;
+import com.serverwelcome.clearlag.ClearLagManager;
 import com.serverwelcome.config.ModulesConfig;
 import com.serverwelcome.config.ServerWelcomeConfig;
 import java.nio.file.Path;
@@ -137,12 +138,17 @@ public final class ModuleManager {
      * {@code true} se la funzione del modulo è operativa: modulo attivo e, per i moduli
      * che hanno un flag {@code enabled} in {@code serverwelcome-common.toml}, anche quel
      * flag attivo. {@code KITS} non ha un flag legacy: dipende solo dal modulo.
+     * {@code CLEARLAG} usa {@code enabled} del proprio file
+     * {@code serverwelcome-clearlag.toml} (pulizia automatica on/off).
      * {@code TELEPORTATION} usa {@code teleportation.enabled}; i sottomoduli sommano
      * anche il proprio {@code enabled} (es. {@code teleportation.homes.enabled}).
      */
     public static boolean isActive(ModuleId module) {
         if (!isEnabled(module)) {
             return false;
+        }
+        if (module == ModuleId.CLEARLAG) {
+            return ClearLagManager.isEnabled();
         }
         if (module == ModuleId.KITS || module == ModuleId.SHORT_COMMANDS || module == ModuleId.SPAWN) {
             return true;
@@ -168,6 +174,7 @@ public final class ModuleManager {
             case BROADCAST -> ServerWelcomeConfig.BROADCAST_ENABLED.get();
             case SHORT_COMMANDS -> true;
             case SPAWN -> true;
+            case CLEARLAG -> true;
         };
     }
 

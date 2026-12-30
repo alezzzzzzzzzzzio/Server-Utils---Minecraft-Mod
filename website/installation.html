@@ -4,17 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Installazione — Server Utils</title>
-  <meta name="description" content="Come installare Server Utils su un server Minecraft 1.21.11 con NeoForge 21.11.42 o Fabric, configurazione iniziale e aggiornamento.">
+  <meta name="description" content="Installazione di Server Utils su server NeoForge 1.21.11 o Fabric 1.21.11: prerequisiti, configurazione e avvio.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
   <header class="header">
     <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
-    <div class="header-actions">
-      <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod" class="btn">GitHub</a>
-      <a href="download.html" class="btn btn-primary">v0.23.0</a>
-    </div>
+    <div class="header-actions"><a href="index.html" class="btn">Panoramica</a></div>
   </header>
 
   <div class="main">
@@ -32,86 +29,67 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta">
-        <strong>0.23.0</strong> · release candidata<br>
-        NeoForge 21.11.42 · Fabric<br>Minecraft 1.21.11
-      </div>
+      <div class="sidebar-meta"><strong>0.24.0</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
       <div class="page-head">
         <h1>Installazione</h1>
-        <p>Server Utils va installata <strong>solo sul server</strong>: i giocatori possono entrare senza installare la mod. Sono disponibili due jar con lo stesso comportamento di gioco, uno per NeoForge e uno per Fabric.</p>
+        <p>Procedura per eseguire Server Utils su un server dedicato Minecraft 1.21.11 con NeoForge o Fabric.</p>
+      </div>
+
+      <div class="note caution">
+        <strong>Solo lato server.</strong> Il JAR va collocato nella cartella <code>mods/</code> del server. Non va installato sul client dei giocatori.
       </div>
 
       <h2>Prerequisiti</h2>
-      <table>
-        <thead><tr><th>Piattaforma</th><th>Requisiti</th><th>Jar</th></tr></thead>
-        <tbody>
-          <tr>
-            <td><strong>NeoForge</strong> (anche ArcLight)</td>
-            <td>Minecraft 1.21.11, NeoForge 21.11.42, Java 21</td>
-            <td><code>serverutils-0.23.0-neoforge.jar</code> (release)</td>
-          </tr>
-          <tr>
-            <td><strong>Fabric</strong></td>
-            <td>Minecraft 1.21.11, Fabric Loader ≥ 0.20.1 (oppure Loader 0.19.2 con la variante <code>serverutils-0.23.0-fabric-loader0.19.2.jar</code>), Fabric API 0.141.7+1.21.11, Java 21</td>
-            <td><code>serverutils-0.23.0-fabric.jar</code> (release)</td>
-          </tr>
-        </tbody>
-      </table>
-      <div class="note">
-        <strong>Mod solo server-side.</strong> Su NeoForge la classe mod è <code>@Mod(dist = Dist.DEDICATED_SERVER)</code>; su Fabric <code>fabric.mod.json</code> ha <code>"environment": "server"</code>. Nessun payload di rete obbligatorio e nessuna registrazione lato client.
-      </div>
+      <ul>
+        <li>Server Minecraft <strong>1.21.11</strong> con <strong>Java 21</strong>.</li>
+        <li><strong>NeoForge 21.11.42</strong> (es. ArcLight) oppure <strong>Fabric Loader ≥ 0.20.1 + Fabric API 0.141.7+1.21.11</strong> (variante anche per Fabric Loader 0.19.2).</li>
+        <li>Per la compilazione dal sorgente: Gradle wrapper 9.2.1 e ModDevGradle 2.0.152 (NeoForge); per Fabric Gradle con JDK 25 e toolchain Java 21.</li>
+      </ul>
 
-      <h2>Installazione su server</h2>
+      <h2>Installare il JAR</h2>
       <ol>
-        <li>Scarica il jar corretto dalla pagina <a href="download.html">Download</a> o dalle Release GitHub.</li>
-        <li>Metti il jar nella cartella <code>mods/</code> del server (accanto a NeoForge o a Fabric Loader + Fabric API).</li>
-        <li>Avvia il server: al primo avvio vengono creati i file di configurazione in <code>config/</code> (nella cartella di lavoro del server; nei server di sviluppo <code>run/config/</code>).</li>
-        <li>Verifica con <code>/utils info</code> (versione, moduli e stato) e <code>/utils help</code> in gioco.</li>
+        <li>Ottieni <code>serverutils-0.24.0-neoforge.jar</code> o <code>serverutils-0.24.0-fabric.jar</code> dalla pagina <a href="download.html">Download</a> (variante <code>serverutils-0.24.0-fabric-loader0.19.2.jar</code> per Fabric Loader 0.19.2).</li>
+        <li>Copia il file nella cartella <code>mods/</code> del server.</li>
+        <li>Avvia il server. Al primo avvio la mod crea i file TOML in <code>config/</code> (<code>serverwelcome-*.toml</code>, inclusi <code>serverwelcome-spawn.toml</code> e <code>serverwelcome-clearlag.toml</code>); nessuna configurazione è obbligatoria per partire (tutti i moduli attivi di default, i kit partono vuoti).</li>
+        <li>In gioco (o da console/RCON) esegui <code>/utils info</code> per verificare versione, stato e moduli attivi, e <code>/utils help</code> per l'elenco comandi.</li>
       </ol>
 
-      <h2>Configurazione iniziale</h2>
-      <p>Al primo avvio vengono generati sei file nella cartella <code>config/</code>:</p>
-      <ul>
-        <li><code>serverwelcome-common.toml</code> — impostazioni generali: moduli, benvenuto, prefisso, permessi, restrizioni, economia, teleportazione, player, broadcast, suoni, debug.</li>
-        <li><code>serverwelcome-groups.toml</code> — gruppi interni principali e aggiuntivi con i permessi (predefiniti <code>member</code>, <code>vip</code>, <code>admin</code>).</li>
-        <li><code>serverwelcome-kits.toml</code> — kit con oggetti SNBT, tipo, prezzo e <code>cooldownSeconds</code>.</li>
-        <li><code>serverwelcome-modules.toml</code> — stato on/off dei moduli.</li>
-        <li><code>serverwelcome-warps.toml</code> — warp globali con coordinate e prezzo.</li>
-        <li><code>serverwelcome-broadcasts.toml</code> — messaggi automatici (formato <code>[[broadcasts]]</code> con testo, intervallo e suono per ogni broadcast).</li>
-      </ul>
-      <p>I file sono compatibili tra NeoForge e Fabric (stesse chiavi e stesso formato). I dati dei giocatori usano meccanismi di persistenza propri del loader (<code>PlayerPersisted</code> su NeoForge, Data Attachment su Fabric): i file di configurazione si possono copiare, il playerdata no.</p>
+      <h2>Avvio dell'ambiente di sviluppo</h2>
+      <pre><code># NeoForge (radice)
+.\gradlew.bat runServer    # cartella run/, --nogui
+.\gradlew.bat runClient    # cartella run-client/, --quickPlayMultiplayer 127.0.0.1:25565
 
-      <h2>Aggiornamento da versioni precedenti</h2>
-      <ul>
-        <li>Fai un backup di <code>config/</code> prima di aggiornare.</li>
-        <li><strong>Broadcast</strong>: i file 0.16-0.18 (chiavi globali + <code>messages</code>) vengono convertiti automaticamente in <code>[[broadcasts]]</code> al primo avvio o <code>/utils reload</code>, con log <code>File messaggi automatici in formato 0.16-0.18: convertito a [[broadcasts]] (N broadcast)</code>.</li>
-        <li><strong>Kit</strong>: i kit esistenti senza <code>cooldownSeconds</code> restano validi (cooldown 0 = nessun cooldown); il campo viene scritto alla prima modifica da comando.</li>
-        <li><strong>Moduli</strong>: nuovi moduli aggiunti automaticamente come attivi in <code>serverwelcome-modules.toml</code>.</li>
-      </ul>
+# Fabric (cartella fabric/)
+.\gradlew.bat runServer
+.\gradlew.bat runClient</code></pre>
+      <p>Le due configurazioni usano cartelle separate, quindi server e client possono restare aperti contemporaneamente. Se il server non è attivo, il client si apre comunque sul menu principale.</p>
 
-      <h2>Server di sviluppo (dal sorgente)</h2>
-      <p><strong>NeoForge</strong> (radice del repository, richiede JDK 21):</p>
-      <pre><code>.\gradlew.bat build      # -> build/libs/serverutils-0.23.0.jar
-.\gradlew.bat runServer  # server dev in run/ (porta 25565, RCON 25576)
-.\gradlew.bat runClient  # client dev in run-client/, si connette a 127.0.0.1:25565</code></pre>
-      <p><strong>Fabric</strong> (cartella <code>fabric/</code>; Gradle gira con JDK 25, toolchain Java 21):</p>
-      <pre><code>cd fabric
-.\gradlew.bat build      # -> fabric/build/libs/serverutils-0.23.0.jar
-.\gradlew.bat runServer  # server dev Fabric in fabric/run/
-.\gradlew.bat runClient  # client dev Fabric in fabric/run-client/</code></pre>
-      <p>I config di sviluppo sono in <code>run/config/</code>; il client dev si connette automaticamente a <code>127.0.0.1:25565</code> con username <code>Dev</code>.</p>
+      <h2>Accesso amministrativo</h2>
+      <p>Il primo admin (OP level 2 o gruppo interno <code>admin</code>) può configurare tutto da comando. I comandi <code>/utils ...</code> sono eseguibili dalla console, via RCON oppure da un giocatore OP level 2 / con il nodo <code>serverwelcome.admin</code>.</p>
+
+      <h2>Compilazione dal sorgente</h2>
+      <pre><code># NeoForge (radice)
+.\gradlew.bat build                 # build/libs/serverutils-0.24.0.jar (JDK 21)
+
+# Fabric (cartella fabric/)
+.\gradlew.bat build                 # fabric/build/libs/serverutils-0.24.0.jar (Gradle con JDK 25, toolchain Java 21)
+
+# Variante Fabric Loader 0.19.2
+.\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2
+# → serverutils-fabric-loader0.19.2-0.24.0.jar</code></pre>
     </main>
   </div>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.23.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.24.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>
+
   <script src="assets/js/main.js"></script>
 </body>
 </html>

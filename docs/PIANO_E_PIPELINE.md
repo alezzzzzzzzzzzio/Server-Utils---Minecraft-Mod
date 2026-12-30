@@ -361,6 +361,20 @@ Mod NeoForge **server-only** per ArcLight 1.21.11 che gestisce:
 
 **Deliverable**: suggerimenti Tab di `/utils group perm add|remove` arricchiti con i permessi dei plugin/mod del catalogo rilevati sul server, su NeoForge e Fabric.
 
+### Fase 30 - Modulo `clearlag` (richiesta utente, versione 0.24.0 su NeoForge e Fabric)
+
+- [x] **Modulo**: `ModuleId.CLEARLAG("clearlag")` (15° modulo, di primo livello, nessuna dipendenza, attivo di default), `ModulesConfig.DESCRIPTIONS`, `ModuleManager.isActive` → modulo attivo **e** `enabled` di `serverwelcome-clearlag.toml`, `module.name.clearlag = "ClearLag"`, migrazione automatica di `serverwelcome-modules.toml`.
+- [x] **Configurazione**: `clearlag/ClearLagConfig` (`config/serverwelcome-clearlag.toml`: `enabled`, `intervalSeconds`, `warningEnabled`, `warningSeconds`, `warningText`, `cleanupMessageEnabled`, `cleanupMessageText`, `minAgeSeconds`, `excludedItems`, `worlds`; default 300 s, avviso 10 s, messaggio on, età 0, nessuna esclusione, tutti i mondi; durate `s/m/h/d`; limiti 5..604800, 1..3600, 0..86400, testi 512, esclusioni 200; validazione tollerante con avvisi e scrittura canonica), `clearlag/ClearLagRules` (ID esatto, `#tag`, wildcard su path o ID completo).
+- [x] **Logica**: `clearlag/ClearLagManager` (timer a tick: avviso una volta per ciclo entro `warningSeconds`, pulizia automatica, filtri mondi/esclusioni/età minima, messaggio di pulizia anche con 0 drop, `cleanupNow` che azzera il timer e funziona con `enabled=false`, statistiche ultima pulizia, log caricamento/ricarica/pulizia/avviso, mutatori sincronizzati con salvataggio).
+- [x] **Comandi e messaggi**: `command/ClearLagCommands` (`/utils clearlag status|list|now|clear|on|off|interval|warning|message|minage|exclude|worlds` con `adminGate(ModuleId.CLEARLAG)` e suggerimenti Tab); chiavi `clearlag.*`, `utils.help.admin.clearlag`, `utils.info.features` con `clearlag=%s`.
+- [x] **Integrazione**: `ServerWelcomeMod` (listener `ServerTickEvent.Post` su NeoForge / `ServerTickEvents.END_SERVER_TICK` su Fabric), `ConfigManager` (load/reload + log `clearlag=on|off`), `ServerWelcomeCommands` (nodo + help), `ModuleCommands`.
+- [x] **Test NeoForge 0.24.0** (server + client reali): migrazione 14→15; log default; script RCON 88/88 PASS; test TOML a mano (durate, duplicati, `*`, fuori range, malformato, limite 200, persistenza dopo riavvio); test client (`now`/`status`, avviso e messaggio colorati, filtro mondi, `off`, `now` con solo messaggio).
+- [x] **Test Fabric 0.24.0** (server + client reali): migrazione 15/15; log default; script RCON 88/88 PASS; test automatico con client reale (avviso a 3 s, pulizia automatica `rimossi 4 drop in 3 mondi`, esclusione reale `minecraft:diamond` → `rimossi 2 drop ... esclusi 1`).
+- [x] **Build e pulizia**: NeoForge 447.596 byte (164 voci, 68 sorgenti), Fabric 859.340 byte (179 voci, 74 sorgenti), variante Loader 0.19.2 859.339 byte; `dist/` con i tre jar 0.24.0; server/client chiusi, forceload rimosso, config ClearLag ai default, `serverwelcome-modules.toml` con `clearlag = true`.
+- [x] **Docs**: `README.md`, `docs/CONFIGURAZIONE.md`, `docs/ARCHITETTURA_TECNICA.md` §27, `docs/VERIFICHE_TECNICHE.md` §36, `docs/RISCHI_E_TEST.md` rischio 20 + checklist, `docs/PORTING_FABRIC.md` §5.9, `docs/README.md`, `docs/BRIEF_AGENTE_SITO_WEB.md`, `fabric/README.md`, `CHANGELOG.md` dei due progetti, sito `website/` aggiornati a 0.24.0.
+
+**Deliverable**: modulo ClearLag con pulizia periodica dei drop a terra, avviso e messaggio opzionali e personalizzabili, esclusioni (ID/tag/wildcard), età minima e filtro mondi, configurabile da `serverwelcome-clearlag.toml` e `/utils clearlag ...` su NeoForge e Fabric.
+
 ## Ordine di priorità (se il tempo è limitato)
 
 1. Gruppi/permessi interni (valore alto, rischio basso).

@@ -447,6 +447,7 @@ public final class Messages {
         put("module.name.broadcast", "Messaggi automatici", "Automatic broadcasts");
         put("module.name.shortcommands", "ShortCommands", "ShortCommands");
         put("module.name.spawn", "Spawn", "Spawn");
+        put("module.name.clearlag", "ClearLag", "ClearLag");
 
         // Comuni e help/info aggiornati (teleportazione e negozio)
         put("common.playerOnly", "Solo un player può usare questo comando.",
@@ -473,9 +474,12 @@ public final class Messages {
         put("utils.help.admin.setspawn",
                 "/utils setspawn [player] — imposta lo spawn del server dove si trova il player (o il player indicato)",
                 "/utils setspawn [player] — sets the server spawn where the player stands (or the given player)");
+        put("utils.help.admin.clearlag",
+                "/utils clearlag status|now|on|off|interval <durata>|warning on|off|delay <durata>|text <testo...>|message on|off|text <testo...>|minage <durata>|exclude list|add|remove <oggetto>|worlds all|add|remove <dimensione> — pulizia periodica dei drop a terra",
+                "/utils clearlag status|now|on|off|interval <duration>|warning on|off|delay <duration>|text <text...>|message on|off|text <text...>|minage <duration>|exclude list|add|remove <item>|worlds all|add|remove <dimension> — periodic ground drop cleanup");
         put("utils.info.features",
-                "Funzioni: benvenuto=%s, prefisso=%s (%s), gruppi=%s (%s gruppi), restrizioni=%s, economia=%s, kit=%s (%s kit), teleportazione=%s (case=%s, warp=%s, tpa=%s), player=%s (%s/12 comandi), broadcast=%s (%s messaggi), spawn=%s",
-                "Features: welcome=%s, prefix=%s (%s), groups=%s (%s groups), restrictions=%s, economy=%s, kits=%s (%s kits), teleportation=%s (homes=%s, warps=%s, tpa=%s), player=%s (%s/12 commands), broadcast=%s (%s messages), spawn=%s");
+                "Funzioni: benvenuto=%s, prefisso=%s (%s), gruppi=%s (%s gruppi), restrizioni=%s, economia=%s, kit=%s (%s kit), teleportazione=%s (case=%s, warp=%s, tpa=%s), player=%s (%s/12 comandi), broadcast=%s (%s messaggi), spawn=%s, clearlag=%s",
+                "Features: welcome=%s, prefix=%s (%s), groups=%s (%s groups), restrictions=%s, economy=%s, kits=%s (%s kits), teleportation=%s (homes=%s, warps=%s, tpa=%s), player=%s (%s/12 commands), broadcast=%s (%s messages), spawn=%s, clearlag=%s");
         put("utils.info.commands",
                 "Comandi: /utils help, /utils info | player: /balance, /serverkits, /shop, /home, /warp, /tpa, /feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair",
                 "Commands: /utils help, /utils info | players: /balance, /serverkits, /shop, /home, /warp, /tpa, /feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair");
@@ -819,5 +823,119 @@ public final class Messages {
                 "Invalid volume: use a value between %s and %s.");
         put("broadcast.err.invalidPitch", "Pitch non valido: usa un valore tra %s e %s.",
                 "Invalid pitch: use a value between %s and %s.");
+
+        // ClearLag (modulo clearlag): pulizia periodica dei drop a terra
+        put("clearlag.status.header",
+                "ClearLag: modulo %s, pulizia automatica %s, intervallo %ss, prossima pulizia tra %ss, mondi: %s",
+                "ClearLag: module %s, automatic cleanup %s, interval %ss, next cleanup in %ss, worlds: %s");
+        put("clearlag.state.on", "attiva", "enabled");
+        put("clearlag.state.off", "disattivata", "disabled");
+        put("clearlag.feature.on", "attivo", "enabled");
+        put("clearlag.feature.off", "disattivato", "disabled");
+        put("clearlag.status.warning", "Avviso: %s, anticipo %ss, testo: %s",
+                "Warning: %s, lead time %ss, text: %s");
+        put("clearlag.status.message", "Messaggio di pulizia: %s, testo: %s",
+                "Cleanup message: %s, text: %s");
+        put("clearlag.status.minage", "Età minima dei drop: %ss", "Minimum drop age: %ss");
+        put("clearlag.status.excluded", "Oggetti esclusi (%s): %s", "Excluded items (%s): %s");
+        put("clearlag.status.last", "Ultima pulizia: %s", "Last cleanup: %s");
+        put("clearlag.last.none", "nessuna pulizia ancora eseguita", "no cleanup performed yet");
+        put("clearlag.last.value", "rimossi %s drop (esclusi %s, troppo recenti %s)",
+                "removed %s drops (excluded %s, too recent %s)");
+        put("clearlag.now.ok",
+                "Pulizia eseguita: rimossi %s drop, esclusi %s, troppo recenti %s, mondi puliti: %s; %s. Prossima pulizia automatica tra %ss.",
+                "Cleanup performed: removed %s drops, excluded %s, too recent %s, worlds cleaned: %s; %s. Next automatic cleanup in %ss.");
+        put("clearlag.now.messageOn", "messaggio inviato a %s player", "message sent to %s players");
+        put("clearlag.now.messageOff", "messaggio di pulizia disattivato", "cleanup message disabled");
+        put("clearlag.alreadyOn", "La pulizia automatica di ClearLag è già attiva.",
+                "ClearLag automatic cleanup is already enabled.");
+        put("clearlag.alreadyOff", "La pulizia automatica di ClearLag è già disattivata.",
+                "ClearLag automatic cleanup is already disabled.");
+        put("clearlag.on.ok", "Pulizia automatica di ClearLag attivata (intervallo: %ss).",
+                "ClearLag automatic cleanup enabled (interval: %ss).");
+        put("clearlag.off.ok",
+                "Pulizia automatica di ClearLag disattivata (il comando /utils clearlag now resta disponibile).",
+                "ClearLag automatic cleanup disabled (/utils clearlag now is still available).");
+        put("clearlag.interval.ok", "Intervallo di ClearLag impostato a %s secondi.",
+                "ClearLag interval set to %s seconds.");
+        put("clearlag.warning.alreadyOn", "L'avviso di ClearLag è già attivo.",
+                "ClearLag warning is already enabled.");
+        put("clearlag.warning.alreadyOff", "L'avviso di ClearLag è già disattivato.",
+                "ClearLag warning is already disabled.");
+        put("clearlag.warning.on.ok", "Avviso di ClearLag attivato (anticipo: %ss).",
+                "ClearLag warning enabled (lead time: %ss).");
+        put("clearlag.warning.off.ok", "Avviso di ClearLag disattivato.",
+                "ClearLag warning disabled.");
+        put("clearlag.warning.delay.ok", "Anticipo dell'avviso di ClearLag impostato a %s secondi.",
+                "ClearLag warning lead time set to %s seconds.");
+        put("clearlag.warning.text.ok", "Testo dell'avviso di ClearLag aggiornato.",
+                "ClearLag warning text updated.");
+        put("clearlag.message.alreadyOn", "Il messaggio di pulizia di ClearLag è già attivo.",
+                "ClearLag cleanup message is already enabled.");
+        put("clearlag.message.alreadyOff", "Il messaggio di pulizia di ClearLag è già disattivato.",
+                "ClearLag cleanup message is already disabled.");
+        put("clearlag.message.on.ok", "Messaggio di pulizia di ClearLag attivato.",
+                "ClearLag cleanup message enabled.");
+        put("clearlag.message.off.ok", "Messaggio di pulizia di ClearLag disattivato.",
+                "ClearLag cleanup message disabled.");
+        put("clearlag.message.text.ok", "Testo del messaggio di pulizia di ClearLag aggiornato.",
+                "ClearLag cleanup message text updated.");
+        put("clearlag.minage.ok", "Età minima dei drop da rimuovere impostata a %s secondi.",
+                "Minimum drop age set to %s seconds.");
+        put("clearlag.err.interval",
+                "Intervallo non valido: usa un valore tra %s e %s secondi oppure s/m/h/d (es. 30s, 5m, 1h, 1d).",
+                "Invalid interval: use a value between %s and %s seconds or s/m/h/d (e.g. 30s, 5m, 1h, 1d).");
+        put("clearlag.err.warning",
+                "Anticipo dell'avviso non valido: usa un valore tra %s e %s secondi oppure s/m/h/d (es. 10s, 30s, 1m, 5m).",
+                "Invalid warning lead time: use a value between %s and %s seconds or s/m/h/d (e.g. 10s, 30s, 1m, 5m).");
+        put("clearlag.err.minage",
+                "Età minima non valida: usa un valore tra %s e %s secondi oppure s/m/h/d (0 = tutti).",
+                "Invalid minimum age: use a value between %s and %s seconds or s/m/h/d (0 = all).");
+        put("clearlag.exclude.list.header", "Oggetti esclusi da ClearLag (%s):",
+                "ClearLag excluded items (%s):");
+        put("clearlag.exclude.list.empty", "Nessun oggetto escluso: tutti i drop vengono rimossi.",
+                "No excluded items: all drops are removed.");
+        put("clearlag.exclude.list.entry", "- %s", "- %s");
+        put("clearlag.exclude.add.already", "L'oggetto '%s' è già escluso dalla pulizia.",
+                "Item '%s' is already excluded from cleanup.");
+        put("clearlag.exclude.add.ok", "Oggetto '%s' aggiunto alle esclusioni (totale: %s).",
+                "Item '%s' added to exclusions (total: %s).");
+        put("clearlag.exclude.remove.ok", "Oggetto '%s' rimosso dalle esclusioni (rimasti: %s).",
+                "Item '%s' removed from exclusions (remaining: %s).");
+        put("clearlag.exclude.remove.notFound", "L'oggetto '%s' non è tra le esclusioni.",
+                "Item '%s' is not in the exclusions.");
+        put("clearlag.worlds.alreadyAll", "ClearLag pulisce già in tutti i mondi.",
+                "ClearLag already cleans all worlds.");
+        put("clearlag.worlds.all.ok", "ClearLag pulirà in tutti i mondi.",
+                "ClearLag will clean all worlds.");
+        put("clearlag.worlds.add.already", "Il mondo '%s' è già incluso (mondi: %s).",
+                "World '%s' is already included (worlds: %s).");
+        put("clearlag.worlds.add.ok", "Mondo '%s' aggiunto ai mondi di ClearLag. Mondi: %s.",
+                "World '%s' added to ClearLag worlds. Worlds: %s.");
+        put("clearlag.worlds.remove.allWorlds",
+                "ClearLag pulisce in tutti i mondi ('*'): per limitarlo usa prima /utils clearlag worlds add <dimensione>.",
+                "ClearLag cleans all worlds ('*'): to restrict it, first use /utils clearlag worlds add <dimension>.");
+        put("clearlag.worlds.remove.notFound", "Il mondo '%s' non è tra i mondi di ClearLag (mondi: %s).",
+                "World '%s' is not among ClearLag worlds (worlds: %s).");
+        put("clearlag.worlds.remove.ok", "Mondo '%s' rimosso dai mondi di ClearLag. Mondi: %s.",
+                "World '%s' removed from ClearLag worlds. Worlds: %s.");
+        put("clearlag.list.worldsAll", "tutti i mondi", "all worlds");
+        put("clearlag.err.emptyText", "Il testo non può essere vuoto.", "Text cannot be empty.");
+        put("clearlag.err.multiline", "Il testo non può contenere a capo.", "Text cannot contain line breaks.");
+        put("clearlag.err.tooLong", "Testo troppo lungo (massimo %s caratteri).",
+                "Text too long (maximum %s characters).");
+        put("clearlag.err.pattern",
+                "Pattern non valido: '%s' (usa un ID come minecraft:diamond, un tag come #minecraft:swords o una wildcard come *_sword).",
+                "Invalid pattern: '%s' (use an ID like minecraft:diamond, a tag like #minecraft:swords or a wildcard like *_sword).");
+        put("clearlag.err.unknownItem",
+                "Oggetto o tag sconosciuto: '%s' (controlla l'ID; le wildcard sono sempre accettate).",
+                "Unknown item or tag: '%s' (check the ID; wildcards are always accepted).");
+        put("clearlag.err.maxExcluded",
+                "Raggiunto il limite di %s oggetti esclusi: rimuovine uno prima di aggiungerne altri.",
+                "Reached the limit of %s excluded items: remove one before adding more.");
+        put("clearlag.err.invalidWorld", "Dimensione non valida: '%s' (esempio: minecraft:overworld).",
+                "Invalid dimension: '%s' (example: minecraft:overworld).");
+        put("clearlag.err.save", "Salvataggio di serverwelcome-clearlag.toml fallito (dettagli in console).",
+                "Saving serverwelcome-clearlag.toml failed (details in console).");
     }
 }
