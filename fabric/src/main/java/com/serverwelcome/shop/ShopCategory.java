@@ -15,20 +15,30 @@ import net.minecraft.world.item.Items;
  * {@code shop.category.<id>}: schede e layout della GUI si adattano automaticamente.
  */
 public enum ShopCategory {
-    KITS("kits", ModuleId.KITS, Items.CHEST, Items.LIGHT_BLUE_STAINED_GLASS_PANE),
-    HOMES("homes", ModuleId.HOMES, Items.RED_BED, Items.LIME_STAINED_GLASS_PANE),
-    TPA("tpa", ModuleId.TPA, Items.ENDER_PEARL, Items.MAGENTA_STAINED_GLASS_PANE);
+    KITS("kits", ModuleId.KITS, Items.CHEST, Items.LIGHT_BLUE_STAINED_GLASS_PANE, "chest"),
+    HOMES("homes", ModuleId.HOMES, Items.RED_BED, Items.LIME_STAINED_GLASS_PANE, "heart"),
+    TPA("tpa", ModuleId.TPA, Items.ENDER_PEARL, Items.MAGENTA_STAINED_GLASS_PANE, "star");
 
     private final String id;
     private final ModuleId module;
     private final Item icon;
     private final Item activePane;
+    private final String headId;
 
-    ShopCategory(String id, ModuleId module, Item icon, Item activePane) {
+    ShopCategory(String id, ModuleId module, Item icon, Item activePane, String headId) {
         this.id = id;
         this.module = module;
         this.icon = icon;
         this.activePane = activePane;
+        this.headId = headId;
+    }
+
+    /**
+     * Id della testa personalizzata usata come icona della scheda nel negozio
+     * (catalogo Custom Heads, con fallback alle teste predefinite).
+     */
+    public String headId() {
+        return headId;
     }
 
     /** Vetro colorato usato come scheda attiva nel negozio (colore distintivo per categoria). */

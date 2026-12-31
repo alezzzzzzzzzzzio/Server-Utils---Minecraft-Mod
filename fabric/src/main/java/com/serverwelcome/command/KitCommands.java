@@ -35,10 +35,10 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * Comandi dei kit.
  *
- * <p>Comandi pubblici (nessun permesso) sotto {@code /serverkits} — nome distinto da
- * {@code /kit} per evitare conflitti con altri mod:</p>
+ * <p>Comandi pubblici (nessun permesso) sotto {@code /kit} e {@code /serverkits} — nome distinto da
+ * (alias storico mantenuto):</p>
  * <ul>
- *   <li>{@code /serverkits} o {@code /serverkits shop}: apre il negozio GUI;</li>
+ *   <li>{@code /kit}, {@code /serverkits} o {@code /serverkits shop}: apre il negozio GUI sulla scheda Kit;</li>
  *   <li>{@code /serverkits list}: elenco kit con tipo/prezzo/stato;</li>
  *   <li>{@code /serverkits claim <kit>}: riscatta kit gratuiti o permanenti sbloccati;</li>
  *   <li>{@code /serverkits buy <kit>}: come il click nel negozio (riscatta o acquista).</li>
@@ -77,6 +77,11 @@ public final class KitCommands {
                         .then(Commands.argument("kit", StringArgumentType.word())
                                 .suggests(KIT_SUGGESTIONS)
                                 .executes(KitCommands::buy))));
+
+        // Alias corto /kit: apre il negozio direttamente sulla scheda Kit (stesso gate del modulo kits).
+        dispatcher.register(Commands.literal("kit")
+                .requires(source -> ModuleManager.isEnabled(ModuleId.KITS))
+                .executes(KitCommands::shop));
     }
 
     private static int shop(CommandContext<CommandSourceStack> context) {
@@ -87,7 +92,7 @@ public final class KitCommands {
             return 0;
         }
         ShopMenu.open(player, ShopCategory.KITS);
-        ConfigManager.debug("Comando /serverkits shop di {}: negozio aperto sulla scheda Kit ({} kit)",
+        ConfigManager.debug("Comando /kit o /serverkits shop di {}: negozio aperto sulla scheda Kit ({} kit)",
                 player.getGameProfile().name(), KitManager.kits().size());
         return Command.SINGLE_SUCCESS;
     }

@@ -160,7 +160,7 @@ public final class ServerWelcomeCommands {
                             .executes(ServerWelcomeCommands::balanceOther)));
         }
 
-        // Comandi pubblici dei kit: /serverkits (nome distinto da /kit per evitare conflitti con altri mod).
+        // Comandi pubblici dei kit: /kit e /serverkits (alias; aprono il negozio sulla scheda Kit).
         KitCommands.registerPublic(dispatcher);
 
         // Teleportazione: Homes, Warps, TPA e negozio generico (/shop).

@@ -1,5 +1,8 @@
 package com.serverwelcome.shop;
 
+import com.serverwelcome.customheads.CustomHead;
+import com.serverwelcome.customheads.CustomHeadsDefaults;
+import com.serverwelcome.customheads.CustomHeadsManager;
 import com.serverwelcome.economy.EconomyManager;
 import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
@@ -32,11 +35,12 @@ import net.minecraft.world.item.component.ItemLore;
  *
  * <p>Layout:</p>
  * <ul>
- *   <li>riga 0 (slot 0..8): schede delle categorie attive a sinistra come vetro colorato
- *       (colore distintivo per categoria se selezionata, vetro grigio se inattiva; la
- *       selezionata ha nome oro in grassetto, prefisso "» " e lore "Categoria
- *       selezionata"), separatore ciano dopo l'ultima scheda, icona della categoria
- *       attiva al centro (slot 4, non cliccabile) e cornice ciano nell'ultimo slot;</li>
+ *   <li>riga 0 (slot 0..8): schede delle categorie attive a sinistra come teste
+ *       personalizzate (Custom Heads: icona della categoria, fallback all'oggetto icona;
+ *       la selezionata ha glint, nome oro in grassetto, prefisso "» " e lore "Categoria
+ *       selezionata"; le inattive nome grigio e lore "Clicca per aprire questa categoria"),
+ *       separatore ciano dopo l'ultima scheda, icona della categoria attiva al centro
+ *       (slot 4, non cliccabile) e cornice ciano nell'ultimo slot;</li>
  *   <li>righe 1-4 (slot 9..44): area offerte con cornice ciano ai lati e sfondo scuro;
  *       le offerte vengono centrate (orizzontalmente e verticalmente) nello spazio
  *       disponibile: 1 offerta al centro, poche offerte in riga al centro, fino a
@@ -220,9 +224,27 @@ public final class ShopMenu extends ChestMenu {
         return pane;
     }
 
+    /** Testa della categoria dal catalogo Custom Heads, con fallback alle teste predefinite. */
+    private static ItemStack buildCategoryHead(ShopCategory category) {
+        String headId = category.headId();
+        if (headId != null) {
+            CustomHead head = CustomHeadsManager.findHead(headId).orElse(null);
+            if (head == null) {
+                head = CustomHeadsDefaults.heads().stream()
+                        .filter(candidate -> candidate.id().equals(headId))
+                        .findFirst().orElse(null);
+            }
+            if (head != null) {
+                return CustomHeadsManager.buildHeadStack(head);
+            }
+        }
+        return new ItemStack(category.icon());
+    }
+
     private static ItemStack buildTabIcon(ShopCategory category, boolean selected, Lang lang) {
-        // Scheda = vetro colorato della categoria se attiva, vetro grigio se inattiva.
-        ItemStack icon = new ItemStack(selected ? category.activePane() : Items.GRAY_STAINED_GLASS_PANE);
+        // Scheda = testa personalizzata della categoria (Custom Heads) con nome, lore e
+        // glint quando selezionata; nessun pannello di vetro come icona delle sezioni.
+        ItemStack icon = buildCategoryHead(category);
         MutableComponent label = Component.literal(Messages.tr(lang, "shop.category." + category.id()));
         MutableComponent name;
         if (selected) {
@@ -236,6 +258,9 @@ public final class ShopMenu extends ChestMenu {
                 selected ? "shop.tab.selected" : "shop.tab.click"))
                 .withStyle(selected ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);
         icon.set(DataComponents.LORE, new ItemLore(List.of(loreLine)));
+        if (selected) {
+            icon.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        }
         return icon;
     }
 
