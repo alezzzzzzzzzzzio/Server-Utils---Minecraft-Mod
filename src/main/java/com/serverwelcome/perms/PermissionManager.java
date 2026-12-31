@@ -149,6 +149,15 @@ public final class PermissionManager {
         if (original instanceof ServerPlayer player) {
             return player;
         }
+        // Durante l'invio dell'albero comandi nel join (PlayerList.placeNewPlayer ->
+        // sendPlayerPermissionLevel -> Commands.sendCommands) il player non e' ancora in
+        // playerList.getPlayers(): l'entita' del source e' pero' il player stesso.
+        // Accettarla solo se il suo commandSource() coincide con il source originale:
+        // sotto /execute as <altro> il source resta quello del chiamante, quindi la
+        // verifica per identita' continua a fermare lo spoofing.
+        if (source.getEntity() instanceof ServerPlayer entity && entity.commandSource() == original) {
+            return entity;
+        }
         MinecraftServer server = source.getServer();
         if (server == null || server.getPlayerList() == null) {
             return null;
