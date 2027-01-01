@@ -17,6 +17,7 @@ import com.serverwelcome.prefix.PrefixManager;
 import com.serverwelcome.spawn.SpawnManager;
 import com.serverwelcome.teleport.TeleportService;
 import com.serverwelcome.teleport.tpa.TpaManager;
+import com.serverwelcome.update.UpdateNotifier;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -62,6 +63,7 @@ public class ServerWelcomeMod implements ModInitializer {
             KitManager.onServerStarted(server);
             PermissionAdvisor.logDetected();
         });
+        ServerLifecycleEvents.SERVER_STOPPING.register(LoginManager::onServerStopping);
         ServerLifecycleEvents.SERVER_STOPPED.register(ServerContext::clear);
 
         // Comandi: /utils (alias /serverutils, /serverwelcome), /balance, /serverkits, homes/warps/tpa, /shop, Player Management.
@@ -74,6 +76,7 @@ public class ServerWelcomeMod implements ModInitializer {
             SpawnManager.onPlayerLoggedIn(player);
             PlayerManager.onPlayerLoggedIn(player);
             LoginManager.onPlayerJoined(player);
+            UpdateNotifier.onPlayerLoggedIn(player);
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             ServerPlayer player = handler.player;

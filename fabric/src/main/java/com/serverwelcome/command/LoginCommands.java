@@ -5,6 +5,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.serverwelcome.login.LoginConfig;
 import com.serverwelcome.login.LoginManager;
@@ -23,6 +24,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,8 +39,10 @@ import net.minecraft.server.level.ServerPlayer;
  * {@code LoginGuardMixin} / {@link LoginManager#isAllowedLockedCommand(String)}).</p>
  *
  * <p>Admin sotto {@code /utils} (modulo attivo, permesso admin): {@code /utils login
- * status <player>}, {@code /utils login reset <player>} (azzera la password),
- * {@code /utils login unpremium <player>} (rimuove il flag premium).</p>
+ * settings|timeout <durata>|lockout <durata>}, {@code /utils login spawn [set [player]|clear]}
+ * (spawn temporaneo di login/registrazione), {@code /utils login status <player>},
+ * {@code /utils login reset <player>} (azzera la password), {@code /utils login
+ * unpremium <player>} (rimuove il flag premium).</p>
  */
 public final class LoginCommands {
     private static final SuggestionProvider<CommandSourceStack> PLAYER_SUGGESTIONS =
@@ -107,6 +111,15 @@ public final class LoginCommands {
                         .then(Commands.argument("durata", StringArgumentType.string())
                                 .suggests(DURATION_SUGGESTIONS)
                                 .executes(LoginCommands::adminLockout)))
+                .then(Commands.literal("spawn")
+                        .executes(LoginCommands::adminSpawnStatus)
+                        .then(Commands.literal("set")
+                                .executes(context -> adminSpawnSet(context, null))
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .executes(context -> adminSpawnSet(context,
+                                                EntityArgument.getPlayer(context, "player")))))
+                        .then(Commands.literal("clear")
+                                .executes(LoginCommands::adminSpawnClear)))
                 .then(Commands.literal("status")
                         .then(Commands.argument("player", StringArgumentType.word())
                                 .suggests(PLAYER_SUGGESTIONS)
@@ -206,6 +219,23 @@ public final class LoginCommands {
             return 0;
         }
         int result = LoginManager.adminSetLockout(source, (int) parsed.getAsLong());
+        return result != 0 ? Command.SINGLE_SUCCESS : 0;
+    }
+
+    private static int adminSpawnStatus(CommandContext<CommandSourceStack> context) {
+        int result = LoginManager.adminSpawnStatus(context.getSource());
+        return result != 0 ? Command.SINGLE_SUCCESS : 0;
+    }
+
+    private static int adminSpawnSet(CommandContext<CommandSourceStack> context, ServerPlayer explicitTarget)
+            throws CommandSyntaxException {
+        ServerPlayer target = explicitTarget != null ? explicitTarget : context.getSource().getPlayer();
+        int result = LoginManager.adminSetLoginSpawn(context.getSource(), target);
+        return result != 0 ? Command.SINGLE_SUCCESS : 0;
+    }
+
+    private static int adminSpawnClear(CommandContext<CommandSourceStack> context) {
+        int result = LoginManager.adminClearLoginSpawn(context.getSource());
         return result != 0 ? Command.SINGLE_SUCCESS : 0;
     }
 

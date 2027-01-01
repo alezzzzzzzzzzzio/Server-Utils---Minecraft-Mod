@@ -50,6 +50,10 @@ public final class Messages {
         put("update.available",
                 "Nuova versione disponibile: %s (installata: %s, file: %s). Esegui /utils update per installarla: servirà un riavvio del server.",
                 "New version available: %s (installed: %s, file: %s). Run /utils update to install it: a server restart will be required.");
+        // Notifica automatica agli admin: volutamente inglese per entrambi i valori.
+        put("update.admin.available",
+                "New Server Utils version available: %s (running %s). Use /utils update to install it, then restart the server.",
+                "New Server Utils version available: %s (running %s). Use /utils update to install it, then restart the server.");
         put("update.applied",
                 "Server Utils aggiornato alla versione %s (%s): riavvia il server per caricare la nuova versione.",
                 "Server Utils updated to version %s (%s): restart the server to load the new version.");
@@ -292,12 +296,12 @@ public final class Messages {
                 "You bought the kit %s for %s and received the items. Balance: %s. "
                         + "To get it again, buy it again.");
         put("kit.claim.locked",
-                "Il kit %s non è sbloccato: acquistalo dal negozio (/serverkits) o con /serverkits buy %s.",
-                "The kit %s is locked: buy it from the shop (/serverkits) or with /serverkits buy %s.");
+                "Il kit %s non è sbloccato: acquistalo dal negozio (/kit) o con /serverkits buy %s.",
+                "The kit %s is locked: buy it from the shop (/kit) or with /serverkits buy %s.");
         put("kit.claim.singleOnly",
-                "Il kit %s è a acquisto singolo: acquistalo dal negozio (/serverkits) o con /serverkits buy %s "
+                "Il kit %s è a acquisto singolo: acquistalo dal negozio (/kit) o con /serverkits buy %s "
                         + "(ogni acquisto lo consegna una volta).",
-                "The kit %s is a single-purchase kit: buy it from the shop (/serverkits) or with /serverkits buy %s "
+                "The kit %s is a single-purchase kit: buy it from the shop (/kit) or with /serverkits buy %s "
                         + "(each purchase delivers it once).");
 
         // Kit: elenco pubblico
@@ -382,8 +386,8 @@ public final class Messages {
         put("utils.help.public.header", "Comandi per tutti i player:", "Commands for all players:");
         put("utils.help.public.balance", "/balance [player] — mostra il tuo saldo (di un altro player: solo admin)",
                 "/balance [player] — show your balance (another player's balance: admin only)");
-        put("utils.help.public.kits", "/serverkits [shop|list|claim <kit>|buy <kit>] — negozio e riscatto kit",
-                "/serverkits [shop|list|claim <kit>|buy <kit>] — kit shop and redemption");
+        put("utils.help.public.kits", "/kit | /serverkits [shop|list|claim <kit>|buy <kit>] — negozio e riscatto kit",
+                "/kit | /serverkits [shop|list|claim <kit>|buy <kit>] — kit shop and redemption");
         put("utils.help.admin.header", "Comandi admin (permesso serverwelcome.admin o OP level 2):",
                 "Admin commands (serverwelcome.admin permission or OP level 2):");
         put("utils.help.admin.help", "/utils help — questo aiuto", "/utils help — this help");
@@ -523,8 +527,8 @@ public final class Messages {
                 "/utils clearlag status|now|on|off|interval <durata>|warning on|off|delay <durata>|text <testo...>|message on|off|text <testo...>|minage <durata>|exclude list|add|remove <oggetto>|worlds all|add|remove <dimensione> — pulizia periodica dei drop a terra",
                 "/utils clearlag status|now|on|off|interval <duration>|warning on|off|delay <duration>|text <text...>|message on|off|text <text...>|minage <duration>|exclude list|add|remove <item>|worlds all|add|remove <dimension> - periodic ground drop cleanup");
         put("utils.help.admin.login",
-                "/utils login settings|timeout <durata>|lockout <durata>|status|reset|unpremium <player> - gestisce il modulo Login (timer, blocco, account, reset password, premium)",
-                "/utils login settings|timeout <duration>|lockout <duration>|status|reset|unpremium <player> - manages the Login module (timer, lockout, accounts, password reset, premium)");
+                "/utils login settings|timeout <durata>|lockout <durata>|spawn [set [player]|clear]|status|reset|unpremium <player> - gestisce il modulo Login (timer, blocco, spawn di login, account, reset password, premium)",
+                "/utils login settings|timeout <duration>|lockout <duration>|spawn [set [player]|clear]|status|reset|unpremium <player> - manages the Login module (timer, lockout, login spawn, accounts, password reset, premium)");
         put("utils.help.admin.heads",
                 "/utils heads list|info|add|remove|rename|settexture|setcategory|give|reload | category list|add|rename|seticon|remove|move - gestione Custom Heads",
                 "/utils heads list|info|add|remove|rename|settexture|setcategory|give|reload | category list|add|rename|seticon|remove|move - Custom Heads management");
@@ -532,8 +536,8 @@ public final class Messages {
                 "Funzioni: benvenuto=%s, prefisso=%s (%s), gruppi=%s (%s gruppi), restrizioni=%s, economia=%s, kit=%s (%s kit), teleportazione=%s (case=%s, warp=%s, tpa=%s), player=%s (%s/12 comandi), broadcast=%s (%s messaggi), spawn=%s, clearlag=%s, customheads=%s (%s teste)",
                 "Features: welcome=%s, prefix=%s (%s), groups=%s (%s groups), restrictions=%s, economy=%s, kits=%s (%s kits), teleportation=%s (homes=%s, warps=%s, tpa=%s), player=%s (%s/12 commands), broadcast=%s (%s messages), spawn=%s, clearlag=%s, customheads=%s (%s heads)");
         put("utils.info.commands",
-                "Comandi: /utils help, /utils info | player: /balance, /serverkits, /shop, /customheads, /home, /warp, /tpa, /feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair",
-                "Commands: /utils help, /utils info | players: /balance, /serverkits, /shop, /customheads, /home, /warp, /tpa, /feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair");
+                "Comandi: /utils help, /utils info | player: /balance, /kit, /serverkits, /shop, /customheads, /home, /warp, /tpa, /feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair",
+                "Commands: /utils help, /utils info | players: /balance, /kit, /serverkits, /shop, /customheads, /home, /warp, /tpa, /feed, /heal, /fly, /god, /enderchest, /workbench, /hat, /ping, /playtime, /invsee, /trash, /repair");
 
         // Negozio generico (categorie, offerte, acquisti)
         put("shop.title", "Negozio Server Utils", "Server Utils Shop");
@@ -1057,6 +1061,21 @@ public final class Messages {
                 "Login timer set to %s seconds: unauthenticated players will be disconnected when it expires.");
         put("login.admin.lockoutSetting.ok", "Durata del blocco tentativi impostata a %s secondi.",
                 "Failed-attempt lockout set to %s seconds.");
+        put("login.admin.spawn.status",
+                "Spawn di login: attivo in %s (%s, %s, %s) yaw=%s pitch=%s",
+                "Login spawn: active in %s (%s, %s, %s) yaw=%s pitch=%s");
+        put("login.admin.spawn.notSet",
+                "Spawn di login: non impostato (i player non autenticati restano nel punto di join).",
+                "Login spawn: not set (unauthenticated players stay at their join position).");
+        put("login.admin.spawn.ok",
+                "Spawn di login impostato in %s (%s, %s, %s) yaw=%s pitch=%s: i player non autenticati verranno portati qui e riportati alla loro posizione dopo login/registrazione.",
+                "Login spawn set to %s (%s, %s, %s) yaw=%s pitch=%s: unauthenticated players will be brought here and returned to their position after login/registration.");
+        put("login.admin.spawn.cleared",
+                "Spawn di login disattivato: i player non autenticati restano nel punto di join.",
+                "Login spawn disabled: unauthenticated players stay at their join position.");
+        put("login.admin.spawn.err.playerOnly",
+                "Per impostare lo spawn di login da console indica un player: /utils login spawn set <player>.",
+                "To set the login spawn from the console specify a player: /utils login spawn set <player>.");
         put("login.err.timeout",
                 "Timer di login non valido: usa un valore tra %s e %s secondi oppure s/m/h/d (es. 30s, 2m, 5m).",
                 "Invalid login timer: use a value between %s and %s seconds or s/m/h/d (e.g. 30s, 2m, 5m).");

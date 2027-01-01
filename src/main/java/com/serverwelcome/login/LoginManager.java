@@ -5,6 +5,7 @@ import com.serverwelcome.ServerWelcomeMod;
 import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
+import com.serverwelcome.perms.InternalGroups;
 import com.serverwelcome.sound.SoundService;
 import com.serverwelcome.text.Lang;
 import com.serverwelcome.text.Messages;
@@ -23,16 +24,26 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Relative;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
@@ -61,6 +72,10 @@ public final class LoginManager {
     private static final String PREFIX = "[Login] ";
     private static final long PENDING_PREMIUM_TTL_MS = 120_000L;
     private static final long REMIND_INTERVAL_MS = 1500L;
+    /** Scostamento massimo (al quadrato) dalla posizione bloccata prima di correggere il client. */
+    private static final double LOCK_POSITION_EPSILON_SQR = 1.0E-4;
+    /** Chiave nel persistent data del player con la posizione da ripristinare dopo lo spawn di login. */
+    private static final String PERSIST_RETURN_KEY = "serverwelcome:login_return";
     private static final Set<String> LOCKED_ALLOWED_COMMANDS =
             Set.of("login", "l", "register", "reg", "premium");
     private static final DateTimeFormatter LAST_LOGIN_FORMAT =
@@ -72,10 +87,14 @@ public final class LoginManager {
     private static volatile Path accountsPath;
 
     private static final Map<UUID, LoginSession> SESSIONS = new ConcurrentHashMap<>();
+    private static final Map<UUID, ReturnPoint> RETURN_POINTS = new ConcurrentHashMap<>();
     private static final Map<String, Long> LOCKOUTS = new ConcurrentHashMap<>();
     private static final Map<String, Long> PREMIUM_PENDING = new ConcurrentHashMap<>();
 
     private LoginManager() {}
+
+    /** Posizione nel mondo prima del teletrasporto allo spawn di login. */
+    private record ReturnPoint(ServerLevel level, double x, double y, double z, float yaw, float pitch) {}
 
     private static final class LoginSession {
         final String name;
@@ -83,14 +102,15 @@ public final class LoginManager {
         final boolean originalInvulnerable;
         volatile boolean authenticated;
         volatile long lastRemindMillis;
+        final AtomicBoolean positionCorrection = new AtomicBoolean();
         int failedAttempts;
-        boolean lockCaptured;
-        ServerLevel lockLevel;
-        double x;
-        double y;
-        double z;
-        float yaw;
-        float pitch;
+        volatile boolean lockCaptured;
+        volatile ServerLevel lockLevel;
+        volatile double x;
+        volatile double y;
+        volatile double z;
+        volatile float yaw;
+        volatile float pitch;
 
         LoginSession(String name, long joinedAtMillis, boolean originalInvulnerable) {
             this.name = name;
@@ -106,6 +126,7 @@ public final class LoginManager {
     public static synchronized void initialize() {
         ensurePaths();
         SESSIONS.clear();
+        RETURN_POINTS.clear();
         LOCKOUTS.clear();
         PREMIUM_PENDING.clear();
         try {
@@ -171,9 +192,18 @@ public final class LoginManager {
         LoginConfig.Data cfg = config;
         LoginAccounts acc = accounts;
         ServerWelcomeMod.LOGGER.info(
-                "Login {}: password {}-{} caratteri, tentativi={}, blocco={}s, timeout={}s, account={} (premium={})",
+                "Login {}: password {}-{} caratteri, tentativi={}, blocco={}s, timeout={}s, spawn login={}, account={} (premium={})",
                 action, cfg.minPasswordLength(), cfg.maxPasswordLength(), cfg.maxLoginAttempts(),
-                cfg.lockoutSeconds(), cfg.loginTimeoutSeconds(), acc.size(), acc.premiumCount());
+                cfg.lockoutSeconds(), cfg.loginTimeoutSeconds(), describeLoginSpawn(cfg),
+                acc.size(), acc.premiumCount());
+    }
+
+    private static String describeLoginSpawn(LoginConfig.Data cfg) {
+        if (!cfg.loginSpawnActive()) {
+            return "non impostato";
+        }
+        return "attivo in " + cfg.loginSpawnWorld() + " (" + cfg.loginSpawnX() + ", " + cfg.loginSpawnY()
+                + ", " + cfg.loginSpawnZ() + ") yaw=" + cfg.loginSpawnYaw() + " pitch=" + cfg.loginSpawnPitch();
     }
 
     /** Riassunto per il log di /utils reload. */
@@ -222,6 +252,11 @@ public final class LoginManager {
         onServerTick(event.getServer());
     }
 
+    /** Listener NeoForge: {@code ServerStoppingEvent} (prima del salvataggio dei playerdata). */
+    public static void onServerStoppingEvent(ServerStoppingEvent event) {
+        onServerStopping(event.getServer());
+    }
+
     // ------------------------------------------------------------------
     // Attivazione/disattivazione modulo
     // ------------------------------------------------------------------
@@ -232,6 +267,7 @@ public final class LoginManager {
                 unlockAll(server);
             } else {
                 SESSIONS.clear();
+                RETURN_POINTS.clear();
             }
             PREMIUM_PENDING.clear();
             ServerWelcomeMod.LOGGER.info("Login: modulo disattivato (accesso libero, nessuna richiesta di password)");
@@ -243,19 +279,31 @@ public final class LoginManager {
         }
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             SESSIONS.remove(player.getUUID());
-            beginSession(player, false);
+            beginSession(player, false, false);
         }
     }
 
     private static void unlockAll(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             LoginSession session = SESSIONS.remove(player.getUUID());
+            ReturnPoint point = RETURN_POINTS.remove(player.getUUID());
+            if (point != null) {
+                if (teleportToReturnPoint(player, point)) {
+                    clearPersistedReturn(player);
+                } else if (session != null && !session.authenticated) {
+                    // Se il ritorno non riesce, il player resta libero ma la posizione
+                    // salvata rimane nel persistent data per il prossimo accesso.
+                    ConfigManager.debug("Login: ritorno alla posizione salvata non riuscito per {}",
+                            player.getGameProfile().name());
+                }
+            }
             if (session != null && !session.authenticated) {
                 player.setInvulnerable(session.originalInvulnerable);
                 player.resetFallDistance();
             }
         }
         SESSIONS.clear();
+        RETURN_POINTS.clear();
     }
 
     // ------------------------------------------------------------------
@@ -263,10 +311,25 @@ public final class LoginManager {
     // ------------------------------------------------------------------
 
     public static void onPlayerJoined(ServerPlayer player) {
-        if (player == null || !ModuleManager.isActive(ModuleId.LOGIN)) {
+        if (player == null) {
             return;
         }
         MinecraftServer server = player.level().getServer();
+        if (server != null) {
+            // Dopo un arresto anomalo il playerdata puo' contenere ancora la posizione dello
+            // spawn di login: il punto salvato nel persistent data permette di recuperare
+            // l'ultima posizione reale nel mondo.
+            ReturnPoint recovered = peekPersistedReturn(player, server);
+            if (recovered != null && teleportToReturnPoint(player, recovered)) {
+                clearPersistedReturn(player);
+                ServerWelcomeMod.LOGGER.info(
+                        "Login: {} riportato all'ultima posizione salvata prima dello spawn di login",
+                        player.getGameProfile().name());
+            }
+        }
+        if (!ModuleManager.isActive(ModuleId.LOGIN)) {
+            return;
+        }
         if (server != null && server.usesAuthentication()) {
             // Server online-mode: tutti i player sono gia' verificati da Mojang.
             LoginSession session = new LoginSession(player.getGameProfile().name(),
@@ -288,10 +351,10 @@ public final class LoginManager {
             LOCKOUTS.remove(lockoutKey(player));
         }
         boolean premiumVerified = consumePendingPremium(name);
-        beginSession(player, premiumVerified);
+        beginSession(player, premiumVerified, true);
     }
 
-    private static void beginSession(ServerPlayer player, boolean premiumVerified) {
+    private static void beginSession(ServerPlayer player, boolean premiumVerified, boolean fromJoin) {
         String name = player.getGameProfile().name();
         long now = System.currentTimeMillis();
         LoginSession session = new LoginSession(name, now, player.isInvulnerable());
@@ -303,6 +366,17 @@ public final class LoginManager {
             SoundService.success(player);
             ServerWelcomeMod.LOGGER.info("Login: {} autenticato come premium (verifica Mojang riuscita)", name);
             return;
+        }
+        if (fromJoin) {
+            RETURN_POINTS.remove(player.getUUID());
+            ReturnPoint returnPoint = applyLoginSpawn(player);
+            if (returnPoint != null) {
+                RETURN_POINTS.put(player.getUUID(), returnPoint);
+                storePersistedReturn(player, returnPoint);
+            }
+        }
+        if (!session.lockCaptured) {
+            captureLockPosition(player, session);
         }
         Optional<LoginAccounts.Account> account = accounts.find(name);
         String timeout = String.valueOf(config.loginTimeoutSeconds());
@@ -323,8 +397,28 @@ public final class LoginManager {
     }
 
     public static void onPlayerLoggedOut(ServerPlayer player) {
-        if (player != null) {
-            SESSIONS.remove(player.getUUID());
+        if (player == null) {
+            return;
+        }
+        SESSIONS.remove(player.getUUID());
+        ReturnPoint point = RETURN_POINTS.remove(player.getUUID());
+        if (point != null && restoreForRemoval(player, point)) {
+            // Ripristina la posizione prima del salvataggio del playerdata (logout) e
+            // rimuove il punto di ritorno persistente.
+            clearPersistedReturn(player);
+        }
+    }
+
+    /** Al momento dello stop del server riporta i player bloccati alla posizione salvata prima dello spawn di login. */
+    public static void onServerStopping(MinecraftServer server) {
+        if (server == null) {
+            return;
+        }
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            ReturnPoint point = RETURN_POINTS.remove(player.getUUID());
+            if (point != null && restoreForRemoval(player, point)) {
+                clearPersistedReturn(player);
+            }
         }
     }
 
@@ -365,12 +459,10 @@ public final class LoginManager {
             if (player.isPassenger()) {
                 player.stopRiding();
             }
-            if (player.level() != session.lockLevel
-                    || player.position().distanceToSqr(session.x, session.y, session.z) > 0.01) {
-                player.teleportTo(session.lockLevel, session.x, session.y, session.z,
-                        Set.of(), session.yaw, session.pitch, true);
-                player.setDeltaMovement(Vec3.ZERO);
-                player.resetFallDistance();
+            boolean movedFromLock = player.level() != session.lockLevel
+                    || player.position().distanceToSqr(session.x, session.y, session.z) > LOCK_POSITION_EPSILON_SQR;
+            if (movedFromLock || session.positionCorrection.getAndSet(false)) {
+                snapToLock(player, session);
             }
         }
     }
@@ -383,6 +475,39 @@ public final class LoginManager {
         session.yaw = player.getYRot();
         session.pitch = player.getXRot();
         session.lockCaptured = true;
+    }
+
+    /**
+     * Riporta il player alla posizione bloccata inviando al client un pacchetto di
+     * teletrasporto assoluto sulla posizione (la rotazione del client resta libera).
+     */
+    private static void snapToLock(ServerPlayer player, LoginSession session) {
+        player.teleportTo(session.lockLevel, session.x, session.y, session.z,
+                Relative.ROTATION, 0.0F, 0.0F, true);
+        player.setDeltaMovement(Vec3.ZERO);
+        player.resetFallDistance();
+    }
+
+    /**
+     * Chiamato dal mixin a ogni pacchetto di movimento di un player bloccato (che viene
+     * annullato): se il client dichiara di essersi spostato dalla posizione bloccata,
+     * segna una correzione da inviare al prossimo tick, cosi' il client non vede il player
+     * muoversi ma viene riportato indietro. Puo' essere chiamato da un thread di rete.
+     */
+    public static void onBlockedMove(ServerPlayer player, ServerboundMovePlayerPacket packet) {
+        if (player == null || packet == null) {
+            return;
+        }
+        LoginSession session = SESSIONS.get(player.getUUID());
+        if (session == null || session.authenticated || !session.lockCaptured) {
+            return;
+        }
+        double dx = packet.getX(session.x) - session.x;
+        double dy = packet.getY(session.y) - session.y;
+        double dz = packet.getZ(session.z) - session.z;
+        if (dx * dx + dy * dy + dz * dz > LOCK_POSITION_EPSILON_SQR) {
+            session.positionCorrection.set(true);
+        }
     }
 
     // ------------------------------------------------------------------
@@ -729,7 +854,83 @@ public final class LoginManager {
                 String.valueOf(cfg.loginTimeoutSeconds()), String.valueOf(cfg.lockoutSeconds()),
                 String.valueOf(cfg.maxLoginAttempts()), String.valueOf(cfg.minPasswordLength()),
                 String.valueOf(cfg.maxPasswordLength()));
+        sendSpawnStatus(source);
         return 1;
+    }
+
+    public static int adminSpawnStatus(CommandSourceStack source) {
+        sendSpawnStatus(source);
+        return 1;
+    }
+
+    private static void sendSpawnStatus(CommandSourceStack source) {
+        LoginConfig.Data cfg = config;
+        if (!cfg.loginSpawnActive()) {
+            sendSource(source, "login.admin.spawn.notSet", ChatFormatting.GRAY);
+            return;
+        }
+        sendSource(source, "login.admin.spawn.status", ChatFormatting.AQUA,
+                cfg.loginSpawnWorld().toString(),
+                String.valueOf(cfg.loginSpawnX()), String.valueOf(cfg.loginSpawnY()),
+                String.valueOf(cfg.loginSpawnZ()),
+                formatRotation(cfg.loginSpawnYaw()), formatRotation(cfg.loginSpawnPitch()));
+    }
+
+    /** Imposta lo spawn di login sul blocco dove si trova il player indicato. */
+    public static int adminSetLoginSpawn(CommandSourceStack source, ServerPlayer target) {
+        if (target == null) {
+            sendSource(source, "login.admin.spawn.err.playerOnly", ChatFormatting.RED);
+            return 0;
+        }
+        MinecraftServer server = target.level().getServer();
+        if (server == null) {
+            sendSource(source, "login.err.saveConfig", ChatFormatting.RED);
+            return 0;
+        }
+        BlockPos pos = target.blockPosition();
+        Identifier world = target.level().dimension().identifier();
+        float yaw = target.getYRot();
+        float pitch = target.getXRot();
+        LoginConfig.Data next = config.withLoginSpawn(true, world,
+                pos.getX(), pos.getY(), pos.getZ(), yaw, pitch);
+        if (!saveConfig(next)) {
+            sendSource(source, "login.err.saveConfig", ChatFormatting.RED);
+            return 0;
+        }
+        config = next;
+        sendSource(source, "login.admin.spawn.ok", ChatFormatting.GREEN,
+                world.toString(), String.valueOf(pos.getX()), String.valueOf(pos.getY()),
+                String.valueOf(pos.getZ()), formatRotation(yaw), formatRotation(pitch));
+        ServerWelcomeMod.LOGGER.info(
+                "Comando login spawn di {}: spawn di login impostato in {} ({}, {}, {}) yaw={} pitch={} (posizione di {})",
+                source.getTextName(), world, pos.getX(), pos.getY(), pos.getZ(), yaw, pitch,
+                target.getGameProfile().name());
+        return 1;
+    }
+
+    /** Disattiva lo spawn di login (i player non autenticati restano nel punto di join). */
+    public static int adminClearLoginSpawn(CommandSourceStack source) {
+        LoginConfig.Data old = config;
+        if (!old.loginSpawnActive()) {
+            sendSource(source, "login.admin.spawn.notSet", ChatFormatting.GRAY);
+            return 1;
+        }
+        LoginConfig.Data next = old.withLoginSpawn(false, old.loginSpawnWorld(),
+                old.loginSpawnX(), old.loginSpawnY(), old.loginSpawnZ(),
+                old.loginSpawnYaw(), old.loginSpawnPitch());
+        if (!saveConfig(next)) {
+            sendSource(source, "login.err.saveConfig", ChatFormatting.RED);
+            return 0;
+        }
+        config = next;
+        sendSource(source, "login.admin.spawn.cleared", ChatFormatting.GREEN);
+        ServerWelcomeMod.LOGGER.info("Comando login spawn di {}: spawn di login disattivato",
+                source.getTextName());
+        return 1;
+    }
+
+    private static String formatRotation(float value) {
+        return String.format(Locale.ROOT, "%.1f", value);
     }
 
     public static int adminSetTimeout(CommandSourceStack source, int seconds) {
@@ -740,8 +941,7 @@ public final class LoginManager {
             return 0;
         }
         LoginConfig.Data old = config;
-        LoginConfig.Data next = new LoginConfig.Data(old.minPasswordLength(), old.maxPasswordLength(),
-                old.maxLoginAttempts(), old.lockoutSeconds(), seconds);
+        LoginConfig.Data next = old.withLoginTimeoutSeconds(seconds);
         if (!saveConfig(next)) {
             sendSource(source, "login.err.saveConfig", ChatFormatting.RED);
             return 0;
@@ -761,8 +961,7 @@ public final class LoginManager {
             return 0;
         }
         LoginConfig.Data old = config;
-        LoginConfig.Data next = new LoginConfig.Data(old.minPasswordLength(), old.maxPasswordLength(),
-                old.maxLoginAttempts(), seconds, old.loginTimeoutSeconds());
+        LoginConfig.Data next = old.withLockoutSeconds(seconds);
         if (!saveConfig(next)) {
             sendSource(source, "login.err.saveConfig", ChatFormatting.RED);
             return 0;
@@ -905,7 +1104,7 @@ public final class LoginManager {
             SESSIONS.put(player.getUUID(), session);
             return session;
         }
-        beginSession(player, false);
+        beginSession(player, false, false);
         session = SESSIONS.get(player.getUUID());
         if (session == null) {
             session = new LoginSession(player.getGameProfile().name(), System.currentTimeMillis(),
@@ -921,6 +1120,163 @@ public final class LoginManager {
         player.setInvulnerable(session.originalInvulnerable);
         player.resetFallDistance();
         player.setDeltaMovement(Vec3.ZERO);
+        ReturnPoint point = RETURN_POINTS.remove(player.getUUID());
+        if (point != null && teleportToReturnPoint(player, point)) {
+            clearPersistedReturn(player);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Spawn di login: teletrasporto, ritorno e persistenza
+    // ------------------------------------------------------------------
+
+    /**
+     * Porta il player allo spawn di login configurato (centro del blocco, stessa convenzione
+     * dello spawn del server) e restituisce la posizione da cui e' stato prelevato, oppure
+     * {@code null} se lo spawn non e' attivo o il teletrasporto non e' riuscito.
+     */
+    private static ReturnPoint applyLoginSpawn(ServerPlayer player) {
+        LoginConfig.Data cfg = config;
+        if (!cfg.loginSpawnActive()) {
+            return null;
+        }
+        MinecraftServer server = player.level().getServer();
+        if (server == null) {
+            return null;
+        }
+        ServerLevel target = resolveLevel(server, cfg.loginSpawnWorld());
+        if (target == null) {
+            ServerWelcomeMod.LOGGER.warn(
+                    "Login: spawn di login attivo in {} ma la dimensione non e' caricata: {} resta nel punto di join",
+                    cfg.loginSpawnWorld(), player.getGameProfile().name());
+            return null;
+        }
+        ReturnPoint point = new ReturnPoint(player.level(), player.getX(), player.getY(), player.getZ(),
+                player.getYRot(), player.getXRot());
+        double x = cfg.loginSpawnX() + 0.5;
+        double y = cfg.loginSpawnY();
+        double z = cfg.loginSpawnZ() + 0.5;
+        boolean teleported;
+        try {
+            teleported = player.teleportTo(target, x, y, z, Set.of(),
+                    cfg.loginSpawnYaw(), cfg.loginSpawnPitch(), true);
+        } catch (RuntimeException e) {
+            ServerWelcomeMod.LOGGER.error("Login: teletrasporto allo spawn di login fallito per {}",
+                    player.getGameProfile().name(), e);
+            return null;
+        }
+        if (!teleported) {
+            ServerWelcomeMod.LOGGER.warn(
+                    "Login: teletrasporto allo spawn di login rifiutato per {}: resta nel punto di join",
+                    player.getGameProfile().name());
+            return null;
+        }
+        player.setDeltaMovement(Vec3.ZERO);
+        player.resetFallDistance();
+        ConfigManager.debug("Login: {} portato allo spawn di login in {} ({}, {}, {})",
+                player.getGameProfile().name(), cfg.loginSpawnWorld(), cfg.loginSpawnX(), cfg.loginSpawnY(),
+                cfg.loginSpawnZ());
+        return point;
+    }
+
+    /** Teletrasporto online verso la posizione salvata (usato dopo il login e quando il modulo viene disattivato). */
+    private static boolean teleportToReturnPoint(ServerPlayer player, ReturnPoint point) {
+        if (player == null || point == null) {
+            return false;
+        }
+        try {
+            boolean ok = player.teleportTo(point.level(), point.x(), point.y(), point.z(),
+                    Set.of(), point.yaw(), point.pitch(), true);
+            if (!ok) {
+                ServerWelcomeMod.LOGGER.warn("Login: ritorno alla posizione salvata rifiutato per {}",
+                        player.getGameProfile().name());
+                return false;
+            }
+            player.setDeltaMovement(Vec3.ZERO);
+            player.resetFallDistance();
+            return true;
+        } catch (RuntimeException e) {
+            ServerWelcomeMod.LOGGER.error("Login: ritorno alla posizione salvata fallito per {}",
+                    player.getGameProfile().name(), e);
+            return false;
+        }
+    }
+
+    /**
+     * Ripristina la posizione prima che il player venga salvato e rimosso (logout, stop del
+     * server): nello stesso livello basta aggiornare la posizione dell'entita', in un'altra
+     * dimensione serve il teletrasporto per aggiornare anche la dimensione salvata.
+     */
+    private static boolean restoreForRemoval(ServerPlayer player, ReturnPoint point) {
+        if (player == null || point == null) {
+            return false;
+        }
+        if (player.level() == point.level()) {
+            player.snapTo(point.x(), point.y(), point.z(), point.yaw(), point.pitch());
+            player.setDeltaMovement(Vec3.ZERO);
+            player.resetFallDistance();
+            return true;
+        }
+        return teleportToReturnPoint(player, point);
+    }
+
+    private static ServerLevel resolveLevel(MinecraftServer server, Identifier dimension) {
+        if (server == null || dimension == null) {
+            return null;
+        }
+        ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION, dimension);
+        return server.getLevel(key);
+    }
+
+    private static void storePersistedReturn(ServerPlayer player, ReturnPoint point) {
+        CompoundTag root = InternalGroups.persistedDataOrCreate(player);
+        CompoundTag tag = new CompoundTag();
+        tag.putString("world", point.level().dimension().identifier().toString());
+        tag.putDouble("x", point.x());
+        tag.putDouble("y", point.y());
+        tag.putDouble("z", point.z());
+        tag.putFloat("yaw", point.yaw());
+        tag.putFloat("pitch", point.pitch());
+        root.put(PERSIST_RETURN_KEY, tag);
+    }
+
+    private static void clearPersistedReturn(ServerPlayer player) {
+        if (player == null) {
+            return;
+        }
+        InternalGroups.persistedDataOrCreate(player).remove(PERSIST_RETURN_KEY);
+    }
+
+    private static ReturnPoint peekPersistedReturn(ServerPlayer player, MinecraftServer server) {
+        CompoundTag root = InternalGroups.persistedData(player).orElse(null);
+        if (root == null) {
+            return null;
+        }
+        CompoundTag tag = root.getCompound(PERSIST_RETURN_KEY).orElse(null);
+        if (tag == null) {
+            return null;
+        }
+        String worldText = tag.getString("world").orElse("");
+        Identifier world = Identifier.tryParse(worldText);
+        ServerLevel level = resolveLevel(server, world);
+        if (level == null) {
+            ServerWelcomeMod.LOGGER.warn(
+                    "Login: posizione salvata prima dello spawn di login non valida (dimensione '{}'): ignoro",
+                    worldText);
+            return null;
+        }
+        double x = tag.getDoubleOr("x", Double.NaN);
+        double y = tag.getDoubleOr("y", Double.NaN);
+        double z = tag.getDoubleOr("z", Double.NaN);
+        if (!Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)) {
+            ServerWelcomeMod.LOGGER.warn(
+                    "Login: posizione salvata prima dello spawn di login non valida (coordinate non finite): ignoro");
+            return null;
+        }
+        float yaw = tag.getFloatOr("yaw", 0.0F);
+        float pitch = tag.getFloatOr("pitch", 0.0F);
+        return new ReturnPoint(level, x, y, z,
+                Float.isFinite(yaw) ? yaw : 0.0F, Float.isFinite(pitch) ? pitch : 0.0F);
     }
 
     private static String validateNewPassword(String username, String password, String confirm) {

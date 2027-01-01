@@ -18,6 +18,7 @@ import com.serverwelcome.prefix.PrefixManager;
 import com.serverwelcome.spawn.SpawnManager;
 import com.serverwelcome.teleport.TeleportService;
 import com.serverwelcome.teleport.tpa.TpaManager;
+import com.serverwelcome.update.UpdateNotifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -84,8 +85,11 @@ public class ServerWelcomeMod {
         NeoForge.EVENT_BUS.addListener(LoginManager::onPlayerLoggedInEvent);
         NeoForge.EVENT_BUS.addListener(LoginManager::onPlayerLoggedOutEvent);
         NeoForge.EVENT_BUS.addListener(LoginManager::onServerTickEvent);
+        NeoForge.EVENT_BUS.addListener(LoginManager::onServerStoppingEvent);
         // Suggerimenti permessi: all'avvio logga i plugin/mod del catalogo rilevati sul server.
         NeoForge.EVENT_BUS.addListener(PermissionAdvisor::onServerStarted);
+        // Aggiornamenti: avviso automatico (una volta per avvio) ai soli admin, in inglese.
+        NeoForge.EVENT_BUS.addListener(UpdateNotifier::onPlayerLoggedInEvent);
 
         LOGGER.info("Server Utils caricato (mod server-only: moduli, config, gruppi, prefisso, dialog, restrizioni, economia, kit, teleportazione, player management e messaggi automatici pronti).");
     }

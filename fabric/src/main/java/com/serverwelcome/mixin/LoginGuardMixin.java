@@ -52,7 +52,14 @@ public abstract class LoginGuardMixin {
     @Inject(method = "handleMovePlayer", at = @At("HEAD"), cancellable = true)
     private void serverwelcome$blockMove(ServerboundMovePlayerPacket packet, CallbackInfo ci) {
         if (serverwelcome$locked()) {
-            ci.cancel();
+            // I pacchetti con una posizione non vengono applicati, ma se il client si e'
+            // spostato rispetto alla posizione bloccata il tick gli invia una correzione
+            // (niente movimento visibile). I pacchetti di sola rotazione passano: il player
+            // puo' guardarsi intorno restando fermo.
+            LoginManager.onBlockedMove(this.player, packet);
+            if (packet.hasPosition() || !packet.hasRotation()) {
+                ci.cancel();
+            }
         }
     }
 
