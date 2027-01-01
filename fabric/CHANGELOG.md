@@ -14,7 +14,7 @@ Port della versione NeoForge (progetto nella radice del repository): stesso mod 
 
 ### Test (0.29.2)
 - **Build**: Fabric 1.21.11 e variante Fabric Loader 0.19.2 compilate con successo; test runtime in gioco lasciati all'utente su sua richiesta (morte/respawn e WorldEdit Fabric da verificare sul server reale).
-- **Verifica post-release v0.29.2 (6/6 PASS)**: harness `PostRelease292` con `UpdateCore` e API GitHub reale dopo la pubblicazione della release `0.29.2`.
+- **Verifica post-release v0.29.2 (6/6 PASS)**: harness `PostRelease292` con `UpdateCore` e API GitHub reale dopo la pubblicazione della release `v0.29.2` (id `506735597`, tag sul commit `fb7f444`): check/download/installazione verificati per Fabric e variante 0.19.2, `releases/latest` = `v0.29.2`, Pages aggiornato a 0.29.2, CI verdi.
 
 ## [0.29.1] - 2027-01-01 - Prefisso: la parentesi aperta prende il colore del displayName del gruppo
 

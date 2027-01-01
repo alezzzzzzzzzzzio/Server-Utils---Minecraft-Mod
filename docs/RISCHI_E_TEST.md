@@ -620,6 +620,6 @@ eoforge.mods.toml\/\abric.mod.json\, licenza \All Rights Reserved\/\All-Rights-
 - [x] Bridge Fabric: `FabricPermissionBridge` registra `PermissionCheckEvent.EVENT`, risolve il chiamante reale, concede i permessi dei gruppi interni esatti o wildcard (`worldedit.*`, `minecraft.command.*`, `serverwelcome.*`) e normalizza `:` in `.`; `DEFAULT` per LuckPerms/OP.
 - [x] Build 0.29.2: NeoForge 616.690 byte (SHA-256 `307bb826...`), Fabric 1.030.245 byte (SHA-256 `ae9bec0a...`), variante 0.19.2 1.030.242 byte (SHA-256 `c658f5fb...`); `gradlew build` riuscito.
 - [~] Test runtime in gioco (morte/respawn e WorldEdit Fabric): lasciati all'utente su sua richiesta; da verificare sul server reale con il jar 0.29.2.
-- [~] Verifica post-release `PostRelease292`: dopo la pubblicazione.
+- [x] Verifica post-release `PostRelease292` 6/6 PASS con API GitHub reale: release `v0.29.2` id `506735597` (tag sul commit `fb7f444`, 3 asset, `releases/latest` = `v0.29.2`), download/installazione verificati per NeoForge, Fabric e variante 0.19.2; Pages aggiornato a 0.29.2 su tutte le 8 pagine; CI `Build` e `Deploy website` verdi.
 - [x] Documentazione e sito aggiornati a 0.29.2.
 

@@ -17,7 +17,7 @@ Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/server
 
 ### Test (0.29.2)
 - **Build**: NeoForge, Fabric 1.21.11 e variante Fabric Loader 0.19.2 compilate con successo (`gradlew build`); test runtime in gioco lasciati all'utente su sua richiesta (morte/respawn e WorldEdit Fabric da verificare sul server reale).
-- **Verifica post-release v0.29.2 (6/6 PASS)**: harness `PostRelease292` con `UpdateCore` e API GitHub reale dopo la pubblicazione della release `v0.29.2`.
+- **Verifica post-release v0.29.2 (6/6 PASS)**: harness `PostRelease292` con `UpdateCore` e API GitHub reale dopo la pubblicazione della release `v0.29.2` (id `506735597`, tag `v0.29.2` sul commit `fb7f444`): check/download/installazione verificati per i 3 asset, `releases/latest` = `v0.29.2`, Pages aggiornato a 0.29.2 su tutte le 8 pagine, CI `Build` e `Deploy website` verdi.
 
 ## [0.29.1] - 2027-01-01 - Prefisso: la parentesi aperta prende il colore del displayName del gruppo
 
