@@ -334,6 +334,13 @@ public final class Messages {
                 "Invalid price: paid kits must have a price greater than 0.");
         put("kit.err.invalidName", "Il nome visualizzato non può essere vuoto (max 64 caratteri).",
                 "The display name cannot be empty (max 64 characters).");
+        put("kit.err.invalidDescription", "La descrizione non può essere vuota (max %s caratteri).",
+                "The description cannot be empty (max %s characters).");
+        put("kit.err.emptyHand", "La mano principale è vuota: tieni in mano l'oggetto da usare come icona del kit.",
+                "Your main hand is empty: hold the item to use as the kit icon.");
+        put("kit.err.iconPlayerOnly",
+                "Solo un player può cambiare l'icona di un kit (l'oggetto viene preso dalla mano).",
+                "Only a player can change a kit icon (the item is taken from the main hand).");
         put("kit.err.invalidCooldown",
                 "Cooldown non valido: usa un valore tra 0 e %s secondi (0 = nessun cooldown) oppure s/m/h/d (es. 30s, 15m, 2h, 1d, 7d).",
                 "Invalid cooldown: use a value between 0 and %s seconds (0 = no cooldown) or s/m/h/d (e.g. 30s, 15m, 2h, 1d, 7d).");
@@ -366,6 +373,12 @@ public final class Messages {
                 "Kit '%s': items updated from your inventory (%s items).");
         put("kit.admin.deleted", "Kit '%s' eliminato.", "Kit '%s' deleted.");
         put("kit.admin.renamed", "Nome del kit '%s' impostato: '%s'.", "Kit '%s' display name set: '%s'.");
+        put("kit.admin.description.set", "Descrizione del kit '%s' impostata: %s.", "Description of kit '%s' set: %s.");
+        put("kit.admin.description.cleared", "Descrizione del kit '%s' rimossa.", "Description of kit '%s' cleared.");
+        put("kit.admin.icon.set", "Icona del kit '%s' impostata: %s.", "Icon of kit '%s' set: %s.");
+        put("kit.admin.icon.cleared",
+                "Icona personalizzata del kit '%s' rimossa: nel negozio torna il primo oggetto del kit.",
+                "Custom icon of kit '%s' cleared: the shop will use the kit's first item again.");
         put("kit.admin.set.free", "Kit '%s' ora è gratuito.", "Kit '%s' is now free.");
         put("kit.admin.set.permanent", "Kit '%s' ora è a sblocco permanente, prezzo %s.",
                 "Kit '%s' is now a permanent unlock kit, price %s.");
@@ -411,8 +424,9 @@ public final class Messages {
         put("utils.help.admin.economy",
                 "/utils economy list|interval|playreward|mobreward|playerreward|give|take|set ... — economia",
                 "/utils economy list|interval|playreward|mobreward|playerreward|give|take|set ... — economy");
-        put("utils.help.admin.kit", "/utils kit create|replace|delete|displayname|set|cooldown|list|give ... — kit",
-                "/utils kit create|replace|delete|displayname|set|cooldown|list|give ... — kits");
+        put("utils.help.admin.kit",
+                "/utils kit create|replace|delete|displayname|description|icon|set|cooldown|list|give ... — kit",
+                "/utils kit create|replace|delete|displayname|description|icon|set|cooldown|list|give ... — kits");
         put("utils.help.admin.module", "/utils module list | enable|disable <modulo> — attiva/disattiva i moduli",
                 "/utils module list | enable|disable <module> — enable/disable modules");
         put("utils.help.nonAdmin", "I comandi admin sono disponibili solo per gli amministratori.",

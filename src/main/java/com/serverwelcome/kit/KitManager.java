@@ -48,6 +48,11 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
  * {@code serverwelcome:kit_cooldowns} (kitId → epoch millis), quindi sopravvive a logout e
  * riavvii del server; i kit con cooldown 0 non scrivono nulla.</p>
  *
+ * <p><b>Personalizzazione</b> (dalla 0.28.0): nome ({@code displayname}), descrizione
+ * ({@code description}) e icona del negozio ({@code icon}). Descrizione e icona sono
+ * opzionali (campi {@code description} e {@code icon} in {@code serverwelcome-kits.toml});
+ * senza icona il negozio usa il primo oggetto del kit.</p>
+ *
  * <p><b>Moduli</b>: con il modulo {@code kits} disattivato riscatto e acquisto vengono
  * rifiutati (i comandi sono già esclusi dall'albero). Il modulo {@code kits} dipende in
  * modo opzionale da {@code economy}: senza economia restano disponibili i kit gratuiti e
@@ -155,7 +160,9 @@ public final class KitManager {
         EMPTY_INVENTORY,
         INVALID_PRICE,
         INVALID_NAME,
+        INVALID_DESCRIPTION,
         INVALID_COOLDOWN,
+        EMPTY_HAND,
         SAVE_FAILED
     }
 
@@ -228,7 +235,7 @@ public final class KitManager {
             return AdminResult.error(AdminStatus.EMPTY_INVENTORY);
         }
         Kit updated = new Kit(existing.id(), existing.displayName(), existing.type(), existing.price(),
-                existing.cooldownSeconds(), copies);
+                existing.cooldownSeconds(), copies, existing.description(), existing.icon());
         List<Kit> next = new ArrayList<>(kits);
         next.set(next.indexOf(existing), updated);
         if (!save(next)) {
@@ -272,7 +279,7 @@ public final class KitManager {
             return AdminResult.error(AdminStatus.INVALID_NAME);
         }
         Kit updated = new Kit(existing.id(), name, existing.type(), existing.price(), existing.cooldownSeconds(),
-                existing.items());
+                existing.items(), existing.description(), existing.icon());
         List<Kit> next = new ArrayList<>(kits);
         next.set(next.indexOf(existing), updated);
         if (!save(next)) {
@@ -280,6 +287,106 @@ public final class KitManager {
         }
         kits = List.copyOf(next);
         ServerWelcomeMod.LOGGER.info("Kit '{}': nome visualizzato impostato a '{}'", id, name);
+        return AdminResult.ok(updated);
+    }
+
+    /**
+     * Imposta la descrizione mostrata nel negozio sotto il nome del kit
+     * (testo non vuoto dopo trim, max {@value KitsConfig#MAX_DESCRIPTION_LENGTH} caratteri).
+     * Per rimuoverla usare {@link #clearDescription(String)}.
+     */
+    public static synchronized AdminResult setDescription(String rawId, String rawDescription) {
+        String id = normalizeId(rawId);
+        if (id == null) {
+            return AdminResult.error(AdminStatus.INVALID_ID);
+        }
+        Kit existing = find(id).orElse(null);
+        if (existing == null) {
+            return AdminResult.error(AdminStatus.NOT_FOUND);
+        }
+        String description = rawDescription == null ? "" : rawDescription.trim();
+        if (description.isEmpty() || description.length() > KitsConfig.MAX_DESCRIPTION_LENGTH) {
+            return AdminResult.error(AdminStatus.INVALID_DESCRIPTION);
+        }
+        return applyDescription(id, existing, description);
+    }
+
+    /** Rimuove la descrizione del kit (nel negozio resta solo il nome e le righe informative). */
+    public static synchronized AdminResult clearDescription(String rawId) {
+        String id = normalizeId(rawId);
+        if (id == null) {
+            return AdminResult.error(AdminStatus.INVALID_ID);
+        }
+        Kit existing = find(id).orElse(null);
+        if (existing == null) {
+            return AdminResult.error(AdminStatus.NOT_FOUND);
+        }
+        return applyDescription(id, existing, "");
+    }
+
+    private static AdminResult applyDescription(String id, Kit existing, String description) {
+        Kit updated = new Kit(existing.id(), existing.displayName(), existing.type(), existing.price(),
+                existing.cooldownSeconds(), existing.items(), description, existing.icon());
+        List<Kit> next = new ArrayList<>(kits);
+        next.set(next.indexOf(existing), updated);
+        if (!save(next)) {
+            return AdminResult.error(AdminStatus.SAVE_FAILED);
+        }
+        kits = List.copyOf(next);
+        if (description.isEmpty()) {
+            ServerWelcomeMod.LOGGER.info("Kit '{}': descrizione rimossa", id);
+        } else {
+            ServerWelcomeMod.LOGGER.info("Kit '{}': descrizione impostata ({} caratteri)", id, description.length());
+        }
+        return AdminResult.ok(updated);
+    }
+
+    /**
+     * Imposta l'icona del negozio del kit copiando l'oggetto indicato (es. l'item in mano
+     * all'admin) con quantità 1; componenti e NBT dell'oggetto vengono preservati.
+     */
+    public static synchronized AdminResult setIcon(String rawId, ItemStack rawIcon) {
+        String id = normalizeId(rawId);
+        if (id == null) {
+            return AdminResult.error(AdminStatus.INVALID_ID);
+        }
+        Kit existing = find(id).orElse(null);
+        if (existing == null) {
+            return AdminResult.error(AdminStatus.NOT_FOUND);
+        }
+        if (rawIcon == null || rawIcon.isEmpty()) {
+            return AdminResult.error(AdminStatus.EMPTY_HAND);
+        }
+        return applyIcon(id, existing, rawIcon.copyWithCount(1));
+    }
+
+    /** Rimuove l'icona personalizzata: nel negozio torna il primo oggetto del kit. */
+    public static synchronized AdminResult clearIcon(String rawId) {
+        String id = normalizeId(rawId);
+        if (id == null) {
+            return AdminResult.error(AdminStatus.INVALID_ID);
+        }
+        Kit existing = find(id).orElse(null);
+        if (existing == null) {
+            return AdminResult.error(AdminStatus.NOT_FOUND);
+        }
+        return applyIcon(id, existing, ItemStack.EMPTY);
+    }
+
+    private static AdminResult applyIcon(String id, Kit existing, ItemStack icon) {
+        Kit updated = new Kit(existing.id(), existing.displayName(), existing.type(), existing.price(),
+                existing.cooldownSeconds(), existing.items(), existing.description(), icon);
+        List<Kit> next = new ArrayList<>(kits);
+        next.set(next.indexOf(existing), updated);
+        if (!save(next)) {
+            return AdminResult.error(AdminStatus.SAVE_FAILED);
+        }
+        kits = List.copyOf(next);
+        if (icon.isEmpty()) {
+            ServerWelcomeMod.LOGGER.info("Kit '{}': icona personalizzata rimossa (uso il primo oggetto del kit)", id);
+        } else {
+            ServerWelcomeMod.LOGGER.info("Kit '{}': icona impostata a '{}'", id, icon.getHoverName().getString());
+        }
         return AdminResult.ok(updated);
     }
 
@@ -304,7 +411,7 @@ public final class KitManager {
             return AdminResult.error(AdminStatus.INVALID_PRICE);
         }
         Kit updated = new Kit(existing.id(), existing.displayName(), type, normalizedPrice, existing.cooldownSeconds(),
-                existing.items());
+                existing.items(), existing.description(), existing.icon());
         List<Kit> next = new ArrayList<>(kits);
         next.set(next.indexOf(existing), updated);
         if (!save(next)) {
@@ -330,7 +437,7 @@ public final class KitManager {
             return AdminResult.error(AdminStatus.INVALID_COOLDOWN);
         }
         Kit updated = new Kit(existing.id(), existing.displayName(), existing.type(), existing.price(), seconds,
-                existing.items());
+                existing.items(), existing.description(), existing.icon());
         List<Kit> next = new ArrayList<>(kits);
         next.set(next.indexOf(existing), updated);
         if (!save(next)) {

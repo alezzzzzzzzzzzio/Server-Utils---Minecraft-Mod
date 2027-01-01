@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Download — Server Utils</title>
-  <meta name="description" content="Scarica Server Utils 0.27.0 per Minecraft 1.21.11 / NeoForge 21.11.42 o Fabric.">
+  <meta name="description" content="Scarica Server Utils 0.28.0 per Minecraft 1.21.11 / NeoForge 21.11.42 o Fabric.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -29,13 +29,13 @@
           <li><a href="download.html" class="active">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.27.0</strong> · 30/12/2026</div>
+      <div class="sidebar-meta"><strong>0.28.0</strong> · 01/01/2027</div>
     </aside>
 
     <main class="content">
       <div class="page-head">
         <h1>Download</h1>
-        <p>Versione 0.27.0 (01/01/2027) per Minecraft 1.21.11. Mod ID interno <code>serverwelcome</code>. Solo lato server: il JAR va in <code>mods/</code> sul server dedicato. Dalla 0.25.0 in poi gli aggiornamenti si possono fare con <code>/utils update</code> + riavvio del server. La 0.27.0 porta il <strong>blocco reale del movimento</strong> durante login/registrazione con <strong>spawn di login configurabile</strong> e ritorno all'ultima posizione nel mondo (persistente anche su logout non autenticato, arresto e crash), <code>/kit</code> che apre il negozio sulla scheda Kit con <strong>schede illustrate da teste personalizzate</strong>, l'<strong>avviso di nuova versione solo agli admin in inglese</strong> e il fix che mostra subito tutti i comandi <code>/utils</code> agli admin senza OP.</p>
+        <p>Versione 0.28.0 (01/01/2027) per Minecraft 1.21.11. Mod ID interno <code>serverwelcome</code>. Solo lato server: il JAR va in <code>mods/</code> sul server dedicato. Dalla 0.25.0 in poi gli aggiornamenti si possono fare con <code>/utils update</code> + riavvio del server. La 0.28.0 rende <strong>personalizzabili i kit dopo la creazione</strong>: l'admin cambia <strong>icona</strong> (<code>/utils kit icon &lt;id&gt;|clear</code>, oggetto nella mano principale), <strong>nome</strong> (<code>/utils kit displayname</code>) e <strong>descrizione</strong> (<code>/utils kit description &lt;id&gt; &lt;testo...&gt;|clear</code>, max 256 caratteri, colori legacy, <code>\n</code>) e il negozio <code>/kit</code> e <code>/shop</code> li mostra al posto del primo oggetto e in cima alla lore. La creazione resta invariata; i file <code>serverwelcome-kits.toml</code> esistenti restano validi senza migrazione.</p>
       </div>
 
       <h2>Piattaforme</h2>
@@ -47,34 +47,34 @@
         </div>
         <div class="card">
           <h3>GitHub Releases</h3>
-          <p>Release più recente (tag <code>v0.27.0</code>) con tutti gli asset.</p>
+          <p>Release più recente (tag <code>v0.28.0</code>) con tutti gli asset.</p>
           <div class="card-cta"><a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest" class="btn btn-primary" target="_blank" rel="noopener">Apri la release</a></div>
         </div>
       </div>
 
-      <h2>Asset della release 0.27.0</h2>
+      <h2>Asset della release 0.28.0</h2>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Server</th><th>File</th><th>Dimensione</th><th>Requisiti</th></tr></thead>
           <tbody>
-            <tr><td>NeoForge / ArcLight</td><td><code>serverutils-0.27.0-neoforge.jar</code></td><td>599.261 byte</td><td>Minecraft 1.21.11, NeoForge 21.11.42, Java 21</td></tr>
-            <tr><td>Fabric</td><td><code>serverutils-0.27.0-fabric.jar</code></td><td>1.011.009 byte</td><td>Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
-            <tr><td>Fabric (Loader 0.19.2)</td><td><code>serverutils-0.27.0-fabric-loader0.19.2.jar</code></td><td>1.011.008 byte</td><td>Minecraft 1.21.11, Fabric Loader 0.19.2, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
+            <tr><td>NeoForge / ArcLight</td><td><code>serverutils-0.28.0-neoforge.jar</code></td><td>603.121 byte</td><td>Minecraft 1.21.11, NeoForge 21.11.42, Java 21</td></tr>
+            <tr><td>Fabric</td><td><code>serverutils-0.28.0-fabric.jar</code></td><td>1.014.921 byte</td><td>Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
+            <tr><td>Fabric (Loader 0.19.2)</td><td><code>serverutils-0.28.0-fabric-loader0.19.2.jar</code></td><td>1.014.919 byte</td><td>Minecraft 1.21.11, Fabric Loader 0.19.2, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
           </tbody>
         </table>
       </div>
-      <p>I due jar Fabric hanno dimensione quasi identica (1.011.009 byte standard, 1.011.008 byte variante) e <code>fabric.mod.json</code> diverso (<code>fabricloader &gt;=0.20.1</code> vs <code>&gt;=0.19.2</code>). Il jar va in <code>mods/</code> sul server, non sul client. La variante Loader 0.19.2 è compilata con lo stesso codice ed è stata avviata a runtime nella 0.27.0 su un server dedicato con Fabric Loader 0.19.2 + Fabric API 0.141.7+1.21.11 (17/17 moduli, join del player e richiesta di registrazione); nella 0.26.1 era stata testata a fondo anche con client reale su menu Custom Heads. <br>SHA-256: NeoForge <code>7430f26dd9a7abb6d1ca379b71cf9fec993fe6ed909166dbabd855abb65a4c43</code>; Fabric <code>084a5f2f3243a05b88336b3790385e54207856071f8ef742b564a23a7ad3881b</code>; variante Loader 0.19.2 <code>405b7a64c456553d497fe449488828fd78812ec5877daede2c36665dd3b1f9f2</code>. La 0.27.0 si installa con <code>/utils update</code> da un server 0.25.0 o successivo (inclusa la 0.26.1); da un server 0.24.0 serve una volta l'installazione manuale.</p>
+      <p>I due jar Fabric hanno dimensione quasi identica (1.014.921 byte standard, 1.014.919 byte variante) e <code>fabric.mod.json</code> diverso (<code>fabricloader &gt;=0.20.1</code> vs <code>&gt;=0.19.2</code>). Il jar va in <code>mods/</code> sul server, non sul client. La variante Loader 0.19.2 è compilata con lo stesso codice ed è stata avviata a runtime nella 0.28.0 su un server dedicato con Fabric Loader 0.19.2 + Fabric API 0.141.7+1.21.11 (17/17 moduli, test RCON dei nuovi comandi <code>kit description</code>/<code>kit icon</code> e di <code>utils help</code>); nella 0.27.0 era stata avviata con join del player e nella 0.26.1 testata a fondo anche con client reale su menu Custom Heads. <br>SHA-256: NeoForge <code>a1c0b9927d87553bf71c0b6d54f33905c9660a5ddc92da598ff77c6de7b8a14e</code>; Fabric <code>9d200ec606641dcf0a50a95a0dfbcc94970dff6150735f8bf48190f1412b407d</code>; variante Loader 0.19.2 <code>19fc9e56efa5aef4c6d25a713dd82614a769c4148e712e658b5a23ba36a18f45</code>. La 0.28.0 si installa con <code>/utils update</code> da un server 0.25.0 o successivo (inclusa la 0.27.0); da un server 0.24.0 serve una volta l'installazione manuale.</p>
 
       <h2>Compilazione dal sorgente</h2>
       <pre><code># NeoForge (radice)
-.\gradlew.bat build                      # build/libs/serverutils-0.27.0.jar (JDK 21)
+.\gradlew.bat build                      # build/libs/serverutils-0.28.0.jar (JDK 21)
 
 # Fabric (cartella fabric/)
-.\gradlew.bat build                      # fabric/build/libs/serverutils-0.27.0.jar (Gradle con JDK 25, toolchain Java 21)
+.\gradlew.bat build                      # fabric/build/libs/serverutils-0.28.0.jar (Gradle con JDK 25, toolchain Java 21)
 
 # Variante Fabric Loader 0.19.2
 .\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2
-# → serverutils-fabric-loader0.19.2-0.27.0.jar</code></pre>
+# → serverutils-fabric-loader0.19.2-0.28.0.jar</code></pre>
 
       <h2>Dopo il download</h2>
       <ol>
@@ -83,6 +83,13 @@
         <li>Verificare con <code>/utils info</code> e i comandi disponibili con <code>/utils help</code>.</li>
       </ol>
 
+      <h2>Novità della 0.28.0</h2>
+      <ul>
+        <li><strong>Kit personalizzabili dopo la creazione</strong>: la creazione resta quella di sempre (<code>/utils kit create &lt;id&gt; [nome...]</code> salva l'inventario). Poi l'admin può cambiare <strong>nome</strong> con <code>/utils kit displayname &lt;id&gt; &lt;nome...&gt;</code>, <strong>descrizione</strong> con <code>/utils kit description &lt;id&gt; &lt;testo...&gt;</code> (testo libero, trim, max 256 caratteri, colori legacy <code>&amp;</code>/<code>§</code>, <code>\n</code> per andare a capo; <code>/utils kit description &lt;id&gt; clear</code> per rimuoverla) e <strong>icona</strong> con <code>/utils kit icon &lt;id&gt;</code> (usa l'oggetto nella mano principale di chi esegue, solo player: componenti, incantesimi e NBT vengono preservati, quantità 1; <code>/utils kit icon &lt;id&gt; clear</code> per tornare al primo oggetto del kit).</li>
+        <li><strong>Negozio <code>/kit</code> e <code>/shop</code></strong>: l'icona personalizzata sostituisce il primo oggetto del kit, il titolo è il nome del kit e la descrizione, se presente, compare in cima alla lore sotto il nome (righe separate da <code>\n</code>, colori legacy, grigio non corsivo) seguita da una riga vuota prima di tipo, prezzo/stato, cooldown e numero oggetti.</li>
+        <li><strong>Configurazione e compatibilità</strong>: <code>serverwelcome-kits.toml</code> accetta i campi opzionali <code>description</code> e <code>icon</code> (SNBT), scritti solo se non vuoti dopo <code>displayName</code>; i file 0.27.0 restano validi senza migrazione, lettura tollerante con avvisi (descrizione oltre 256 caratteri troncata, icona non valida ignorata con fallback al primo oggetto). I comandi esistenti (<code>replace</code>, <code>displayname</code>, <code>set</code>, <code>cooldown</code>) preservano descrizione e icona. Messaggi in italiano e inglese, log del server in italiano.</li>
+        <li><strong>Verifiche</strong>: NeoForge 0.28.0 e Fabric 1.21.11 con server dev + client reale (icona <code>nether_star</code> e spada incantata con glint, testa custom <code>player_head</code> su Fabric, descrizione colorata e multilinea, mano vuota, 256 caratteri, persistenza dopo riavvio, <code>clear</code>, creazione kit invariata); variante Fabric Loader 0.19.2 avviata su server dedicato reale con test RCON.</li>
+      </ul>
       <h2>Novità della 0.27.0</h2>
       <ul>
         <li><strong>Login: blocco movimento e spawn di login</strong>: durante login/registrazione il player non può muoversi (rotazione libera, blocco lato server). Con <code>/utils login spawn set [player]</code> si imposta uno spawn di login: il player non autenticato viene portato lì e, dopo login o registrazione, torna subito all'ultima posizione nel mondo. La posizione di ritorno è salvata nel playerdata e resiste a logout non autenticato, stop del server e crash. Comandi: <code>/utils login spawn</code>, <code>/utils login spawn set [player]</code>, <code>/utils login spawn clear</code>; <code>serverwelcome-login.toml</code> passa a 12 campi.</li>
@@ -121,7 +128,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.27.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.28.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

@@ -2,9 +2,9 @@
 
 Documentazione di progetto per **Server Utils** (mod id interno `serverwelcome`, nome storico poi rinominato), una **mod solo lato server** (i player non devono installare *questa* mod) pensata per un server ibrido **ArcLight** su **Minecraft 1.21.11**. Comando principale `/utils` (alias `/serverutils`, `/serverwelcome`).
 
-Sono disponibili due progetti con la stessa versione (**0.27.0**) e lo stesso comportamento di gioco, organizzati nello stesso repository GitHub:
+Sono disponibili due progetti con la stessa versione (**0.28.0**) e lo stesso comportamento di gioco, organizzati nello stesso repository GitHub:
 - radice del repository (ex `server-welcome-mod/`) — versione **NeoForge 21.11.42** (riferimento, per ArcLight), vedi `NEOFORGE.md`;
-- `fabric/` (ex `server-welcome-fabric/`) - versione **Fabric** (Loader 0.20.1, Fabric API 0.141.7+1.21.11), stesso mod id/versione/artefatto `serverutils-0.27.0.jar`; dettagli e differenze strutturali in `PORTING_FABRIC.md` e `fabric/README.md`.
+- `fabric/` (ex `server-welcome-fabric/`) - versione **Fabric** (Loader 0.20.1, Fabric API 0.141.7+1.21.11), stesso mod id/versione/artefatto `serverutils-0.28.0.jar`; dettagli e differenze strutturali in `PORTING_FABRIC.md` e `fabric/README.md`.
 
 > **Percorsi in questa documentazione**: i documenti storici citano `server-welcome-mod/` e `server-welcome-fabric/` come cartelle locali; nel repository GitHub il progetto NeoForge è nella **radice** e il progetto Fabric è in **`fabric/`** (i file di configurazione e i percorsi interni come `run/config/...` o `build/libs/...` restano invariati nelle rispettive cartelle). La documentazione è in `docs/`, il sito in `website/`.
 
@@ -53,7 +53,7 @@ Sono disponibili due progetti con la stessa versione (**0.27.0**) e lo stesso co
 - **Attenzione**: in 1.21.11 i letti sono 16 blocchi separati (`white_bed` … `black_bed`), non esiste `minecraft:bed`. In config si usa il tag `#minecraft:beds` (oppure wildcard `*_bed`).
 - Gli item frame sono **entità** (`minecraft:item_frame`, `minecraft:glow_item_frame`), non blocchi.
 
-## Struttura repository (stato 0.27.0 - Server Utils: Fase 6 + economia + kit con cooldown e formati durata + help/info + moduli + teleportazione + negozio + suoni + permessi multi-gruppo + player management + messaggi automatici per-broadcast con suono + ShortCommands + hardening sicurezza permessi + modulo spawn + suggerimenti permessi da plugin/mod + modulo ClearLag + aggiornamento automatico + modulo Login + modulo Custom Heads + spawn di login/blocco movimento + /kit e schede con teste + avviso aggiornamenti admin)
+## Struttura repository (stato 0.28.0 - Server Utils: Fase 6 + economia + kit con cooldown e formati durata + help/info + moduli + teleportazione + negozio + suoni + permessi multi-gruppo + player management + messaggi automatici per-broadcast con suono + ShortCommands + hardening sicurezza permessi + modulo spawn + suggerimenti permessi da plugin/mod + modulo ClearLag + aggiornamento automatico + modulo Login + modulo Custom Heads + spawn di login/blocco movimento + /kit e schede con teste + avviso aggiornamenti admin + kit personalizzabili con icona, nome e descrizione)
 
 ```
 server-welcome-mod/
@@ -64,7 +64,7 @@ server-welcome-mod/
 │  ├─ config/
 │  │  ├─ ServerWelcomeConfig.java           # ModConfigSpec COMMON (serverwelcome-common.toml)
 │  │  ├─ GroupsConfig.java                  # serverwelcome-groups.toml (NightConfig, [[perms.groups]])
-│  │  ├─ KitsConfig.java                    # serverwelcome-kits.toml ([[kits]], oggetti in SNBT)
+│  │  ├─ KitsConfig.java                    # serverwelcome-kits.toml ([[kits]], oggetti in SNBT, description e icon opzionali)
 │  │  ├─ ModulesConfig.java                 # serverwelcome-modules.toml ([modules], on/off per modulo)
 │  │  ├─ WarpsConfig.java                   # serverwelcome-warps.toml ([[warps]], prezzo per warp)
 │  │  └─ ConfigManager.java                 # stato runtime, validazione, debug, reload
@@ -141,7 +141,7 @@ server-welcome-mod/
 │  └─ command/
 │     ├─ ServerWelcomeCommands.java         # /utils [/serverutils, /serverwelcome]: help, info (pubblici), reload, welcome, group, prefix, interaction, economy, balance, nodi module, warp, kit
 │     ├─ ModuleCommands.java                # /utils module list|enable|disable (gerarchia) e refresh dell'albero comandi
-│     ├─ KitCommands.java                   # /serverkits (shop, list, claim, buy) e /utils kit ...
+│     ├─ KitCommands.java                   # /serverkits (shop, list, claim, buy) e /utils kit create|replace|delete|displayname|description|icon|set|cooldown|list|give
 │     ├─ HomesCommands.java                 # /sethome, /home, /delhome, /homes
 │     ├─ WarpsCommands.java                 # /warp, /warps, /setwarp, /delwarp e /utils warp list|setprice
 │     ├─ TpaCommands.java                   # /tpa, /tpaccept, /tpdeny, /tpcancel
@@ -154,14 +154,14 @@ server-welcome-mod/
 │     └─ CustomHeadsCommands.java           # /customheads [categoria] e /utils heads list|info|add|remove|rename|settexture|setcategory|give|reload, category list|add|rename|seticon|remove|move (0.26.0)
 ├─ run/                                     # server dev (ignorata da Git): eula, server.properties, config/
 ├─ run-client/                              # client dev (ignorata da Git), separata da run/
-├─ build/libs/serverutils-0.27.0.jar        # build/release 0.27.0 (include Login con spawn di login, /kit/shop heads, avviso aggiornamenti admin)
+├─ build/libs/serverutils-0.28.0.jar        # build/release 0.28.0 (include kit personalizzabili con icona, nome e descrizione nel negozio)
 ├─ CHANGELOG.md
 └─ README.md
 ```
 
 Pianificati: estensione opzionale `optional-bridge-plugin/` (plugin Bukkit bridge, Fase 9).
 
-### Progetto Fabric (`server-welcome-fabric/`, 0.27.0)
+### Progetto Fabric (`server-welcome-fabric/`, 0.28.0)
 
 ```
 server-welcome-fabric/
@@ -178,7 +178,7 @@ server-welcome-fabric/
 │  ├─ mixin/ServerGamePacketListenerImplChatMixin.java   # events: corpo messaggio di chat
 │  └─ … (stessi package/classi di server-welcome-mod: config, module, join, dialog, economy, interaction, kit, sound, shop, teleport, perms, player, prefix, text, broadcast, command, login, customheads)
 ├─ run/ e run-client/                                    # ambienti dev Fabric (ignorati da Git)
-├─ build/libs/serverutils-0.27.0.jar                     # 1.011.009 byte, include META-INF/jars/{core,toml,fabric-permissions-api}
+├─ build/libs/serverutils-0.28.0.jar                     # 1.014.921 byte, include META-INF/jars/{core,toml,fabric-permissions-api}
 ├─ CHANGELOG.md
 └─ README.md
 ```
@@ -198,6 +198,7 @@ Differenze rispetto a NeoForge (solo strutturali): `fabric.mod.json`/`ModInitial
 ## Stato
 
 - Documentazione completa in questa root.
+- **0.28.0 — Kit personalizzabili: icona, nome e descrizione nel negozio dopo la creazione** (NeoForge + Fabric; `ARCHITETTURA_TECNICA.md` §32, `VERIFICHE_TECNICHE.md` §41, `RISCHI_E_TEST.md` rischio 25 + checklist, `CONFIGURAZIONE.md`, `PORTING_FABRIC.md` §5.15, `CHANGELOG.md` [0.28.0] dei due progetti): `/utils kit description <id> <testo...>|clear` (max 256 caratteri, colori legacy `&`/`§`, `\n` per andare a capo), `/utils kit icon <id>|clear` (usa l'oggetto nella mano principale del player, ne preserva componenti/NBT e quantità 1), `/utils kit displayname <id> <nome...>` già esistente; nel negozio l'icona personalizzata sostituisce il primo oggetto del kit e la descrizione compare in cima alla lore (grigia, non corsiva, con riga vuota); `serverwelcome-kits.toml` ha i campi opzionali `description` e `icon` (file 0.27.0 compatibili senza migrazione); creazione kit invariata; build 0.28.0: NeoForge 603.121 byte, Fabric 1.014.921 byte, variante 0.19.2 1.014.919 byte.
 - **0.27.0 — Login blocco movimento/spawn di login, /kit e schede con teste, avviso aggiornamenti admin, fix albero comandi admin** (NeoForge + Fabric; `ARCHITETTURA_TECNICA.md` §31, `VERIFICHE_TECNICHE.md` §40, `RISCHI_E_TEST.md` rischio 24 + checklist, `CONFIGURAZIONE.md`, `PORTING_FABRIC.md` §5.14, `CHANGELOG.md` [0.27.0] dei due progetti): Login con blocco movimento server-side e rotazione libera, spawn di login configurabile (`/utils login spawn [set|clear]`) con ritorno all'ultima posizione dopo login/registrazione e persistenza in `PlayerPersisted` (`serverwelcome:login_return`) per logout non autenticato/stop/crash; `/kit` apre lo shop sulla scheda Kit e le schede usano teste personalizzate (`chest`, `heart`, `star`) con fallback; `UpdateNotifier` controlla GitHub una volta per avvio al primo join admin e avvisa solo gli admin in inglese; `PermissionManager.resolveCaller` risolve il chiamante anche durante l'invio dell'albero comandi al join (admin senza OP vedono tutti i comandi `/utils`); build 0.27.0: NeoForge 599.261 byte, Fabric 1.011.009 byte, variante 0.19.2 1.011.008 byte.
 - **Modulo Custom Heads 0.26.0 + catalogo predefinito 0.26.1** (NeoForge + Fabric; `ARCHITETTURA_TECNICA.md` §30, `VERIFICHE_TECNICHE.md` §39, `RISCHI_E_TEST.md` rischio 23 + checklist, `CONFIGURAZIONE.md`, `PORTING_FABRIC.md` §5.12, `CHANGELOG.md` [0.26.1] e [0.26.0] dei due progetti):
   - **modulo `customheads`** (nome **Custom Heads**, 17° modulo, di primo livello, attivo di default, `/utils module disable customheads`): `serverwelcome-modules.toml` migrato automaticamente (`customheads = true`); `ModuleManager.isActive(CUSTOMHEADS)` = modulo attivo; disattivandolo i menu aperti vengono chiusi, comandi/help spariscono e i dati restano;

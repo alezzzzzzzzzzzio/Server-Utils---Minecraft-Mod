@@ -126,6 +126,11 @@ public final class ShopCatalog {
         return offers;
     }
 
+    /**
+     * Icona del kit nel negozio: usa l'icona personalizzata se impostata
+     * ({@link Kit#iconStack()}), altrimenti il primo oggetto del kit; titolo = displayName,
+     * lore = descrizione (se presente) + tipo/prezzo/stato/cooldown/numero oggetti.
+     */
     private static ItemStack buildKitIcon(ServerPlayer viewer, Kit kit, Lang lang) {
         ItemStack icon = kit.iconStack();
         if (icon.isEmpty()) {
@@ -137,6 +142,18 @@ public final class ShopCatalog {
 
         boolean economyActive = ModuleManager.isActive(ModuleId.ECONOMY);
         List<Component> lore = new ArrayList<>();
+        // Descrizione personalizzata (dalla 0.28.0): righe grigie non in corsivo, colori legacy supportati.
+        if (kit.hasDescription()) {
+            for (String rawLine : kit.description().split("\\R")) {
+                if (rawLine.isBlank()) {
+                    lore.add(Component.empty());
+                } else {
+                    lore.add(TextParser.parseLegacy(rawLine)
+                            .withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GRAY)));
+                }
+            }
+            lore.add(Component.empty());
+        }
         switch (kit.type()) {
             case FREE -> {
                 lore.add(line(lang, ChatFormatting.GREEN, "kit.icon.free"));

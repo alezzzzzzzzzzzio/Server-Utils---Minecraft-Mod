@@ -29,7 +29,7 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.27.0</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.28.0</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
@@ -114,17 +114,26 @@ permissions = ["serverwelcome.admin"]</code></pre>
       <p>Gestione da comando: <code>/utils group list|create|delete|set|add|remove|type|displayname|perm add|remove</code>. Dopo una modifica manuale eseguire <code>/utils reload</code>.</p>
 
       <h2>serverwelcome-kits.toml</h2>
-      <p>Ogni kit usa <code>id</code>, <code>displayName</code>, <code>type</code> (<code>free</code> | <code>permanent</code> | <code>single</code>), <code>price</code>, <code>cooldownSeconds</code> e <code>items</code> come array di stringhe SNBT.</p>
+      <p>Ogni kit usa <code>id</code>, <code>displayName</code>, <code>type</code> (<code>free</code> | <code>permanent</code> | <code>single</code>), <code>price</code>, <code>cooldownSeconds</code> e <code>items</code> come array di stringhe SNBT; dalla 0.28.0 anche i campi opzionali <code>description</code> (testo del negozio, max 256 caratteri, colori legacy <code>&amp;</code>/<code>§</code>, <code>\n</code> per andare a capo) e <code>icon</code> (oggetto icona in SNBT come gli elementi di <code>items</code>).</p>
       <pre><code>[[kits]]
 id = "starter"
 displayName = "Kit iniziale"
+description = "&amp;6Un kit &amp;7per iniziare\ndavvero"   # opzionale (0.28.0)
+icon = "{count:1,id:\"minecraft:nether_star\"}"    # opzionale (0.28.0)
 type = "free"
 price = 0.0
 cooldownSeconds = "1h"   # equivalente a 3600; numero intero = secondi
 items = [
     "{count:1,id:\"minecraft:diamond_sword\"}",
 ]</code></pre>
-      <p>I kit si creano con <code>/utils kit create &lt;id&gt; [nome...]</code>, che converte l'inventario dell'admin in SNBT preservando componenti, incantesimi e NBT.</p>
+      <p>I kit si creano con <code>/utils kit create &lt;id&gt; [nome...]</code>, che converte l'inventario dell'admin in SNBT preservando componenti, incantesimi e NBT; la creazione è invariata anche nella 0.28.0. <code>description</code> e <code>icon</code> vengono scritti solo se non vuoti, dopo <code>displayName</code> e prima di <code>type</code>; i file 0.27.0 senza questi campi restano validi senza migrazione.</p>
+      <h3>Personalizzazione del kit nel negozio (0.28.0)</h3>
+      <ul>
+        <li><strong>Nome</strong>: <code>/utils kit displayname &lt;id&gt; &lt;nome...&gt;</code> (già esistente) imposta il titolo dell'offerta.</li>
+        <li><strong>Descrizione</strong>: <code>/utils kit description &lt;id&gt; &lt;testo...&gt;</code> imposta la descrizione (testo libero greedy, trim, max <strong>256</strong> caratteri; colori legacy, <code>\n</code> per andare a capo); <code>/utils kit description &lt;id&gt; clear</code> la rimuove. Nel negozio compare in cima alla lore sotto il nome, in grigio non corsivo, seguita da una riga vuota separatrice.</li>
+        <li><strong>Icona</strong>: <code>/utils kit icon &lt;id&gt;</code> usa l'oggetto nella mano principale di chi esegue (solo player: da console/RCON messaggio dedicato; con mano vuota errore dedicato) e lo salva come copia con quantità 1 preservando componenti, incantesimi, nomi e NBT; <code>/utils kit icon &lt;id&gt; clear</code> rimuove l'icona personalizzata e il negozio torna a mostrare il primo oggetto del kit.</li>
+        <li><strong>Compatibilità</strong>: lettura tollerante (descrizione oltre 256 caratteri troncata con avviso; <code>description</code>/<code>icon</code> non valide ignorate con avviso e fallback); tutti gli altri comandi kit (<code>replace</code>, <code>set</code>, <code>cooldown</code>) preservano descrizione e icona.</li>
+      </ul>
 
       <h2>serverwelcome-broadcasts.toml</h2>
       <pre><code>worlds = ["*"]
@@ -286,6 +295,8 @@ texture = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZ
       <p>Al primo accesso di un admin in ogni avvio del server, <code>UpdateNotifier</code> esegue un controllo GitHub asincrono una sola volta (thread <code>ServerUtils-UpdateNotify</code>); se esiste una release più nuova invia a tutti gli admin online il messaggio <strong>sempre in inglese</strong> <code>New Server Utils version available: &lt;nuova&gt; (running &lt;attuale&gt;). Use /utils update to install it, then restart the server.</code> Gli admin che entrano dopo ricevono l'avviso dalla cache; nessun messaggio per i player normali, se aggiornati o se il controllo fallisce.</p>
       <h2>Negozio: schede con teste (0.27.0)</h2>
       <p>Le schede del negozio (<code>/shop</code>, <code>/kit</code>, <code>/serverkits</code>) usano teste personalizzate del catalogo Custom Heads: <code>chest</code> per Kit, <code>heart</code> per Case, <code>star</code> per TPA; se una testa manca dal catalogo si usa quella predefinita, altrimenti l'icona della categoria. La scheda selezionata ha glint, nome oro con <code>»</code> e lore "Categoria selezionata".</p>
+      <h2>Negozio: offerte kit personalizzate (0.28.0)</h2>
+      <p>Nelle schede del negozio (<code>/shop</code>, <code>/kit</code>, <code>/serverkits</code>) ogni offerta <code>kit:&lt;id&gt;</code> mostra come icona <code>kit.iconStack()</code> (l'icona personalizzata se impostata, con i suoi componenti/NBT e quantità 1, altrimenti il primo oggetto del kit), come titolo il <code>displayName</code> e, se presente, la <code>description</code> in cima alla lore: righe separate da <code>\n</code>/<code>\R</code>, colori legacy con <code>TextParser.parseLegacy</code>, stile grigio non corsivo, riga vuota separatrice prima delle righe informative di tipo/prezzo/stato/cooldown/numero oggetti.</p>
       <h2>Aggiornamento automatico (<code>/utils update</code>, 0.25.0)</h2>
       <p>Comando admin sempre disponibile (stesso permesso di <code>/utils reload</code>): <code>/utils update</code> controlla l'ultima release GitHub e, se più recente, scarica, verifica e installa il nuovo jar in <code>mods/</code>; <code>/utils update check</code> fa solo il controllo. Non richiede configurazione aggiuntiva né token GitHub.</p>
       <ul>
@@ -324,7 +335,7 @@ customheads = true</code></pre>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.27.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.28.0 - mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

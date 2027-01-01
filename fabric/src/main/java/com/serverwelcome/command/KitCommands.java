@@ -46,7 +46,9 @@ import net.minecraft.server.level.ServerPlayer;
  *
  * <p>Comandi admin (sotto {@code /utils kit ...}, alias {@code /serverutils} e
  * {@code /serverwelcome}, protetti da {@code canAdmin}): {@code create}, {@code replace},
- * {@code delete}, {@code displayname}, {@code set <id> free|permanent <prezzo>|single <prezzo>},
+ * {@code delete}, {@code displayname <id> <nome...>},
+ * {@code description <id> <testo...>|clear}, {@code icon <id>|clear} (l'icona è l'oggetto
+ * in mano a chi esegue), {@code set <id> free|permanent <prezzo>|single <prezzo>},
  * {@code cooldown <id> <durata>} (secondi oppure s/m/h/d, es. {@code 30m}, {@code 1d}),
  * {@code list}, {@code give <player> <kit>}.</p>
  */
@@ -176,6 +178,17 @@ public final class KitCommands {
                                 .suggests(KIT_SUGGESTIONS)
                                 .then(Commands.argument("displayName", StringArgumentType.greedyString())
                                         .executes(KitCommands::setDisplayName))))
+                .then(Commands.literal("description")
+                        .then(Commands.argument("id", StringArgumentType.word())
+                                .suggests(KIT_SUGGESTIONS)
+                                .then(Commands.literal("clear").executes(KitCommands::clearDescription))
+                                .then(Commands.argument("description", StringArgumentType.greedyString())
+                                        .executes(KitCommands::setDescription))))
+                .then(Commands.literal("icon")
+                        .then(Commands.argument("id", StringArgumentType.word())
+                                .suggests(KIT_SUGGESTIONS)
+                                .executes(KitCommands::setIcon)
+                                .then(Commands.literal("clear").executes(KitCommands::clearIcon))))
                 .then(Commands.literal("set")
                         .then(Commands.argument("id", StringArgumentType.word())
                                 .suggests(KIT_SUGGESTIONS)
@@ -273,6 +286,72 @@ public final class KitCommands {
         return Command.SINGLE_SUCCESS;
     }
 
+    private static int setDescription(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        String id = StringArgumentType.getString(context, "id");
+        String description = StringArgumentType.getString(context, "description").trim();
+        if (description.isEmpty() || description.length() > KitsConfig.MAX_DESCRIPTION_LENGTH) {
+            send(source, tr(source, "kit.err.invalidDescription",
+                    String.valueOf(KitsConfig.MAX_DESCRIPTION_LENGTH)), ChatFormatting.RED);
+            return 0;
+        }
+        KitManager.AdminResult result = KitManager.setDescription(id, description);
+        if (result.status() != KitManager.AdminStatus.OK) {
+            return adminError(source, result.status(), id);
+        }
+        Kit kit = result.kit();
+        send(source, tr(source, "kit.admin.description.set", kit.id(), kit.description()), ChatFormatting.GREEN);
+        ConfigManager.debug("Comando kit description di {}: kit '{}' descrizione impostata ({} caratteri)",
+                source.getTextName(), kit.id(), kit.description().length());
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int clearDescription(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        String id = StringArgumentType.getString(context, "id");
+        KitManager.AdminResult result = KitManager.clearDescription(id);
+        if (result.status() != KitManager.AdminStatus.OK) {
+            return adminError(source, result.status(), id);
+        }
+        send(source, tr(source, "kit.admin.description.cleared", result.kit().id()), ChatFormatting.GREEN);
+        ConfigManager.debug("Comando kit description clear di {}: descrizione del kit '{}' rimossa",
+                source.getTextName(), result.kit().id());
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int setIcon(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer admin = source.getPlayer();
+        if (admin == null) {
+            send(source, tr(source, "kit.err.iconPlayerOnly"), ChatFormatting.RED);
+            return 0;
+        }
+        String id = StringArgumentType.getString(context, "id");
+        KitManager.AdminResult result = KitManager.setIcon(id, admin.getMainHandItem());
+        if (result.status() != KitManager.AdminStatus.OK) {
+            return adminError(source, result.status(), id);
+        }
+        Kit kit = result.kit();
+        String iconName = kit.icon().getHoverName().getString();
+        send(source, tr(source, "kit.admin.icon.set", kit.id(), iconName), ChatFormatting.GREEN);
+        ConfigManager.debug("Comando kit icon di {}: kit '{}' icona impostata ({})",
+                source.getTextName(), kit.id(), iconName);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int clearIcon(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        String id = StringArgumentType.getString(context, "id");
+        KitManager.AdminResult result = KitManager.clearIcon(id);
+        if (result.status() != KitManager.AdminStatus.OK) {
+            return adminError(source, result.status(), id);
+        }
+        send(source, tr(source, "kit.admin.icon.cleared", result.kit().id()), ChatFormatting.GREEN);
+        ConfigManager.debug("Comando kit icon clear di {}: icona personalizzata del kit '{}' rimossa",
+                source.getTextName(), result.kit().id());
+        return Command.SINGLE_SUCCESS;
+    }
+
     private static int setType(CommandContext<CommandSourceStack> context, KitType type, double price) {
         CommandSourceStack source = context.getSource();
         String id = StringArgumentType.getString(context, "id");
@@ -365,7 +444,9 @@ public final class KitCommands {
             case EMPTY_INVENTORY -> "kit.err.emptyInventory";
             case INVALID_PRICE -> "kit.err.invalidPrice";
             case INVALID_NAME -> "kit.err.invalidName";
+            case INVALID_DESCRIPTION -> "kit.err.invalidDescription";
             case INVALID_COOLDOWN -> "kit.err.invalidCooldown";
+            case EMPTY_HAND -> "kit.err.emptyHand";
             case SAVE_FAILED -> "kit.err.save";
             case OK -> null;
         };
@@ -377,7 +458,9 @@ public final class KitCommands {
         String message = needsId ? tr(source, key, id)
                 : status == KitManager.AdminStatus.INVALID_COOLDOWN
                         ? tr(source, key, String.valueOf(KitsConfig.MAX_COOLDOWN_SECONDS))
-                        : tr(source, key);
+                        : status == KitManager.AdminStatus.INVALID_DESCRIPTION
+                                ? tr(source, key, String.valueOf(KitsConfig.MAX_DESCRIPTION_LENGTH))
+                                : tr(source, key);
         send(source, message, ChatFormatting.RED);
         ConfigManager.debug("Comando kit di {}: errore {} (id={})", source.getTextName(), status, id);
         return 0;

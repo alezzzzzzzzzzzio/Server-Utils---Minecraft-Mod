@@ -30,6 +30,7 @@ import net.minecraft.world.item.ItemStack;
  * File dei kit ({@code config/serverwelcome-kits.toml}).
  *
  * <p>Schema: array di tabelle {@code [[kits]]} con {@code id}, {@code displayName},
+ * {@code description} e {@code icon} opzionali (testo del negozio e oggetto icona in SNBT),
  * {@code type} ({@code free}|{@code permanent}|{@code single}), {@code price} e
  * {@code items} (lista di stringhe SNBT ottenute da {@link ItemStack#CODEC} con
  * {@link RegistryOps}, così da preservare componenti/NBT anche di item moddati).</p>
@@ -43,6 +44,7 @@ public final class KitsConfig {
     public static final Pattern ID_PATTERN = Pattern.compile("^[a-z0-9_-]{1,32}$");
     public static final int DEFAULT_COOLDOWN_SECONDS = 0;
     public static final int MAX_COOLDOWN_SECONDS = 604800;
+    public static final int MAX_DESCRIPTION_LENGTH = 256;
 
     private static final String HEADER = """
             # Kit di ServerWelcome.
@@ -50,6 +52,10 @@ public final class KitsConfig {
             # Ogni kit ([[kits]]):
             #   id              = identificativo usato nei comandi (/serverkits claim <id>, /utils kit ...)
             #   displayName     = nome mostrato nel negozio e nei messaggi
+            #   description     = testo mostrato nel negozio sotto il nome (opzionale, max 256 caratteri;
+            #                     accetta colori legacy & o sezione; per andare a capo usare \\n)
+            #   icon            = oggetto mostrato come icona nel negozio, in formato SNBT (opzionale;
+            #                     se assente viene usato il primo oggetto del kit)
             #   type            = "free" | "permanent" | "single"
             #                     free      = gratuito, riscattabile sempre
             #                     permanent = si paga una volta e resta sbloccato per sempre
@@ -61,7 +67,7 @@ public final class KitsConfig {
             #   items           = oggetti del kit in formato SNBT (creati con /utils kit create)
             #
             # I kit si gestiscono da comando:
-            #   /utils kit create|replace|delete|displayname|set|cooldown|list|give
+            #   /utils kit create|replace|delete|displayname|description|icon|set|cooldown|list|give
             """;
 
     private static final String DEFAULT_FILE = HEADER + "\nkits = []\n";
@@ -131,6 +137,19 @@ public final class KitsConfig {
             Object rawDisplayName = table.get("displayName");
             String displayName = rawDisplayName instanceof String s && !s.isBlank() ? s.trim() : id;
 
+            String description = "";
+            Object rawDescription = table.get("description");
+            if (rawDescription instanceof String s) {
+                description = s.trim();
+                if (description.length() > MAX_DESCRIPTION_LENGTH) {
+                    warnings.add("kits['" + id + "'].description: testo più lungo di " + MAX_DESCRIPTION_LENGTH
+                            + " caratteri, troncato");
+                    description = description.substring(0, MAX_DESCRIPTION_LENGTH).trim();
+                }
+            } else if (rawDescription != null) {
+                warnings.add("kits['" + id + "'].description: attesa una stringa, ignorata");
+            }
+
             KitType type = KitType.fromId(table.get("type") instanceof String s ? s : null);
             if (type == null) {
                 warnings.add("kits['" + id + "']: type non valido (free|permanent|single), kit ignorato");
@@ -186,7 +205,22 @@ public final class KitsConfig {
                 continue;
             }
 
-            kits.add(new Kit(id, displayName, type, price, cooldownSeconds, items));
+            ItemStack icon = ItemStack.EMPTY;
+            Object rawIcon = table.get("icon");
+            if (rawIcon instanceof String snbt) {
+                if (!snbt.isBlank()) {
+                    Optional<ItemStack> decoded = decodeItem(ops, snbt);
+                    if (decoded.isPresent()) {
+                        icon = decoded.get().copyWithCount(1);
+                    } else {
+                        warnings.add("kits['" + id + "'].icon: oggetto non valido ignorato (uso il primo oggetto del kit)");
+                    }
+                }
+            } else if (rawIcon != null) {
+                warnings.add("kits['" + id + "'].icon: attesa una stringa SNBT, ignorata (uso il primo oggetto del kit)");
+            }
+
+            kits.add(new Kit(id, displayName, type, price, cooldownSeconds, items, description, icon));
             index++;
         }
 
@@ -236,6 +270,16 @@ public final class KitsConfig {
                 sb.append("[[kits]]\n");
                 sb.append("id = \"").append(escapeToml(kit.id())).append("\"\n");
                 sb.append("displayName = \"").append(escapeToml(kit.displayName())).append("\"\n");
+                if (kit.hasDescription()) {
+                    sb.append("description = \"").append(escapeToml(kit.description())).append("\"\n");
+                }
+                if (kit.hasCustomIcon()) {
+                    String iconSnbt = encodeItem(ops, kit.icon());
+                    if (iconSnbt == null) {
+                        throw new IOException("impossibile serializzare l'icona del kit '" + kit.id() + "'");
+                    }
+                    sb.append("icon = \"").append(escapeToml(iconSnbt)).append("\"\n");
+                }
                 sb.append("type = \"").append(kit.type().id()).append("\"\n");
                 sb.append("price = ").append(Double.toString(kit.price())).append('\n');
                 sb.append("cooldownSeconds = ").append(kit.cooldownSeconds()).append('\n');

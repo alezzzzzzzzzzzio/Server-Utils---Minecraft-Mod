@@ -5,7 +5,7 @@
 - **NeoForge 21.11.42** (pensato per server ibridi/ArcLight) — progetto nella radice del repository;
 - **Fabric** (Loader 0.20.1, Fabric API 0.141.7+1.21.11) — progetto nella cartella [`fabric/`](fabric/README.md).
 
-Versione corrente: **0.27.0** — changelog: [`CHANGELOG.md`](CHANGELOG.md) (NeoForge), [`fabric/CHANGELOG.md`](fabric/CHANGELOG.md) (Fabric).
+Versione corrente: **0.28.0** — changelog: [`CHANGELOG.md`](CHANGELOG.md) (NeoForge), [`fabric/CHANGELOG.md`](fabric/CHANGELOG.md) (Fabric).
 
 - Sito web (GitHub Pages): [alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod](https://alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod/)
 - Release: [v0.27.0](https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest)
@@ -34,6 +34,7 @@ Versione corrente: **0.27.0** — changelog: [`CHANGELOG.md`](CHANGELOG.md) (Neo
 - **Kit e negozio (0.27.0)**: `/kit` apre direttamente il negozio sulla scheda Kit (stesso gate di `/serverkits`, che resta con `shop|list|claim|buy`); le schede del negozio (Kit, Case, TPA) usano teste personalizzate del catalogo Custom Heads (`chest`, `heart`, `star`) al posto dei pannelli di vetro, con fallback alle teste predefinite e all'icona della categoria.
 - **Avviso aggiornamenti agli admin (0.27.0)**: al primo accesso di un admin in ogni avvio del server, un controllo GitHub asincrono (una sola volta) avvisa **solo gli admin** se esiste una release più nuova, con messaggio **sempre in inglese** (`New Server Utils version available: ... Use /utils update to install it, then restart the server.`); nessun messaggio se la versione è già aggiornata o il controllo fallisce.
 - **Permessi comandi admin (0.27.0)**: risolto il chiamante durante l'invio dell'albero comandi al join: un admin senza OP (solo gruppo interno `admin`) vede e usa subito tutti i sottocomandi `/utils ...`, non solo `/utils info` e `/utils help`.
+- **Kit personalizzabili (0.28.0)**: dopo la creazione (che resta invariata: `/utils kit create <id> [nome...]` salva l'inventario) l'admin può cambiare **nome** (`/utils kit displayname <id> <nome...>`), **descrizione** (`/utils kit description <id> <testo...>`, max 256 caratteri, colori legacy `&`/`§`, `\n` per andare a capo; `clear` per rimuoverla) e **icona** del kit nel menu/negozio (`/utils kit icon <id>` usa l'oggetto nella mano principale dell'admin, solo player, preservandone componenti e NBT; `clear` per tornare al primo oggetto del kit). Nel negozio l'icona personalizzata sostituisce il primo oggetto del kit, il nome è il titolo e la descrizione compare in cima alla lore (grigia, non corsiva, con riga vuota di separazione). I campi `description` e `icon` sono opzionali in `serverwelcome-kits.toml`; i file esistenti restano validi senza migrazione e gli altri comandi kit preservano descrizione e icona.
 - **Custom Heads (0.26.0)**: modulo `customheads` (nome **Custom Heads**, 17° modulo, attivo di default, `/utils module disable customheads`) con menu `/customheads [categoria]` (GUI a cassa vanilla 9x6, nessuna mod client): schede delle categorie in alto, teste con texture personalizzate centrate (28 per pagina, frecce pagina e libro info), click su una testa per ricevere il `minecraft:player_head` con profilo `textures` (nessun nuovo blocco/oggetto; la testa piazzata conserva texture e nome). Accesso con permesso `serverwelcome.customheads.use` (gruppo interno, OP level 2 o PermissionAPI/LuckPerms). Catalogo in `serverwelcome-customheads.toml` (`[[categories]]` con `id`/`name`/`icon`, `[[heads]]` con `id`/`name`/`category`/`texture`; dalla 0.26.1 alla prima creazione contiene 5 categorie e **28 teste predefinite con texture abbinata al nome**: Lanterna, Vaso di fiori, Falò, Candela, Lampada / Baule, Botte, Libro, Orologio, Chiave / Gatto, Cane, Panda, Ape, Pinguino / Mela, Torta, Ciambella, Gelato, Carota, Anguria, Pizza, Biscotto / Stella, Cuore, Diamante, Corona, Faccina felice; `catalogVersion = 2`, i file 0.26.0 con le sole categorie predefinite e `heads = []` ricevono il catalogo al primo avvio); texture accettate come Base64 `textures`, URL immagine o hash Mojang (normalizzate in Base64 canonico). Gestione da comando senza toccare il codice: `/utils heads list|info|add|remove|rename|settexture|setcategory|give|reload` e `/utils heads category list|add|rename|seticon|remove|move`; `/utils reload` ricarica anche il catalogo; file malformato → catalogo precedente mantenuto con avviso.
 - **Sicurezza**: tutte le funzioni admin sotto `/utils` con permessi rivalutati lato server sul chiamante reale (`serverwelcome.admin` / OP level 2), config e dati solo lato server, nessun payload di rete non-optional.
 
@@ -44,7 +45,7 @@ La guida completa a configurazione e comandi è in [`docs/CONFIGURAZIONE.md`](do
 | Percorso | Contenuto |
 |---|---|
 | `src/`, `build.gradle`, `settings.gradle`, `gradle/`, `gradlew`, `gradlew.bat` | progetto **NeoForge 21.11.42** (radice) — dettagli in [`docs/NEOFORGE.md`](docs/NEOFORGE.md) |
-| `fabric/` | progetto **Fabric** (stessa versione 0.27.0, storia git preservata) — dettagli in [`fabric/README.md`](fabric/README.md) |
+| `fabric/` | progetto **Fabric** (stessa versione 0.28.0, storia git preservata) — dettagli in [`fabric/README.md`](fabric/README.md) |
 | `docs/` | documentazione di progetto: [`README.md`](docs/README.md) (indice e stato), [`CONFIGURAZIONE.md`](docs/CONFIGURAZIONE.md), [`ARCHITETTURA_TECNICA.md`](docs/ARCHITETTURA_TECNICA.md), [`VERIFICHE_TECNICHE.md`](docs/VERIFICHE_TECNICHE.md), [`RISCHI_E_TEST.md`](docs/RISCHI_E_TEST.md), [`PIANO_E_PIPELINE.md`](docs/PIANO_E_PIPELINE.md), [`PORTING_FABRIC.md`](docs/PORTING_FABRIC.md), [`NEOFORGE.md`](docs/NEOFORGE.md) |
 | `website/` | sito statico di documentazione (HTML/CSS/JS, nessuna build) |
 | `.github/workflows/build.yml` | CI: build Gradle di NeoForge e Fabric su ogni push/PR |
@@ -52,23 +53,23 @@ La guida completa a configurazione e comandi è in [`docs/CONFIGURAZIONE.md`](do
 
 ## Download e build
 
-Le release con i jar precompilati sono nella pagina **Releases** di GitHub: `serverutils-0.27.0-neoforge.jar` (599.261 byte), `serverutils-0.27.0-fabric.jar` (1.011.009 byte, Fabric Loader ≥ 0.20.1) e `serverutils-0.27.0-fabric-loader0.19.2.jar` (1.011.008 byte, variante per Fabric Loader 0.19.2, avviata a runtime con server Fabric Loader 0.19.2); il jar va in `mods/` sul server; **non** sul client. Dalla 0.25.0 in poi gli aggiornamenti si possono installare da `/utils update` (seguito da un riavvio del server).
+Le release con i jar precompilati sono nella pagina **Releases** di GitHub: `serverutils-0.28.0-neoforge.jar` (603.121 byte), `serverutils-0.28.0-fabric.jar` (1.014.921 byte, Fabric Loader ≥ 0.20.1) e `serverutils-0.28.0-fabric-loader0.19.2.jar` (1.014.919 byte, variante per Fabric Loader 0.19.2, avviata a runtime con server Fabric Loader 0.19.2); il jar va in `mods/` sul server; **non** sul client. Dalla 0.25.0 in poi gli aggiornamenti si possono installare da `/utils update` (seguito da un riavvio del server).
 
 Compilazione dal sorgente:
 
 ```powershell
 # NeoForge (radice) — richiede JDK 21
 .\gradlew.bat build
-# -> build/libs/serverutils-0.27.0.jar
+# -> build/libs/serverutils-0.28.0.jar
 
 # Fabric — Gradle gira con JDK 25, toolchain di compilazione Java 21
 cd fabric
 .\gradlew.bat build
-# -> fabric/build/libs/serverutils-0.27.0.jar (Fabric Loader >= 0.20.1)
+# -> fabric/build/libs/serverutils-0.28.0.jar (Fabric Loader >= 0.20.1)
 
 # Variante Fabric Loader 0.19.2
 .\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2
-# -> fabric/build/libs/serverutils-fabric-loader0.19.2-0.27.0.jar
+# -> fabric/build/libs/serverutils-fabric-loader0.19.2-0.28.0.jar
 ```
 
 Ambienti di sviluppo: `.\gradlew.bat runServer` / `runClient` per NeoForge; `.\gradlew.bat runServer` / `runClient` dentro `fabric/` per Fabric (stessi file di config e formato dati compatibili tra i due loader).

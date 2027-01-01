@@ -440,6 +440,18 @@ Mod NeoForge **server-only** per ArcLight 1.21.11 che gestisce:
 
 **Deliverable**: /kit apre il negozio sui kit con icone a testa, il login ha uno spawn configurabile con ritorno all'ultima posizione e blocco movimento reale, gli admin senza OP hanno subito tutti i comandi, e gli admin ricevono un avviso inglese quando esiste una nuova release.
 
+### Fase 35 - Kit personalizzabili: icona, nome e descrizione nel negozio (versione 0.28.0)
+
+- [x] **Modello e config**: `Kit` record a 8 componenti (`description`, `icon`) con costruttore compatibile a 6 argomenti, `iconStack()`, `hasDescription()`/`hasCustomIcon()`; `KitsConfig.MAX_DESCRIPTION_LENGTH = 256`, campi TOML opzionali `description` e `icon` (SNBT, quantità 1) scritti solo se non vuoti dopo `displayName`, lettura tollerante con avvisi.
+- [x] **Gestore**: `KitManager.setDescription`/`clearDescription`/`setIcon`/`clearIcon` (`AdminStatus.INVALID_DESCRIPTION`, `EMPTY_HAND`), log in italiano; tutti gli update esistenti preservano descrizione e icona.
+- [x] **Comandi**: `/utils kit description <id> <testo...>|clear` (max 256) e `/utils kit icon <id>|clear` (mano principale del player, solo player); `displayname <id> <nome...>` già esistente; suggerimenti kit, errori dedicati, help aggiornato.
+- [x] **Negozio**: `ShopCatalog.buildKitIcon` usa `kit.iconStack()` e aggiunge la descrizione in cima alla lore (righe da `\R`/`\n`, grigio non corsivo, riga vuota separatrice).
+- [x] **Messaggi IT/EN**: `kit.err.invalidDescription`, `kit.err.emptyHand`, `kit.err.iconPlayerOnly`, `kit.admin.description.set`, `kit.admin.description.cleared`, `kit.admin.icon.set`, `kit.admin.icon.cleared`; `utils.help.admin.kit` aggiornato.
+- [x] **Test reali**: NeoForge (console + `Dev`: icona nether star/spada incantata, descrizione colorata/multilinea, clear, mano vuota, persistenza, creazione invariata), Fabric 1.21.11 (testa custom, messaggi EN, clear, creazione invariata), variante Fabric Loader 0.19.2 (avvio server dedicato + RCON).
+- [x] **Build e docs**: 3 jar 0.28.0 (NeoForge 603.121, Fabric 1.014.921, variante 0.19.2 1.014.919 byte), documentazione e sito aggiornati a 0.28.0.
+
+**Deliverable**: dopo `/utils kit create` l'admin può impostare nome, descrizione (max 256 caratteri) e icona (oggetto in mano) del kit con i comandi; il negozio `/kit` e `/shop` mostrano l'icona scelta, il titolo e la descrizione in cima alla lore; i file 0.27.0 restano validi senza migrazione.
+
 ## Ordine di priorità (se il tempo è limitato)
 
 1. Gruppi/permessi interni (valore alto, rischio basso).

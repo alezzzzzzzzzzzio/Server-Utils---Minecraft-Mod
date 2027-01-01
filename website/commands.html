@@ -29,7 +29,7 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.27.0</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.28.0</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
@@ -140,10 +140,14 @@
           <tr><td><code>/utils kit create &lt;id&gt; [nome...]</code></td><td>Salva l'inventario di chi esegue come nuovo kit</td></tr>
           <tr><td><code>/utils kit replace &lt;id&gt;</code></td><td>Sostituisce gli oggetti di un kit con l'inventario corrente</td></tr>
           <tr><td><code>/utils kit delete &lt;id&gt;</code></td><td>Elimina un kit</td></tr>
-          <tr><td><code>/utils kit displayname &lt;id&gt; &lt;nome...&gt;</code></td><td>Imposta il nome mostrato del kit</td></tr>
-          <tr><td><code>/utils kit set &lt;id&gt; free</code></td><td>Rende il kit gratuito</td></tr>
-          <tr><td><code>/utils kit set &lt;id&gt; permanent|single &lt;prezzo&gt;</code></td><td>Imposta tipo e prezzo (mantiene il cooldown)</td></tr>
-          <tr><td><code>/utils kit cooldown &lt;id&gt; &lt;durata&gt;</code></td><td>Cooldown del kit (0..604800 s; <code>0</code> = nessuno; anche <code>30s</code>, <code>1h</code>, <code>7d</code>, <code>1h30m</code>)</td></tr>
+          <tr><td><code>/utils kit displayname &lt;id&gt; &lt;nome...&gt;</code></td><td>Imposta il nome mostrato del kit (titolo nel negozio; colori legacy <code>&amp;</code>/<code>§</code>)</td></tr>
+          <tr><td><code>/utils kit description &lt;id&gt; &lt;testo...&gt;</code></td><td>(0.28.0) Imposta la descrizione mostrata nel negozio sotto il nome: testo libero (trim), max 256 caratteri, colori legacy <code>&amp;</code>/<code>§</code>, <code>\n</code> per andare a capo</td></tr>
+          <tr><td><code>/utils kit description &lt;id&gt; clear</code></td><td>(0.28.0) Rimuove la descrizione del kit</td></tr>
+          <tr><td><code>/utils kit icon &lt;id&gt;</code></td><td>(0.28.0) Imposta come icona del negozio l'oggetto nella mano principale di chi esegue (solo player; componenti, incantesimi e NBT preservati, quantità 1); con mano vuota errore dedicato</td></tr>
+          <tr><td><code>/utils kit icon &lt;id&gt; clear</code></td><td>(0.28.0) Rimuove l'icona personalizzata: nel negozio torna il primo oggetto del kit</td></tr>
+          <tr><td><code>/utils kit set &lt;id&gt; free</code></td><td>Rende il kit gratuito (mantiene descrizione e icona)</td></tr>
+          <tr><td><code>/utils kit set &lt;id&gt; permanent|single &lt;prezzo&gt;</code></td><td>Imposta tipo e prezzo (mantiene cooldown, descrizione e icona)</td></tr>
+          <tr><td><code>/utils kit cooldown &lt;id&gt; &lt;durata&gt;</code></td><td>Cooldown del kit (0..604800 s; <code>0</code> = nessuno; anche <code>30s</code>, <code>1h</code>, <code>7d</code>, <code>1h30m</code>; mantiene descrizione e icona)</td></tr>
           <tr><td><code>/utils kit list</code> / <code>/utils kit give &lt;player&gt; &lt;id&gt;</code></td><td>Elenco kit / consegna senza costi né cooldown</td></tr>
         </tbody>
       </table>
@@ -250,7 +254,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.27.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.28.0 - mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

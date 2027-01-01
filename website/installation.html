@@ -29,7 +29,7 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.27.0</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.28.0</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
@@ -45,25 +45,25 @@
       <h2>Prerequisiti</h2>
       <ul>
         <li>Server Minecraft <strong>1.21.11</strong> con <strong>Java 21</strong>.</li>
-        <li><strong>NeoForge 21.11.42</strong> (es. ArcLight) oppure <strong>Fabric Loader ≥ 0.20.1 + Fabric API 0.141.7+1.21.11</strong> (variante anche per Fabric Loader 0.19.2, testata a runtime nella 0.25.1, nella 0.26.0 e nella 0.26.1 su server dedicato + client reale).</li>
+        <li><strong>NeoForge 21.11.42</strong> (es. ArcLight) oppure <strong>Fabric Loader ≥ 0.20.1 + Fabric API 0.141.7+1.21.11</strong> (variante anche per Fabric Loader 0.19.2, testata a runtime su server dedicato reale con Fabric Loader 0.19.2 + Fabric API 0.141.7+1.21.11; nella 0.28.0 con test RCON dei nuovi comandi kit, nella 0.27.0 con join del player e nella 0.26.1 con client reale su menu Custom Heads).</li>
         <li>Per la compilazione dal sorgente: Gradle wrapper 9.2.1 e ModDevGradle 2.0.152 (NeoForge); per Fabric Gradle con JDK 25 e toolchain Java 21.</li>
       </ul>
 
       <h2>Installare il JAR</h2>
       <ol>
-        <li>Ottieni <code>serverutils-0.27.0-neoforge.jar</code> o <code>serverutils-0.27.0-fabric.jar</code> dalla pagina <a href="download.html">Download</a> (variante <code>serverutils-0.27.0-fabric-loader0.19.2.jar</code> per Fabric Loader 0.19.2). Da un server 0.25.0 o successivo (inclusa la 0.26.0) puoi usare <code>/utils update</code> + riavvio.</li>
+        <li>Ottieni <code>serverutils-0.28.0-neoforge.jar</code> o <code>serverutils-0.28.0-fabric.jar</code> dalla pagina <a href="download.html">Download</a> (variante <code>serverutils-0.28.0-fabric-loader0.19.2.jar</code> per Fabric Loader 0.19.2). Da un server 0.25.0 o successivo puoi usare <code>/utils update</code> + riavvio.</li>
         <li>Copia il file nella cartella <code>mods/</code> del server.</li>
         <li>Avvia il server. Al primo avvio la mod crea i file TOML in <code>config/</code> (<code>serverwelcome-*.toml</code>, inclusi <code>serverwelcome-spawn.toml</code>, <code>serverwelcome-clearlag.toml</code>, <code>serverwelcome-login.toml</code>, <code>serverwelcome-login-accounts.toml</code> e <code>serverwelcome-customheads.toml</code>); nessuna configurazione è obbligatoria per partire (tutti i moduli attivi di default, i kit partono vuoti e il catalogo Custom Heads nasce con 28 teste predefinite con texture abbinate al nome).</li>
         <li>In gioco (o da console/RCON) esegui <code>/utils info</code> per verificare versione, stato e moduli attivi, e <code>/utils help</code> per l'elenco comandi.</li>
       </ol>
       <div class="note">
-        <strong>Aggiornamenti successivi (dalla 0.25.0).</strong> Con <code>/utils update check</code> controlli se c'è una nuova release; con <code>/utils update</code> la mod scarica, verifica e installa il nuovo jar in <code>mods/</code>. Poi basta riavviare il server: su Windows uno script di supporto completa la sostituzione all'arresto. La 0.26.1 si installa con <code>/utils update</code> da un server 0.25.0 o successivo (inclusa la 0.26.0); da un server 0.24.0 serve una volta l'installazione manuale.
+        <strong>Aggiornamenti successivi (dalla 0.25.0).</strong> Con <code>/utils update check</code> controlli se c'è una nuova release; con <code>/utils update</code> la mod scarica, verifica e installa il nuovo jar in <code>mods/</code>. Poi basta riavviare il server: su Windows uno script di supporto completa la sostituzione all'arresto. La 0.28.0 si installa con <code>/utils update</code> da un server 0.25.0 o successivo (inclusa la 0.27.0); da un server 0.24.0 serve una volta l'installazione manuale.
       </div>
       <div class="note caution">
         <strong>Modulo Login attivo di default (0.25.1).</strong> Dopo l'aggiornamento i player devono registrarsi al primo accesso con <code>/register &lt;password&gt; &lt;conferma&gt;</code> (minimo 8 caratteri) e accedere con <code>/login &lt;password&gt;</code>. Per disattivare la richiesta di login: <code>/utils module disable login</code>. Dettagli nella pagina <a href="configuration.html">Configurazione</a>.
       </div>
       <div class="note">
-        <strong>Novità 0.27.0.</strong> <code>/kit</code> apre il negozio sulla scheda Kit con icone a testa; il modulo Login blocca il movimento dei player non autenticati e supporta uno <strong>spawn di login</strong> (<code>/utils login spawn set [player]</code>) con ritorno all'ultima posizione; gli admin ricevono un avviso in inglese se esiste una nuova versione.<br><br><strong>Modulo Custom Heads attivo di default (0.26.0, catalogo predefinito 0.26.1).</strong> Dalla 0.26.1 il catalogo nasce con 5 categorie e 28 teste predefinite con texture abbinate al nome (i file 0.26.0 con le sole categorie predefinite vengono migrati al primo avvio): concede il menu con <code>/utils group perm add &lt;gruppo&gt; serverwelcome.customheads.use</code> e i player aprono <code>/customheads</code> cliccando una testa per ricevere il <code>player_head</code> con la sua texture. Per aggiungere altre teste: <code>/utils heads category add ...</code> e <code>/utils heads add &lt;id&gt; &lt;categoria&gt; &lt;texture&gt;</code> (Base64, URL o hash), <code>/utils heads rename</code>, <code>settexture</code>, <code>remove</code>. Dettagli in <a href="configuration.html">Configurazione</a>.
+        <strong>Novità 0.28.0.</strong> Kit personalizzabili dopo la creazione: <code>/utils kit displayname &lt;id&gt; &lt;nome...&gt;</code>, <code>/utils kit description &lt;id&gt; &lt;testo...&gt;|clear</code> (max 256 caratteri) e <code>/utils kit icon &lt;id&gt;|clear</code> (oggetto nella mano principale, solo player) cambiano nome, descrizione e icona mostrati nel negozio <code>/kit</code> e <code>/shop</code>; i file <code>serverwelcome-kits.toml</code> esistenti restano validi. <code>/kit</code> apre il negozio sulla scheda Kit con icone a testa; il modulo Login blocca il movimento dei player non autenticati e supporta uno <strong>spawn di login</strong> (<code>/utils login spawn set [player]</code>) con ritorno all'ultima posizione; gli admin ricevono un avviso in inglese se esiste una nuova versione.<br><br><strong>Modulo Custom Heads attivo di default (0.26.0, catalogo predefinito 0.26.1).</strong> Dalla 0.26.1 il catalogo nasce con 5 categorie e 28 teste predefinite con texture abbinate al nome (i file 0.26.0 con le sole categorie predefinite vengono migrati al primo avvio): concede il menu con <code>/utils group perm add &lt;gruppo&gt; serverwelcome.customheads.use</code> e i player aprono <code>/customheads</code> cliccando una testa per ricevere il <code>player_head</code> con la sua texture. Per aggiungere altre teste: <code>/utils heads category add ...</code> e <code>/utils heads add &lt;id&gt; &lt;categoria&gt; &lt;texture&gt;</code> (Base64, URL o hash), <code>/utils heads rename</code>, <code>settexture</code>, <code>remove</code>. Dettagli in <a href="configuration.html">Configurazione</a>.
       </div>
 
       <h2>Avvio dell'ambiente di sviluppo</h2>
@@ -81,20 +81,20 @@
 
       <h2>Compilazione dal sorgente</h2>
       <pre><code># NeoForge (radice)
-.\gradlew.bat build                 # build/libs/serverutils-0.27.0.jar (JDK 21)
+.\gradlew.bat build                 # build/libs/serverutils-0.28.0.jar (JDK 21)
 
 # Fabric (cartella fabric/)
-.\gradlew.bat build                 # fabric/build/libs/serverutils-0.27.0.jar (Gradle con JDK 25, toolchain Java 21)
+.\gradlew.bat build                 # fabric/build/libs/serverutils-0.28.0.jar (Gradle con JDK 25, toolchain Java 21)
 
 # Variante Fabric Loader 0.19.2
 .\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2
-# → serverutils-fabric-loader0.19.2-0.27.0.jar</code></pre>
+# → serverutils-fabric-loader0.19.2-0.28.0.jar</code></pre>
     </main>
   </div>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.27.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.28.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>
