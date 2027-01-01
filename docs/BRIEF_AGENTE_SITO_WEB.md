@@ -30,11 +30,11 @@
 
 | Server | File | Dimensione | Requisiti |
 |---|---|---|---|
-| NeoForge / ArcLight | `serverutils-0.28.0-neoforge.jar` | 603.121 byte | Minecraft 1.21.11, NeoForge 21.11.42, Java 21 |
-| Fabric | `serverutils-0.28.0-fabric.jar` | 1.014.921 byte | Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21 |
-| Fabric (Loader 0.19.2) | `serverutils-0.28.0-fabric-loader0.19.2.jar` | 1.014.919 byte | Minecraft 1.21.11, Fabric Loader 0.19.2, Fabric API 0.141.7+1.21.11, Java 21 |
+| NeoForge / ArcLight | `serverutils-0.28.0-neoforge.jar` | 605.820 byte | Minecraft 1.21.11, NeoForge 21.11.42, Java 21 |
+| Fabric | `serverutils-0.28.0-fabric.jar` | 1.017.594 byte | Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21 |
+| Fabric (Loader 0.19.2) | `serverutils-0.28.0-fabric-loader0.19.2.jar` | 1.017.592 byte | Minecraft 1.21.11, Fabric Loader 0.19.2, Fabric API 0.141.7+1.21.11, Java 21 |
 
-Il jar va in `mods/` **sul server** (non sul client). I due jar Fabric hanno dimensione quasi identica (1.014.921 byte standard, 1.014.919 byte variante) e `fabric.mod.json` diverso (`fabricloader >=0.20.1` vs `>=0.19.2`). Dalla 0.25.0 in poi gli aggiornamenti si possono fare con `/utils update` + riavvio del server (la 0.28.0 si installa con `/utils update` da un server 0.25.0 o successivo); i moduli Login e Custom Heads sono attivi di default dopo l'aggiornamento (Login chiede la registrazione al primo accesso; dalla 0.26.1 Custom Heads nasce con 5 categorie e **28 teste predefinite con texture abbinate al nome** e i file 0.26.0 con le sole categorie predefinite vengono migrati automaticamente; l'admin può comunque aggiungere/modificare teste con `/utils heads`).
+Il jar va in `mods/` **sul server** (non sul client). I due jar Fabric hanno dimensione quasi identica (1.017.594 byte standard, 1.017.592 byte variante) e `fabric.mod.json` diverso (`fabricloader >=0.20.1` vs `>=0.19.2`). Dalla 0.25.0 in poi gli aggiornamenti si possono fare con `/utils update` + riavvio del server (la 0.28.0 si installa con `/utils update` da un server 0.25.0 o successivo); i moduli Login e Custom Heads sono attivi di default dopo l'aggiornamento (Login chiede la registrazione al primo accesso; dalla 0.26.1 Custom Heads nasce con 5 categorie e **28 teste predefinite con texture abbinate al nome** e i file 0.26.0 con le sole categorie predefinite vengono migrati automaticamente; l'admin può comunque aggiungere/modificare teste con `/utils heads`).
 
 ---
 
@@ -102,7 +102,7 @@ Tutti creati automaticamente al primo avvio.
 |---|---|---|
 | `serverwelcome-common.toml` | Impostazioni generali: `[welcome]`, `[prefix]`, `[perms]`, `[interaction]`, `[economy]`, `[teleportation]` (con `homes`, `warps`, `tpa`), `[player]`, `[broadcast]`, `[sounds]`, `[integration]` | Hot reload automatico; molti valori modificabili da comando; `/utils reload` |
 | `serverwelcome-groups.toml` | Array `[[perms.groups]]`: `id`, `displayName`, `type` (`primary`/`secondary`), `permissions` | `/utils group ...` oppure file + `/utils reload` |
-| `serverwelcome-kits.toml` | Array `[[kits]]`: `id`, `displayName`, `description` (opzionale, 0.28.0, max 256 caratteri), `icon` (opzionale, 0.28.0, SNBT), `type` (`free`/`permanent`/`single`), `price`, `cooldownSeconds`, `items` (SNBT) | `/utils kit ...` (riscritto a ogni modifica) |
+| `serverwelcome-kits.toml` | Array `[[kits]]`: `id`, `displayName`, `description` (opzionale, 0.28.0, max 256 caratteri), `icon` (opzionale, 0.28.0, SNBT), `type` (`free`/`permanent`/`single`), `price`, `cooldownSeconds`, `firstJoin` (opzionale, 0.28.0, boolean, default `false`: riscatto automatico al primo join), `items` (SNBT) | `/utils kit ...` (riscritto a ogni modifica) |
 | `serverwelcome-modules.toml` | Tabella `[modules]` con un booleano per modulo | `/utils module enable\|disable`, `/utils player enable\|disable`, o file + `/utils reload` |
 | `serverwelcome-warps.toml` | Array `[[warps]]`: `name`, `world`, `x`, `y`, `z`, `yaw`, `pitch`, `price` | `/setwarp`, `/delwarp`, `/utils warp ...`, `/utils reload` |
 | `serverwelcome-broadcasts.toml` | `worlds` globale e array `[[broadcasts]]` con `text`, `intervalSeconds`, `soundEnabled`, `soundId`, `soundVolume`, `soundPitch` | `/utils broadcast ...` o file + `/utils reload` |
@@ -206,12 +206,13 @@ icon = "{count:1,id:\"minecraft:nether_star\"}"    # opzionale (0.28.0)
 type = "free"
 price = 0.0
 cooldownSeconds = "1h"   # equivalente a 3600; numero intero = secondi
+firstJoin = true         # opzionale (0.28.0): riscatto automatico al primo join (default false)
 items = [
     "{count:1,id:\"minecraft:diamond_sword\"}",
 ]
 ```
 
-Dalla 0.28.0 `description` e `icon` sono opzionali e scritti solo se non vuoti; i file senza questi campi restano validi (nessuna descrizione, icona = primo oggetto del kit).
+Dalla 0.28.0 `description` e `icon` sono opzionali e scritti solo se non vuoti; `firstJoin` è opzionale (default `false`, scritto sempre dopo `cooldownSeconds`); i file senza questi campi restano validi (nessuna descrizione, icona = primo oggetto del kit, nessun riscatto automatico al primo join).
 
 ### 5.4 `serverwelcome-broadcasts.toml` — formato 0.19
 
@@ -428,9 +429,10 @@ Comando principale **`/utils`** (alias `/serverutils`, `/serverwelcome`). `/util
 | `/utils kit displayname <id> <nome...>` | Nome mostrato del kit |
 | `/utils kit description <id> <testo...>` / `description <id> clear` | (0.28.0) Descrizione mostrata nel negozio sotto il nome (testo libero, trim, max 256 caratteri, colori legacy `&`/`§`, `\n` per andare a capo) / la rimuove |
 | `/utils kit icon <id>` / `/utils kit icon <id> clear` | (0.28.0) Imposta come icona del negozio l'oggetto nella mano principale di chi esegue (solo player, componenti/NBT preservati, quantità 1) / rimuove l'icona personalizzata (torna il primo oggetto del kit) |
-| `/utils kit set <id> free` / `permanent <prezzo>` / `single <prezzo>` | Tipo e prezzo (mantiene cooldown, descrizione e icona) |
-| `/utils kit cooldown <id> <durata>` | Cooldown del kit (0..604800 s; `0` = nessuno; anche `30s`, `1h`, `7d`, `1h30m`; mantiene descrizione e icona) |
-| `/utils kit list` / `/utils kit give <player> <id>` | Elenco kit / consegna senza costi né cooldown |
+| `/utils kit firstjoin <id> on\|off` | (0.28.0) Attiva/disattiva il riscatto automatico del kit al primo join del player; dopo il riscatto vale lo stesso cooldown del kit |
+| `/utils kit set <id> free` / `permanent <prezzo>` / `single <prezzo>` | Tipo e prezzo (mantiene cooldown, descrizione, icona e `firstJoin`) |
+| `/utils kit cooldown <id> <durata>` | Cooldown del kit (0..604800 s; `0` = nessuno; anche `30s`, `1h`, `7d`, `1h30m`; mantiene descrizione, icona e `firstJoin`) |
+| `/utils kit list` / `/utils kit give <player> <id>` | Elenco kit (tag `[riscatto automatico al primo join]` per i kit con `firstJoin`) / consegna senza costi né cooldown |
 | `/utils broadcast list` | Stato, mondi e per ogni broadcast `[i] (Xs) testo` + suono |
 | `/utils broadcast add\|set\|remove ...` | Aggiunge / aggiorna / rimuove un broadcast (indici 1-based) |
 | `/utils broadcast interval <indice> <durata>` | Intervallo prima di quel broadcast (5..604800 s o durata breve) |
@@ -492,6 +494,7 @@ Comando principale **`/utils`** (alias `/serverutils`, `/serverwelcome`). `/util
 - **Novità 0.27.0**: `/kit` apre il negozio sulla scheda Kit; le schede usano teste personalizzate (`chest`, `heart`, `star`) al posto dei vetri; il resto di offerte e acquisti è invariato.
 - **Permessi admin al join (0.27.0)**: l'albero comandi inviato al join risolve il chiamante reale anche prima dell'inserimento nella lista player, quindi un admin senza OP (gruppo interno) vede subito tutti i sottocomandi `/utils ...`.
 - **Novità 0.28.0 — kit personalizzabili**: la creazione resta invariata (`/utils kit create <id> [nome...]`); dopo la creazione l'admin imposta nome (`/utils kit displayname <id> <nome...>`), descrizione (`/utils kit description <id> <testo...>|clear`) e icona (`/utils kit icon <id>|clear`, oggetto nella mano principale del player). Nel negozio l'icona personalizzata sostituisce il primo oggetto del kit (componenti/NBT preservati, quantità 1), il titolo è il `displayName` e la descrizione, se presente, compare in cima alla lore (righe da `\n`/`\R`, colori legacy, grigio non corsivo, riga vuota separatrice prima di tipo/prezzo/stato/cooldown/numero oggetti). Campi TOML opzionali `description` e `icon`; i file 0.27.0 restano validi senza migrazione; gli altri comandi kit preservano descrizione e icona.
+- **Novità 0.28.0 — riscatto automatico al primo join**: con `/utils kit firstjoin <id> on|off` (campo `firstJoin`, default `false`) l'admin sceglie se un kit va riscattato automaticamente al primo join di ogni player. Non è un omaggio: la mod esegue un riscatto automatico una sola volta (oggetti in inventario o a terra se pieno, `permanent` marcato come sbloccato, suono di riscatto, messaggi IT/EN `Al primo join hai riscattato automaticamente il kit %s.` / `You automatically claimed the kit %s on your first join.`) e applica lo stesso cooldown del kit: il player non può riprenderlo finché il cooldown non è scaduto, poi riscatta/acquista normalmente (i `single` restano acquistabili singolarmente). Il primo join è gestito una sola volta con il flag `serverwelcome:kit_first_join` in `PlayerPersisted` (marcato anche senza kit); i player già inizializzati non ricevono riscatti retroattivi. Nel negozio i kit interessati mostrano la riga dorata `Riscatto automatico al primo join` / `Automatic claim on first join` e `/utils kit list` il tag `[riscatto automatico al primo join]`.
 
 ### 7.6 Teleportazione (`teleportation` + `homes`, `warps`, `tpa`)
 

@@ -54,7 +54,7 @@
         <div class="card"><h3>Benvenuto</h3><p>Dialog vanilla in italiano o inglese in base alla lingua del client, mostrato al primo accesso.</p></div>
         <div class="card"><h3>Moduli</h3><p>17 moduli indipendenti attivabili e disattivabili a caldo, con gerarchia e dipendenze opzionali.</p></div>
         <div class="card"><h3>Economia</h3><p>Saldo persistente, ricompense per tempo di gioco e uccisioni, gestione tramite comandi.</p></div>
-        <div class="card"><h3>Kit</h3><p>Kit creati dall'inventario, poi personalizzabili con <strong>icona</strong> (oggetto in mano), <strong>nome</strong> e <strong>descrizione</strong> mostrati nel negozio; tipi gratuito, permanente e singolo, con cooldown. <code>/kit</code> apre la sezione Kit.</p></div>
+        <div class="card"><h3>Kit</h3><p>Kit creati dall'inventario, poi personalizzabili con <strong>icona</strong> (oggetto in mano), <strong>nome</strong> e <strong>descrizione</strong> mostrati nel negozio; tipi gratuito, permanente e singolo, con cooldown. Dalla 0.28.0 ogni kit può essere <strong>riscattato automaticamente al primo join</strong> (<code>/utils kit firstjoin &lt;id&gt; on|off</code>) con lo stesso cooldown. <code>/kit</code> apre la sezione Kit.</p></div>
         <div class="card"><h3>Teleportazione</h3><p>Home personali, warp globali e richieste TPA con ritardi, cooldown e annullamento su movimento o danno.</p></div>
         <div class="card"><h3>Prefissi e gruppi</h3><p>Gruppi interni senza LuckPerms, prefissi per gruppo o giocatore, modalità scoreboard o eventi.</p></div>
         <div class="card"><h3>Restrizioni</h3><p>Blocco configurabile di interazioni in sopravvivenza su blocchi ed entità, con permesso di bypass.</p></div>
@@ -98,7 +98,7 @@
       <ul>
         <li><code>serverwelcome-common.toml</code> — welcome, prefix, perms, interaction, economy, teleportation, player, broadcast, sounds, integration</li>
         <li><code>serverwelcome-groups.toml</code> — gruppi interni e permessi</li>
-        <li><code>serverwelcome-kits.toml</code> — kit con oggetti in SNBT e, dalla 0.28.0, campi opzionali <code>description</code> (max 256 caratteri) e <code>icon</code> (SNBT)</li>
+        <li><code>serverwelcome-kits.toml</code> — kit con oggetti in SNBT e, dalla 0.28.0, campi opzionali <code>description</code> (max 256 caratteri), <code>icon</code> (SNBT) e <code>firstJoin</code> (boolean, default <code>false</code>: riscatto automatico al primo join)</li>
         <li><code>serverwelcome-modules.toml</code> — stato dei 17 moduli</li>
         <li><code>serverwelcome-warps.toml</code> — warp globali e prezzi</li>
         <li><code>serverwelcome-broadcasts.toml</code> — messaggi automatici</li>

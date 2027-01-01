@@ -53,6 +53,14 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
  * opzionali (campi {@code description} e {@code icon} in {@code serverwelcome-kits.toml});
  * senza icona il negozio usa il primo oggetto del kit.</p>
  *
+ * <p><b>Primo join</b> (dalla 0.28.0): un kit può avere {@code firstJoin = true}
+ * ({@code /utils kit firstjoin <id> on|off}); in tal caso viene riscattato
+ * automaticamente al primo join del player (una sola volta, flag
+ * {@code serverwelcome:kit_first_join} in {@code PlayerPersisted}). Dopo il riscatto
+ * vale il cooldown del kit: il player deve attendere la sua scadenza prima di poterlo
+ * riscattare di nuovo. I kit {@code permanent} riscattati al primo join vengono anche
+ * marcati come sbloccati; i kit {@code single} restano acquistabili singolarmente.</p>
+ *
  * <p><b>Moduli</b>: con il modulo {@code kits} disattivato riscatto e acquisto vengono
  * rifiutati (i comandi sono già esclusi dall'albero). Il modulo {@code kits} dipende in
  * modo opzionale da {@code economy}: senza economia restano disponibili i kit gratuiti e
@@ -65,6 +73,8 @@ public final class KitManager {
     public static final String KEY_KITS = "serverwelcome:kits";
     /** Chiave nel persistent data del player (dentro PlayerPersisted): compound kitId → scadenza cooldown (epoch ms). */
     public static final String KEY_KIT_COOLDOWNS = "serverwelcome:kit_cooldowns";
+    /** Chiave nel persistent data del player (dentro PlayerPersisted): riscatto kit del primo join già gestito. */
+    public static final String KEY_FIRST_JOIN = "serverwelcome:kit_first_join";
 
     private static volatile List<Kit> kits = List.of();
     private static volatile RegistryOps<Tag> ops;
@@ -209,7 +219,8 @@ public final class KitManager {
             name = name.substring(0, 64);
         }
 
-        Kit kit = new Kit(id, name, KitType.FREE, 0.0, KitsConfig.DEFAULT_COOLDOWN_SECONDS, copies);
+        Kit kit = new Kit(id, name, KitType.FREE, 0.0, KitsConfig.DEFAULT_COOLDOWN_SECONDS, copies,
+                "", ItemStack.EMPTY, KitsConfig.DEFAULT_FIRST_JOIN);
         List<Kit> next = new ArrayList<>(kits);
         next.add(kit);
         if (!save(next)) {
@@ -235,7 +246,7 @@ public final class KitManager {
             return AdminResult.error(AdminStatus.EMPTY_INVENTORY);
         }
         Kit updated = new Kit(existing.id(), existing.displayName(), existing.type(), existing.price(),
-                existing.cooldownSeconds(), copies, existing.description(), existing.icon());
+                existing.cooldownSeconds(), copies, existing.description(), existing.icon(), existing.firstJoin());
         List<Kit> next = new ArrayList<>(kits);
         next.set(next.indexOf(existing), updated);
         if (!save(next)) {
@@ -279,7 +290,7 @@ public final class KitManager {
             return AdminResult.error(AdminStatus.INVALID_NAME);
         }
         Kit updated = new Kit(existing.id(), name, existing.type(), existing.price(), existing.cooldownSeconds(),
-                existing.items(), existing.description(), existing.icon());
+                existing.items(), existing.description(), existing.icon(), existing.firstJoin());
         List<Kit> next = new ArrayList<>(kits);
         next.set(next.indexOf(existing), updated);
         if (!save(next)) {
@@ -326,7 +337,7 @@ public final class KitManager {
 
     private static AdminResult applyDescription(String id, Kit existing, String description) {
         Kit updated = new Kit(existing.id(), existing.displayName(), existing.type(), existing.price(),
-                existing.cooldownSeconds(), existing.items(), description, existing.icon());
+                existing.cooldownSeconds(), existing.items(), description, existing.icon(), existing.firstJoin());
         List<Kit> next = new ArrayList<>(kits);
         next.set(next.indexOf(existing), updated);
         if (!save(next)) {
@@ -375,7 +386,7 @@ public final class KitManager {
 
     private static AdminResult applyIcon(String id, Kit existing, ItemStack icon) {
         Kit updated = new Kit(existing.id(), existing.displayName(), existing.type(), existing.price(),
-                existing.cooldownSeconds(), existing.items(), existing.description(), icon);
+                existing.cooldownSeconds(), existing.items(), existing.description(), icon, existing.firstJoin());
         List<Kit> next = new ArrayList<>(kits);
         next.set(next.indexOf(existing), updated);
         if (!save(next)) {
@@ -411,7 +422,7 @@ public final class KitManager {
             return AdminResult.error(AdminStatus.INVALID_PRICE);
         }
         Kit updated = new Kit(existing.id(), existing.displayName(), type, normalizedPrice, existing.cooldownSeconds(),
-                existing.items(), existing.description(), existing.icon());
+                existing.items(), existing.description(), existing.icon(), existing.firstJoin());
         List<Kit> next = new ArrayList<>(kits);
         next.set(next.indexOf(existing), updated);
         if (!save(next)) {
@@ -437,7 +448,7 @@ public final class KitManager {
             return AdminResult.error(AdminStatus.INVALID_COOLDOWN);
         }
         Kit updated = new Kit(existing.id(), existing.displayName(), existing.type(), existing.price(), seconds,
-                existing.items(), existing.description(), existing.icon());
+                existing.items(), existing.description(), existing.icon(), existing.firstJoin());
         List<Kit> next = new ArrayList<>(kits);
         next.set(next.indexOf(existing), updated);
         if (!save(next)) {
@@ -445,6 +456,32 @@ public final class KitManager {
         }
         kits = List.copyOf(next);
         ServerWelcomeMod.LOGGER.info("Kit '{}': cooldown impostato a {} secondi", id, seconds);
+        return AdminResult.ok(updated);
+    }
+
+    /**
+     * Attiva o disattiva il riscatto automatico del kit al primo join di un player.
+     * Dopo il riscatto il player deve attendere il cooldown del kit prima di riscattarlo di nuovo.
+     */
+    public static synchronized AdminResult setFirstJoin(String rawId, boolean enabled) {
+        String id = normalizeId(rawId);
+        if (id == null) {
+            return AdminResult.error(AdminStatus.INVALID_ID);
+        }
+        Kit existing = find(id).orElse(null);
+        if (existing == null) {
+            return AdminResult.error(AdminStatus.NOT_FOUND);
+        }
+        Kit updated = new Kit(existing.id(), existing.displayName(), existing.type(), existing.price(),
+                existing.cooldownSeconds(), existing.items(), existing.description(), existing.icon(), enabled);
+        List<Kit> next = new ArrayList<>(kits);
+        next.set(next.indexOf(existing), updated);
+        if (!save(next)) {
+            return AdminResult.error(AdminStatus.SAVE_FAILED);
+        }
+        kits = List.copyOf(next);
+        ServerWelcomeMod.LOGGER.info("Kit '{}': riscatto automatico al primo join {}",
+                id, enabled ? "attivato" : "disattivato");
         return AdminResult.ok(updated);
     }
 
@@ -525,6 +562,82 @@ public final class KitManager {
             return created;
         });
         cooldowns.putLong(kit.id(), System.currentTimeMillis() + kit.cooldownSeconds() * 1000L);
+    }
+
+    // ------------------------------------------------------------------
+    // Primo join (riscatto automatico dei kit con firstJoin=true)
+    // ------------------------------------------------------------------
+
+    /** {@code true} se il player ha già superato la fase di riscatto kit del primo join. */
+    public static boolean hasHandledFirstJoin(ServerPlayer player) {
+        return InternalGroups.persistedData(player)
+                .map(tag -> tag.getBooleanOr(KEY_FIRST_JOIN, false))
+                .orElse(false);
+    }
+
+    private static void markFirstJoinHandled(ServerPlayer player) {
+        InternalGroups.persistedDataOrCreate(player).putBoolean(KEY_FIRST_JOIN, true);
+    }
+
+    /**
+     * Riscatto automatico dei kit con {@code firstJoin = true} al primo join del player.
+     *
+     * <p>Un player è considerato al primo join se non risultava ancora inizializzato
+     * ({@code serverwelcome:initialized}, rilevato prima della fase permessi della pipeline)
+     * e non ha ancora superato questa fase ({@code serverwelcome:kit_first_join} in
+     * {@code PlayerPersisted}); il flag viene salvato anche quando non ci sono kit da
+     * riscattare, così i kit attivati in seguito non vengono riscattati retroattivamente
+     * a chi ha già fatto il primo join.</p>
+     *
+     * <p>Per ogni kit riscattato viene applicato il cooldown del kit (come un riscatto
+     * normale): il player deve attendere la fine del cooldown prima di poterlo riscattare
+     * di nuovo dal negozio. I kit {@code permanent} riscattati vengono anche marcati come
+     * sbloccati; i kit {@code single} restano acquistabili singolarmente dopo il cooldown.</p>
+     */
+    public static void applyOnJoin(ServerPlayer player, boolean alreadyInitialized) {
+        try {
+            if (player == null || !ModuleManager.isEnabled(ModuleId.KITS)) {
+                return;
+            }
+            if (hasHandledFirstJoin(player)) {
+                return;
+            }
+            String playerName = player.getGameProfile().name();
+            boolean firstJoin = !alreadyInitialized;
+            markFirstJoinHandled(player);
+            if (!firstJoin) {
+                ConfigManager.debug("Join {}: player già inizializzato, nessun kit con riscatto automatico al primo join",
+                        playerName);
+                return;
+            }
+            int claimed = 0;
+            for (Kit kit : kits) {
+                if (!kit.claimsOnFirstJoin()) {
+                    continue;
+                }
+                giveKitItems(player, kit);
+                if (kit.type() == KitType.PERMANENT) {
+                    markOwned(player, kit.id());
+                }
+                markCooldown(player, kit);
+                msg(player, ChatFormatting.GREEN, "kit.firstjoin.claimed", kit.displayName());
+                if (kit.hasCooldown()) {
+                    msg(player, ChatFormatting.GRAY, "kit.firstjoin.cooldown",
+                            String.valueOf(kit.cooldownSeconds()));
+                }
+                SoundService.claim(player);
+                claimed++;
+                ServerWelcomeMod.LOGGER.info("Kit: {} ha riscattato automaticamente il kit '{}' al primo join (cooldown {}s)",
+                        playerName, kit.id(), kit.cooldownSeconds());
+            }
+            if (claimed == 0) {
+                ConfigManager.debug("Join {}: nessun kit con riscatto automatico al primo join", playerName);
+            } else {
+                ConfigManager.debug("Join {}: riscattati {} kit automatici al primo join", playerName, claimed);
+            }
+        } catch (RuntimeException e) {
+            ServerWelcomeMod.LOGGER.error("Errore nel riscatto automatico dei kit al primo join", e);
+        }
     }
 
     // ------------------------------------------------------------------

@@ -145,10 +145,11 @@
           <tr><td><code>/utils kit description &lt;id&gt; clear</code></td><td>(0.28.0) Rimuove la descrizione del kit</td></tr>
           <tr><td><code>/utils kit icon &lt;id&gt;</code></td><td>(0.28.0) Imposta come icona del negozio l'oggetto nella mano principale di chi esegue (solo player; componenti, incantesimi e NBT preservati, quantità 1); con mano vuota errore dedicato</td></tr>
           <tr><td><code>/utils kit icon &lt;id&gt; clear</code></td><td>(0.28.0) Rimuove l'icona personalizzata: nel negozio torna il primo oggetto del kit</td></tr>
-          <tr><td><code>/utils kit set &lt;id&gt; free</code></td><td>Rende il kit gratuito (mantiene descrizione e icona)</td></tr>
-          <tr><td><code>/utils kit set &lt;id&gt; permanent|single &lt;prezzo&gt;</code></td><td>Imposta tipo e prezzo (mantiene cooldown, descrizione e icona)</td></tr>
-          <tr><td><code>/utils kit cooldown &lt;id&gt; &lt;durata&gt;</code></td><td>Cooldown del kit (0..604800 s; <code>0</code> = nessuno; anche <code>30s</code>, <code>1h</code>, <code>7d</code>, <code>1h30m</code>; mantiene descrizione e icona)</td></tr>
-          <tr><td><code>/utils kit list</code> / <code>/utils kit give &lt;player&gt; &lt;id&gt;</code></td><td>Elenco kit / consegna senza costi né cooldown</td></tr>
+          <tr><td><code>/utils kit firstjoin &lt;id&gt; on|off</code></td><td>(0.28.0) Attiva/disattiva il riscatto automatico del kit al primo join del player: dopo il riscatto vale lo stesso cooldown del kit</td></tr>
+          <tr><td><code>/utils kit set &lt;id&gt; free</code></td><td>Rende il kit gratuito (mantiene descrizione, icona e firstJoin)</td></tr>
+          <tr><td><code>/utils kit set &lt;id&gt; permanent|single &lt;prezzo&gt;</code></td><td>Imposta tipo e prezzo (mantiene cooldown, descrizione, icona e firstJoin)</td></tr>
+          <tr><td><code>/utils kit cooldown &lt;id&gt; &lt;durata&gt;</code></td><td>Cooldown del kit (0..604800 s; <code>0</code> = nessuno; anche <code>30s</code>, <code>1h</code>, <code>7d</code>, <code>1h30m</code>; mantiene descrizione, icona e firstJoin)</td></tr>
+          <tr><td><code>/utils kit list</code> / <code>/utils kit give &lt;player&gt; &lt;id&gt;</code></td><td>Elenco kit (tag <code>[riscatto automatico al primo join]</code> per i kit con firstJoin) / consegna senza costi né cooldown</td></tr>
         </tbody>
       </table>
 

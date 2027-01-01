@@ -6,7 +6,7 @@ Le opzioni sono divise in undici file nella cartella `config/` (nome storico `se
 
 - **`config/serverwelcome-common.toml`** (file principale, gestito da NeoForge `ModConfigSpec` di tipo `COMMON`; su Fabric da `TomlConfigSpec`). Contiene `[welcome]`, `[prefix]`, `[perms]` (solo `enabled`, `defaultGroup`, `firstJoinOnly`), `[interaction]`, `[economy]`, `[teleportation]` (con `[teleportation.homes]`, `[teleportation.warps]`, `[teleportation.tpa]`), `[player]`, `[broadcast]`, `[sounds]`, `[integration]`. Viene creato con i valori predefiniti al primo avvio e ricaricato automaticamente quando il file cambia.
 - **`config/serverwelcome-groups.toml`** (gruppi interni, letto/scritto con NightConfig). Contiene gli array di tabelle `[[perms.groups]]`. File separato perché `ModConfigSpec` non supporta gli array di tabelle: il file viene creato con i gruppi predefiniti (`member`, `vip`) al primo avvio.
-- **`config/serverwelcome-kits.toml`** (kit, letto/scritto con NightConfig). Contiene gli array di tabelle `[[kits]]` con `id`, `displayName`, `type`, `price`, `cooldownSeconds` (0.20.0; 0 = nessun cooldown) e gli oggetti in SNBT; dalla 0.28.0 anche i campi opzionali `description` (testo del negozio, max 256 caratteri) e `icon` (oggetto icona in SNBT); viene creato vuoto (`kits = []`) al primo avvio e si gestisce da comando (vedi sezione Kit). I file senza `cooldownSeconds`, `description` o `icon` restano validi (rispettivamente 0, nessuna descrizione, primo oggetto del kit).
+- **`config/serverwelcome-kits.toml`** (kit, letto/scritto con NightConfig). Contiene gli array di tabelle `[[kits]]` con `id`, `displayName`, `type`, `price`, `cooldownSeconds` (0.20.0; 0 = nessun cooldown) e gli oggetti in SNBT; dalla 0.28.0 anche i campi opzionali `description` (testo del negozio, max 256 caratteri), `icon` (oggetto icona in SNBT) e `firstJoin` (boolean, default `false`: riscatto automatico al primo join); viene creato vuoto (`kits = []`) al primo avvio e si gestisce da comando (vedi sezione Kit). I file senza `cooldownSeconds`, `description`, `icon` o `firstJoin` restano validi (rispettivamente 0, nessuna descrizione, primo oggetto del kit, nessun riscatto automatico al primo join).
 - **`config/serverwelcome-modules.toml`** (stati on/off dei moduli, letto/scritto con NightConfig). Contiene la tabella `[modules]` con una chiave booleana per ogni modulo (`welcome`, `prefix`, `perms`, `interaction`, `economy`, `kits`, `teleportation`, `homes`, `warps`, `tpa`, `player`, `broadcast`, `shortcommands`, `spawn`, `clearlag`, `login`, `customheads`); viene creato con tutti i moduli attivi al primo avvio e si gestisce da comando (vedi sezione Moduli).
 - **`config/serverwelcome-warps.toml`** (warp globali, letto/scritto con NightConfig). Contiene gli array di tabelle `[[warps]]` (`name`, `world`, `x`, `y`, `z`, `yaw`, `pitch`, `price`); viene creato vuoto (`warps = []`) al primo avvio e si gestisce da comando (vedi sezione Warp).
 - **`config/serverwelcome-broadcasts.toml`** (messaggi automatici, 0.16.0; per-broadcast 0.19.0; letto/scritto con NightConfig, stesso formato su NeoForge e Fabric). Contiene `worlds` (globale) e le tabelle `[[broadcasts]]` con `text`, `intervalSeconds` (secondi oppure, dalla 0.21.0, durata breve `"15m"`/`"1d"`), `soundEnabled`, `soundId`, `soundVolume`, `soundPitch` per ogni broadcast; viene creato con 2 broadcast predefiniti (300 s, suono ding attivo) e `["*"]` al primo avvio, si gestisce da comando (vedi sezione Messaggi automatici) e migra automaticamente i file 0.16-0.18.
@@ -240,7 +240,7 @@ Come funziona:
 
 ### Kit (`config/serverwelcome-kits.toml`)
 
-I kit hanno un file dedicato (creato vuoto al primo avvio): ogni kit è una tabella `[[kits]]` con `id`, `displayName`, `type` (`free` | `permanent` | `single`), `price`, `cooldownSeconds` (0..604800, default 0 = nessun cooldown; dalla 0.20.0; dalla 0.21.0 anche come stringa `"30s"`, `"15m"`, `"2h"`, `"1d"`, `"1h 30m"`), `items` (oggetti in formato SNBT, generati da `/utils kit create`) e, dalla 0.28.0, i campi opzionali `description` (testo mostrato nel negozio sotto il nome, max 256 caratteri, colori legacy `&`/`§`, `\n` per andare a capo) e `icon` (oggetto mostrato come icona nel negozio, in SNBT come gli elementi di `items`). Si gestiscono da comando; il file viene riscritto a ogni modifica (con `cooldownSeconds` numerico in secondi e `description`/`icon` scritti solo se non vuoti, dopo `displayName` e prima di `type`).
+I kit hanno un file dedicato (creato vuoto al primo avvio): ogni kit è una tabella `[[kits]]` con `id`, `displayName`, `type` (`free` | `permanent` | `single`), `price`, `cooldownSeconds` (0..604800, default 0 = nessun cooldown; dalla 0.20.0; dalla 0.21.0 anche come stringa `"30s"`, `"15m"`, `"2h"`, `"1d"`, `"1h 30m"`), `items` (oggetti in formato SNBT, generati da `/utils kit create`) e, dalla 0.28.0, i campi opzionali `description` (testo mostrato nel negozio sotto il nome, max 256 caratteri, colori legacy `&`/`§`, `\n` per andare a capo), `icon` (oggetto mostrato come icona nel negozio, in SNBT come gli elementi di `items`) e `firstJoin` (boolean, default `false`: riscatto automatico al primo join). Si gestiscono da comando; il file viene riscritto a ogni modifica (con `cooldownSeconds` numerico in secondi, `description`/`icon` scritti solo se non vuoti dopo `displayName` e prima di `type`, e `firstJoin = true|false` sempre dopo `cooldownSeconds`).
 
 ```toml
 # serverwelcome-kits.toml — esempio
@@ -252,6 +252,7 @@ icon = "{count:1,id:\"minecraft:nether_star\"}"    # opzionale (0.28.0)
 type = "free"
 price = 0.0
 cooldownSeconds = "1h"   # equivalente a 3600 (secondi)
+firstJoin = true         # opzionale (0.28.0): riscatto automatico al primo join (default false)
 items = [
     "{count:1,id:\"minecraft:diamond_sword\"}",
 ]
@@ -269,7 +270,14 @@ items = [
   - **nome**: `/utils kit displayname <id> <nome...>` (colori legacy `&`/`§`; è il titolo dell'offerta nel negozio);
   - **descrizione**: `/utils kit description <id> <testo...>` (testo libero, trim, max **256** caratteri, colori legacy `&`/`§`, `\n` per andare a capo) e `/utils kit description <id> clear` per rimuoverla; nel negozio compare **in cima alla lore** sotto il nome, in grigio non corsivo, seguita da una riga vuota prima delle righe informative (tipo, prezzo/stato, cooldown, numero oggetti);
   - **icona**: `/utils kit icon <id>` usa l'oggetto nella **mano principale** di chi esegue il comando (solo player: da console/RCON risponde `Solo un player può cambiare l'icona di un kit (l'oggetto viene preso dalla mano).`; con mano vuota → errore dedicato). L'oggetto viene salvato come copia con quantità 1 in `icon` (SNBT) **preservando componenti, incantesimi, nomi e NBT** (es. spada incantata con glint, testa con profilo); `/utils kit icon <id> clear` rimuove l'icona personalizzata e il negozio torna a usare il primo oggetto del kit.
-- Senza icona personalizzata il negozio mostra il primo oggetto del kit (comportamento invariato); senza descrizione la lore resta quella di prima. I comandi esistenti (`replace`, `displayname`, `set`, `cooldown`) preservano descrizione e icona. Nel file i campi sono opzionali: i file 0.27.0 restano validi senza migrazione; descrizioni oltre 256 caratteri vengono troncate con avviso in caricamento, `description` non stringa viene ignorata, `icon` non valida o non stringa viene ignorata con fallback al primo oggetto del kit.
+- Senza icona personalizzata il negozio mostra il primo oggetto del kit (comportamento invariato); senza descrizione la lore resta quella di prima. I comandi esistenti (`replace`, `displayname`, `set`, `cooldown`) preservano descrizione, icona e `firstJoin`. Nel file i campi sono opzionali: i file 0.27.0 restano validi senza migrazione; descrizioni oltre 256 caratteri vengono troncate con avviso in caricamento, `description` non stringa viene ignorata, `icon` non valida o non stringa viene ignorata con fallback al primo oggetto del kit, `firstJoin` non booleano → `false` con avviso.
+
+**Riscatto automatico al primo join (0.28.0)**
+
+- Ogni kit può essere scelto dall'owner con `/utils kit firstjoin <id> on|off` (campo `firstJoin = true` in `serverwelcome-kits.toml`): al **primo join** di un player la mod riscatta automaticamente una sola volta tutti i kit con `firstJoin = true`, come un normale riscatto (oggetti aggiunti all'inventario o fatti cadere se pieno, kit `permanent` marcato come sbloccato, cooldown del kit applicato, suono di riscatto, messaggi IT/EN `Al primo join hai riscattato automaticamente il kit <nome>.` / `You automatically claimed the kit <name> on your first join.` e, se il kit ha cooldown, `Potrai riscattarlo di nuovo tra N secondi.` / `You can claim it again in N seconds.`).
+- Dopo il riscatto automatico vale lo stesso **cooldown** del kit: il player non può riprenderlo (riscatto o acquisto) finché il cooldown non è scaduto; i kit `permanent` risultano sbloccati e riscattabili di nuovo dopo il cooldown, i kit `single` restano acquistabili singolarmente dopo il cooldown. Il riscatto automatico non addebita prezzi.
+- Il primo join viene riconosciuto tramite `serverwelcome:initialized` (rilevato prima della fase permessi della pipeline) e gestito una sola volta con il flag `serverwelcome:kit_first_join` in `PlayerPersisted` (salvato anche quando non ci sono kit da riscattare, così abilitarne uno in seguito non lo fa riscattare retroattivamente). I player già inizializzati prima dell'aggiornamento non ricevono kit automatici.
+- Nel negozio i kit con `firstJoin = true` mostrano nella lore la riga dorata `Riscatto automatico al primo join` / `Automatic claim on first join`; `/utils kit list` aggiunge `[riscatto automatico al primo join]`. La funzione segue il modulo `kits`: se è disattivato al join, il riscatto automatico non viene eseguito.
 
 **Cooldown (0.20.0)**
 
@@ -283,7 +291,7 @@ items = [
 | Comando | Descrizione |
 |---|---|
 | `/serverkits` oppure `/serverkits shop` | Apre il **negozio GUI**: fino a 28 kit con icona (icona personalizzata dalla 0.28.0 se impostata, altrimenti primo oggetto del kit), nome, descrizione (se impostata), prezzo, stato e cooldown; in basso il saldo corrente. Click su un kit = riscatta/acquista (stessa logica di `/serverkits buy`). Nella GUI non si possono prendere o spostare oggetti. |
-| `/serverkits list` | Elenca i kit con tipo, prezzo, stato (sbloccato/non sbloccato per i permanenti) e cooldown (con tempo rimanente del player se attivo). |
+| `/serverkits list` | Elenca i kit con tipo, prezzo, stato (sbloccato/non sbloccato per i permanenti) e cooldown (con tempo rimanente del player se attivo); per un player appena entrato riflette l'eventuale riscatto automatico del primo join e il relativo cooldown. |
 | `/serverkits claim <kit>` | Riscatta un kit gratuito o un permanente già sbloccato (se il kit non è in cooldown). Per i permanenti non sbloccati e per i kit singoli indica di acquistarli dal negozio o con `buy`. |
 | `/serverkits buy <kit>` | Riscatta o acquista (se il kit non è in cooldown): kit gratuito/permanente già sbloccato → consegna; permanente non sbloccato → addebita il prezzo, sblocca per sempre e consegna; singolo → addebita il prezzo e consegna (ogni volta). Saldo insufficiente → nessun addebito e messaggio. |
 
@@ -292,18 +300,19 @@ items = [
 | Comando | Descrizione |
 |---|---|
 | `/utils kit create <id> [nome...]` | Crea un kit gratuito con **tutti gli oggetti dell'inventario** di chi esegue il comando (inventario, armatura, mano secondaria). `id`: `[a-z0-9_-]`, max 32 caratteri. Senza nome usa l'id. Cooldown iniziale 0. |
-| `/utils kit replace <id>` | Sostituisce gli oggetti del kit con quelli dell'inventario corrente (mantiene nome, tipo, prezzo, cooldown, descrizione e icona). |
-| `/utils kit set <id> free` | Rende il kit gratuito (mantiene cooldown, descrizione e icona). |
-| `/utils kit set <id> permanent <prezzo>` | Kit a sblocco permanente con il prezzo indicato (`> 0`, mantiene cooldown, descrizione e icona). |
-| `/utils kit set <id> single <prezzo>` | Kit ad acquisto singolo con il prezzo indicato (`> 0`, mantiene cooldown, descrizione e icona). |
-| `/utils kit cooldown <id> <durata>` | Imposta il cooldown del kit (0..604800 secondi; `0` = nessun cooldown); accetta secondi (`3600`) oppure durate brevi `30s`, `15m`, `2h`, `1d`, `7d`, `1h30m` (stringhe con spazi tra virgolette: `"1h 30m"`); salvato in `serverwelcome-kits.toml` come secondi; mantiene descrizione e icona. |
+| `/utils kit replace <id>` | Sostituisce gli oggetti del kit con quelli dell'inventario corrente (mantiene nome, tipo, prezzo, cooldown, descrizione, icona e `firstJoin`). |
+| `/utils kit set <id> free` | Rende il kit gratuito (mantiene cooldown, descrizione, icona e `firstJoin`). |
+| `/utils kit set <id> permanent <prezzo>` | Kit a sblocco permanente con il prezzo indicato (`> 0`, mantiene cooldown, descrizione, icona e `firstJoin`). |
+| `/utils kit set <id> single <prezzo>` | Kit ad acquisto singolo con il prezzo indicato (`> 0`, mantiene cooldown, descrizione, icona e `firstJoin`). |
+| `/utils kit cooldown <id> <durata>` | Imposta il cooldown del kit (0..604800 secondi; `0` = nessun cooldown); accetta secondi (`3600`) oppure durate brevi `30s`, `15m`, `2h`, `1d`, `7d`, `1h30m` (stringhe con spazi tra virgolette: `"1h 30m"`); salvato in `serverwelcome-kits.toml` come secondi; mantiene descrizione, icona e `firstJoin`. |
 | `/utils kit displayname <id> <nome...>` | Cambia il nome mostrato (colori legacy `&`/`§` supportati). |
 | `/utils kit description <id> <testo...>` | (0.28.0) Imposta la descrizione mostrata nel negozio sotto il nome (testo libero, trim, max 256 caratteri; colori legacy `&`/`§`; `\n` per andare a capo). |
 | `/utils kit description <id> clear` | (0.28.0) Rimuove la descrizione del kit. |
 | `/utils kit icon <id>` | (0.28.0) Imposta come icona del negozio l'oggetto nella mano principale di chi esegue (solo player; componenti/NBT preservati, quantità 1). |
 | `/utils kit icon <id> clear` | (0.28.0) Rimuove l'icona personalizzata: nel negozio torna il primo oggetto del kit. |
+| `/utils kit firstjoin <id> on\|off` | (0.28.0) Attiva/disattiva il riscatto automatico del kit al primo join del player; dopo il riscatto vale lo stesso cooldown del kit. Salvato come `firstJoin` in `serverwelcome-kits.toml`; mantiene tutti gli altri campi. |
 | `/utils kit delete <id>` | Elimina il kit. |
-| `/utils kit list` | Elenca i kit configurati con tipo, prezzo, numero oggetti e cooldown. |
+| `/utils kit list` | Elenca i kit configurati con tipo, prezzo, numero oggetti e cooldown; i kit con `firstJoin = true` hanno il tag `[riscatto automatico al primo join]`. |
 | `/utils kit give <player> <id>` | Consegna gli oggetti del kit a un player senza costi, sblocchi o cooldown (per test/omaggi; non imposta il cooldown). |
 
 - Gli oggetti sono salvati come SNBT (`ItemStack.CODEC` con i registri del server): componenti, incantesimi, nomi, NBT e item moddati vengono preservati.
@@ -674,7 +683,7 @@ Il negozio (`shop/ShopMenu`, cassa 9x6) è organizzato in **categorie a schede**
 
 | Categoria | Modulo | Offerte |
 |---|---|---|
-| Kit (`kits`) | `kits` | un'offerta `kit:<id>` per ogni kit (stesso comportamento del vecchio negozio: riscatta gratuiti/sbloccati, acquista permanenti e singoli); dalla 0.28.0 icona personalizzata con `/utils kit icon <id>` (altrimenti primo oggetto del kit) e descrizione in cima alla lore con `/utils kit description <id> <testo...>` |
+| Kit (`kits`) | `kits` | un'offerta `kit:<id>` per ogni kit (stesso comportamento del vecchio negozio: riscatta gratuiti/sbloccati, acquista permanenti e singoli); dalla 0.28.0 icona personalizzata con `/utils kit icon <id>` (altrimenti primo oggetto del kit), descrizione in cima alla lore con `/utils kit description <id> <testo...>` e, se `firstJoin = true`, riga dorata `Riscatto automatico al primo join` |
 | Case (`homes`) | `homes` | `homes_unlock` (se `defaultAvailable=false` e non sbloccato), `homes_slot` (slot extra, costo crescente), `homes_info` (quando il numero massimo è raggiunto) |
 | TPA (`tpa`) | `tpa` | `tpa_unlock` (se `defaultAvailable=false` e non sbloccato), `tpa_cooldown` (potenziamento cooldown, costo crescente), `tpa_info` (cooldown minimo raggiunto) |
 
@@ -686,7 +695,7 @@ Il negozio (`shop/ShopMenu`, cassa 9x6) è organizzato in **categorie a schede**
   - riga superiore: a sinistra le **schede** delle categorie attive, dalla 0.27.0 come **teste personalizzate** del catalogo Custom Heads (`chest` per Kit, `heart` per Case, `star` per TPA; se una testa manca si usa quella predefinita, altrimenti l'icona della categoria). La scheda attiva ha glint, nome oro in grassetto con prefisso `» ` e lore "Categoria selezionata"; le altre nome grigio e lore "Clicca per aprire questa categoria". Dopo l'ultima scheda c'è un separatore ciano; al centro (slot 4) l'icona della categoria attiva (non cliccabile); cornice ciano nell'ultimo slot;
   - le **offerte** sono centrate nell'area contenuti: 1 offerta al centro, 2-7 in una riga centrata, fino a 28 nella griglia 4x7 (prima erano allineate in alto a sinistra);
   - il click su una scheda cambia categoria e aggiorna la GUI; il click su un'offerta esegue lo stesso acquisto/riscatto di `/shop buy <offerta>`.
-  - **Offerte kit (0.28.0)**: icona = `icon` personalizzata del kit (componenti/NBT preservati, quantità 1) oppure primo oggetto del kit; titolo = `displayName`; lore = `description` (se presente, righe da `\n`/`\R`, colori legacy, grigio non corsivo, riga vuota separatrice) seguita dalle righe informative di tipo/prezzo/stato/cooldown/numero oggetti.
+  - **Offerte kit (0.28.0)**: icona = `icon` personalizzata del kit (componenti/NBT preservati, quantità 1) oppure primo oggetto del kit; titolo = `displayName`; lore = `description` (se presente, righe da `\n`/`\R`, colori legacy, grigio non corsivo, riga vuota separatrice) e, se `firstJoin = true`, riga dorata `Riscatto automatico al primo join` / `Automatic claim on first join`, seguite dalle righe informative di tipo/prezzo/stato/cooldown/numero oggetti.
 
 ### Player Management (`[player]` in `serverwelcome-common.toml`, 0.15.0)
 
@@ -881,7 +890,7 @@ Comando principale **`/utils`** (alias `/serverutils` e `/serverwelcome`). `/uti
 | `/utils economy give\|take\|set <player> <importo>` | Gestisce manualmente il saldo di un player |
 | `/utils warp list` | Elenca i warp configurati con coordinate e prezzo (admin, modulo `warps` attivo) |
 | `/utils warp setprice <warp> <prezzo>` | Imposta il prezzo di utilizzo di un warp (0 = gratuito), salvato in `serverwelcome-warps.toml` |
-| `/utils kit create\|replace\|delete\|displayname\|description\|icon\|set\|cooldown\|list\|give ...` | Gestione kit: cooldown per kit (`/utils kit cooldown <id> <durata>`, 0 = nessuno, es. `30m`, `1d`), nome (`displayname`), descrizione e icona del negozio dalla 0.28.0 (`description <id> <testo...>\|clear`, `icon <id>\|clear`; vedi sezione Kit) |
+| `/utils kit create\|replace\|delete\|displayname\|description\|icon\|firstjoin\|set\|cooldown\|list\|give ...` | Gestione kit: cooldown per kit (`/utils kit cooldown <id> <durata>`, 0 = nessuno, es. `30m`, `1d`), nome (`displayname`), descrizione, icona e riscatto automatico al primo join dalla 0.28.0 (`description <id> <testo...>\|clear`, `icon <id>\|clear`, `firstjoin <id> on\|off`; vedi sezione Kit) |
 | `/utils broadcast list` | (modulo `broadcast`) Mostra stato, mondi e per ogni broadcast `[i] (Xs) testo` + riga del suono di notifica |
 | `/utils broadcast add <testo...>` / `set <indice> <testo...>` / `remove <indice>` | Aggiunge un broadcast (default intervallo 300 s e suono ding), ne aggiorna il testo o lo rimuove (indici 1-based); salva `serverwelcome-broadcasts.toml` |
 | `/utils broadcast interval <indice> <durata>` | Imposta l'intervallo di attesa prima di quel broadcast (5..604800 secondi; secondi oppure `30s`, `5m`, `1h`, `1d`, `1h30m`) |

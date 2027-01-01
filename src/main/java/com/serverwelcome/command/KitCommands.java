@@ -48,7 +48,8 @@ import net.minecraft.server.level.ServerPlayer;
  * {@code /serverwelcome}, protetti da {@code canAdmin}): {@code create}, {@code replace},
  * {@code delete}, {@code displayname <id> <nome...>},
  * {@code description <id> <testo...>|clear}, {@code icon <id>|clear} (l'icona è l'oggetto
- * in mano a chi esegue), {@code set <id> free|permanent <prezzo>|single <prezzo>},
+ * in mano a chi esegue), {@code firstjoin <id> on|off} (riscatto automatico al primo join),
+ * {@code set <id> free|permanent <prezzo>|single <prezzo>},
  * {@code cooldown <id> <durata>} (secondi oppure s/m/h/d, es. {@code 30m}, {@code 1d}),
  * {@code list}, {@code give <player> <kit>}.</p>
  */
@@ -189,6 +190,13 @@ public final class KitCommands {
                                 .suggests(KIT_SUGGESTIONS)
                                 .executes(KitCommands::setIcon)
                                 .then(Commands.literal("clear").executes(KitCommands::clearIcon))))
+                .then(Commands.literal("firstjoin")
+                        .then(Commands.argument("id", StringArgumentType.word())
+                                .suggests(KIT_SUGGESTIONS)
+                                .then(Commands.literal("on")
+                                        .executes(context -> setFirstJoin(context, true)))
+                                .then(Commands.literal("off")
+                                        .executes(context -> setFirstJoin(context, false)))))
                 .then(Commands.literal("set")
                         .then(Commands.argument("id", StringArgumentType.word())
                                 .suggests(KIT_SUGGESTIONS)
@@ -352,6 +360,21 @@ public final class KitCommands {
         return Command.SINGLE_SUCCESS;
     }
 
+    private static int setFirstJoin(CommandContext<CommandSourceStack> context, boolean enabled) {
+        CommandSourceStack source = context.getSource();
+        String id = StringArgumentType.getString(context, "id");
+        KitManager.AdminResult result = KitManager.setFirstJoin(id, enabled);
+        if (result.status() != KitManager.AdminStatus.OK) {
+            return adminError(source, result.status(), id);
+        }
+        Kit kit = result.kit();
+        send(source, tr(source, enabled ? "kit.admin.firstjoin.on" : "kit.admin.firstjoin.off", kit.id()),
+                ChatFormatting.GREEN);
+        ConfigManager.debug("Comando kit firstjoin di {}: kit '{}' riscatto automatico al primo join {}",
+                source.getTextName(), kit.id(), enabled ? "attivato" : "disattivato");
+        return Command.SINGLE_SUCCESS;
+    }
+
     private static int setType(CommandContext<CommandSourceStack> context, KitType type, double price) {
         CommandSourceStack source = context.getSource();
         String id = StringArgumentType.getString(context, "id");
@@ -412,6 +435,9 @@ public final class KitCommands {
                     ? tr(source, "kit.admin.list.entry.free", kit.displayName(), kit.id(), typeLabel, count, cooldown)
                     : tr(source, "kit.admin.list.entry", kit.displayName(), kit.id(), typeLabel,
                             EconomyManager.format(kit.price()), count, cooldown);
+            if (kit.claimsOnFirstJoin()) {
+                line += " " + tr(source, "kit.admin.list.firstjoinTag");
+            }
             send(source, line, ChatFormatting.GRAY);
         }
         return Command.SINGLE_SUCCESS;

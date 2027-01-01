@@ -31,7 +31,8 @@ import net.minecraft.world.item.ItemStack;
  *
  * <p>Schema: array di tabelle {@code [[kits]]} con {@code id}, {@code displayName},
  * {@code description} e {@code icon} opzionali (testo del negozio e oggetto icona in SNBT),
- * {@code type} ({@code free}|{@code permanent}|{@code single}), {@code price} e
+ * {@code type} ({@code free}|{@code permanent}|{@code single}), {@code price},
+ * {@code cooldownSeconds}, {@code firstJoin} (riscatto automatico al primo join) e
  * {@code items} (lista di stringhe SNBT ottenute da {@link ItemStack#CODEC} con
  * {@link RegistryOps}, così da preservare componenti/NBT anche di item moddati).</p>
  *
@@ -45,6 +46,7 @@ public final class KitsConfig {
     public static final int DEFAULT_COOLDOWN_SECONDS = 0;
     public static final int MAX_COOLDOWN_SECONDS = 604800;
     public static final int MAX_DESCRIPTION_LENGTH = 256;
+    public static final boolean DEFAULT_FIRST_JOIN = false;
 
     private static final String HEADER = """
             # Kit di ServerWelcome.
@@ -64,10 +66,13 @@ public final class KitsConfig {
             #   cooldownSeconds = secondi di attesa tra un riscatto/acquisto e il successivo
             #                     (0 = nessun cooldown; max 604800 = 7 giorni). Vale per tutti i tipi di kit.
             #                     Accetta anche durate brevi come stringa: "30s", "15m", "2h", "1d", "1h 30m".
+            #   firstJoin       = true se il kit viene riscattato automaticamente al primo join
+            #                     del player (default false). Dopo il riscatto vale cooldownSeconds:
+            #                     il player deve attendere la fine del cooldown prima di riscattarlo di nuovo.
             #   items           = oggetti del kit in formato SNBT (creati con /utils kit create)
             #
             # I kit si gestiscono da comando:
-            #   /utils kit create|replace|delete|displayname|description|icon|set|cooldown|list|give
+            #   /utils kit create|replace|delete|displayname|description|icon|firstjoin|set|cooldown|list|give
             """;
 
     private static final String DEFAULT_FILE = HEADER + "\nkits = []\n";
@@ -179,6 +184,14 @@ public final class KitsConfig {
             int cooldownSeconds = readCooldown(table.get("cooldownSeconds"),
                     "kits['" + id + "'].cooldownSeconds", warnings);
 
+            boolean firstJoin = DEFAULT_FIRST_JOIN;
+            Object rawFirstJoin = table.get("firstJoin");
+            if (rawFirstJoin instanceof Boolean flag) {
+                firstJoin = flag;
+            } else if (rawFirstJoin != null) {
+                warnings.add("kits['" + id + "'].firstJoin: atteso true o false, uso " + DEFAULT_FIRST_JOIN);
+            }
+
             List<ItemStack> items = new ArrayList<>();
             Object rawItems = table.get("items");
             if (rawItems instanceof List<?> itemList) {
@@ -220,7 +233,7 @@ public final class KitsConfig {
                 warnings.add("kits['" + id + "'].icon: attesa una stringa SNBT, ignorata (uso il primo oggetto del kit)");
             }
 
-            kits.add(new Kit(id, displayName, type, price, cooldownSeconds, items, description, icon));
+            kits.add(new Kit(id, displayName, type, price, cooldownSeconds, items, description, icon, firstJoin));
             index++;
         }
 
@@ -283,6 +296,7 @@ public final class KitsConfig {
                 sb.append("type = \"").append(kit.type().id()).append("\"\n");
                 sb.append("price = ").append(Double.toString(kit.price())).append('\n');
                 sb.append("cooldownSeconds = ").append(kit.cooldownSeconds()).append('\n');
+                sb.append("firstJoin = ").append(kit.firstJoin()).append('\n');
                 sb.append("items = [\n");
                 for (ItemStack stack : kit.items()) {
                     String snbt = encodeItem(ops, stack);

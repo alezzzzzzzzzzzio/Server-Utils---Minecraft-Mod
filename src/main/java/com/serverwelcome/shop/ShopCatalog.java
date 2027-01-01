@@ -182,6 +182,9 @@ public final class ShopCatalog {
                 }
             }
         }
+        if (kit.claimsOnFirstJoin()) {
+            lore.add(line(lang, ChatFormatting.GOLD, "kit.icon.firstJoin"));
+        }
         if (kit.hasCooldown()) {
             lore.add(line(lang, ChatFormatting.GRAY, "kit.icon.cooldown", String.valueOf(kit.cooldownSeconds())));
             if (viewer != null) {

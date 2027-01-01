@@ -280,9 +280,14 @@ public final class Messages {
         put("kit.icon.cooldown", "Cooldown: %s s", "Cooldown: %s s");
         put("kit.icon.cooldownRemaining", "Disponibile tra: %s s", "Available in: %s s");
         put("kit.icon.items", "%s oggetti", "%s items");
+        put("kit.icon.firstJoin", "Riscatto automatico al primo join", "Automatic claim on first join");
 
         // Kit: riscatto e acquisto (messaggi al player)
         put("kit.claimed", "Hai riscattato il kit %s.", "You claimed the kit %s.");
+        put("kit.firstjoin.claimed", "Al primo join hai riscattato automaticamente il kit %s.",
+                "You automatically claimed the kit %s on your first join.");
+        put("kit.firstjoin.cooldown", "Potrai riscattarlo di nuovo tra %s secondi.",
+                "You can claim it again in %s seconds.");
         put("kit.cooldown", "Attendi ancora %s secondi prima di riscattare il kit %s.",
                 "Wait %s more seconds before claiming the kit %s.");
         put("kit.insufficient", "Saldo insufficiente: il kit %s costa %s, hai %s.",
@@ -379,6 +384,12 @@ public final class Messages {
         put("kit.admin.icon.cleared",
                 "Icona personalizzata del kit '%s' rimossa: nel negozio torna il primo oggetto del kit.",
                 "Custom icon of kit '%s' cleared: the shop will use the kit's first item again.");
+        put("kit.admin.firstjoin.on",
+                "Kit '%s': riscatto automatico al primo join attivato (dopo il riscatto vale il cooldown del kit).",
+                "Kit '%s': automatic first-join claim enabled (the kit cooldown applies after claiming).");
+        put("kit.admin.firstjoin.off",
+                "Kit '%s': riscatto automatico al primo join disattivato.",
+                "Kit '%s': automatic first-join claim disabled.");
         put("kit.admin.set.free", "Kit '%s' ora è gratuito.", "Kit '%s' is now free.");
         put("kit.admin.set.permanent", "Kit '%s' ora è a sblocco permanente, prezzo %s.",
                 "Kit '%s' is now a permanent unlock kit, price %s.");
@@ -391,6 +402,7 @@ public final class Messages {
                 "- %s [%s]: %s, %s items, cooldown: %s");
         put("kit.admin.list.entry", "- %s [%s]: %s, %s, %s oggetti, cooldown: %s",
                 "- %s [%s]: %s, %s, %s items, cooldown: %s");
+        put("kit.admin.list.firstjoinTag", "[riscatto automatico al primo join]", "[auto claim on first join]");
         put("kit.admin.give.source", "Kit '%s' consegnato a %s.", "Kit '%s' given to %s.");
         put("kit.admin.give.target", "Hai ricevuto il kit %s.", "You received the kit %s.");
 
@@ -425,8 +437,8 @@ public final class Messages {
                 "/utils economy list|interval|playreward|mobreward|playerreward|give|take|set ... — economia",
                 "/utils economy list|interval|playreward|mobreward|playerreward|give|take|set ... — economy");
         put("utils.help.admin.kit",
-                "/utils kit create|replace|delete|displayname|description|icon|set|cooldown|list|give ... — kit",
-                "/utils kit create|replace|delete|displayname|description|icon|set|cooldown|list|give ... — kits");
+                "/utils kit create|replace|delete|displayname|description|icon|firstjoin|set|cooldown|list|give ... — kit",
+                "/utils kit create|replace|delete|displayname|description|icon|firstjoin|set|cooldown|list|give ... — kits");
         put("utils.help.admin.module", "/utils module list | enable|disable <modulo> — attiva/disattiva i moduli",
                 "/utils module list | enable|disable <module> — enable/disable modules");
         put("utils.help.nonAdmin", "I comandi admin sono disponibili solo per gli amministratori.",

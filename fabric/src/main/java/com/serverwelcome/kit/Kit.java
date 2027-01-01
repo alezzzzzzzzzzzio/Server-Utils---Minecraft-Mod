@@ -6,7 +6,7 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Definizione di un kit: id, nome visualizzato, tipo, prezzo, cooldown, oggetti (copie),
- * descrizione e icona personalizzata opzionali.
+ * descrizione e icona personalizzata opzionali, riscatto automatico al primo join.
  *
  * @param id              identificativo (minuscolo, {@code [a-z0-9_-]{1,32}})
  * @param displayName     nome mostrato nel negozio e nei messaggi
@@ -16,9 +16,10 @@ import net.minecraft.world.item.ItemStack;
  * @param items           oggetti del kit (copie non modificabili)
  * @param description     descrizione mostrata nel negozio (stringa vuota = nessuna descrizione)
  * @param icon            icona personalizzata del negozio (copia con quantità 1; vuota = primo oggetto del kit)
+ * @param firstJoin       {@code true} se il kit viene riscattato automaticamente al primo join del player
  */
 public record Kit(String id, String displayName, KitType type, double price, int cooldownSeconds,
-        List<ItemStack> items, String description, ItemStack icon) {
+        List<ItemStack> items, String description, ItemStack icon, boolean firstJoin) {
     public Kit {
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(displayName, "displayName");
@@ -35,10 +36,16 @@ public record Kit(String id, String displayName, KitType type, double price, int
         icon = icon == null || icon.isEmpty() ? ItemStack.EMPTY : icon.copyWithCount(1);
     }
 
-    /** Kit senza descrizione né icona personalizzata (compatibilità con i chiamanti esistenti). */
+    /** Kit senza descrizione, icona personalizzata né riscatto automatico (compatibilità con i chiamanti esistenti). */
     public Kit(String id, String displayName, KitType type, double price, int cooldownSeconds,
             List<ItemStack> items) {
-        this(id, displayName, type, price, cooldownSeconds, items, "", ItemStack.EMPTY);
+        this(id, displayName, type, price, cooldownSeconds, items, "", ItemStack.EMPTY, false);
+    }
+
+    /** Kit senza riscatto automatico al primo join (compatibilità con i chiamanti 0.28.0). */
+    public Kit(String id, String displayName, KitType type, double price, int cooldownSeconds,
+            List<ItemStack> items, String description, ItemStack icon) {
+        this(id, displayName, type, price, cooldownSeconds, items, description, icon, false);
     }
 
     public boolean isFree() {
@@ -58,6 +65,11 @@ public record Kit(String id, String displayName, KitType type, double price, int
     /** {@code true} se il kit ha un'icona personalizzata diversa dal primo oggetto del kit. */
     public boolean hasCustomIcon() {
         return !icon.isEmpty();
+    }
+
+    /** {@code true} se il kit viene riscattato automaticamente al primo join del player. */
+    public boolean claimsOnFirstJoin() {
+        return firstJoin;
     }
 
     /**

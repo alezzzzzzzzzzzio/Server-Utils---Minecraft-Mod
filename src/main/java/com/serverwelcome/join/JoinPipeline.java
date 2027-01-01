@@ -5,15 +5,18 @@ import com.serverwelcome.config.ConfigManager;
 import com.serverwelcome.config.ServerWelcomeConfig;
 import com.serverwelcome.dialog.WelcomeDialog;
 import com.serverwelcome.economy.EconomyManager;
+import com.serverwelcome.kit.KitManager;
 import com.serverwelcome.module.ModuleId;
 import com.serverwelcome.module.ModuleManager;
+import com.serverwelcome.perms.InternalGroups;
 import com.serverwelcome.perms.PermissionManager;
 import com.serverwelcome.prefix.PrefixManager;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
  * Sequenza eseguita al join dopo {@code welcome.delayTicks}:
- * gruppo interno (Fase 2) -> prefisso (Fase 3) -> dialog di benvenuto (Fase 4).
+ * gruppo interno (Fase 2) -> prefisso (Fase 3) -> dialog di benvenuto (Fase 4) ->
+ * saldo iniziale -> riscatto automatico dei kit del primo join.
  *
  * <p>Ogni fase controlla {@link ModuleManager#isActive(ModuleId)}: se il modulo è
  * disattivato (o il flag {@code enabled} della sua sezione di config è false) la fase
@@ -24,6 +27,8 @@ public final class JoinPipeline {
 
     public static void run(ServerPlayer player, long requestedDelayTicks, long actualDelayTicks) {
         String name = player.getGameProfile().name();
+        // Stato di primo ingresso rilevato prima della fase permessi, che marca serverwelcome:initialized.
+        boolean alreadyInitialized = InternalGroups.isInitialized(player);
         ServerWelcomeMod.LOGGER.info("Pipeline join eseguita per {} (attesa {} tick, richiesti {})",
                 name, actualDelayTicks, requestedDelayTicks);
 
@@ -70,6 +75,13 @@ public final class JoinPipeline {
         // Economia: saldo iniziale al primo join (economy.startingBalance, se il modulo economia è attivo).
         if (ModuleManager.isActive(ModuleId.ECONOMY)) {
             EconomyManager.applyOnJoin(player);
+        }
+
+        // Kit: riscatto automatico dei kit con firstJoin=true al primo join del player.
+        if (ModuleManager.isActive(ModuleId.KITS)) {
+            KitManager.applyOnJoin(player, alreadyInitialized);
+        } else {
+            ConfigManager.debug("Join {}: modulo kits non attivo, kit del primo join non riscattati", name);
         }
     }
 }

@@ -114,7 +114,7 @@ permissions = ["serverwelcome.admin"]</code></pre>
       <p>Gestione da comando: <code>/utils group list|create|delete|set|add|remove|type|displayname|perm add|remove</code>. Dopo una modifica manuale eseguire <code>/utils reload</code>.</p>
 
       <h2>serverwelcome-kits.toml</h2>
-      <p>Ogni kit usa <code>id</code>, <code>displayName</code>, <code>type</code> (<code>free</code> | <code>permanent</code> | <code>single</code>), <code>price</code>, <code>cooldownSeconds</code> e <code>items</code> come array di stringhe SNBT; dalla 0.28.0 anche i campi opzionali <code>description</code> (testo del negozio, max 256 caratteri, colori legacy <code>&amp;</code>/<code>§</code>, <code>\n</code> per andare a capo) e <code>icon</code> (oggetto icona in SNBT come gli elementi di <code>items</code>).</p>
+      <p>Ogni kit usa <code>id</code>, <code>displayName</code>, <code>type</code> (<code>free</code> | <code>permanent</code> | <code>single</code>), <code>price</code>, <code>cooldownSeconds</code> e <code>items</code> come array di stringhe SNBT; dalla 0.28.0 anche i campi opzionali <code>description</code> (testo del negozio, max 256 caratteri, colori legacy <code>&amp;</code>/<code>§</code>, <code>\n</code> per andare a capo), <code>icon</code> (oggetto icona in SNBT come gli elementi di <code>items</code>) e <code>firstJoin</code> (boolean, default <code>false</code>: riscatto automatico al primo join).</p>
       <pre><code>[[kits]]
 id = "starter"
 displayName = "Kit iniziale"
@@ -123,16 +123,23 @@ icon = "{count:1,id:\"minecraft:nether_star\"}"    # opzionale (0.28.0)
 type = "free"
 price = 0.0
 cooldownSeconds = "1h"   # equivalente a 3600; numero intero = secondi
+firstJoin = true         # opzionale (0.28.0): riscatto automatico al primo join (default false)
 items = [
     "{count:1,id:\"minecraft:diamond_sword\"}",
 ]</code></pre>
-      <p>I kit si creano con <code>/utils kit create &lt;id&gt; [nome...]</code>, che converte l'inventario dell'admin in SNBT preservando componenti, incantesimi e NBT; la creazione è invariata anche nella 0.28.0. <code>description</code> e <code>icon</code> vengono scritti solo se non vuoti, dopo <code>displayName</code> e prima di <code>type</code>; i file 0.27.0 senza questi campi restano validi senza migrazione.</p>
+      <p>I kit si creano con <code>/utils kit create &lt;id&gt; [nome...]</code>, che converte l'inventario dell'admin in SNBT preservando componenti, incantesimi e NBT; la creazione è invariata anche nella 0.28.0. <code>description</code> e <code>icon</code> vengono scritti solo se non vuoti, dopo <code>displayName</code> e prima di <code>type</code>; <code>firstJoin</code> viene sempre scritto dopo <code>cooldownSeconds</code>; i file 0.27.0 senza questi campi restano validi senza migrazione.</p>
       <h3>Personalizzazione del kit nel negozio (0.28.0)</h3>
       <ul>
         <li><strong>Nome</strong>: <code>/utils kit displayname &lt;id&gt; &lt;nome...&gt;</code> (già esistente) imposta il titolo dell'offerta.</li>
         <li><strong>Descrizione</strong>: <code>/utils kit description &lt;id&gt; &lt;testo...&gt;</code> imposta la descrizione (testo libero greedy, trim, max <strong>256</strong> caratteri; colori legacy, <code>\n</code> per andare a capo); <code>/utils kit description &lt;id&gt; clear</code> la rimuove. Nel negozio compare in cima alla lore sotto il nome, in grigio non corsivo, seguita da una riga vuota separatrice.</li>
         <li><strong>Icona</strong>: <code>/utils kit icon &lt;id&gt;</code> usa l'oggetto nella mano principale di chi esegue (solo player: da console/RCON messaggio dedicato; con mano vuota errore dedicato) e lo salva come copia con quantità 1 preservando componenti, incantesimi, nomi e NBT; <code>/utils kit icon &lt;id&gt; clear</code> rimuove l'icona personalizzata e il negozio torna a mostrare il primo oggetto del kit.</li>
-        <li><strong>Compatibilità</strong>: lettura tollerante (descrizione oltre 256 caratteri troncata con avviso; <code>description</code>/<code>icon</code> non valide ignorate con avviso e fallback); tutti gli altri comandi kit (<code>replace</code>, <code>set</code>, <code>cooldown</code>) preservano descrizione e icona.</li>
+        <li><strong>Compatibilità</strong>: lettura tollerante (descrizione oltre 256 caratteri troncata con avviso; <code>description</code>/<code>icon</code> non valide ignorate con avviso e fallback; <code>firstJoin</code> non booleano → <code>false</code> con avviso); tutti gli altri comandi kit (<code>replace</code>, <code>set</code>, <code>cooldown</code>) preservano descrizione, icona e <code>firstJoin</code>.</li>
+      </ul>
+      <h3>Riscatto automatico al primo join (0.28.0)</h3>
+      <ul>
+        <li><strong>Attivazione</strong>: <code>/utils kit firstjoin &lt;id&gt; on|off</code> imposta <code>firstJoin = true|false</code> per il kit scelto (default <code>false</code>); tutti gli altri campi restano invariati.</li>
+        <li><strong>Al primo join</strong>: la mod riscatta automaticamente una sola volta tutti i kit con <code>firstJoin = true</code> come un normale riscatto (oggetti in inventario o a terra se pieno, kit <code>permanent</code> sbloccato, suono, messaggio IT/EN <em>Al primo join hai riscattato automaticamente il kit …</em> / <em>You automatically claimed the kit … on your first join.</em>) e applica lo stesso <strong>cooldown</strong> del kit: il player non può riprenderlo finché il cooldown non è scaduto, poi può riscattarlo/acquistarlo normalmente dal negozio (i kit <code>single</code> restano acquistabili singolarmente dopo il cooldown).</li>
+        <li><strong>Una sola volta</strong>: il primo join è tracciato con il flag <code>serverwelcome:kit_first_join</code> in <code>PlayerPersisted</code>, marcato anche se non ci sono kit automatici; i player già inizializzati non ricevono riscatti retroattivi e abilitare un kit in seguito non lo fa riscattare ai join successivi. Nel negozio i kit interessati mostrano <code>Riscatto automatico al primo join</code> e <code>/utils kit list</code> il tag <code>[riscatto automatico al primo join]</code>.</li>
       </ul>
 
       <h2>serverwelcome-broadcasts.toml</h2>
