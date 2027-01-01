@@ -29,7 +29,7 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.28.0</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.29.0</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
@@ -112,6 +112,16 @@ displayName = "Admin"
 type = "primary"
 permissions = ["serverwelcome.admin"]</code></pre>
       <p>Gestione da comando: <code>/utils group list|create|delete|set|add|remove|type|displayname|perm add|remove</code>. Dopo una modifica manuale eseguire <code>/utils reload</code>.</p>
+      <h3>Permessi wildcard e comandi vanilla nei gruppi (0.29.0)</h3>
+      <ul>
+        <li><strong>Wildcard</strong>: i permessi accettano <code>*</code> (validazione <code>[A-Za-z0-9_.:*-]{1,128}</code>) e il match interno è esatto oppure glob case-sensitive: <code>worldedit.*</code> copre <code>worldedit.selection.pos</code>, <code>serverwelcome.*</code> i nodi interni, <code>serverutils.*</code> i comandi Player Management, <code>*</code> tutto. I gruppi interni restano visibili solo a Server Utils: per WorldEdit/Bukkit serve bridge/forwarding o un plugin permessi esterno.</li>
+        <li><strong>Comandi vanilla</strong>: <code>/utils group perm add helper minecraft.command.gamemode</code> concede <code>/gamemode</code> senza OP; <code>minecraft.command.time</code> concede <code>/time</code>; <code>minecraft.command.*</code> concede tutti i comandi vanilla con requisito di livello (es. <code>/gamemode</code>, <code>/time</code>, <code>/tp</code>, <code>/give</code>, <code>/weather</code>). Il controllo usa il chiamante reale (anti <code>/execute as</code>), OP/console/RCON restano validi e l'albero comandi viene aggiornato subito dopo le modifiche ai gruppi; i comandi concessi compaiono anche nei suggerimenti Tab di <code>/utils group perm add</code> come <code>minecraft.command.*</code> e <code>minecraft.command.&lt;radice&gt;</code>.</li>
+        <li><strong>Senza permesso</strong>: il comando vanilla resta <code>Unknown or incomplete command</code> (nessun messaggio di permesso dedicato); i comandi abbreviati di Server Utils (<code>/creative</code>, <code>/day</code>, ...) restano sotto <code>serverwelcome.admin</code>.</li>
+      </ul>
+      <p>Per un gruppo <code>helper</code> con <code>/gamemode creative</code> e <code>/time set day</code>:</p>
+      <pre><code>/utils group perm add helper minecraft.command.gamemode
+/utils group perm add helper minecraft.command.time
+/utils group set &lt;player&gt; helper</code></pre>
 
       <h2>serverwelcome-kits.toml</h2>
       <p>Ogni kit usa <code>id</code>, <code>displayName</code>, <code>type</code> (<code>free</code> | <code>permanent</code> | <code>single</code>), <code>price</code>, <code>cooldownSeconds</code> e <code>items</code> come array di stringhe SNBT; dalla 0.28.0 anche i campi opzionali <code>description</code> (testo del negozio, max 256 caratteri, colori legacy <code>&amp;</code>/<code>§</code>, <code>\n</code> per andare a capo), <code>icon</code> (oggetto icona in SNBT come gli elementi di <code>items</code>) e <code>firstJoin</code> (boolean, default <code>false</code>: riscatto automatico al primo join).</p>
@@ -342,7 +352,7 @@ customheads = true</code></pre>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.28.0 - mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.29.0 - mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

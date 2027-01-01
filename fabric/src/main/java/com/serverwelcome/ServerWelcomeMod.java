@@ -12,6 +12,7 @@ import com.serverwelcome.kit.KitManager;
 import com.serverwelcome.login.LoginManager;
 import com.serverwelcome.perms.PermissionAdvisor;
 import com.serverwelcome.perms.PermissionNodes;
+import com.serverwelcome.perms.VanillaCommandPermissions;
 import com.serverwelcome.player.PlayerManager;
 import com.serverwelcome.prefix.PrefixManager;
 import com.serverwelcome.spawn.SpawnManager;
@@ -62,6 +63,7 @@ public class ServerWelcomeMod implements ModInitializer {
             ServerContext.setCurrent(server);
             KitManager.onServerStarted(server);
             PermissionAdvisor.logDetected();
+            VanillaCommandPermissions.apply(server);
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(LoginManager::onServerStopping);
         ServerLifecycleEvents.SERVER_STOPPED.register(ServerContext::clear);

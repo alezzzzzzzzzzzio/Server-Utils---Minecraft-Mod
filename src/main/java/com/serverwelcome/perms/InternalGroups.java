@@ -193,8 +193,55 @@ public final class InternalGroups {
         return false;
     }
 
+    /**
+     * {@code true} se il gruppo contiene il permesso esatto oppure un permesso con wildcard
+     * {@code *} che lo copre (es. {@code worldedit.*}, {@code minecraft.command.*}, {@code *}).
+     */
     public static boolean has(Group group, String permission) {
-        return group != null && permission != null && group.permissions().contains(permission);
+        if (group == null || permission == null) {
+            return false;
+        }
+        for (String granted : group.permissions()) {
+            if (permissionMatches(granted, permission)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Confronto permesso con supporto a {@code *} (glob semplice, case-sensitive). */
+    public static boolean permissionMatches(String granted, String requested) {
+        if (granted == null || requested == null) {
+            return false;
+        }
+        if (granted.equals(requested)) {
+            return true;
+        }
+        if (granted.indexOf('*') < 0) {
+            return false;
+        }
+        int g = 0;
+        int r = 0;
+        int star = -1;
+        int match = 0;
+        while (r < requested.length()) {
+            if (g < granted.length() && granted.charAt(g) == requested.charAt(r)) {
+                g++;
+                r++;
+            } else if (g < granted.length() && granted.charAt(g) == '*') {
+                star = g++;
+                match = r;
+            } else if (star >= 0) {
+                g = star + 1;
+                r = ++match;
+            } else {
+                return false;
+            }
+        }
+        while (g < granted.length() && granted.charAt(g) == '*') {
+            g++;
+        }
+        return g == granted.length();
     }
 
     /** Id del gruppo (principale o aggiuntivo) che concede il permesso, per i log di debug. */

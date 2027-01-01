@@ -59,6 +59,7 @@ public final class UpdateCore {
     public static final String MOD_ID = "serverwelcome";
     public static final String STAGING_DIR_NAME = "serverwelcome-update";
     public static final String MARKER_FILE = "pending-update.txt";
+    public static final String LAUNCHER_SCRIPT = "launch-update.ps1";
     public static final String HELPER_LOG = "update.log";
     public static final String HELPER_STDIO_LOG = "helper-stdio.log";
     public static final int MAX_JAR_BYTES = 10 * 1024 * 1024;
@@ -112,9 +113,9 @@ public final class UpdateCore {
             try {
                 Write-Log "In attesa della chiusura del server (PID $ServerPid)..."
                 try { Wait-Process -Id $ServerPid -ErrorAction SilentlyContinue } catch {}
-                Start-Sleep -Milliseconds 400
+                Start-Sleep -Milliseconds 150
                 $done = $false
-                for ($i = 0; $i -lt 60 -and -not $done; $i++) {
+                for ($i = 0; $i -lt 120 -and -not $done; $i++) {
                     try {
                         Try-Apply
                         $done = $true
@@ -596,7 +597,7 @@ public final class UpdateCore {
         log(request, "sostituzione diretta non riuscita (" + compactMessage(directError)
                 + "): preparo l'applicazione all'arresto del server");
 
-        // Fallback: script di supporto che attende la chiusura del processo del server.
+        // Fallback: marcatore + script di supporto che attende la chiusura del processo del server.
         try {
             Files.createDirectories(updateDir);
             Map<String, String> data = new HashMap<>();
@@ -608,20 +609,65 @@ public final class UpdateCore {
             data.put("staged", staged.toString());
             data.put("backup", backup.toString());
             writeMarker(marker, data);
+        } catch (IOException | RuntimeException e) {
+            return new Result(Status.HELPER_FAILED, currentRaw, latestVersion, asset.name(),
+                    "scrittura del marcatore fallita: " + compactMessage(e));
+        }
+        return launchHelper(request, currentRaw, latestVersion, asset, updateDir, marker,
+                currentJar, staged, newTarget, backup);
+    }
+
+    /**
+     * Avvia lo script di supporto che sostituisce il jar all'arresto del server.
+     * Su Windows il true helper viene creato fuori dall'albero del processo del server
+     * (WMI {@code Win32_Process.Create}, fallback {@code Start-Process}): in questo modo
+     * non viene terminato quando si chiude la console o quando il launcher spegne il
+     * processo del server e i suoi figli diretti.
+     */
+    private static Result launchHelper(Request request, String currentRaw, String latestVersion, Asset asset,
+            Path updateDir, Path marker, Path currentJar, Path staged, Path newTarget, Path backup) {
+        try {
+            Files.createDirectories(updateDir);
             boolean windows = isWindows();
             Path script = updateDir.resolve(windows ? "apply-update.ps1" : "apply-update.sh");
             Files.writeString(script, windows ? POWERSHELL_HELPER : SHELL_HELPER, StandardCharsets.UTF_8);
             Path stdioLog = updateDir.resolve(HELPER_STDIO_LOG);
             deleteQuietly(stdioLog);
             long pid = ProcessHandle.current().pid();
-            List<String> command = windows
-                    ? List.of(powershellExecutable(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy",
-                            "Bypass", "-WindowStyle", "Hidden", "-File", script.toString(),
-                            String.valueOf(pid), currentJar.toString(), staged.toString(), newTarget.toString(),
-                            backup.toString(), marker.toString(), updateDir.resolve(HELPER_LOG).toString())
-                    : List.of("/bin/sh", script.toString(), String.valueOf(pid), currentJar.toString(),
-                            staged.toString(), newTarget.toString(), backup.toString(), marker.toString(),
-                            updateDir.resolve(HELPER_LOG).toString());
+            Path helperLog = updateDir.resolve(HELPER_LOG);
+            if (windows) {
+                Path launcher = updateDir.resolve(LAUNCHER_SCRIPT);
+                Files.writeString(launcher, windowsLauncherScript(powershellExecutable(), script, pid,
+                        currentJar.toString(), staged.toString(), newTarget.toString(), backup.toString(),
+                        marker.toString(), helperLog.toString()), StandardCharsets.UTF_8);
+                List<String> command = List.of(powershellExecutable(), "-NoProfile", "-NonInteractive",
+                        "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", launcher.toString());
+                ProcessBuilder builder = new ProcessBuilder(command);
+                builder.redirectErrorStream(true);
+                builder.redirectOutput(ProcessBuilder.Redirect.appendTo(stdioLog.toFile()));
+                Process process = builder.start();
+                boolean exited = process.waitFor(5, java.util.concurrent.TimeUnit.SECONDS);
+                if (!exited) {
+                    process.destroyForcibly();
+                    return new Result(Status.HELPER_FAILED, currentRaw, latestVersion, asset.name(),
+                            "launcher PowerShell non terminato (timeout)");
+                }
+                int code = process.exitValue();
+                String output = tailOfFile(stdioLog, 800);
+                long helperPid = parseLauncherPid(output);
+                if (code != 0 || helperPid <= 0) {
+                    return new Result(Status.HELPER_FAILED, currentRaw, latestVersion, asset.name(),
+                            "launcher PowerShell fallito (exit " + code + ")"
+                                    + (output.isEmpty() ? "" : ": " + output));
+                }
+                log(request, "script di aggiornamento avviato in modo distaccato (PID " + helperPid + "): il jar "
+                        + newTarget.getFileName() + " verra' sostituito all'arresto del server");
+                return new Result(Status.UPDATED_PENDING, currentRaw, latestVersion, asset.name(),
+                        "PID " + helperPid + ", file pronto: " + staged);
+            }
+            List<String> command = List.of("/bin/sh", script.toString(), String.valueOf(pid),
+                    currentJar.toString(), staged.toString(), newTarget.toString(), backup.toString(),
+                    marker.toString(), helperLog.toString());
             ProcessBuilder builder = new ProcessBuilder(command);
             builder.redirectErrorStream(true);
             builder.redirectOutput(ProcessBuilder.Redirect.appendTo(stdioLog.toFile()));
@@ -630,7 +676,6 @@ public final class UpdateCore {
             if (exited) {
                 int code = process.exitValue();
                 String tail = tailOfFile(stdioLog, 400);
-                deleteQuietly(marker);
                 return new Result(Status.HELPER_FAILED, currentRaw, latestVersion, asset.name(),
                         "script terminato subito (exit " + code + ")"
                                 + (tail.isEmpty() ? "" : ": " + tail));
@@ -641,13 +686,75 @@ public final class UpdateCore {
                     "PID " + process.pid() + ", file pronto: " + staged);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            deleteQuietly(marker);
             return new Result(Status.HELPER_FAILED, currentRaw, latestVersion, asset.name(), "attesa interrotta");
         } catch (IOException | RuntimeException e) {
-            deleteQuietly(marker);
             return new Result(Status.HELPER_FAILED, currentRaw, latestVersion, asset.name(),
                     compactMessage(e));
         }
+    }
+
+    private static String windowsLauncherScript(String powershell, Path script, long serverPid,
+            String targetJar, String stagedJar, String newTarget, String backupJar, String markerFile,
+            String logFile) {
+        String[] values = {
+                script.toString(), String.valueOf(serverPid), targetJar, stagedJar,
+                newTarget, backupJar, markerFile, logFile
+        };
+        StringBuilder args = new StringBuilder();
+        for (int i = 0; i < values.length; i++) {
+            if (i > 0) {
+                args.append(",\n    ");
+            }
+            args.append(psSingleQuoted(values[i]));
+        }
+        return "$ErrorActionPreference = 'Stop'\n"
+                + "$exe = " + psSingleQuoted(powershell) + "\n"
+                + "$arguments = @(\n"
+                + "    '-NoProfile',\n"
+                + "    '-NonInteractive',\n"
+                + "    '-ExecutionPolicy',\n"
+                + "    'Bypass',\n"
+                + "    '-WindowStyle',\n"
+                + "    'Hidden',\n"
+                + "    '-File',\n"
+                + "    " + args + "\n"
+                + ")\n"
+                + "$tail = ($arguments[7..($arguments.Count - 1)] | ForEach-Object { '\"' + ($_ -replace '\"', '\\\"') + '\"' }) -join ' '\n"
+                + "$cmdLine = '\"' + $exe + '\" -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File ' + $tail\n"
+                + "try {\n"
+                + "    $result = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $cmdLine } -ErrorAction Stop\n"
+                + "    if ($null -ne $result -and $result.ReturnValue -eq 0 -and $result.ProcessId -gt 0) {\n"
+                + "        Write-Output ('WMI ' + $result.ProcessId)\n"
+                + "        exit 0\n"
+                + "    }\n"
+                + "} catch {}\n"
+                + "try {\n"
+                + "    $p = Start-Process -FilePath $exe -ArgumentList $arguments -WindowStyle Hidden -PassThru\n"
+                + "    Write-Output ('START ' + $p.Id)\n"
+                + "    exit 0\n"
+                + "} catch {\n"
+                + "    Write-Output ('ERROR ' + $_.Exception.Message)\n"
+                + "    exit 1\n"
+                + "}\n";
+    }
+
+    private static String psSingleQuoted(String value) {
+        return "'" + (value == null ? "" : value.replace("'", "''")) + "'";
+    }
+
+    private static long parseLauncherPid(String output) {
+        if (output == null || output.isBlank()) {
+            return -1L;
+        }
+        Matcher matcher = Pattern.compile("(?:WMI|START)\\s+(\\d+)").matcher(output);
+        try {
+            if (matcher.find()) {
+                return Long.parseLong(matcher.group(1));
+            }
+        } catch (NumberFormatException ignored) {
+            // PID non valido
+        }
+        return -1L;
     }
 
     // ------------------------------------------------------------------
@@ -667,6 +774,7 @@ public final class UpdateCore {
             Version current = Version.tryParse(currentVersion == null ? "" : currentVersion);
             Path updateDir = configDir == null ? null
                     : configDir.toAbsolutePath().normalize().resolve(STAGING_DIR_NAME);
+            boolean pendingKept = false;
             if (updateDir != null) {
                 Path marker = updateDir.resolve(MARKER_FILE);
                 Map<String, String> pending = readMarker(marker);
@@ -679,11 +787,37 @@ public final class UpdateCore {
                         deleteQuietly(marker);
                         deleteMarkerPath(pending.get("staged"));
                         deleteMarkerPath(pending.get("backup"));
-                    } else {
-                        warnings.add("aggiornamento in sospeso alla versione "
-                                + (pendingRaw == null ? "?" : pendingRaw) + " non applicato (in esecuzione "
-                                + currentVersion + "); il file pronto resta in " + pending.get("staged"));
+                    } else if (pendingVersion == null) {
+                        warnings.add("marcatore di aggiornamento non valido rimosso (versione '"
+                                + (pendingRaw == null ? "?" : pendingRaw) + "')");
                         deleteQuietly(marker);
+                    } else {
+                        pendingKept = true;
+                        warnings.add("aggiornamento in sospeso alla versione "
+                                + pendingRaw + " non applicato (in esecuzione " + currentVersion
+                                + "); il file pronto resta in " + pending.get("staged")
+                                + " e verra' ritentato all'arresto del server");
+                    }
+                }
+                if (!pendingKept && Files.isDirectory(updateDir)) {
+                    try (DirectoryStream<Path> stream = Files.newDirectoryStream(updateDir)) {
+                        for (Path path : stream) {
+                            String name = path.getFileName() == null ? "" : path.getFileName().toString();
+                            boolean staleJar = (name.startsWith("serverutils-") && name.endsWith(".jar"))
+                                    || name.endsWith(".jar.part");
+                            boolean staleScript = name.equals("apply-update.ps1")
+                                    || name.equals("apply-update.sh") || name.equals(LAUNCHER_SCRIPT);
+                            if ((staleJar || staleScript) && Files.isRegularFile(path)) {
+                                try {
+                                    Files.deleteIfExists(path);
+                                    info.add("rimosso file aggiornamento residuo " + name);
+                                } catch (IOException ignored) {
+                                    // niente
+                                }
+                            }
+                        }
+                    } catch (IOException ignored) {
+                        // niente
                     }
                 }
             }
@@ -713,6 +847,66 @@ public final class UpdateCore {
             warnings.add("pulizia all'avvio fallita: " + compactMessage(e));
         }
         return new CleanupReport(List.copyOf(info), List.copyOf(warnings));
+    }
+
+    /**
+     * All'avvio di una versione precedente a un aggiornamento rimasto in sospeso: riavvia
+     * lo script di supporto (distaccato su Windows) cosi' il jar pronto viene sostituito
+     * al prossimo arresto del server. Restituisce {@code null} se non c'e' nulla da
+     * riprendere; non lancia eccezioni.
+     */
+    public static Result resumePending(Path currentJar, Path configDir, String currentVersion,
+            Consumer<String> log) {
+        try {
+            if (configDir == null) {
+                return null;
+            }
+            Path updateDir = configDir.toAbsolutePath().normalize().resolve(STAGING_DIR_NAME);
+            Path marker = updateDir.resolve(MARKER_FILE);
+            Map<String, String> pending = readMarker(marker);
+            if (pending.isEmpty()) {
+                return null;
+            }
+            Version current = Version.tryParse(currentVersion == null ? "" : currentVersion);
+            Version pendingVersion = Version.tryParse(pending.get("version") == null ? "" : pending.get("version"));
+            if (pendingVersion == null || current == null || pendingVersion.compareTo(current) <= 0) {
+                return null;
+            }
+            String rawStaged = pending.get("staged");
+            String rawNewTarget = pending.get("newTarget");
+            if (rawStaged == null || rawStaged.isBlank() || rawNewTarget == null || rawNewTarget.isBlank()) {
+                deleteQuietly(marker);
+                return new Result(Status.IO_ERROR, currentVersion, pendingVersion.toString(),
+                        pending.get("asset"), "marcatore di aggiornamento incompleto, rimosso");
+            }
+            Path target = currentJar != null ? currentJar.toAbsolutePath().normalize() : null;
+            if (target == null && pending.get("target") != null && !pending.get("target").isBlank()) {
+                target = Path.of(pending.get("target")).toAbsolutePath().normalize();
+            }
+            if (target == null || !Files.isRegularFile(target)) {
+                return new Result(Status.IO_ERROR, currentVersion, pendingVersion.toString(),
+                        pending.get("asset"), "jar corrente non trovato per l'aggiornamento in sospeso");
+            }
+            Path staged = Path.of(rawStaged).toAbsolutePath().normalize();
+            if (!Files.isRegularFile(staged)) {
+                deleteQuietly(marker);
+                return new Result(Status.IO_ERROR, currentVersion, pendingVersion.toString(),
+                        pending.get("asset"), "file pronto mancante: " + staged);
+            }
+            Path newTarget = Path.of(rawNewTarget).toAbsolutePath().normalize();
+            Path backup = pending.get("backup") == null || pending.get("backup").isBlank()
+                    ? target.resolveSibling(target.getFileName().toString() + ".old")
+                    : Path.of(pending.get("backup")).toAbsolutePath().normalize();
+            String assetName = pending.get("asset") == null || pending.get("asset").isBlank()
+                    ? newTarget.getFileName().toString() : pending.get("asset");
+            Asset asset = new Asset(assetName, "", -1L, null);
+            Request request = new Request(null, target, currentVersion, "?", null, null, configDir, false, log);
+            return launchHelper(request, currentVersion, pendingVersion.toString(), asset, updateDir,
+                    marker, target, staged, newTarget, backup);
+        } catch (RuntimeException e) {
+            return new Result(Status.IO_ERROR, currentVersion, null, null,
+                    "ripresa aggiornamento in sospeso fallita: " + compactMessage(e));
+        }
     }
 
     private static void cleanupIfStale(Path configDir, Version current, Request request) {

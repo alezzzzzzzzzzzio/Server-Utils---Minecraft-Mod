@@ -29,7 +29,7 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.28.0</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.29.0</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
@@ -45,7 +45,12 @@
 
       <div class="qa">
         <h3>Serve LuckPerms o un'altra mod per i permessi?</h3>
-        <p>No. I gruppi <code>member</code>, <code>vip</code> e <code>admin</code> sono gestiti internamente in <code>serverwelcome-groups.toml</code> e assegnati al join. La verifica admin segue l'ordine: nodo del gruppo interno → OP level 2 → <code>PermissionAPI</code> (su Fabric <code>fabric-permissions-api</code>; se LuckPerms è installato i nodi vengono inoltrati anche a LuckPerms). I suggerimenti permessi sono solo suggerimenti Tab: non concedono permessi da soli.</p>
+        <p>No. I gruppi <code>member</code>, <code>vip</code> e <code>admin</code> sono gestiti internamente in <code>serverwelcome-groups.toml</code> e assegnati al join. La verifica admin segue l'ordine: nodo del gruppo interno → OP level 2 → <code>PermissionAPI</code> (su Fabric <code>fabric-permissions-api</code>; se LuckPerms è installato i nodi vengono inoltrati anche a LuckPerms). Dalla 0.29.0 i permessi accettano wildcard <code>*</code> (es. <code>worldedit.*</code>, <code>serverwelcome.*</code>, <code>minecraft.command.*</code>, <code>*</code>) e il match interno è esatto o glob case-sensitive. I suggerimenti permessi sono solo suggerimenti Tab: non concedono permessi da soli. I gruppi interni restano visibili solo alla mod: per i plugin Bukkit come WorldEdit serve un bridge/forwarding o un plugin permessi esterno.</p>
+      </div>
+
+      <div class="qa">
+        <h3>Come do il permesso di usare /gamemode creative o /time set day senza OP?</h3>
+        <p>Dalla 0.29.0 i comandi vanilla con requisito di livello si concedono dal gruppo interno con <code>minecraft.command.&lt;radice&gt;</code>: per esempio <code>/utils group perm add helper minecraft.command.gamemode</code> e <code>/utils group perm add helper minecraft.command.time</code> (oppure <code>minecraft.command.*</code> per tutti i comandi vanilla con requisito di livello). Poi assegna il gruppo con <code>/utils group set &lt;player&gt; helper</code> o <code>/utils group add &lt;player&gt; helper</code> se è secondario. Il controllo usa il chiamante reale (anti <code>/execute as</code>), OP/console/RCON restano validi e l'albero comandi viene aggiornato subito. Senza permesso il comando resta <code>Unknown or incomplete command</code>. I comandi abbreviati di Server Utils (<code>/creative</code>, <code>/day</code>) restano sotto <code>serverwelcome.admin</code>; i permessi <code>minecraft.command.*</code> compaiono nei suggerimenti Tab di <code>/utils group perm add</code>.</p>
       </div>
 
       <div class="qa">
@@ -116,7 +121,11 @@
       </div>
       <div class="qa">
         <h3>Come aggiorno Server Utils senza togliere e rimettere il jar a mano?</h3>
-        <p>Dalla versione 0.25.0 in poi usa <code>/utils update</code> (admin, anche da console/RCON): controlla l'ultima release GitHub, sceglie l'asset giusto per il loader (<code>-neoforge</code>, <code>-fabric</code> o <code>-fabric-loader0.19.2</code>), scarica il jar in <code>config/serverwelcome-update/</code> verificando dimensione, SHA-256 e metadati, e lo installa in <code>mods/</code> con il nome canonico <code>serverutils-&lt;ver&gt;-&lt;suffix&gt;.jar</code>. Poi <strong>basta riavviare il server</strong>: su Linux il file viene sostituito subito; su Windows, dove il jar in esecuzione è bloccato, la mod avvia in background <code>apply-update.ps1</code> che attende la chiusura del processo del server e completa lo scambio all'arresto. <code>/utils update check</code> fa solo il controllo. La 0.24.0 non contiene il comando, quindi per passare alla 0.25.0 va ancora sostituito una volta il jar a mano; dalle versioni successive si usa il comando. Dettagli in <a href="configuration.html">Configurazione</a> e <a href="commands.html">Comandi</a>.</p>
+        <p>Dalla versione 0.25.0 in poi usa <code>/utils update</code> (admin, anche da console/RCON): controlla l'ultima release GitHub, sceglie l'asset giusto per il loader (<code>-neoforge</code>, <code>-fabric</code> o <code>-fabric-loader0.19.2</code>), scarica il jar in <code>config/serverwelcome-update/</code> verificando dimensione, SHA-256 e metadati, e lo installa in <code>mods/</code> con il nome canonico <code>serverutils-&lt;ver&gt;-&lt;suffix&gt;.jar</code>. Poi <strong>basta riavviare il server</strong>: su Linux il file viene sostituito subito; su Windows, dove il jar in esecuzione è bloccato, dalla 0.29.0 la mod avvia in modo distaccato <code>launch-update.ps1</code> → <code>apply-update.ps1</code> (WMI <code>Win32_Process.Create</code>, fallback <code>Start-Process</code>), che sopravvive alla chiusura della console e completa lo scambio all'arresto; se un pending resta non applicato, all'avvio successivo viene conservato e il helper viene riavviato (<code>resumePending</code>). <code>/utils update check</code> fa solo il controllo. La 0.24.0 non contiene il comando, quindi per passare alla 0.25.0 va ancora sostituito una volta il jar a mano; da 0.27.0/0.28.0 a 0.29.0 serve una volta l'installazione manuale del nuovo jar perché il vecchio helper Windows può non applicare il pending alla chiusura del server; dalla 0.29.0 in poi <code>/utils update</code> usa il nuovo helper. Dettagli in <a href="configuration.html">Configurazione</a> e <a href="commands.html">Comandi</a>.</p>
+      </div>
+      <div class="qa">
+        <h3>Ho usato /utils update, ha detto di aver finito, ma dopo il riavvio resta la vecchia versione: perché?</h3>
+        <p>Su Windows con versioni fino alla 0.28.0 il helper PowerShell <code>apply-update.ps1</code> veniva lanciato come figlio diretto del server e poteva essere terminato alla chiusura della console o dell'albero di processi prima di sostituire il jar: il log mostrava <code>aggiornamento in sospeso alla versione ... non applicato</code> e il jar restava in <code>config/serverwelcome-update/</code>. Con la 0.29.0 il helper viene avviato fuori dall'albero del server (WMI, fallback <code>Start-Process</code>), ritenta per 60 s e un pending non applicato viene ripreso all'avvio. Per uscire da 0.27.0/0.28.0 installa una volta manualmente il jar 0.29.0 (o copia in <code>mods/</code> il file pronto in <code>config/serverwelcome-update/</code> dopo aver fermato il server); dalla 0.29.0 in poi <code>/utils update</code> funziona senza interventi manuali.</p>
       </div>
 
       <div class="qa">
@@ -133,7 +142,7 @@
         <h3>Il server non avvia la mod. Cosa verifico?</h3>
         <ol>
           <li>NeoForge 21.11.42 con Minecraft 1.21.11 e Java 21 JDK (oppure Fabric Loader ≥ 0.20.1 + Fabric API 0.141.7+1.21.11).</li>
-          <li>Il JAR <code>serverutils-0.28.0-neoforge.jar</code> (o <code>serverutils-0.28.0-fabric.jar</code>) nella cartella <code>mods/</code> del server dedicato, non in quella del client.</li>
+          <li>Il JAR <code>serverutils-0.29.0-neoforge.jar</code> (o <code>serverutils-0.29.0-fabric.jar</code>, oppure la variante <code>serverutils-0.29.0-fabric-loader0.19.2.jar</code>) nella cartella <code>mods/</code> del server dedicato, non in quella del client.</li>
           <li>Eventuali avvisi di validazione della configurazione nel log: <code>ServerWelcomeConfig.validate</code> segnala gruppo predefinito mancante o secondario, formati non validi e valori incoerenti tra case e cooldown TPA.</li>
           <li>Conflitti di mod ID: l'ID interno è <code>serverwelcome</code>, mentre il nome dell'artefatto è <code>serverutils</code>.</li>
         </ol>
@@ -148,7 +157,7 @@
           <li>Su Fabric la variante per Fabric Loader 0.19.2 è compilata con <code>fabricloader &gt;=0.19.2</code>; il jar standard richiede Loader ≥ 0.20.1. Nella 0.25.1 la variante 0.19.2 è stata testata a runtime su un server dedicato reale con Fabric Loader 0.19.2 + Fabric API 0.141.7+1.21.11 e client reale (Login: 16/16 moduli, blocco, premium, lockout, timeout, modulo off/on, reset); nella 0.26.0 è stata testata allo stesso modo con Custom Heads (17/17 moduli, menu <code>/customheads</code>, click scheda/testa → <code>player_head</code> con texture, <code>give</code>, modulo off/on, reload); nella 0.26.1 è stata ritestata con il catalogo predefinito di 28 teste (creazione default, 5 categorie a schermo, 28/28 teste verificate via NBT); nella 0.28.0 è stata avviata su server dedicato reale con Fabric Loader 0.19.2 + Fabric API 0.141.7+1.21.11 (17/17 moduli, <code>Done</code>) e testata via RCON sui nuovi comandi <code>kit description</code>/<code>kit icon</code> e su <code>utils help</code>.</li>
           <li>Custom Heads: dalla 0.26.1 il file nasce con 5 categorie e 28 teste predefinite con texture abbinate al nome (i file 0.26.0 senza teste vengono migrati al primo avvio; un file 0.26.1 svuotato dall'admin resta vuoto). Le teste sono <code>player_head</code> vanilla con profilo <code>textures</code>: i client devono poter raggiungere l'URL della skin (es. <code>textures.minecraft.net</code>). Il menu richiede il permesso <code>serverwelcome.customheads.use</code> (non concesso automaticamente a chi ha solo <code>serverwelcome.admin</code>). Massimo 9 categorie e 28 teste per pagina, niente ricerca. Ogni testa ha nome (colori <code>&amp;</code>/<code>§</code>, rifiutati i nomi di soli codici colore) e texture validati e costruita dal proprio record; non testato con più player simultanei su menu diversi.</li>
           <li>Login: il modulo è attivo di default dopo l'aggiornamento (i player devono registrarsi al primo accesso; disattivabile con <code>/utils module disable login</code>). La verifica Mojang riuscita con un account premium reale non è stata testata nell'ambiente di sviluppo (testato il rifiuto di un client cracked con username premium); su server offline un nome non ancora registrato può essere registrato dal primo che lo usa.</li>
-          <li><code>/utils update</code> funziona dalla 0.25.0 in poi: la 0.25.0 va installata una volta a mano se si arriva dalla 0.24.0. Richiede HTTPS verso GitHub (senza token: 60 richieste/ora per IP); in ambiente di sviluppo l'installazione non è disponibile (<code>update check</code> sì). Su Windows con riavvio automatico istantaneo attendere qualche secondo tra stop e start perché lo script completi lo scambio; non c'è rollback automatico (reinstallare la versione precedente da Releases in caso di problemi).</li>
+          <li><code>/utils update</code> funziona dalla 0.25.0 in poi: la 0.25.0 va installata una volta a mano se si arriva dalla 0.24.0; da 0.27.0/0.28.0 a 0.29.0 serve una volta l'installazione manuale per il fix dell'helper Windows. Richiede HTTPS verso GitHub (senza token: 60 richieste/ora per IP); in ambiente di sviluppo l'installazione non è disponibile (<code>update check</code> sì). Su Windows con riavvio automatico istantaneo attendere qualche secondo tra stop e start perché lo script completi lo scambio; non c'è rollback automatico (reinstallare la versione precedente da Releases in caso di problemi).</li>
           <li>ClearLag rimuove i drop a terra nei mondi gestiti: non tocca blocchi, inventari o player. Per non perdere oggetti rari usare esclusioni, <code>minAgeSeconds</code> e filtro mondi, tenere attivo l'avviso e non affiancarlo a un altro sistema di pulizia drop.</li>
           <li>La mod è solo lato server: non va installata sul client.</li>
           <li><code>README.txt</code> sul copyright (© 2026 alezzzzzzzzzzzio / Server Utils, All Rights Reserved) è incluso in entrambi i jar; il progetto non è affiliato a Mojang/Microsoft/NeoForge/Fabric.</li>
@@ -160,7 +169,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.28.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.29.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

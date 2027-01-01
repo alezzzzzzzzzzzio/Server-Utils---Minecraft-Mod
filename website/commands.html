@@ -29,7 +29,7 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.28.0</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.29.0</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
@@ -108,9 +108,12 @@
           <tr><td><code>/utils group add &lt;player&gt; &lt;gruppo&gt;</code> / <code>remove &lt;player&gt; &lt;gruppo&gt;</code></td><td>Aggiunge/rimuove un gruppo aggiuntivo (solo <code>secondary</code>)</td></tr>
           <tr><td><code>/utils group type &lt;gruppo&gt; &lt;primary|secondary&gt;</code></td><td>Cambia il tipo di un gruppo</td></tr>
           <tr><td><code>/utils group displayname &lt;gruppo&gt; &lt;nome...&gt;</code></td><td>Cambia il nome mostrato (parola di <code>{rank}</code> o etichetta aggiuntiva)</td></tr>
-          <tr><td><code>/utils group perm add|remove &lt;gruppo&gt; &lt;permesso&gt;</code></td><td>Aggiunge/rimuove un permesso; suggerimenti Tab con nodi interni + permessi dei plugin/mod rilevati</td></tr>
+          <tr><td><code>/utils group perm add|remove &lt;gruppo&gt; &lt;permesso&gt;</code></td><td>Aggiunge/rimuove un permesso; dalla 0.29.0 accetta wildcard <code>*</code> (es. <code>worldedit.*</code>, <code>minecraft.command.*</code>, <code>serverwelcome.*</code>, <code>*</code>); suggerimenti Tab con nodi interni, plugin/mod rilevati e <code>minecraft.command.*</code>/comandi vanilla</td></tr>
         </tbody>
       </table>
+      <div class="note">
+        <strong>Permessi dei comandi vanilla (0.29.0).</strong> Per far usare <code>/gamemode creative</code> o <code>/time set day</code> a un player senza OP aggiungi al suo gruppo <code>minecraft.command.gamemode</code> e <code>minecraft.command.time</code> (oppure <code>minecraft.command.*</code> per tutti i comandi vanilla con requisito di livello): <code>/utils group perm add helper minecraft.command.gamemode</code>. Il permesso vale sul chiamante reale, mantiene validi OP/console/RCON e compare subito nell'albero comandi dopo il comando; senza permesso il comando resta <code>Unknown or incomplete command</code>. I gruppi interni restano visibili solo a Server Utils: <code>worldedit.*</code> viene accettato e salvato, ma per WorldEdit (plugin Bukkit) serve bridge/forwarding o un plugin permessi esterno.
+      </div>
 
       <h3>Restrizioni di interazione</h3>
       <table>
@@ -255,7 +258,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.28.0 - mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.29.0 - mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

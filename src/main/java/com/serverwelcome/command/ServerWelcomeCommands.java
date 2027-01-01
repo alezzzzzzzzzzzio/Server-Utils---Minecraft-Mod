@@ -26,6 +26,7 @@ import com.serverwelcome.module.ModuleManager;
 import com.serverwelcome.perms.InternalGroups;
 import com.serverwelcome.perms.PermissionAdvisor;
 import com.serverwelcome.perms.PermissionManager;
+import com.serverwelcome.perms.VanillaCommandPermissions;
 import com.serverwelcome.player.PlayerConfig;
 import com.serverwelcome.player.PlayerPermissions;
 import com.serverwelcome.prefix.PrefixManager;
@@ -80,7 +81,7 @@ public final class ServerWelcomeCommands {
     private static final int MAX_DISPLAY_NAME_LENGTH = 64;
     private static final Component PREFIX = Component.literal("[Server Utils] ").withStyle(ChatFormatting.AQUA);
 
-    private static final Pattern PERMISSION_PATTERN = Pattern.compile("^[A-Za-z0-9_.:-]{1,128}$");
+    private static final Pattern PERMISSION_PATTERN = Pattern.compile("^[A-Za-z0-9_.:*-]{1,128}$");
     private static final List<String> PERMISSION_CANDIDATES = buildPermissionCandidates();
 
     /**
@@ -106,8 +107,17 @@ public final class ServerWelcomeCommands {
     private static final SuggestionProvider<CommandSourceStack> SECONDARY_GROUP_SUGGESTIONS =
             (context, builder) -> SharedSuggestionProvider.suggest(secondaryGroupIds(), builder);
     private static final SuggestionProvider<CommandSourceStack> PERMISSION_SUGGESTIONS =
-            (context, builder) -> SharedSuggestionProvider.suggest(
-                    PermissionAdvisor.suggestions(PERMISSION_CANDIDATES), builder);
+            (context, builder) -> {
+                List<String> all = new ArrayList<>(PermissionAdvisor.suggestions(PERMISSION_CANDIDATES));
+                if (context.getSource().getServer() != null) {
+                    for (String permission : VanillaCommandPermissions.suggestions(context.getSource().getServer())) {
+                        if (!all.contains(permission)) {
+                            all.add(permission);
+                        }
+                    }
+                }
+                return SharedSuggestionProvider.suggest(all, builder);
+            };
 
     private static List<String> primaryGroupIds() {
         return ConfigManager.groups().groups().stream().filter(Group::isPrimary).map(Group::id).toList();

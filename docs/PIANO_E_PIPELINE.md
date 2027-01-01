@@ -453,6 +453,16 @@ Mod NeoForge **server-only** per ArcLight 1.21.11 che gestisce:
 
 **Deliverable**: dopo `/utils kit create` l'admin può impostare nome, descrizione (max 256 caratteri), icona (oggetto in mano) e riscatto automatico al primo join (`/utils kit firstjoin <id> on|off`) del kit con i comandi; il negozio `/kit` e `/shop` mostrano l'icona scelta, il titolo, la descrizione in cima alla lore e l'eventuale riscatto automatico; al primo join i kit scelti vengono riscattati automaticamente una sola volta con lo stesso cooldown del kit; i file 0.27.0 restano validi senza migrazione.
 
+### Fase 36 - Permessi wildcard e comandi vanilla nei gruppi, aggiornamento automatico affidabile (versione 0.29.0)
+
+- [x] **Permessi wildcard**: validazione `[A-Za-z0-9_.:*-]{1,128}` + messaggio `group.perm.invalid` aggiornato; `InternalGroups.has`/`permissionMatches` con glob `*` per tutti i controlli della mod; `worldedit.*` accettato/salvato; `PermissionAdvisor` log aggiornato.
+- [x] **Comandi vanilla**: nuova `perms/VanillaCommandPermissions` (NeoForge `ServerStartedEvent`, Fabric `SERVER_STARTED`) che avvolge i requisiti `PermissionProviderCheck` dei comandi vanilla con `minecraft.command.<radice>` (wildcard inclusa) verificato sul chiamante reale; suggerimenti Tab dinamici `minecraft.command.*` + nodi dei comandi con requisito di livello.
+- [x] **Aggiornamento automatico**: helper Windows distaccato (`launch-update.ps1` con WMI `Win32_Process.Create`, fallback `Start-Process`), launcher PID, retry 60 s; `cleanupOnStart` conserva marcatore/jar pronto se pending > corrente e `resumePending` riavvia il helper all'avvio; pulizia file residui; da 0.27.0/0.28.0 a 0.29.0 installazione manuale una volta.
+- [x] **Test reali**: NeoForge e Fabric con client reale (`/gamemode creative`, `/time set day`, wildcard `minecraft.command.*`/`serverwelcome.*`, suggerimenti Tab, permesso invalido), variante Fabric Loader 0.19.2 (avvio + RCON), test UpdateCore con API locale/jar bloccato e `taskkill /T /F` dell'albero, verifica aggiornamento reale 0.28.0 → 0.29.0 dopo la pubblicazione.
+- [x] **Build e docs**: 3 jar 0.29.0 (NeoForge 613.922, Fabric 1.025.684, variante 0.19.2 1.025.682 byte), documentazione e sito aggiornati a 0.29.0.
+
+**Deliverable**: i gruppi interni accettano wildcard `*` e possono concedere i comandi vanilla con requisito di livello (`minecraft.command.gamemode`, `minecraft.command.time`, ...) senza OP, con suggerimenti in Tab e aggiornamento immediato dell'albero comandi; l'aggiornamento automatico su Windows sostituisce il jar in modo affidabile anche chiudendo la console e riprende un pending rimasto all'avvio successivo.
+
 ## Ordine di priorità (se il tempo è limitato)
 
 1. Gruppi/permessi interni (valore alto, rischio basso).

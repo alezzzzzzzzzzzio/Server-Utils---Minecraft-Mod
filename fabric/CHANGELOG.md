@@ -4,6 +4,31 @@ Mod Fabric server-only per Minecraft 1.21.11 (Fabric Loader 0.20.1, Fabric API 0
 Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverutils-<version>.jar`.
 Port della versione NeoForge (progetto nella radice del repository): stesso mod id `serverwelcome`, stessa versione, stessi comandi/messaggi/config/GUI/suoni/dati.
 
+## [0.29.0] - 2027-01-01 - Permessi wildcard e comandi vanilla nei gruppi, aggiornamento automatico affidabile su Windows
+
+### Aggiunto / Modificato
+- **Parità con NeoForge 0.29.0**: `perms/InternalGroups.java` (parte logica permessi), `command/ServerWelcomeCommands.java`, `update/UpdateCore.java` e `update/UpdateManager.java` (salvo `FMLPaths`/`ServerContext` e `currentJarPath`/`assetSuffix` specifici del loader) allineati; `perms/VanillaCommandPermissions.java` esiste in entrambi i progetti e differisce solo per il listener di avvio (`ServerStartedEvent` NeoForge vs `ServerLifecycleEvents.SERVER_STARTED` Fabric).
+- **Permessi con wildcard**:
+  - validazione `[A-Za-z0-9_.:*-]{1,128}`: accetta `*` (`worldedit.*`, `minecraft.command.*`, `serverwelcome.*`, `*`); messaggio `group.perm.invalid` IT/EN aggiornato con `*`.
+  - `InternalGroups.has`/`permissionMatches`: match esatto o glob con `*` (case-sensitive), usato da tutti i controlli della mod; i suggerimenti dei plugin/mod con wildcard (es. `worldedit.*`) ora sono accettati.
+  - `PermissionAdvisor` aggiornato nel log (`restano nodi di Server Utils e comandi vanilla`).
+- **Permessi dei comandi vanilla**:
+  - `perms/VanillaCommandPermissions.apply(server)` chiamato in `ServerLifecycleEvents.SERVER_STARTED`: avvolge i requisiti `PermissionProviderCheck` dei comandi vanilla (es. `/gamemode`, `/time`, `/tp`, `/give`) con il permesso interno `minecraft.command.<radice>` (wildcard `minecraft.command.*` o `*`), mantenendo i permessi vanilla (OP/console/RCON).
+  - controllo con `PermissionManager.callerPlayer` (anti `/execute as`), permessi riletti a ogni controllo; `/utils group perm add|remove`/`group set|add|remove` reinviano l'albero comandi ai player online.
+  - suggerimenti Tab dinamici `minecraft.command.*` + `minecraft.command.<radice>` per ogni comando con requisito di livello, accodati ai nodi interni e ai plugin/mod rilevati.
+  - limite noto: i gruppi interni restano visibili solo alla mod; `worldedit.*` è accettato/salvato ma per i plugin Bukkit serve bridge/forwarding o plugin permessi esterno.
+- **Aggiornamento automatico affidabile**:
+  - su Windows `launch-update.ps1` avvia `apply-update.ps1` in modo distaccato (WMI `Win32_Process.Create`, fallback `Start-Process`), il helper attende la chiusura del server, ritenta per 60 s e sostituisce il jar; `cleanupOnStart` conserva marcatore e jar pronto se il pending non è ancora applicato e `UpdateManager.cleanupOnStart` chiama `UpdateCore.resumePending(...)` per riavviare il helper al successivo avvio; pulizia dei file residui quando non c'è pending.
+  - da 0.27.0/0.28.0 a 0.29.0 serve una volta l'installazione manuale; dalla 0.29.0 in poi `/utils update` usa il nuovo helper.
+- **Documentazione**: `README.md`, `CHANGELOG.md`, `fabric/README.md`, `fabric/CHANGELOG.md`, `docs/README.md`, `docs/CONFIGURAZIONE.md`, `docs/ARCHITETTURA_TECNICA.md` §33-§34, `docs/VERIFICHE_TECNICHE.md` §42, `docs/RISCHI_E_TEST.md` rischi 26-27 + checklist 0.29.0, `docs/PIANO_E_PIPELINE.md` Fase 36, `docs/PORTING_FABRIC.md` §5.16, `docs/BRIEF_AGENTE_SITO_WEB.md`, sito `website/` aggiornati a 0.29.0.
+- **Build**: `serverutils-0.29.0-neoforge.jar` (613.922 byte, SHA-256 `7184dc926a2671b6fd8a538f39738a56151ae21b49db667d7e7ae02fe1290e35`), `serverutils-0.29.0-fabric.jar` (1.025.684 byte, SHA-256 `9b4b88633fc907b4f49d46588c4ec104c5486c50a4b915fc97f94e6aa2008dd8`, `fabricloader >=0.20.1`) e variante `serverutils-0.29.0-fabric-loader0.19.2.jar` (1.025.682 byte, SHA-256 `ef807e638a14dae182e72cf382d97789b6d37f6b340faf048e54577b83ad3c32`, `fabricloader >=0.19.2`).
+
+### Test (0.29.0)
+- **Fabric 1.21.11 (server dev + client reale)**: log `Permessi comandi vanilla: 82 requisiti collegati`; `helper` senza permessi vanilla → `/gamemode creative` rifiutato; `worldedit.*` accettato; `minecraft.command.gamemode` → `/gamemode creative` eseguito (playerGameType 0 → 1, chat `Set own game mode to Creative Mode`); `minecraft.command.time` → `/time set day` eseguito (daytime 9531 → 1026, chat `Set the time to 1000`); `minecraft.command.*` → `/gamemode survival` eseguito (playerGameType 0); config e playerdata ripristinati.
+- **Variante Fabric Loader 0.19.2**: build `serverutils-fabric-loader0.19.2-0.29.0.jar` in `mods/` con Fabric API 0.141.7+1.21.11; server dedicato reale `Loading Minecraft 1.21.11 with Fabric Loader 0.19.2`, `serverwelcome 0.29.0`, 17/17 moduli, `Done`; log `Permessi comandi vanilla: 81 requisiti collegati`; RCON `utils group create helper primary Helper`, `utils group perm add helper worldedit.*`, `utils group perm add helper minecraft.command.gamemode`, `utils group list` → `helper (Helper) [principale]: worldedit.*, minecraft.command.gamemode`; nessun errore mixin/mod; mods/config ripristinate.
+- **Aggiornamento automatico**: test `UpdateCore` con helper distaccato WMI e ripresa pending dopo uccisione dell'albero di processi del chiamante (dettagli in `CHANGELOG.md` di NeoForge e `docs/VERIFICHE_TECNICHE.md` §42); verifica end-to-end 0.28.0 → 0.29.0 su server Fabric reale dopo la pubblicazione.
+- **Verifica post-release v0.29.0 (6/6 PASS)**: harness `PostRelease290` con `UpdateCore` e API GitHub reale dopo la pubblicazione della release `v0.29.0`.
+
 ## [0.28.0] - 2027-01-01 - Kit personalizzabili (icona, nome, descrizione) e riscatto automatico al primo join
 
 ### Aggiunto / Modificato

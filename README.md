@@ -5,10 +5,10 @@
 - **NeoForge 21.11.42** (pensato per server ibridi/ArcLight) — progetto nella radice del repository;
 - **Fabric** (Loader 0.20.1, Fabric API 0.141.7+1.21.11) — progetto nella cartella [`fabric/`](fabric/README.md).
 
-Versione corrente: **0.28.0** — changelog: [`CHANGELOG.md`](CHANGELOG.md) (NeoForge), [`fabric/CHANGELOG.md`](fabric/CHANGELOG.md) (Fabric).
+Versione corrente: **0.29.0** — changelog: [`CHANGELOG.md`](CHANGELOG.md) (NeoForge), [`fabric/CHANGELOG.md`](fabric/CHANGELOG.md) (Fabric).
 
 - Sito web (GitHub Pages): [alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod](https://alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod/)
-- Release: [v0.27.0](https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest)
+- Release: [v0.29.0](https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest)
 
 ## Funzionalità
 
@@ -36,6 +36,8 @@ Versione corrente: **0.28.0** — changelog: [`CHANGELOG.md`](CHANGELOG.md) (Neo
 - **Permessi comandi admin (0.27.0)**: risolto il chiamante durante l'invio dell'albero comandi al join: un admin senza OP (solo gruppo interno `admin`) vede e usa subito tutti i sottocomandi `/utils ...`, non solo `/utils info` e `/utils help`.
 - **Kit personalizzabili (0.28.0)**: dopo la creazione (che resta invariata: `/utils kit create <id> [nome...]` salva l'inventario) l'admin può cambiare **nome** (`/utils kit displayname <id> <nome...>`), **descrizione** (`/utils kit description <id> <testo...>`, max 256 caratteri, colori legacy `&`/`§`, `\n` per andare a capo; `clear` per rimuoverla) e **icona** del kit nel menu/negozio (`/utils kit icon <id>` usa l'oggetto nella mano principale dell'admin, solo player, preservandone componenti e NBT; `clear` per tornare al primo oggetto del kit). Nel negozio l'icona personalizzata sostituisce il primo oggetto del kit, il nome è il titolo e la descrizione compare in cima alla lore (grigia, non corsiva, con riga vuota di separazione). I campi `description` e `icon` sono opzionali in `serverwelcome-kits.toml`; i file esistenti restano validi senza migrazione e gli altri comandi kit preservano descrizione e icona.
 - **Riscatto automatico al primo join (0.28.0)**: per ogni kit l'admin può scegliere con `/utils kit firstjoin <id> on|off` (campo `firstJoin = true|false` in `serverwelcome-kits.toml`, default `false`) se il kit va riscattato automaticamente al primo join di un player. Al primo ingresso la mod riscatta una sola volta i kit scelti (oggetti aggiunti all'inventario, kit `permanent` marcati come sbloccati, suono di riscatto e messaggio IT/EN) e applica lo stesso cooldown del kit: il player non può riprenderlo finché il cooldown non è scaduto, poi può riscattarlo/acquistarlo normalmente dal negozio. I player già inizializzati non ricevono riscatti retroattivi (flag `serverwelcome:kit_first_join` in `PlayerPersisted`); nel negozio i kit interessati mostrano la riga `Riscatto automatico al primo join` e `/utils kit list` il tag `[riscatto automatico al primo join]`.
+- **Permessi wildcard e comandi vanilla nei gruppi (0.29.0)**: `/utils group perm add|remove` accetta ora `*` (`worldedit.*`, `minecraft.command.*`, `serverwelcome.*`, `*`) e `InternalGroups` applica il match glob con `*` a tutti i controlli della mod. I comandi vanilla con requisito di livello (`/gamemode`, `/time`, `/tp`, `/give`, ...) possono essere concessi dal gruppo interno con `minecraft.command.<radice>` (es. `minecraft.command.gamemode`, `minecraft.command.time`, `minecraft.command.*`): oltre a OP/console/RCON vale il permesso del gruppo, verificato sul chiamante reale e aggiornato subito nell'albero comandi; i suggerimenti Tab mostrano `minecraft.command.*` e i nodi dei comandi vanilla disponibili. I gruppi interni restano visibili solo a Server Utils: per `worldedit.*` su plugin Bukkit serve bridge/forwarding o un plugin permessi esterno.
+- **Aggiornamento automatico affidabile su Windows (0.29.0)**: il helper PowerShell viene avviato in modo distaccato (`launch-update.ps1` con WMI `Win32_Process.Create`, fallback `Start-Process`) così non muore con la console/processo del server; se un aggiornamento resta in sospeso, all'avvio il marcatore e il jar pronto vengono conservati e il helper viene riavviato (`UpdateCore.resumePending`), mentre i file residui vengono ripuliti quando non c'è pending. Da 0.27.0/0.28.0 a 0.29.0 serve una volta l'installazione manuale; dalla 0.29.0 in poi `/utils update` usa il nuovo helper.
 - **Custom Heads (0.26.0)**: modulo `customheads` (nome **Custom Heads**, 17° modulo, attivo di default, `/utils module disable customheads`) con menu `/customheads [categoria]` (GUI a cassa vanilla 9x6, nessuna mod client): schede delle categorie in alto, teste con texture personalizzate centrate (28 per pagina, frecce pagina e libro info), click su una testa per ricevere il `minecraft:player_head` con profilo `textures` (nessun nuovo blocco/oggetto; la testa piazzata conserva texture e nome). Accesso con permesso `serverwelcome.customheads.use` (gruppo interno, OP level 2 o PermissionAPI/LuckPerms). Catalogo in `serverwelcome-customheads.toml` (`[[categories]]` con `id`/`name`/`icon`, `[[heads]]` con `id`/`name`/`category`/`texture`; dalla 0.26.1 alla prima creazione contiene 5 categorie e **28 teste predefinite con texture abbinata al nome**: Lanterna, Vaso di fiori, Falò, Candela, Lampada / Baule, Botte, Libro, Orologio, Chiave / Gatto, Cane, Panda, Ape, Pinguino / Mela, Torta, Ciambella, Gelato, Carota, Anguria, Pizza, Biscotto / Stella, Cuore, Diamante, Corona, Faccina felice; `catalogVersion = 2`, i file 0.26.0 con le sole categorie predefinite e `heads = []` ricevono il catalogo al primo avvio); texture accettate come Base64 `textures`, URL immagine o hash Mojang (normalizzate in Base64 canonico). Gestione da comando senza toccare il codice: `/utils heads list|info|add|remove|rename|settexture|setcategory|give|reload` e `/utils heads category list|add|rename|seticon|remove|move`; `/utils reload` ricarica anche il catalogo; file malformato → catalogo precedente mantenuto con avviso.
 - **Sicurezza**: tutte le funzioni admin sotto `/utils` con permessi rivalutati lato server sul chiamante reale (`serverwelcome.admin` / OP level 2), config e dati solo lato server, nessun payload di rete non-optional.
 
@@ -46,7 +48,7 @@ La guida completa a configurazione e comandi è in [`docs/CONFIGURAZIONE.md`](do
 | Percorso | Contenuto |
 |---|---|
 | `src/`, `build.gradle`, `settings.gradle`, `gradle/`, `gradlew`, `gradlew.bat` | progetto **NeoForge 21.11.42** (radice) — dettagli in [`docs/NEOFORGE.md`](docs/NEOFORGE.md) |
-| `fabric/` | progetto **Fabric** (stessa versione 0.28.0, storia git preservata) — dettagli in [`fabric/README.md`](fabric/README.md) |
+| `fabric/` | progetto **Fabric** (stessa versione 0.29.0, storia git preservata) - dettagli in [`fabric/README.md`](fabric/README.md) |
 | `docs/` | documentazione di progetto: [`README.md`](docs/README.md) (indice e stato), [`CONFIGURAZIONE.md`](docs/CONFIGURAZIONE.md), [`ARCHITETTURA_TECNICA.md`](docs/ARCHITETTURA_TECNICA.md), [`VERIFICHE_TECNICHE.md`](docs/VERIFICHE_TECNICHE.md), [`RISCHI_E_TEST.md`](docs/RISCHI_E_TEST.md), [`PIANO_E_PIPELINE.md`](docs/PIANO_E_PIPELINE.md), [`PORTING_FABRIC.md`](docs/PORTING_FABRIC.md), [`NEOFORGE.md`](docs/NEOFORGE.md) |
 | `website/` | sito statico di documentazione (HTML/CSS/JS, nessuna build) |
 | `.github/workflows/build.yml` | CI: build Gradle di NeoForge e Fabric su ogni push/PR |
@@ -54,23 +56,23 @@ La guida completa a configurazione e comandi è in [`docs/CONFIGURAZIONE.md`](do
 
 ## Download e build
 
-Le release con i jar precompilati sono nella pagina **Releases** di GitHub: `serverutils-0.28.0-neoforge.jar` (605.820 byte), `serverutils-0.28.0-fabric.jar` (1.017.594 byte, Fabric Loader ≥ 0.20.1) e `serverutils-0.28.0-fabric-loader0.19.2.jar` (1.017.592 byte, variante per Fabric Loader 0.19.2, avviata a runtime con server Fabric Loader 0.19.2); il jar va in `mods/` sul server; **non** sul client. Dalla 0.25.0 in poi gli aggiornamenti si possono installare da `/utils update` (seguito da un riavvio del server).
+Le release con i jar precompilati sono nella pagina **Releases** di GitHub: `serverutils-0.29.0-neoforge.jar` (613.922 byte), `serverutils-0.29.0-fabric.jar` (1.025.684 byte, Fabric Loader ≥ 0.20.1) e `serverutils-0.29.0-fabric-loader0.19.2.jar` (1.025.682 byte, variante per Fabric Loader 0.19.2, avviata a runtime con server Fabric Loader 0.19.2); il jar va in `mods/` sul server; **non** sul client. Dalla 0.25.0 in poi gli aggiornamenti si possono installare da `/utils update` (seguito da un riavvio del server); da 0.27.0/0.28.0 a 0.29.0 serve una volta l'installazione manuale del nuovo jar perché il vecchio helper Windows può non applicare il pending alla chiusura del server.
 
 Compilazione dal sorgente:
 
 ```powershell
 # NeoForge (radice) — richiede JDK 21
 .\gradlew.bat build
-# -> build/libs/serverutils-0.28.0.jar
+# -> build/libs/serverutils-0.29.0.jar
 
 # Fabric — Gradle gira con JDK 25, toolchain di compilazione Java 21
 cd fabric
 .\gradlew.bat build
-# -> fabric/build/libs/serverutils-0.28.0.jar (Fabric Loader >= 0.20.1)
+# -> fabric/build/libs/serverutils-0.29.0.jar (Fabric Loader >= 0.20.1)
 
 # Variante Fabric Loader 0.19.2
 .\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2
-# -> fabric/build/libs/serverutils-fabric-loader0.19.2-0.28.0.jar
+# -> fabric/build/libs/serverutils-fabric-loader0.19.2-0.29.0.jar
 ```
 
 Ambienti di sviluppo: `.\gradlew.bat runServer` / `runClient` per NeoForge; `.\gradlew.bat runServer` / `runClient` dentro `fabric/` per Fabric (stessi file di config e formato dati compatibili tra i due loader).

@@ -2,7 +2,7 @@
 
 > **A cosa serve questo file**: è la fonte unica e autosufficiente per un agente (LLM o sviluppatore) che deve scrivere o aggiornare il **sito web** di Server Utils. Contiene identità, numeri di versione, funzionalità, configurazione, comandi, permessi, esempi di setup su un server, stato del sito attuale e regole da rispettare. I dettagli ancora più tecnici sono nei documenti collegati in fondo.
 >
-> **Versione di riferimento**: **0.28.0** (01/01/2027). Se il progetto è più avanti, aggiornare versione, nomi dei jar e changelog con i dati della release più recente.
+> **Versione di riferimento**: **0.29.0** (01/01/2027). Se il progetto è più avanti, aggiornare versione, nomi dei jar e changelog con i dati della release più recente.
 
 ---
 
@@ -13,9 +13,9 @@
 | Nome | **Server Utils** |
 | Mod id interno | `serverwelcome` (storico, invariato) |
 | Comando principale | `/utils` (alias `/serverutils`, `/serverwelcome`) |
-| Versione corrente | **0.28.0** (01/01/2027) |
+| Versione corrente | **0.29.0** (01/01/2027) |
 | Piattaforme | **NeoForge 21.11.42** (pensato per **ArcLight 1.21.11** e server ibridi) e **Fabric** (Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11) |
-| Variante Fabric extra | `serverutils-0.28.0-fabric-loader0.19.2.jar` per **Fabric Loader 0.19.2** (`fabricloader >=0.19.2`) |
+| Variante Fabric extra | `serverutils-0.29.0-fabric-loader0.19.2.jar` per **Fabric Loader 0.19.2** (`fabricloader >=0.19.2`) |
 | Minecraft | **1.21.11** |
 | Java | **21** (per compilare Fabric, Gradle gira con JVM 25) |
 | Tipo di mod | **Solo lato server** (`dist = DEDICATED_SERVER` su NeoForge, `environment = "server"` su Fabric): i giocatori non installano nulla sul client |
@@ -23,18 +23,18 @@
 | Messaggi ai player | Italiano / inglese in base alla lingua del client; log del server sempre in italiano |
 | Repository GitHub | https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod |
 | Sito (GitHub Pages) | https://alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod/ |
-| Release | https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest (tag `v0.28.0`) |
+| Release | https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest (tag `v0.29.0`) |
 | Pagina changelog | `CHANGELOG.md` (NeoForge) e `fabric/CHANGELOG.md` (Fabric) nel repository |
 
-### Asset della release 0.28.0
+### Asset della release 0.29.0
 
 | Server | File | Dimensione | Requisiti |
 |---|---|---|---|
-| NeoForge / ArcLight | `serverutils-0.28.0-neoforge.jar` | 605.820 byte | Minecraft 1.21.11, NeoForge 21.11.42, Java 21 |
-| Fabric | `serverutils-0.28.0-fabric.jar` | 1.017.594 byte | Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21 |
-| Fabric (Loader 0.19.2) | `serverutils-0.28.0-fabric-loader0.19.2.jar` | 1.017.592 byte | Minecraft 1.21.11, Fabric Loader 0.19.2, Fabric API 0.141.7+1.21.11, Java 21 |
+| NeoForge / ArcLight | `serverutils-0.29.0-neoforge.jar` | 613.922 byte | Minecraft 1.21.11, NeoForge 21.11.42, Java 21 |
+| Fabric | `serverutils-0.29.0-fabric.jar` | 1.025.684 byte | Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21 |
+| Fabric (Loader 0.19.2) | `serverutils-0.29.0-fabric-loader0.19.2.jar` | 1.025.682 byte | Minecraft 1.21.11, Fabric Loader 0.19.2, Fabric API 0.141.7+1.21.11, Java 21 |
 
-Il jar va in `mods/` **sul server** (non sul client). I due jar Fabric hanno dimensione quasi identica (1.017.594 byte standard, 1.017.592 byte variante) e `fabric.mod.json` diverso (`fabricloader >=0.20.1` vs `>=0.19.2`). Dalla 0.25.0 in poi gli aggiornamenti si possono fare con `/utils update` + riavvio del server (la 0.28.0 si installa con `/utils update` da un server 0.25.0 o successivo); i moduli Login e Custom Heads sono attivi di default dopo l'aggiornamento (Login chiede la registrazione al primo accesso; dalla 0.26.1 Custom Heads nasce con 5 categorie e **28 teste predefinite con texture abbinate al nome** e i file 0.26.0 con le sole categorie predefinite vengono migrati automaticamente; l'admin può comunque aggiungere/modificare teste con `/utils heads`).
+Il jar va in `mods/` **sul server** (non sul client). I due jar Fabric hanno dimensione quasi identica (1.025.684 byte standard, 1.025.682 byte variante) e `fabric.mod.json` diverso (`fabricloader >=0.20.1` vs `>=0.19.2`). Dalla 0.25.0 in poi gli aggiornamenti si possono fare con `/utils update` + riavvio del server (la 0.28.0 si installa con `/utils update` da un server 0.25.0 o successivo); i moduli Login e Custom Heads sono attivi di default dopo l'aggiornamento (Login chiede la registrazione al primo accesso; dalla 0.26.1 Custom Heads nasce con 5 categorie e **28 teste predefinite con texture abbinate al nome** e i file 0.26.0 con le sole categorie predefinite vengono migrati automaticamente; l'admin può comunque aggiungere/modificare teste con `/utils heads`).
 
 ---
 
@@ -47,9 +47,9 @@ Il jar va in `mods/` **sul server** (non sul client). I due jar Fabric hanno dim
 5. Il primo admin (OP level 2 o gruppo interno `admin`) può configurare tutto da comando: gruppi e permessi, prefissi, restrizioni, economia, kit, negozio, warp/case/TPA, messaggi automatici, spawn, ClearLag, Custom Heads.
 
 Compilazione dal sorgente (per la pagina Download/Contribuire):
-- NeoForge (radice): `.\gradlew.bat build` → `build/libs/serverutils-0.28.0.jar` (JDK 21).
-- Fabric (`fabric/`): `.\gradlew.bat build` → `fabric/build/libs/serverutils-0.28.0.jar` (Gradle con JDK 25, toolchain Java 21).
-- Variante Fabric Loader 0.19.2: `.\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2` → `serverutils-fabric-loader0.19.2-0.28.0.jar`.
+- NeoForge (radice): `.\gradlew.bat build` → `build/libs/serverutils-0.29.0.jar` (JDK 21).
+- Fabric (`fabric/`): `.\gradlew.bat build` → `fabric/build/libs/serverutils-0.29.0.jar` (Gradle con JDK 25, toolchain Java 21).
+- Variante Fabric Loader 0.19.2: `.\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2` → `serverutils-fabric-loader0.19.2-0.29.0.jar`.
 
 ---
 
@@ -58,7 +58,7 @@ Compilazione dal sorgente (per la pagina Download/Contribuire):
 - **Mod server-side**: tutti i testi, i menu (dialog vanilla, casse 9x6), i suoni (suoni vanilla di Minecraft) e le configurazioni sono lato server; nessuna registrazione lato client, nessun payload di rete non-optional. Un client vanilla o Fabric/NeoForge senza la mod si connette normalmente.
 - **Configurazione**: 11 file nella cartella `config/` del server (nomi storici `serverwelcome-*`), tutti creati automaticamente al primo avvio; descrizione completa alla sezione 5. `serverwelcome-common.toml` è gestito da FML (hot reload automatico) su NeoForge e da un `TomlConfigSpec` (NightConfig con polling del file) su Fabric; `/utils reload` ricarica tutto.
 - **17 moduli** attivabili/disattivabili da comando (`/utils module list|enable|disable <modulo>`), salvati in `serverwelcome-modules.toml`: disattivare un modulo non perde configurazione né dati.
-- **Permessi**: gruppi interni (principale + aggiuntivi) con nodi `serverwelcome.*` e `serverutils.*`, catena di valutazione **gruppo interno → OP level 2 → provider esterno** (`PermissionAPI` su NeoForge; `fabric-permissions-api`/LuckPerms su Fabric). In più `PermissionAdvisor` suggerisce con il Tab i permessi dei plugin/mod più usati rilevati sul server.
+- **Permessi**: gruppi interni (principale + aggiuntivi) con nodi `serverwelcome.*`, `serverutils.*` e (dalla 0.29.0) `minecraft.command.*` per i comandi vanilla, wildcard `*` inclusa; catena di valutazione **gruppo interno → OP level 2 → provider esterno** (`PermissionAPI` su NeoForge; `fabric-permissions-api`/LuckPerms su Fabric). In più `PermissionAdvisor` suggerisce con il Tab i permessi dei plugin/mod più usati rilevati sul server.
 - **Dati per giocatore**: salvati nel playerdata (`PlayerPersisted` su NeoForge; Data Attachment persistente `serverwelcome:persisted` su Fabric, copiato al respawn), quindi sopravvivono a logout, morte/respawn e riavvii.
 - **Sicurezza**: i comandi admin valutano il **vero chiamante** (non l'entity di `/execute as`) e falliscono in chiuso in caso di errore; nessun dato è modificabile dal client.
 
@@ -101,7 +101,7 @@ Tutti creati automaticamente al primo avvio.
 | File | Contenuto | Modifica |
 |---|---|---|
 | `serverwelcome-common.toml` | Impostazioni generali: `[welcome]`, `[prefix]`, `[perms]`, `[interaction]`, `[economy]`, `[teleportation]` (con `homes`, `warps`, `tpa`), `[player]`, `[broadcast]`, `[sounds]`, `[integration]` | Hot reload automatico; molti valori modificabili da comando; `/utils reload` |
-| `serverwelcome-groups.toml` | Array `[[perms.groups]]`: `id`, `displayName`, `type` (`primary`/`secondary`), `permissions` | `/utils group ...` oppure file + `/utils reload` |
+| `serverwelcome-groups.toml` | Array `[[perms.groups]]`: `id`, `displayName`, `type` (`primary`/`secondary`), `permissions` (dalla 0.29.0 anche wildcard `*` e `minecraft.command.<comando>` per i comandi vanilla) | `/utils group ...` oppure file + `/utils reload` |
 | `serverwelcome-kits.toml` | Array `[[kits]]`: `id`, `displayName`, `description` (opzionale, 0.28.0, max 256 caratteri), `icon` (opzionale, 0.28.0, SNBT), `type` (`free`/`permanent`/`single`), `price`, `cooldownSeconds`, `firstJoin` (opzionale, 0.28.0, boolean, default `false`: riscatto automatico al primo join), `items` (SNBT) | `/utils kit ...` (riscritto a ogni modifica) |
 | `serverwelcome-modules.toml` | Tabella `[modules]` con un booleano per modulo | `/utils module enable\|disable`, `/utils player enable\|disable`, o file + `/utils reload` |
 | `serverwelcome-warps.toml` | Array `[[warps]]`: `name`, `world`, `x`, `y`, `z`, `yaw`, `pitch`, `price` | `/setwarp`, `/delwarp`, `/utils warp ...`, `/utils reload` |
@@ -407,7 +407,7 @@ Comando principale **`/utils`** (alias `/serverutils`, `/serverwelcome`). `/util
 | `/utils group add <player> <gruppo>` / `remove <player> <gruppo>` | Aggiunge/rimuove un gruppo **aggiuntivo** (solo `secondary`) |
 | `/utils group type <gruppo> <primary\|secondary>` | Cambia il tipo di un gruppo |
 | `/utils group displayname <gruppo> <nome...>` | Cambia il nome mostrato (parola di `{rank}` o etichetta aggiuntiva) |
-| `/utils group perm add\|remove <gruppo> <permesso>` | Aggiunge/rimuove un permesso; suggerimenti Tab con nodi interni + permessi dei plugin/mod rilevati |
+| `/utils group perm add\|remove <gruppo> <permesso>` | Aggiunge/rimuove un permesso (wildcard `*` inclusa: `worldedit.*`, `minecraft.command.*`, `serverwelcome.*`, `*`); suggerimenti Tab con nodi interni + permessi dei plugin/mod rilevati + `minecraft.command.*` e comandi vanilla |
 | `/utils setspawn [player]` | Modulo `spawn`: imposta lo spawn del server sul blocco esatto del player (o del player indicato) |
 | `/utils clearlag status\|list`, `now\|clear`, `on\|off`, `interval <durata>`, `warning [on\|off\|delay <durata>\|text <testo...>]`, `message [on\|off\|text <testo...>]`, `minage <durata>`, `exclude list\|add\|remove <pattern>`, `worlds all\|add\|remove <dimensione>` | Modulo `clearlag`: stato, pulizia manuale, pulizia automatica on/off, intervallo, avviso, messaggio di pulizia, età minima, esclusioni (ID/`#tag`/wildcard), mondi |
 | `/utils login spawn` / `spawn set [player]` / `spawn clear` | (0.27.0) Stato, impostazione (blocco e rotazione del player; da console serve `<player>`) e disattivazione dello spawn di login |
@@ -466,14 +466,15 @@ Comando principale **`/utils`** (alias `/serverutils`, `/serverwelcome`). `/util
 
 - **Gruppi principali (`primary`)**: uno per giocatore (`serverwelcome:group`), dà i permessi base e la parola `{rank}`. Assegnato al primo join (`perms.defaultGroup`, default `member`) o con `/utils group set <player> <gruppo>`.
 - **Gruppi aggiuntivi (`secondary`)**: zero o più per giocatore (`serverwelcome:addon_groups`), si sommano al principale: permessi uniti ed etichetta nel prefisso (`/utils group add|remove <player> <gruppo>`).
-- **Permessi effettivi** = unione principale + aggiuntivi. Catena di valutazione: **gruppo interno → OP level 2 → `PermissionAPI`** (su Fabric `fabric-permissions-api`: se LuckPerms è installato i nodi vengono inoltrati anche a LuckPerms).
-- **Nodi interni**: `serverwelcome.admin` (comandi `/utils ...`), `serverwelcome.bypass.interaction` (bypass restrizioni), `serverwelcome.warps.admin` (gestione warp), `serverwelcome.warps.use` (uso warp se `teleportation.warps.defaultAvailable=false`), e i 20 nodi Player Management `serverutils.*` (sezione 7.8). Sono ammessi nodi personalizzati (es. quelli di altri plugin).
+- **Permessi effettivi** = unione principale + aggiuntivi. Catena di valutazione: **gruppo interno → OP level 2 → `PermissionAPI`** (su Fabric `fabric-permissions-api`: se LuckPerms è installato i nodi vengono inoltrati anche a LuckPerms). Dalla 0.29.0 la validazione accetta `*` e `InternalGroups.has` fa match esatto o glob case-sensitive con `*` (es. `serverwelcome.*`, `serverutils.*`, `minecraft.command.*`, `worldedit.*`, `*`).
+- **Nodi interni**: `serverwelcome.admin` (comandi `/utils ...`), `serverwelcome.bypass.interaction` (bypass restrizioni), `serverwelcome.warps.admin` (gestione warp), `serverwelcome.warps.use` (uso warp se `teleportation.warps.defaultAvailable=false`), e i 20 nodi Player Management `serverutils.*` (sezione 7.8). Dalla 0.29.0 anche i comandi vanilla con requisito di livello si concedono dal gruppo interno con `minecraft.command.<radice>` (es. `minecraft.command.gamemode` per `/gamemode`, `minecraft.command.time` per `/time`, `minecraft.command.*` per tutti): `VanillaCommandPermissions` avvolge i requisiti `PermissionProviderCheck` all'avvio, verifica il chiamante reale (`PermissionManager.callerPlayer`) e mantiene validi OP/console/RCON; l'albero comandi viene aggiornato subito dopo le modifiche ai gruppi. Sono ammessi nodi personalizzati (es. quelli di altri plugin).
 - Gruppi predefiniti: `member` (primary, “Novizio”, nessun permesso), `vip` (secondary, “VIP”, `serverwelcome.bypass.interaction`), `admin` (primary, “Admin”, `serverwelcome.admin`).
 - Comandi: `/utils group list|get|create|delete|set|add|remove|type|displayname|perm add|remove ...` (vedi 6.2). Modifiche a gruppi/permessi aggiornano subito prefisso e albero comandi dei giocatori online.
 - **Suggerimenti permessi (`PermissionAdvisor`, 0.23.0)**: in `/utils group perm add|remove <gruppo> <permesso>` il Tab suggerisce prima i nodi interni di Server Utils e poi i permessi dei plugin/mod del catalogo **realmente presenti sul server**:
   - plugin Bukkit/Spigot/Paper (server ibridi tipo ArcLight): **LuckPerms, EssentialsX, WorldEdit, WorldGuard, Vault** (nessun nodo proprio), **CoreProtect, GriefPrevention, CMI, PlaceholderAPI, Dynmap**;
   - mod Fabric/NeoForge: **LuckPerms**, **FTB Chunks** (`ftbchunks.max_claimed`, `ftbchunks.max_force_loaded`, `ftbchunks.chunk_load_offline`, `ftbchunks.no_wilderness`), **FTB Ranks** (`command.ftbranks`, `ftbranks.admin`).
-  - Rilevamento: plugin via reflection su `org.bukkit.Bukkit`; mod via `ModList` (NeoForge) o `FabricLoader` (Fabric). All'avvio il log indica i plugin/mod rilevati (`Suggerimenti permessi: rilevati ...`); se non c'è nulla restano i soli nodi interni. I suggerimenti non concedono nulla da soli.
+  - Rilevamento: plugin via reflection su `org.bukkit.Bukkit`; mod via `ModList` (NeoForge) o `FabricLoader` (Fabric). All'avvio il log indica i plugin/mod rilevati (`Suggerimenti permessi: rilevati ...`); se non c'è nulla il log dice `restano nodi di Server Utils e comandi vanilla`.
+  - Dalla 0.29.0 il Tab suggerisce anche `minecraft.command.*` e un nodo `minecraft.command.<radice>` per ogni comando vanilla con requisito di livello (es. `minecraft.command.gamemode`, `minecraft.command.time`, `minecraft.command.tp`); i nodi con `*` (es. `worldedit.*`) sono accettati dal comando. I suggerimenti non concedono nulla da soli; i gruppi interni restano visibili solo alla mod, quindi `worldedit.*` non arriva a WorldEdit senza bridge/forwarding o plugin permessi esterno, mentre `minecraft.command.*` funziona per i comandi vanilla coperti.
 
 ### 7.4 Restrizioni di interazione (`interaction`)
 
@@ -495,6 +496,8 @@ Comando principale **`/utils`** (alias `/serverutils`, `/serverwelcome`). `/util
 - **Permessi admin al join (0.27.0)**: l'albero comandi inviato al join risolve il chiamante reale anche prima dell'inserimento nella lista player, quindi un admin senza OP (gruppo interno) vede subito tutti i sottocomandi `/utils ...`.
 - **Novità 0.28.0 — kit personalizzabili**: la creazione resta invariata (`/utils kit create <id> [nome...]`); dopo la creazione l'admin imposta nome (`/utils kit displayname <id> <nome...>`), descrizione (`/utils kit description <id> <testo...>|clear`) e icona (`/utils kit icon <id>|clear`, oggetto nella mano principale del player). Nel negozio l'icona personalizzata sostituisce il primo oggetto del kit (componenti/NBT preservati, quantità 1), il titolo è il `displayName` e la descrizione, se presente, compare in cima alla lore (righe da `\n`/`\R`, colori legacy, grigio non corsivo, riga vuota separatrice prima di tipo/prezzo/stato/cooldown/numero oggetti). Campi TOML opzionali `description` e `icon`; i file 0.27.0 restano validi senza migrazione; gli altri comandi kit preservano descrizione e icona.
 - **Novità 0.28.0 — riscatto automatico al primo join**: con `/utils kit firstjoin <id> on|off` (campo `firstJoin`, default `false`) l'admin sceglie se un kit va riscattato automaticamente al primo join di ogni player. Non è un omaggio: la mod esegue un riscatto automatico una sola volta (oggetti in inventario o a terra se pieno, `permanent` marcato come sbloccato, suono di riscatto, messaggi IT/EN `Al primo join hai riscattato automaticamente il kit %s.` / `You automatically claimed the kit %s on your first join.`) e applica lo stesso cooldown del kit: il player non può riprenderlo finché il cooldown non è scaduto, poi riscatta/acquista normalmente (i `single` restano acquistabili singolarmente). Il primo join è gestito una sola volta con il flag `serverwelcome:kit_first_join` in `PlayerPersisted` (marcato anche senza kit); i player già inizializzati non ricevono riscatti retroattivi. Nel negozio i kit interessati mostrano la riga dorata `Riscatto automatico al primo join` / `Automatic claim on first join` e `/utils kit list` il tag `[riscatto automatico al primo join]`.
+- **Novità 0.29.0 — permessi wildcard e comandi vanilla nei gruppi**: `/utils group perm add|remove` accetta `*` (`worldedit.*`, `minecraft.command.*`, `serverwelcome.*`, `*`) e il match interno è glob case-sensitive (`InternalGroups.permissionMatches`). I comandi vanilla con requisito di livello (`/gamemode`, `/time`, `/tp`, `/give`, ...) possono essere concessi dal gruppo interno con `minecraft.command.<radice>` (es. `minecraft.command.gamemode`, `minecraft.command.time`, `minecraft.command.*`): `VanillaCommandPermissions` avvolge i requisiti `PermissionProviderCheck` all'avvio e verifica il chiamante reale (`PermissionManager.callerPlayer`, anti `/execute as`), mantenendo OP/console/RCON; l'albero comandi viene reinviato subito dopo le modifiche ai gruppi. I suggerimenti Tab includono `minecraft.command.*` e un nodo per ogni comando vanilla con requisito di livello. I gruppi interni restano visibili solo alla mod: `worldedit.*` è accettato/salvato ma per i plugin Bukkit serve bridge/forwarding o plugin permessi esterno.
+- **Novità 0.29.0 — aggiornamento automatico affidabile**: su Windows `launch-update.ps1` avvia il helper `apply-update.ps1` in modo distaccato (WMI `Win32_Process.Create`, fallback `Start-Process`), che sostituisce il jar all'arresto del server; se un aggiornamento resta in sospeso, `cleanupOnStart` conserva marcatore e jar pronto e `UpdateCore.resumePending` riavvia il helper all'avvio successivo; i file residui in `config/serverwelcome-update/` vengono rimossi quando non c'è pending. Da 0.27.0/0.28.0 a 0.29.0 serve una volta l'installazione manuale del nuovo jar.
 
 ### 7.6 Teleportazione (`teleportation` + `homes`, `warps`, `tpa`)
 
@@ -605,7 +608,7 @@ Chiavi nel playerdata (namespace `serverwelcome`), dentro `PlayerPersisted` su N
 - Cartella **`website/`** del repository: sito statico HTML/CSS/JS senza build, pubblicato da GitHub Pages tramite `.github/workflows/pages.yml` (deploy a ogni push su `main`).
 - Pagine: `index.html` (home), `features.html` (funzionalità), `modules.html` (moduli), `commands.html` (comandi), `configuration.html` (configurazione), `download.html` (download e changelog recente), `installation.html` (installazione), `faq.html` (domande frequenti), `assets/css/style.css`, `assets/js/main.js`, `server.js`, `.nojekyll`.
 - Stile: tema chiaro, `--accent: #234e70`, `--accent-hover: #1a3b55`, `--accent-soft: #f0f5f9`, `--ink: #1c2430`, sfondo `#fafbfc`, font di sistema; sidebar di navigazione con tutte le pagine, riquadro versione (`0.28.0`), footer con `Server Utils 0.28.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)` e `NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21`.
-- Nella sidebar di ogni pagina va mostrata la versione corrente (0.28.0) e le voci: Panoramica, Funzionalità, Moduli, Comandi, Configurazione, Installazione, Download, FAQ.
+- Nella sidebar di ogni pagina va mostrata la versione corrente (0.29.0) e le voci: Panoramica, Funzionalità, Moduli, Comandi, Configurazione, Installazione, Download, FAQ.
 - Link da usare: repository GitHub, release “latest” (`https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest`), sito Pages (`https://alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod/`).
 - **Cosa aggiornare a ogni nuova release**: numero di versione in tutte le pagine (sidebar, footer, download, tabella jar, esempi di build), nomi dei jar (`serverutils-<ver>-neoforge.jar`, `serverutils-<ver>-fabric.jar`, `serverutils-<ver>-fabric-loader0.19.2.jar`), dimensioni, sezione “Novità della <ver>” in `download.html`/`features.html`, elenco moduli (oggi 17), elenco comandi, FAQ.
 
@@ -658,10 +661,10 @@ Chiavi nel playerdata (namespace `serverwelcome`), dentro `PlayerPersisted` su N
 | `README.md` | Panoramica del progetto, funzionalità, struttura, build, requisiti |
 | `CHANGELOG.md` / `fabric/CHANGELOG.md` | Changelog dettagliato per versione (NeoForge / Fabric), con test eseguiti |
 | `docs/CONFIGURAZIONE.md` | Guida completa a configurazione, opzioni, comandi, esempi |
-| `docs/ARCHITETTURA_TECNICA.md` | Architettura e dettagli implementativi (sezioni 1–32, incluse §25 spawn, §26 PermissionAdvisor, §27 ClearLag, §28 aggiornamento automatico, §29 Login, §30 Custom Heads, §31 Login/kit/avviso admin e §32 kit personalizzabili/riscatto automatico al primo join) |
-| `docs/VERIFICHE_TECNICHE.md` | Verifiche e test eseguiti (sezione §41 per 0.28.0, §40 per 0.27.0, §39 per 0.26.0 e 0.26.1) |
-| `docs/RISCHI_E_TEST.md` | Rischi (rischio 25 kit personalizzabili/riscatto automatico al primo join, 24 avviso aggiornamenti/Login, 23 Custom Heads), compatibilità, piano di test e checklist |
-| `docs/PIANO_E_PIPELINE.md` | Fasi di sviluppo e pipeline operativa (Fase 35 per la 0.28.0, Fase 34 per la 0.27.0, Fase 33-bis per la 0.26.1) |
+| `docs/ARCHITETTURA_TECNICA.md` | Architettura e dettagli implementativi (sezioni 1-34, incluse §25 spawn, §26 PermissionAdvisor, §27 ClearLag, §28 aggiornamento automatico, §29 Login, §30 Custom Heads, §31 Login/kit/avviso admin, §32 kit personalizzabili/riscatto automatico al primo join, §33 permessi wildcard/comandi vanilla e §34 aggiornamento automatico affidabile) |
+| `docs/VERIFICHE_TECNICHE.md` | Verifiche e test eseguiti (sezione §42 per 0.29.0, §41 per 0.28.0, §40 per 0.27.0, §39 per 0.26.0 e 0.26.1) |
+| `docs/RISCHI_E_TEST.md` | Rischi (rischio 27 aggiornamento automatico, 26 permessi wildcard/comandi vanilla, 25 kit personalizzabili/riscatto automatico al primo join, 24 avviso aggiornamenti/Login, 23 Custom Heads), compatibilità, piano di test e checklist |
+| `docs/PIANO_E_PIPELINE.md` | Fasi di sviluppo e pipeline operativa (Fase 36 per la 0.29.0, Fase 35 per la 0.28.0, Fase 34 per la 0.27.0, Fase 33-bis per la 0.26.1) |
 | `docs/PORTING_FABRIC.md` | Parità NeoForge ↔ Fabric e differenze strutturali |
 | `docs/NEOFORGE.md` | Note su ambiente NeoForge/ArcLight |
 | `docs/README.md` | Indice della documentazione e stato per versione |

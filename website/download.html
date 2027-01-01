@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Download — Server Utils</title>
-  <meta name="description" content="Scarica Server Utils 0.28.0 per Minecraft 1.21.11 / NeoForge 21.11.42 o Fabric.">
+  <meta name="description" content="Scarica Server Utils 0.29.0 per Minecraft 1.21.11 / NeoForge 21.11.42 o Fabric.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -29,13 +29,13 @@
           <li><a href="download.html" class="active">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.28.0</strong> · 01/01/2027</div>
+      <div class="sidebar-meta"><strong>0.29.0</strong> · 01/01/2027</div>
     </aside>
 
     <main class="content">
       <div class="page-head">
         <h1>Download</h1>
-        <p>Versione 0.28.0 (01/01/2027) per Minecraft 1.21.11. Mod ID interno <code>serverwelcome</code>. Solo lato server: il JAR va in <code>mods/</code> sul server dedicato. Dalla 0.25.0 in poi gli aggiornamenti si possono fare con <code>/utils update</code> + riavvio del server. La 0.28.0 rende <strong>personalizzabili i kit dopo la creazione</strong>: l'admin cambia <strong>icona</strong> (<code>/utils kit icon &lt;id&gt;|clear</code>, oggetto nella mano principale), <strong>nome</strong> (<code>/utils kit displayname</code>) e <strong>descrizione</strong> (<code>/utils kit description &lt;id&gt; &lt;testo...&gt;|clear</code>, max 256 caratteri, colori legacy, <code>\n</code>) e il negozio <code>/kit</code> e <code>/shop</code> li mostra al posto del primo oggetto e in cima alla lore. La creazione resta invariata; i file <code>serverwelcome-kits.toml</code> esistenti restano validi senza migrazione. Nella stessa release ogni kit può essere <strong>riscattato automaticamente al primo join</strong> (<code>/utils kit firstjoin &lt;id&gt; on|off</code>, campo <code>firstJoin</code>): è un riscatto automatico con lo stesso cooldown del kit, quindi il player non può riprenderlo fino alla scadenza; i player già inizializzati non ricevono riscatti retroattivi.</p>
+        <p>Versione 0.29.0 (01/01/2027) per Minecraft 1.21.11. Mod ID interno <code>serverwelcome</code>. Solo lato server: il JAR va in <code>mods/</code> sul server dedicato. Dalla 0.25.0 in poi gli aggiornamenti si possono fare con <code>/utils update</code> + riavvio del server; <strong>da 0.27.0/0.28.0 a 0.29.0 serve una volta l'installazione manuale</strong> del nuovo jar (il vecchio helper Windows può non applicare il pending alla chiusura del server), dalla 0.29.0 in poi il nuovo helper è distaccato e riprende un pending all'avvio. La 0.29.0 aggiunge <strong>permessi con wildcard</strong> (<code>worldedit.*</code>, <code>minecraft.command.*</code>, <code>*</code>) e i <strong>comandi vanilla nei gruppi</strong> (<code>minecraft.command.gamemode</code>, <code>minecraft.command.time</code>, ...), suggeriti in Tab e verificati sul chiamante reale; i gruppi interni restano visibili solo a Server Utils (per <code>worldedit.*</code> su Bukkit serve bridge/forwarding o plugin permessi esterno). Restano incluse tutte le novità 0.28.0: kit personalizzabili (icona, nome, descrizione) e riscatto automatico al primo join con lo stesso cooldown.</p>
       </div>
 
       <h2>Piattaforme</h2>
@@ -47,34 +47,34 @@
         </div>
         <div class="card">
           <h3>GitHub Releases</h3>
-          <p>Release più recente (tag <code>v0.28.0</code>) con tutti gli asset.</p>
+          <p>Release più recente (tag <code>v0.29.0</code>) con tutti gli asset.</p>
           <div class="card-cta"><a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest" class="btn btn-primary" target="_blank" rel="noopener">Apri la release</a></div>
         </div>
       </div>
 
-      <h2>Asset della release 0.28.0</h2>
+      <h2>Asset della release 0.29.0</h2>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Server</th><th>File</th><th>Dimensione</th><th>Requisiti</th></tr></thead>
           <tbody>
-            <tr><td>NeoForge / ArcLight</td><td><code>serverutils-0.28.0-neoforge.jar</code></td><td>605.820 byte</td><td>Minecraft 1.21.11, NeoForge 21.11.42, Java 21</td></tr>
-            <tr><td>Fabric</td><td><code>serverutils-0.28.0-fabric.jar</code></td><td>1.017.594 byte</td><td>Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
-            <tr><td>Fabric (Loader 0.19.2)</td><td><code>serverutils-0.28.0-fabric-loader0.19.2.jar</code></td><td>1.017.592 byte</td><td>Minecraft 1.21.11, Fabric Loader 0.19.2, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
+            <tr><td>NeoForge / ArcLight</td><td><code>serverutils-0.29.0-neoforge.jar</code></td><td>613.922 byte</td><td>Minecraft 1.21.11, NeoForge 21.11.42, Java 21</td></tr>
+            <tr><td>Fabric</td><td><code>serverutils-0.29.0-fabric.jar</code></td><td>1.025.684 byte</td><td>Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
+            <tr><td>Fabric (Loader 0.19.2)</td><td><code>serverutils-0.29.0-fabric-loader0.19.2.jar</code></td><td>1.025.682 byte</td><td>Minecraft 1.21.11, Fabric Loader 0.19.2, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
           </tbody>
         </table>
       </div>
-      <p>I due jar Fabric hanno dimensione quasi identica (1.017.594 byte standard, 1.017.592 byte variante) e <code>fabric.mod.json</code> diverso (<code>fabricloader &gt;=0.20.1</code> vs <code>&gt;=0.19.2</code>). Il jar va in <code>mods/</code> sul server, non sul client. La variante Loader 0.19.2 è compilata con lo stesso codice ed è stata avviata a runtime nella 0.28.0 su un server dedicato con Fabric Loader 0.19.2 + Fabric API 0.141.7+1.21.11 (17/17 moduli, test RCON dei comandi <code>kit description</code>/<code>kit icon</code>/<code>kit firstjoin</code>, tag in <code>utils kit list</code> e <code>utils help</code>); nella 0.27.0 era stata avviata con join del player e nella 0.26.1 testata a fondo anche con client reale su menu Custom Heads. <br>SHA-256: NeoForge <code>3a1fe0339f2e8e19ebcf9cef558e41304ea2c126269c977f9f47d324526164ab</code>; Fabric <code>77e55878fd711155e0561bbd5860c344d104d45909cc5ab63ae77abeb7c7771d</code>; variante Loader 0.19.2 <code>1e935d1c6c48b4db616caf38846bed938d4994c0bda6b83fbbaac469f7bbd482</code>. La 0.28.0 si installa con <code>/utils update</code> da un server 0.25.0 o successivo (inclusa la 0.27.0); da un server 0.24.0 serve una volta l'installazione manuale.</p>
+      <p>I due jar Fabric hanno dimensione quasi identica (1.025.684 byte standard, 1.025.682 byte variante) e <code>fabric.mod.json</code> diverso (<code>fabricloader &gt;=0.20.1</code> vs <code>&gt;=0.19.2</code>). Il jar va in <code>mods/</code> sul server, non sul client. La variante Loader 0.19.2 è compilata con lo stesso codice ed è stata avviata a runtime nella 0.29.0 su un server dedicato con Fabric Loader 0.19.2 + Fabric API 0.141.7+1.21.11 (17/17 moduli, log <code>Permessi comandi vanilla: 81 requisiti collegati</code>, test RCON <code>utils group perm add helper worldedit.*</code>/<code>minecraft.command.gamemode</code> e <code>utils group list</code>); nelle release precedenti è stata testata anche con client reale. <br>SHA-256: NeoForge <code>7184dc926a2671b6fd8a538f39738a56151ae21b49db667d7e7ae02fe1290e35</code>; Fabric <code>9b4b88633fc907b4f49d46588c4ec104c5486c50a4b915fc97f94e6aa2008dd8</code>; variante Loader 0.19.2 <code>ef807e638a14dae182e72cf382d97789b6d37f6b340faf048e54577b83ad3c32</code>. Da 0.27.0/0.28.0 a 0.29.0 serve una volta l'installazione manuale del nuovo jar; dalla 0.29.0 in poi <code>/utils update</code> usa il nuovo helper distaccato.</p>
 
       <h2>Compilazione dal sorgente</h2>
       <pre><code># NeoForge (radice)
-.\gradlew.bat build                      # build/libs/serverutils-0.28.0.jar (JDK 21)
+.\gradlew.bat build                      # build/libs/serverutils-0.29.0.jar (JDK 21)
 
 # Fabric (cartella fabric/)
-.\gradlew.bat build                      # fabric/build/libs/serverutils-0.28.0.jar (Gradle con JDK 25, toolchain Java 21)
+.\gradlew.bat build                      # fabric/build/libs/serverutils-0.29.0.jar (Gradle con JDK 25, toolchain Java 21)
 
 # Variante Fabric Loader 0.19.2
 .\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2
-# → serverutils-fabric-loader0.19.2-0.28.0.jar</code></pre>
+# → serverutils-fabric-loader0.19.2-0.29.0.jar</code></pre>
 
       <h2>Dopo il download</h2>
       <ol>
@@ -128,7 +128,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.28.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.29.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

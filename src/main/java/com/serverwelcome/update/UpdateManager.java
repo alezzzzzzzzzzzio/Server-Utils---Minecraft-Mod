@@ -51,6 +51,19 @@ public final class UpdateManager {
             for (String line : report.warnings()) {
                 ServerWelcomeMod.LOGGER.warn("Aggiornamento: {}", line);
             }
+            UpdateCore.Result resumed = UpdateCore.resumePending(
+                    currentJarPath(), FMLPaths.CONFIGDIR.get(), currentVersion(),
+                    message -> ServerWelcomeMod.LOGGER.info("Aggiornamento: {}", message));
+            if (resumed != null) {
+                if (resumed.status() == UpdateCore.Status.UPDATED_PENDING) {
+                    ServerWelcomeMod.LOGGER.info(
+                            "Aggiornamento: ripreso l'aggiornamento in sospeso alla versione {} ({})",
+                            resumed.latestVersion(), resumed.detail());
+                } else {
+                    ServerWelcomeMod.LOGGER.warn("Aggiornamento: ripresa non riuscita ({}): {}",
+                            resumed.status(), resumed.detail());
+                }
+            }
         } catch (RuntimeException | LinkageError e) {
             ServerWelcomeMod.LOGGER.warn("Aggiornamento: pulizia all'avvio non riuscita: {}", e.toString());
         }

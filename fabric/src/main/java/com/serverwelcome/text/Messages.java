@@ -149,8 +149,8 @@ public final class Messages {
         put("group.perm.remove.missing", "Il gruppo '%s' non ha il permesso '%s'.",
                 "Group '%s' does not have permission '%s'.");
         put("group.perm.invalid",
-                "Permesso non valido: usa solo lettere, numeri, '_', '-', '.', ':' (max 128 caratteri, senza spazi).",
-                "Invalid permission: use only letters, digits, '_', '-', '.', ':' (max 128 characters, no spaces).");
+                "Permesso non valido: usa solo lettere, numeri, '_', '-', '.', ':', '*' (max 128 caratteri, senza spazi).",
+                "Invalid permission: use only letters, digits, '_', '-', '.', ':', '*' (max 128 characters, no spaces).");
         put("group.op.failed", "Operazione sui gruppi fallita: %s.", "Group operation failed: %s.");
 
         // group displayname

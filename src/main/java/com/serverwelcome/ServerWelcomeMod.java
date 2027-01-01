@@ -13,6 +13,7 @@ import com.serverwelcome.kit.KitManager;
 import com.serverwelcome.login.LoginManager;
 import com.serverwelcome.perms.PermissionAdvisor;
 import com.serverwelcome.perms.PermissionNodes;
+import com.serverwelcome.perms.VanillaCommandPermissions;
 import com.serverwelcome.player.PlayerManager;
 import com.serverwelcome.prefix.PrefixManager;
 import com.serverwelcome.spawn.SpawnManager;
@@ -88,6 +89,8 @@ public class ServerWelcomeMod {
         NeoForge.EVENT_BUS.addListener(LoginManager::onServerStoppingEvent);
         // Suggerimenti permessi: all'avvio logga i plugin/mod del catalogo rilevati sul server.
         NeoForge.EVENT_BUS.addListener(PermissionAdvisor::onServerStarted);
+        // Permessi dei comandi vanilla (minecraft.command.<comando>) gestiti dai gruppi interni.
+        NeoForge.EVENT_BUS.addListener(VanillaCommandPermissions::onServerStarted);
         // Aggiornamenti: avviso automatico (una volta per avvio) ai soli admin, in inglese.
         NeoForge.EVENT_BUS.addListener(UpdateNotifier::onPlayerLoggedInEvent);
 

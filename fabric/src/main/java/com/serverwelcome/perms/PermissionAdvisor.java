@@ -416,7 +416,7 @@ public final class PermissionAdvisor {
             List<Entry> entries = detectedEntries();
             if (entries.isEmpty()) {
                 ServerWelcomeMod.LOGGER.info(
-                        "Suggerimenti permessi: nessun plugin/mod del catalogo rilevato (restano i soli nodi di Server Utils)");
+                        "Suggerimenti permessi: nessun plugin/mod del catalogo rilevato (restano nodi di Server Utils e comandi vanilla)");
                 return;
             }
             List<String> names = new ArrayList<>();
