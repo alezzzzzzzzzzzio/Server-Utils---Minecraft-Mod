@@ -658,9 +658,9 @@ Chiavi nel playerdata (namespace `serverwelcome`), dentro `PlayerPersisted` su N
 | `README.md` | Panoramica del progetto, funzionalità, struttura, build, requisiti |
 | `CHANGELOG.md` / `fabric/CHANGELOG.md` | Changelog dettagliato per versione (NeoForge / Fabric), con test eseguiti |
 | `docs/CONFIGURAZIONE.md` | Guida completa a configurazione, opzioni, comandi, esempi |
-| `docs/ARCHITETTURA_TECNICA.md` | Architettura e dettagli implementativi (sezioni 1–32, incluse §25 spawn, §26 PermissionAdvisor, §27 ClearLag, §28 aggiornamento automatico, §29 Login, §30 Custom Heads, §31 Login/kit/avviso admin e §32 kit personalizzabili) |
+| `docs/ARCHITETTURA_TECNICA.md` | Architettura e dettagli implementativi (sezioni 1–32, incluse §25 spawn, §26 PermissionAdvisor, §27 ClearLag, §28 aggiornamento automatico, §29 Login, §30 Custom Heads, §31 Login/kit/avviso admin e §32 kit personalizzabili/riscatto automatico al primo join) |
 | `docs/VERIFICHE_TECNICHE.md` | Verifiche e test eseguiti (sezione §41 per 0.28.0, §40 per 0.27.0, §39 per 0.26.0 e 0.26.1) |
-| `docs/RISCHI_E_TEST.md` | Rischi (rischio 25 kit personalizzabili, 24 avviso aggiornamenti/Login, 23 Custom Heads), compatibilità, piano di test e checklist |
+| `docs/RISCHI_E_TEST.md` | Rischi (rischio 25 kit personalizzabili/riscatto automatico al primo join, 24 avviso aggiornamenti/Login, 23 Custom Heads), compatibilità, piano di test e checklist |
 | `docs/PIANO_E_PIPELINE.md` | Fasi di sviluppo e pipeline operativa (Fase 35 per la 0.28.0, Fase 34 per la 0.27.0, Fase 33-bis per la 0.26.1) |
 | `docs/PORTING_FABRIC.md` | Parità NeoForge ↔ Fabric e differenze strutturali |
 | `docs/NEOFORGE.md` | Note su ambiente NeoForge/ArcLight |
