@@ -428,6 +428,18 @@ Mod NeoForge **server-only** per ArcLight 1.21.11 che gestisce:
 
 **Deliverable**: alla prima installazione (o migrando un file 0.26.0 senza teste) il menu `/customheads` mostra subito 28 teste con la texture giusta per ogni nome; gli admin possono comunque modificare, spostare o rimuovere le teste predefinite.
 
+### Fase 34 - Login con spawn/blocco movimento, /kit con teste, avviso aggiornamenti admin, fix permessi al join (versione 0.27.0)
+
+- [x] **Blocco movimento**: pacchetti con posizione annullati, sola rotazione libera, riallineamento al lock con `Relative.ROTATION`; test NeoForge con W tenuto premuto → posizione invariata.
+- [x] **Spawn di login**: 6 nuovi campi in `serverwelcome-login.toml`, `/utils login spawn [set [player]|clear]`, teletrasporto al centro del blocco con yaw/pitch, ritorno all'ultima posizione dopo login/registrazione, persistenza `serverwelcome:login_return` in `PlayerPersisted`, ripristino su logout non autenticato/stop/crash, test NeoForge e Fabric 1.21.11.
+- [x] **Fix albero comandi admin**: `PermissionManager.resolveCaller` accetta l'entità del source se `commandSource()` coincide; test con admin deoppato (solo gruppo interno) su NeoForge e Fabric.
+- [x] **/kit e schede con teste**: alias pubblico `/kit` verso `ShopMenu.open(player, KITS)`; `ShopCategory.headId()` + `ShopMenu.buildCategoryHead` con fallback predefinito; test client reale su NeoForge e Fabric.
+- [x] **Avviso nuova versione**: `update/UpdateNotifier` (thread daemon, una volta per avvio, solo admin, testo inglese in entrambi i valori di `update.admin.available`), registrato su NeoForge e Fabric; verifica log controllo asincrono.
+- [x] **Build e docs**: 3 jar 0.27.0 (NeoForge 599.261, Fabric 1.011.009, variante 0.19.2 1.011.008 byte), documentazione e sito aggiornati a 0.27.0.
+- [x] **Variante Loader 0.19.2**: build e avvio server dedicato reale + join player.
+
+**Deliverable**: /kit apre il negozio sui kit con icone a testa, il login ha uno spawn configurabile con ritorno all'ultima posizione e blocco movimento reale, gli admin senza OP hanno subito tutti i comandi, e gli admin ricevono un avviso inglese quando esiste una nuova release.
+
 ## Ordine di priorità (se il tempo è limitato)
 
 1. Gruppi/permessi interni (valore alto, rischio basso).

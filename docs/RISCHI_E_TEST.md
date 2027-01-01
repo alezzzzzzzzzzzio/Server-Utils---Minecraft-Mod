@@ -537,3 +537,23 @@ eoforge.mods.toml\/\abric.mod.json\, licenza \All Rights Reserved\/\All-Rights-
 - [x] Build 0.26.1: NeoForge 586.342 byte (SHA-256 `0227f18f...`), Fabric 998.443 byte (SHA-256 `5d098485...`, `fabricloader >=0.20.1`), variante 0.19.2 998.443 byte (SHA-256 `8d16b003...`, `fabricloader >=0.19.2`); `CustomHeadsDefaults` presente su entrambi; file condivisi identici tra i loader salvo `CustomHeadsManager.ensurePath()`.
 - [x] Pulizia: server/client chiusi, porte 25565/25576 libere, config di `run/` e `fabric/run/` ripristinate dal backup, directory del server 0.19.2 rimossa.
 - [x] Verifica post-release v0.26.1 (6/6 PASS): `checkOnly` 0.26.0 → 0.26.1 per gli asset Fabric standard e variante 0.19.2; 0.26.1 già aggiornato; download e installazione diretta dei jar pubblicati NeoForge 0.26.1 (586.342 byte, SHA-256 `0227f18f...`), Fabric 0.26.1 (998.443 byte, SHA-256 `5d098485...`) e variante 0.19.2 (998.443 byte, SHA-256 `8d16b003...`, `fabricloader >=0.19.2`) con digest API verificati; release `v0.26.1` con 3 asset, `releases/latest` = v0.26.1 e GitHub Pages aggiornato a 0.26.1.
+
+### 24. Avviso automatico di nuova versione (0.27.0)
+
+- **Chiamata di rete non richiesta all'avvio**: `UpdateNotifier` contatta `api.github.com` una sola volta per avvio, al primo join di un admin, in un thread daemon. **Mitigazione**: nessuna chiamata se nessun admin entra, nessun dato del server inviato (solo user-agent del client HTTP di `UpdateCore`), timeout di 8/30 s, errori ignorati (nessun messaggio, nessun crash); il comando manuale `/utils update check` resta disponibile. **Rischio residuo**: in ambienti senza rete il thread termina con timeout senza bloccare il join.
+- **Messaggio in inglese anche per client italiani**: scelta esplicita (requisito); chiave `update.admin.available` con testo inglese in entrambi i valori. **Mitigazione**: il messaggio è inviato solo a chi ha `canAdmin` (gruppo interno, OP o PermissionAPI) e solo quando `status == CHECK_AVAILABLE`.
+- **Sicurezza del chiamante al join**: `resolveCaller` accetta l'entità del source solo se `entity.commandSource() == original` per identità; `/execute as <altro>` continua a risolvere il chiamante reale tramite la lista player. **Test**: admin deoppato con gruppo `admin` vede tutti i comandi dopo il join; le altre verifiche anti-spoof restano quelle della 0.18.0.
+- **Spawn di login e movimento**: il blocco del movimento è lato server (pacchetti con posizione annullati e posizione riallineata al tick) ma il client può mostrare brevi oscillazioni visive se insiste; la rotazione resta libera per scelta. La posizione di ritorno è salvata in `PlayerPersisted` (`serverwelcome:login_return`): con `spawn` del server attivo la posizione ripristinata è quella del join dopo `SpawnManager`, non quella precedente al join. Se il teletrasporto allo spawn di login fallisce il player resta nel punto di join e viene solo bloccato.
+
+## Checklist 0.27.0 (NeoForge + Fabric)
+
+- [x] Fix albero comandi admin: `Dev` deoppato + gruppo `admin` → suggerimenti `/utils ` completi dopo il join (NeoForge e Fabric); `/utils reload` eseguito da admin non OP.
+- [x] `/kit` apre il negozio sulla scheda Kit; schede con teste `chest`/`heart`/`star` (fallback predefiniti), click Case/TPA, icone presenti con modulo `customheads` spento; help aggiornato.
+- [x] Login spawn NeoForge: A=`(-19.5,81,25.5)`, B=`(-9.5,81,25.5)`; join in A, blocco movimento (W 1,8 s → posizione invariata, rotazione libera), login → B; logout non autenticato → posizione B salvata e ricaricata al join; stop/riavvio con player bloccato → posizione B ripristinata; `/utils module disable login` → ritorno immediato in B.
+- [x] Login spawn Fabric 1.21.11: A=`(-122.5,91,-8.5)` → login → B=`(-112.5,91,-8.5)`.
+- [x] `/utils update check` → `ALREADY_LATEST` 0.26.1; `UpdateNotifier` controllo asincrono una sola volta per avvio (NeoForge e Fabric), nessun messaggio se aggiornato.
+- [x] Variante Fabric Loader 0.19.2: build + avvio server dedicato (`Loading ... Fabric Loader 0.19.2`, `serverwelcome 0.27.0`, 17/17 moduli) + join/richiesta registrazione.
+- [x] Build 0.27.0: NeoForge 599.261 byte (SHA-256 `7430f26dd9a7...`), Fabric 1.011.009 byte (SHA-256 `084a5f2f3243...`), variante 0.19.2 1.011.008 byte (SHA-256 `405b7a64c456...`).
+- [x] Documentazione e sito aggiornati a 0.27.0 (refuso "abbiate" → "abbinate" corretto).
+- [ ] (dopo la pubblicazione) Verifica post-release v0.27.0 con harness `UpdateCore` e API GitHub reale.
+

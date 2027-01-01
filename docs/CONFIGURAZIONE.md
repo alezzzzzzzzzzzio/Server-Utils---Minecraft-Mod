@@ -425,7 +425,7 @@ worlds = ["*"]
 
 **Messaggi IT/EN**: chiavi `clearlag.*` (`clearlag.status.*`, `clearlag.now.ok` con `clearlag.now.messageOn/off`, `clearlag.on/off/alreadyOn/alreadyOff`, `warning.*`, `message.*`, `minage.ok`, `err.*`, `exclude.*`, `worlds.*`, `last.*`); help `/utils help` con la riga `utils.help.admin.clearlag`; `/utils info` con `clearlag=on/off` in Funzioni e Moduli.
 
-### Login (`login`, 0.25.1)
+### Login (`login`, 0.25.1, spawn di login e blocco movimento 0.27.0)
 
 Modulo `login` (nome **Login**, 16° modulo, attivo di default, disattivabile con `/utils module disable login`): autenticazione sicura per **server offline-mode (cracked)** e riconoscimento **premium** tramite verifica Mojang. Poiché il modulo è attivo di default dopo l'aggiornamento, al primo avvio (e per ogni nuovo player) serve registrarsi con `/register`; l'owner può disattivarlo con `/utils module disable login` (accesso libero senza richiesta di password). Su server online-mode tutti i player sono già verificati da Mojang e non vengono bloccati.
 
@@ -433,6 +433,7 @@ Modulo `login` (nome **Login**, 16° modulo, attivo di default, disattivabile co
 
 - Con modulo attivo e server offline-mode, il player non autenticato viene **bloccato lato server** finché non esegue `/register <password> <conferma>` (se non ha un account registrato) oppure `/login <password>` (se registrato). Il messaggio di benvenuto indica comando e secondi disponibili (`Hai N secondi`).
 - Durante il blocco il player **non può muoversi** (pacchetti di movimento/veicolo annullati e posizione riportata al punto di join ogni tick, delta movement/fall distance azzerati, eventuale veicolo abbandonato), **non può scrivere in chat** o usare comandi diversi da `/login` (alias `/l`), `/register` (alias `/reg`) e `/premium` (`LoginGuardMixin` annulla chat, comandi, movimento, input, animazioni, uso oggetti/blocchi, attacco/interazione entità, click inventario, creativa, libri, cartelli, trade, ecc.; `ItemEntityPickupMixin` impedisce di raccogliere drop); è reso invulnerabile (lo stato originale viene ripristinato dopo il login). Chat e comandi non consentiti non raggiungono gli altri player né vengono eseguiti; il player riceve un promemoria `[Login] Devi prima effettuare il login ...` (con throttling di 1,5 s).
+- **Spawn di login (0.27.0)**: se `loginSpawnActive = true` (default `false`), al join il player non ancora autenticato viene portato al centro del blocco configurato (`loginSpawnWorld`, `loginSpawnX/Y/Z`, orientamento `loginSpawnYaw/Pitch`) e bloccato lì; dopo login o registrazione riusciti torna **subito all'ultima posizione nel mondo** (la posizione del join dopo l'eventuale spawn del server). La posizione di ritorno è salvata anche nel playerdata (`serverwelcome:login_return` in `PlayerPersisted`): se il player esce senza autenticarsi, il server si arresta o va in crash, al join successivo la posizione reale viene ripristinata e poi riapplicato lo spawn di login. Disattivando il modulo `login` con un player bloccato, il player torna subito alla sua posizione. Si configura con `/utils login spawn set [player]` / `clear` oppure dal file.
 - **Timer di autenticazione**: se il player non completa registrazione/login entro `loginTimeoutSeconds` (default 120 s) viene disconnesso con `Tempo scaduto per il login: riconnettiti e usa /login o /register.`. Il timer è configurabile da file o con `/utils login timeout <durata>` (10..3600 s, anche `30s`, `2m`, `5m`, `1h`) e viene applicato subito anche alle sessioni in attesa.
 - **Tentativi falliti**: ogni password errata risponde `Password errata. Tentativi rimasti: N.`; raggiunto `maxLoginAttempts` (default 5) il player viene disconnesso con `Troppi tentativi di login falliti: riprova tra N secondi.` e bloccato per `lockoutSeconds` (default 60 s; chiave nome+IP in memoria). Un nuovo join durante il blocco viene rifiutato con lo stesso messaggio e i secondi rimanenti; scaduto il blocco si può riprovare. Anche il blocco è configurabile con `/utils login lockout <durata>` (1..86400 s, anche durate).
 
@@ -446,6 +447,13 @@ maxPasswordLength = 64
 maxLoginAttempts = 5
 lockoutSeconds = 60
 loginTimeoutSeconds = 120
+loginSpawnActive = false
+loginSpawnWorld = "minecraft:overworld"
+loginSpawnX = 0
+loginSpawnY = 64
+loginSpawnZ = 0
+loginSpawnYaw = 0.0
+loginSpawnPitch = 0.0
 ```
 
 - File `config/serverwelcome-login-accounts.toml` (account, gestito dalla mod): una tabella `[[accounts]]` per player con `name`, `premium` (`true`/`false`), `salt` e `hash` (PBKDF2-HMAC-SHA256, chiave 256 bit, 210.000 iterazioni, salt casuale di 16 byte per account), `iterations` e `lastLogin` (epoch millis; 0 = mai). Le password **non** sono mai salvate in chiaro né scritte nei log; il confronto è in tempo costante. Un account senza `hash`/`salt` è "non registrato": al join verrà chiesto `/register`. Il file contiene dati sensibili (hash): non condividerlo e non modificarlo a mano se non necessario.
@@ -474,6 +482,9 @@ loginTimeoutSeconds = 120
 | Comando | Descrizione |
 |---|---|
 | `/utils login` oppure `/utils login settings` | Mostra: timer di autenticazione, durata blocco tentativi, tentativi massimi, lunghezza password (es. `Login: timer di autenticazione=120s, blocco tentativi=60s, tentativi massimi=5, password=8-64 caratteri`) |
+| `/utils login spawn` | Mostra lo stato dello spawn di login (attivo con mondo/coordinate/yaw/pitch oppure non impostato) |
+| `/utils login spawn set [player]` | Imposta lo spawn di login sul blocco esatto e con la rotazione del player indicato (o di chi esegue il comando; da console serve `<player>`) e lo salva in `serverwelcome-login.toml` |
+| `/utils login spawn clear` | Disattiva lo spawn di login (`loginSpawnActive = false`): i player non autenticati restano nel punto di join |
 | `/utils login timeout <durata>` | Imposta il timer di autenticazione (`loginTimeoutSeconds`, 10..3600 s; anche `30s`, `2m`, `5m`, `1h`), salva `serverwelcome-login.toml` e applica subito |
 | `/utils login lockout <durata>` | Imposta la durata del blocco dopo troppi tentativi (`lockoutSeconds`, 1..86400 s; anche durate), salva e applica subito |
 | `/utils login status <player>` | Stato account: registrato sì/no, premium sì/no, ultimo accesso (data/ora o `mai`), blocco attivo (secondi se il player è online) |
@@ -575,6 +586,7 @@ Comando admin sempre disponibile (stesso permesso di `/utils reload`: `serverwel
 - **Prima installazione**: la **0.24.0 non contiene il comando**, quindi per passare alla 0.25.0 va ancora sostituito una volta il jar a mano; dalla 0.25.0 in poi gli aggiornamenti si fanno con `/utils update` + riavvio.
 - **Ambiente di sviluppo**: in `runServer`/`runClient` la mod è caricata dalle classi (non da un jar) e l'installazione risponde `Aggiornamento automatico non disponibile in ambiente di sviluppo: la mod non è caricata da un file jar.`; `update check` funziona comunque.
 - **Errori e limiti**: messaggi dedicati IT/EN (`update.err.*`) per rete assente, errore HTTP GitHub, limite API GitHub (60 richieste/ora per IP senza token; `Limite di richieste GitHub raggiunto: riprova più tardi.`), release/asset mancante, download fallito, file troppo grande, dimensione/SHA-256 non validi, jar/metadati non validi, errore di scrittura, script di supporto non avviato, aggiornamento già in attesa. Il comando è **sincrono** (può bloccare brevemente il thread server durante il download, tipicamente meno di qualche secondo). Nessun file in `mods/` viene modificato se download o verifica falliscono. Non sono richiesti token GitHub né configurazione aggiuntiva; non viene toccato `serverwelcome-common.toml` né alcun dato player.
+- **Avviso automatico agli admin (0.27.0)**: al primo accesso di un admin in ogni avvio del server, `UpdateNotifier` esegue un controllo GitHub asincrono (una sola volta, thread `ServerUtils-UpdateNotify`); se esiste una release più nuova invia a tutti gli admin online, sul thread server, il messaggio **sempre in inglese** `New Server Utils version available: <nuova> (running <attuale>). Use /utils update to install it, then restart the server.`. Gli admin che entrano dopo ricevono lo stesso avviso dalla cache; nessun messaggio se già aggiornati o se il controllo fallisce. I player non admin non ricevono nulla.
 - **Log console**: `Aggiornamento: controllo release GitHub per <piattaforma> (versione attuale X)`, `Aggiornamento: gia' aggiornato (...)`, `Aggiornamento: nuova versione Y disponibile (...)`, `Aggiornamento: checksum SHA-256 verificato: ...`, `Aggiornamento: scaricato e verificato ...`, `Aggiornamento: jar sostituito: ... (riavvio necessario ...)`, `Aggiornamento: script di aggiornamento avviato (PID ...)`, `Aggiornamento: installata la versione ...`, `Aggiornamento non riuscito (...)`. Il comando logga con `ConfigManager.debug` (`Comando update (check=...) di ...`).
 
 ### Suggerimenti permessi da plugin/mod (`PermissionAdvisor`, 0.23.0)
@@ -652,12 +664,12 @@ Il negozio (`shop/ShopMenu`, cassa 9x6) è organizzato in **categorie a schede**
 | Case (`homes`) | `homes` | `homes_unlock` (se `defaultAvailable=false` e non sbloccato), `homes_slot` (slot extra, costo crescente), `homes_info` (quando il numero massimo è raggiunto) |
 | TPA (`tpa`) | `tpa` | `tpa_unlock` (se `defaultAvailable=false` e non sbloccato), `tpa_cooldown` (potenziamento cooldown, costo crescente), `tpa_info` (cooldown minimo raggiunto) |
 
-- `/shop` apre la GUI (prima categoria attiva); `/serverkits` (o `/serverkits shop`) apre il negozio sulla scheda Kit; `/shop buy <offerta>` esegue lo stesso percorso d'acquisto del click (utile anche da console: `execute as <player> run shop buy homes_slot`).
+- `/shop` apre la GUI (prima categoria attiva); `/kit` (alias `/serverkits` o `/serverkits shop`, tutti gated sul modulo `kits`) apre il negozio sulla scheda Kit; `/shop buy <offerta>` esegue lo stesso percorso d'acquisto del click (utile anche da console: `execute as <player> run shop buy homes_slot`).
 - Tutti gli acquisti sono validati lato server dai gestori (`HomeManager`, `TpaManager`): stato già posseduto, slot/livello massimo, saldo insufficiente, modulo `economy` o modulo della funzione disattivato → nessun addebito e messaggio localizzato. Con `economy` disattivato lo slot del saldo mostra "Economia disattivata" e le offerte a pagamento non sono acquistabili (le funzioni gratuite o già sbloccate restano utilizzabili).
 - Il titolo del negozio è "Negozio Server Utils" (in oro) ed è una GUI vanilla senza mod lato client; le schede sono Kit, Case, TPA. Aggiungere una categoria = nuova costante in `shop/ShopCategory` (icona + `activePane`) + offerte in `shop/ShopCatalog` + chiavi `shop.category.<id>`.
 - **Aspetto (0.14.0)**:
   - sfondo scuro (vetro nero) con cornice ciano nelle colonne laterali dell'area offerte e due accenti ciano accanto al saldo (slot 49: lingotto d'oro con saldo, oppure barriera "Economia disattivata");
-  - riga superiore: a sinistra le **schede** delle categorie attive, come vetro colorato (Kit azzurro, Case verde lime, TPA magenta; vetro grigio se inattive). La scheda attiva ha nome oro in grassetto con prefisso `» ` e lore "Categoria selezionata"; le altre nome grigio e lore "Clicca per aprire questa categoria". Dopo l'ultima scheda c'è un separatore ciano; al centro (slot 4) l'icona della categoria attiva (non cliccabile); cornice ciano nell'ultimo slot;
+  - riga superiore: a sinistra le **schede** delle categorie attive, dalla 0.27.0 come **teste personalizzate** del catalogo Custom Heads (`chest` per Kit, `heart` per Case, `star` per TPA; se una testa manca si usa quella predefinita, altrimenti l'icona della categoria). La scheda attiva ha glint, nome oro in grassetto con prefisso `» ` e lore "Categoria selezionata"; le altre nome grigio e lore "Clicca per aprire questa categoria". Dopo l'ultima scheda c'è un separatore ciano; al centro (slot 4) l'icona della categoria attiva (non cliccabile); cornice ciano nell'ultimo slot;
   - le **offerte** sono centrate nell'area contenuti: 1 offerta al centro, 2-7 in una riga centrata, fino a 28 nella griglia 4x7 (prima erano allineate in alto a sinistra);
   - il click su una scheda cambia categoria e aggiorna la GUI; il click su un'offerta esegue lo stesso acquisto/riscatto di `/shop buy <offerta>`.
 
@@ -1029,7 +1041,7 @@ Risultato: il player non autenticato non può muoversi, interagire, scrivere in 
 
 ```text
 # Dalla 0.26.1 il file creato all'avvio contiene già 5 categorie e 28 teste predefinite
-# con texture abbiate al nome (Mela, Lanterna, Baule, Gatto, Stella, ...): si aprono con /customheads.
+# con texture abbinate al nome (Mela, Lanterna, Baule, Gatto, Stella, ...): si aprono con /customheads.
 # Per aggiungere altre teste o modificare quelle predefinite:
 
 # Admin: crea una nuova categoria e aggiunge teste (Base64, URL o hash; il nome iniziale è l'id)

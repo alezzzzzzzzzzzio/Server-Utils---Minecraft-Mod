@@ -29,7 +29,7 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.26.1</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.27.0</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
@@ -49,11 +49,12 @@
           <tr><td><code>/utils help</code></td><td>Elenca i comandi pubblici; per gli admin anche i comandi admin e gli alias. IT/EN</td></tr>
           <tr><td><code>/utils info</code></td><td>Versione, stato caricamento, stato funzioni (incluso <code>customheads=on (N teste)</code>), moduli attivi (es. <code>17/17 attivi</code>), comandi. IT/EN</td></tr>
           <tr><td><code>/balance</code> (<code>/bal</code>, <code>/money</code>)</td><td>Mostra il proprio saldo; <code>/balance &lt;player&gt;</code> (admin) quello di un altro</td></tr>
-          <tr><td><code>/serverkits</code> / <code>/serverkits shop</code></td><td>Apre il negozio kit (GUI 9x6)</td></tr>
+          <tr><td><code>/kit</code></td><td>(0.27.0) Apre il negozio direttamente sulla scheda Kit (gated sul modulo <code>kits</code>)</td></tr>
+          <tr><td><code>/serverkits</code> / <code>/serverkits shop</code></td><td>Apre il negozio kit (GUI 9x6 con schede a testa; <code>/kit</code> è l'alias corto)</td></tr>
           <tr><td><code>/serverkits list</code></td><td>Elenca i kit con tipo, prezzo, stato e cooldown</td></tr>
           <tr><td><code>/serverkits claim &lt;kit&gt;</code></td><td>Riscatta un kit gratuito o un permanente già sbloccato</td></tr>
           <tr><td><code>/serverkits buy &lt;kit&gt;</code></td><td>Riscatta o acquista il kit (gratuito, permanente, singolo)</td></tr>
-          <tr><td><code>/shop</code> / <code>/shop buy &lt;offerta&gt;</code></td><td>Apre il negozio generico a schede (Kit, Case, TPA) / acquista un'offerta (<code>homes_slot</code>, <code>tpa_cooldown</code>, ...)</td></tr>
+          <tr><td><code>/shop</code> / <code>/shop buy &lt;offerta&gt;</code></td><td>Apre il negozio generico a schede (Kit, Case, TPA) con icone a testa / acquista un'offerta (<code>homes_slot</code>, <code>tpa_cooldown</code>, ...)</td></tr>
           <tr><td><code>/sethome [nome]</code>, <code>/home [nome]</code>, <code>/delhome [nome]</code>, <code>/homes</code></td><td>Case del giocatore (modulo <code>homes</code>)</td></tr>
           <tr><td><code>/warp [nome]</code>, <code>/warps</code></td><td>Warp globali (modulo <code>warps</code>)</td></tr>
           <tr><td><code>/tpa &lt;player&gt;</code>, <code>/tpaccept [player]</code>, <code>/tpdeny [player]</code>, <code>/tpcancel</code></td><td>Richieste di teletrasporto (modulo <code>tpa</code>)</td></tr>
@@ -73,7 +74,7 @@
           <tr><td><code>/login &lt;password&gt;</code> (alias <code>/l</code>)</td><td>Modulo <code>login</code>: accesso a un account registrato; dopo troppi tentativi scatta il blocco temporaneo</td></tr>
           <tr><td><code>/changepassword &lt;vecchia&gt; &lt;nuova&gt;</code></td><td>Modulo <code>login</code> (autenticato): cambia la password verificando quella attuale</td></tr>
           <tr><td><code>/premium</code> / <code>/premium confirm</code></td><td>Modulo <code>login</code> (autenticato): mostra l'avviso / attiva la verifica premium Mojang e disconnette per il riconoscimento al prossimo accesso</td></tr>
-          <tr><td><code>/customheads [categoria]</code></td><td>Modulo <code>customheads</code> (0.26.0-0.26.1, permesso <code>serverwelcome.customheads.use</code>): apre il menu Custom Heads con 28 teste predefinite con texture abbiate al nome (schede categoria, teste su 28 per pagina, libro info); clicca una testa per ricevere il <code>minecraft:player_head</code> con la sua texture e il suo nome</td></tr>
+          <tr><td><code>/customheads [categoria]</code></td><td>Modulo <code>customheads</code> (0.26.0-0.26.1, permesso <code>serverwelcome.customheads.use</code>): apre il menu Custom Heads con 28 teste predefinite con texture abbinate al nome (schede categoria, teste su 28 per pagina, libro info); clicca una testa per ricevere il <code>minecraft:player_head</code> con la sua texture e il suo nome</td></tr>
           <tr><td><code>/day</code>, <code>/night</code></td><td>Modulo <code>shortcommands</code>: orario a giorno (1000 tick) / notte (13000 tick) nella dimensione del chiamante</td></tr>
           <tr><td><code>/creative [player]</code>, <code>/survival [player]</code>, <code>/adventure [player]</code>, <code>/spectator [player]</code></td><td>Modulo <code>shortcommands</code>: modalità di gioco</td></tr>
         </tbody>
@@ -206,11 +207,14 @@
       </table>
 
       <h3>Login</h3>
-      <p>Modulo <code>login</code> (0.25.1): autenticazione per server offline-mode, blocco dei player non autenticati, timer e gestione account. Disponibile solo con il modulo attivo.</p>
+      <p>Modulo <code>login</code> (0.25.1; spawn di login e blocco movimento 0.27.0): autenticazione per server offline-mode, blocco dei player non autenticati, timer, spawn di login con ritorno all'ultima posizione e gestione account. Disponibile solo con il modulo attivo.</p>
       <table>
         <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
         <tbody>
           <tr><td><code>/utils login</code> (o <code>/utils login settings</code>)</td><td>Mostra timer di autenticazione, durata blocco tentativi, tentativi massimi e lunghezza password (es. <code>Login: timer di autenticazione=120s, blocco tentativi=60s, tentativi massimi=5, password=8-64 caratteri</code>)</td></tr>
+          <tr><td><code>/utils login spawn</code></td><td>(0.27.0) Mostra lo stato dello spawn di login (attivo/non impostato, mondo, coordinate, yaw/pitch).</td></tr>
+          <tr><td><code>/utils login spawn set [player]</code></td><td>(0.27.0) Imposta lo spawn di login sul blocco e con la rotazione del player (da console serve <code>&lt;player&gt;</code>).</td></tr>
+          <tr><td><code>/utils login spawn clear</code></td><td>(0.27.0) Disattiva lo spawn di login.</td></tr>
           <tr><td><code>/utils login timeout &lt;durata&gt;</code></td><td>Imposta il timer di autenticazione (<code>loginTimeoutSeconds</code>, 10..3600 secondi; anche <code>30s</code>, <code>2m</code>, <code>5m</code>, <code>1h</code>): allo scadere i player non autenticati vengono disconnessi; salva <code>serverwelcome-login.toml</code> e applica subito</td></tr>
           <tr><td><code>/utils login lockout &lt;durata&gt;</code></td><td>Imposta la durata del blocco dopo troppi tentativi falliti (<code>lockoutSeconds</code>, 1..86400 secondi; anche durate)</td></tr>
           <tr><td><code>/utils login status &lt;player&gt;</code></td><td>Stato account: registrato sì/no, premium sì/no, ultimo accesso, blocco attivo (secondi se online)</td></tr>
@@ -220,7 +224,7 @@
       </table>
 
       <h3>Custom Heads</h3>
-      <p>Modulo <code>customheads</code> (0.26.0, catalogo predefinito 0.26.1): menu di teste di player con texture personalizzate in categorie e gestione completa di teste e categorie; dalla 0.26.1 il catalogo nasce con 28 teste predefinite con texture abbiate al nome (Lanterna, Vaso di fiori, Falò, ... Mela, Torta, ... Stella, Cuore, ...), modificabili o rimovibili dagli admin. I comandi admin sono disponibili solo con il modulo attivo e il permesso admin; il menu <code>/customheads</code> richiede il permesso <code>serverwelcome.customheads.use</code> (gruppo interno, OP level 2 o LuckPerms/PermissionAPI).</p>
+      <p>Modulo <code>customheads</code> (0.26.0, catalogo predefinito 0.26.1): menu di teste di player con texture personalizzate in categorie e gestione completa di teste e categorie; dalla 0.26.1 il catalogo nasce con 28 teste predefinite con texture abbinate al nome (Lanterna, Vaso di fiori, Falò, ... Mela, Torta, ... Stella, Cuore, ...), modificabili o rimovibili dagli admin. I comandi admin sono disponibili solo con il modulo attivo e il permesso admin; il menu <code>/customheads</code> richiede il permesso <code>serverwelcome.customheads.use</code> (gruppo interno, OP level 2 o LuckPerms/PermissionAPI).</p>
       <table>
         <thead><tr><th>Comando</th><th>Descrizione</th></tr></thead>
         <tbody>
@@ -246,7 +250,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.26.1 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.27.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

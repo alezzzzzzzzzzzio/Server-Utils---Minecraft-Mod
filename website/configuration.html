@@ -29,7 +29,7 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.26.1</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.27.0</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
@@ -193,7 +193,7 @@ warningSeconds = "30s"
 excludedItems = ["minecraft:diamond", "#minecraft:swords", "*_shulker_box"]
 worlds = ["minecraft:overworld", "minecraft:the_nether"]</code></pre>
 
-      <h2>Login (<code>login</code>, 0.25.1)</h2>
+      <h2>Login (<code>login</code>, 0.25.1; spawn di login 0.27.0)</h2>
       <p>Modulo <code>login</code> (nome <strong>Login</strong>, 16° modulo, attivo di default, <code>/utils module disable login</code>): autenticazione sicura per server offline-mode (cracked) e riconoscimento premium tramite verifica Mojang. Dopo l'aggiornamento il modulo è attivo: al primo accesso i player devono registrarsi con <code>/register</code>; l'owner può disattivarlo con <code>/utils module disable login</code> (accesso libero immediato). Su server online-mode tutti i player sono già verificati da Mojang e non vengono bloccati.</p>
       <ul>
         <li><strong>Blocco dei player non autenticati</strong>: al join il player che non ha fatto login/registrazione non può muoversi (posizione congelata al punto di join, veicoli abbandonati), non può interagire/attaccare/raccogliere drop/usare l'inventario, non può scrivere in chat né usare comandi diversi da <code>/login</code> (alias <code>/l</code>), <code>/register</code> (alias <code>/reg</code>) e <code>/premium</code>; è invulnerabile. Chat e comandi non consentiti vengono annullati lato server e il player riceve un promemoria <code>[Login] Devi prima effettuare il login ...</code> (con throttling).</li>
@@ -220,15 +220,25 @@ iterations = 210000
 lastLogin = 1798661236609</code></pre>
       <p>Non condividere <code>serverwelcome-login-accounts.toml</code> (contiene gli hash). Comandi player: <code>/register &lt;password&gt; &lt;conferma&gt;</code> (alias <code>/reg</code>), <code>/login &lt;password&gt;</code> (alias <code>/l</code>), <code>/changepassword &lt;vecchia&gt; &lt;nuova&gt;</code>, <code>/premium [confirm]</code>. Un account senza hash è "non registrato" e al join richiede <code>/register</code>.</p>
 
+      <h2>Login: spawn di login (0.27.0)</h2>
+      <p>In <code>serverwelcome-login.toml</code> (12 campi dalla 0.27.0) oltre a password, tentativi, blocco e timer:</p>
+      <pre><code>loginSpawnActive = false
+loginSpawnWorld = "minecraft:overworld"
+loginSpawnX = 0
+loginSpawnY = 64
+loginSpawnZ = 0
+loginSpawnYaw = 0.0
+loginSpawnPitch = 0.0</code></pre>
+      <p>Con <code>loginSpawnActive = true</code> il player non autenticato viene portato al centro del blocco configurato e bloccato (rotazione libera); dopo login/registrazione torna all'ultima posizione nel mondo. La posizione di ritorno è salvata nel playerdata (<code>serverwelcome:login_return</code> in <code>PlayerPersisted</code>) e ripristinata anche dopo logout non autenticato, arresto del server o crash. Si configura da chat con <code>/utils login spawn set [player]</code> (usa blocco e rotazione del player), <code>/utils login spawn clear</code> e si controlla con <code>/utils login spawn</code> o <code>/utils login</code>. Con il modulo <code>spawn</code> del server attivo, la posizione di ritorno è quella del join dopo lo spawn del server.</p>
       <h2>Custom Heads (<code>customheads</code>, 0.26.0, catalogo predefinito 0.26.1)</h2>
-      <p>Modulo <code>customheads</code> (nome <strong>Custom Heads</strong>, 17° modulo, attivo di default, <code>/utils module disable customheads</code>): menu <code>/customheads [categoria]</code> con teste di player e texture personalizzate in categorie; dalla 0.26.1 il catalogo nasce con <strong>28 teste predefinite con texture abbiate al nome</strong> (Lanterna, Vaso di fiori, Falò, Candela, Lampada / Baule, Botte, Libro, Orologio, Chiave / Gatto, Cane, Panda, Ape, Pinguino / Mela, Torta, Ciambella, Gelato, Carota, Anguria, Pizza, Biscotto / Stella, Cuore, Diamante, Corona, Faccina felice). Le teste sono <code>minecraft:player_head</code> vanilla con componente <code>minecraft:profile</code> (proprietà <code>textures</code>); il menu richiede il permesso <code>serverwelcome.customheads.use</code> (gruppo interno, OP level 2 o PermissionAPI/LuckPerms; es. <code>/utils group perm add member serverwelcome.customheads.use</code>).</p>
+      <p>Modulo <code>customheads</code> (nome <strong>Custom Heads</strong>, 17° modulo, attivo di default, <code>/utils module disable customheads</code>): menu <code>/customheads [categoria]</code> con teste di player e texture personalizzate in categorie; dalla 0.26.1 il catalogo nasce con <strong>28 teste predefinite con texture abbinate al nome</strong> (Lanterna, Vaso di fiori, Falò, Candela, Lampada / Baule, Botte, Libro, Orologio, Chiave / Gatto, Cane, Panda, Ape, Pinguino / Mela, Torta, Ciambella, Gelato, Carota, Anguria, Pizza, Biscotto / Stella, Cuore, Diamante, Corona, Faccina felice). Le teste sono <code>minecraft:player_head</code> vanilla con componente <code>minecraft:profile</code> (proprietà <code>textures</code>); il menu richiede il permesso <code>serverwelcome.customheads.use</code> (gruppo interno, OP level 2 o PermissionAPI/LuckPerms; es. <code>/utils group perm add member serverwelcome.customheads.use</code>).</p>
       <ul>
         <li><strong>Menu</strong>: schede delle categorie in alto (icona, nome, glint sulla selezionata; fino a 9 categorie), teste centrate 28 per pagina, barriera se la categoria è vuota, frecce pagina precedente/successiva e libro informativo. Click lato server: scheda → cambia categoria, testa → ricevi l'oggetto (in inventario o a terra se pieno), frecce → pagina; nessun oggetto della GUI può essere preso.</li>
         <li><strong>Teste</strong>: ogni testa è costruita dal proprio record (nome in <code>minecraft:custom_name</code> con colori <code>&amp;</code>/<code>§</code>, texture in <code>minecraft:profile</code> con UUID deterministico da id + texture: teste identiche si impilano, texture aggiornata non usa la cache vecchia del client). Nomi di soli codici colore rifiutati (in caricamento fallback all'id con avviso).</li>
         <li><strong>Comandi admin</strong>: <code>/utils heads list [categoria]</code>, <code>info &lt;id&gt;</code>, <code>add &lt;id&gt; &lt;categoria&gt; &lt;texture&gt;</code>, <code>remove &lt;id&gt;</code>, <code>rename &lt;id&gt; &lt;nome...&gt;</code>, <code>settexture &lt;id&gt; &lt;texture&gt;</code>, <code>setcategory &lt;id&gt; &lt;categoria&gt;</code>, <code>give &lt;player&gt; &lt;id&gt;</code>, <code>reload</code>; <code>category list|add &lt;id&gt; [nome...]|rename &lt;id&gt; &lt;nome...&gt;|seticon &lt;id&gt; &lt;oggetto&gt;|remove &lt;id&gt;|move &lt;id&gt; up|down</code>.</li>
         <li><strong>Modulo off/on</strong>: <code>disable</code> chiude subito i menu aperti e nasconde <code>/customheads</code> e <code>/utils heads</code>; <code>enable</code> li riattiva; il catalogo resta invariato. <code>/utils reload</code> ricarica anche <code>serverwelcome-customheads.toml</code>.</li>
       </ul>
-      <p>File <code>serverwelcome-customheads.toml</code> (formato canonico 0.26.1: <code>catalogVersion = 2</code> e chiavi semplici alla radice <em>prima</em> delle tabelle; alla creazione seguono 5 categorie e 28 tabelle <code>[[heads]]</code> predefinite con texture abbiate al nome):</p>
+      <p>File <code>serverwelcome-customheads.toml</code> (formato canonico 0.26.1: <code>catalogVersion = 2</code> e chiavi semplici alla radice <em>prima</em> delle tabelle; alla creazione seguono 5 categorie e 28 tabelle <code>[[heads]]</code> predefinite con texture abbinate al nome):</p>
       <pre><code>catalogVersion = 2
 
 [[categories]]
@@ -272,6 +282,10 @@ texture = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZ
       <p><strong>Migrazione 0.26.0 → 0.26.1</strong>: un file senza <code>catalogVersion</code> con le 5 categorie predefinite (stessi id e ordine) e nessuna testa riceve il catalogo al primo avvio o a <code>/utils reload</code>/<code>/utils heads reload</code> (log <code>Custom Heads: aggiunto il catalogo predefinito di 28 teste (migrazione file 0.26.0)</code>) e viene riscritto canonico; un file 0.26.1 con <code>catalogVersion = 2</code> e <code>heads = []</code> resta vuoto; file con categorie o teste personalizzate non vengono toccati.</p>
       <p>Limiti: ID <code>[a-z0-9_-]{1,32}</code>, nomi max 64 caratteri, 9 categorie, 1000 teste; icona default <code>minecraft:chest</code>; categoria inesistente → prima categoria con avviso, texture non valida → testa ignorata con avviso. Valori non validi → avvisi in console <code>[serverwelcome-customheads.toml] ...</code>; TOML malformato → catalogo precedente mantenuto (<code>Reload Custom Heads fallita ...</code>). Ogni modifica da comando riscrive il file in formato canonico, lo rilegge e in caso di errore ripristina il backup.</p>
 
+      <h2>Avviso nuova versione agli admin (0.27.0)</h2>
+      <p>Al primo accesso di un admin in ogni avvio del server, <code>UpdateNotifier</code> esegue un controllo GitHub asincrono una sola volta (thread <code>ServerUtils-UpdateNotify</code>); se esiste una release più nuova invia a tutti gli admin online il messaggio <strong>sempre in inglese</strong> <code>New Server Utils version available: &lt;nuova&gt; (running &lt;attuale&gt;). Use /utils update to install it, then restart the server.</code> Gli admin che entrano dopo ricevono l'avviso dalla cache; nessun messaggio per i player normali, se aggiornati o se il controllo fallisce.</p>
+      <h2>Negozio: schede con teste (0.27.0)</h2>
+      <p>Le schede del negozio (<code>/shop</code>, <code>/kit</code>, <code>/serverkits</code>) usano teste personalizzate del catalogo Custom Heads: <code>chest</code> per Kit, <code>heart</code> per Case, <code>star</code> per TPA; se una testa manca dal catalogo si usa quella predefinita, altrimenti l'icona della categoria. La scheda selezionata ha glint, nome oro con <code>»</code> e lore "Categoria selezionata".</p>
       <h2>Aggiornamento automatico (<code>/utils update</code>, 0.25.0)</h2>
       <p>Comando admin sempre disponibile (stesso permesso di <code>/utils reload</code>): <code>/utils update</code> controlla l'ultima release GitHub e, se più recente, scarica, verifica e installa il nuovo jar in <code>mods/</code>; <code>/utils update check</code> fa solo il controllo. Non richiede configurazione aggiuntiva né token GitHub.</p>
       <ul>
@@ -310,7 +324,7 @@ customheads = true</code></pre>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.26.1 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.27.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>
