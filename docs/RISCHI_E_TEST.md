@@ -555,5 +555,5 @@ eoforge.mods.toml\/\abric.mod.json\, licenza \All Rights Reserved\/\All-Rights-
 - [x] Variante Fabric Loader 0.19.2: build + avvio server dedicato (`Loading ... Fabric Loader 0.19.2`, `serverwelcome 0.27.0`, 17/17 moduli) + join/richiesta registrazione.
 - [x] Build 0.27.0: NeoForge 599.261 byte (SHA-256 `7430f26dd9a7...`), Fabric 1.011.009 byte (SHA-256 `084a5f2f3243...`), variante 0.19.2 1.011.008 byte (SHA-256 `405b7a64c456...`).
 - [x] Documentazione e sito aggiornati a 0.27.0 (refuso "abbiate" → "abbinate" corretto).
-- [ ] (dopo la pubblicazione) Verifica post-release v0.27.0 con harness `UpdateCore` e API GitHub reale.
+- [x] Verifica post-release v0.27.0 (6/6 PASS): `checkOnly` 0.26.1 → 0.27.0 per gli asset Fabric standard e variante 0.19.2; 0.27.0 già aggiornato; download e installazione diretta dei jar pubblicati NeoForge 0.27.0 (599.261 byte, SHA-256 `7430f26d...`), Fabric 0.27.0 (1.011.009 byte, SHA-256 `084a5f2f...`) e variante 0.19.2 (1.011.008 byte, SHA-256 `405b7a64...`, `fabricloader >=0.19.2`) con digest API verificati; release `v0.27.0` (id `506477343`) con 3 asset, `releases/latest` = v0.27.0 e GitHub Pages aggiornato a 0.27.0.
 
