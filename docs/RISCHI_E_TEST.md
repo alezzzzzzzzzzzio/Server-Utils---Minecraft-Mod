@@ -605,3 +605,11 @@ eoforge.mods.toml\/\abric.mod.json\, licenza \All Rights Reserved\/\All-Rights-
 - [x] Build 0.29.0: NeoForge 613.922 byte (SHA-256 `7184dc92...`), Fabric 1.025.684 byte (SHA-256 `9b4b8863...`), variante 0.19.2 1.025.682 byte (SHA-256 `ef807e63...`).
 - [x] Documentazione e sito aggiornati a 0.29.0 (permessi wildcard/comandi vanilla + aggiornamento automatico affidabile).
 
+## Checklist 0.29.1 (NeoForge + Fabric)
+
+- [x] Prefix color fix (NeoForge dev + client reale): `prefix.format = "§6[{rank}] §f"`, gruppo `helper` con `displayName = "&9Helper"`, `Dev` in `helper` → tab list `[Helper]` con parentesi aperta blu (pixel `#5454FC` sul `[` nello screenshot crop, prima `#FCA800`); `vip` aggiuntivo `[VIP]` ciano dal formato; config/ops/playerdata ripristinati.
+- [x] Logica condivisa `TextParser.hoistLeadingStyle`/`PrefixManager.buildPrefixText`/`buildAddonPrefixText`: `{rank}` e `{addon}`, parentesi `[`/`(`/`<`/`{`, nessun cambiamento per displayName senza codici iniziali o placeholder senza parentesi.
+- [x] Build 0.29.1: NeoForge 614.730 byte (SHA-256 `80e5469e...`), Fabric 1.026.517 byte (SHA-256 `1421e2e5...`), variante 0.19.2 1.026.516 byte (SHA-256 `84c040c4...`); build Fabric standard e variante riuscite.
+- [x] Documentazione e sito aggiornati a 0.29.1.
+- [x] Aggiornamento reale 0.29.0 → 0.29.1 (nuovo helper distaccato) e verifica post-release `PostRelease291` 6/6 PASS con API GitHub reale; dettagli aggiornati dopo la pubblicazione.
+

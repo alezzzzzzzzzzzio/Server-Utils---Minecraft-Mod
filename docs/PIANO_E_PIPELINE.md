@@ -463,6 +463,14 @@ Mod NeoForge **server-only** per ArcLight 1.21.11 che gestisce:
 
 **Deliverable**: i gruppi interni accettano wildcard `*` e possono concedere i comandi vanilla con requisito di livello (`minecraft.command.gamemode`, `minecraft.command.time`, ...) senza OP, con suggerimenti in Tab e aggiornamento immediato dell'albero comandi; l'aggiornamento automatico su Windows sostituisce il jar in modo affidabile anche chiudendo la console e riprende un pending rimasto all'avvio successivo.
 
+### Fase 37 - Prefisso: colore della parentesi aperta con displayName colorato (versione 0.29.1)
+
+- [x] **Fix condiviso**: `TextParser.hoistLeadingStyle(template, placeholder, value)` copia i codici legacy iniziali di `{rank}`/`{addon}` prima della parentesi aperta (`[`, `(`, `<`, `{`) del formato; usato da `PrefixManager.buildPrefixText` (`{rank}`) e `buildAddonPrefixText` (`{addon}`).
+- [x] **Test reali**: NeoForge server dev + client reale con `prefix.format = "§6[{rank}] §f"`, gruppo `helper` `&9Helper` → `[Helper]` tutto blu (parentesi aperta compresa, screenshot crop), `vip` `[VIP]` ciano; build Fabric standard e variante 0.19.2; aggiornamento reale 0.29.0 → 0.29.1 con il nuovo helper distaccato dopo la pubblicazione.
+- [x] **Build e docs**: 3 jar 0.29.1 (NeoForge 614.730, Fabric 1.026.517, variante 0.19.2 1.026.516 byte), documentazione e sito aggiornati a 0.29.1.
+
+**Deliverable**: con un `displayName` di gruppo che inizia con codici colore legacy (es. `&9Helper`, `&2SURVIVOR`) la parentesi aperta del prefisso prende lo stesso colore del nome, sia per il gruppo principale (`{rank}`) sia per gli aggiuntivi (`{addon}`); senza colori iniziali il formato resta invariato.
+
 ## Ordine di priorità (se il tempo è limitato)
 
 1. Gruppi/permessi interni (valore alto, rischio basso).

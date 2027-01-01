@@ -34,6 +34,59 @@ public final class TextParser {
     }
 
     /**
+     * Se {@code value} inizia con codici di formattazione legacy (es. {@code &9},
+     * {@code §2}, {@code &l&9}) e il placeholder e' preceduto (ignorando eventuali
+     * codici di formato) da una parentesi aperta ({@code [}, {@code (}, {@code <},
+     * {@code &#123;}), copia quei codici subito prima della parentesi: la parentesi
+     * aperta prende cosi' lo stesso colore del nome del gruppo (es.
+     * {@code §6[§9Helper] §f} da {@code §6[{rank}] §f} con rank {@code &9Helper}).
+     */
+    public static String hoistLeadingStyle(String template, String placeholder, String value) {
+        if (template == null || template.isEmpty() || placeholder == null || placeholder.isEmpty()
+                || value == null || value.isEmpty()) {
+            return template == null ? "" : template;
+        }
+        int index = template.indexOf(placeholder);
+        if (index < 0) {
+            return template;
+        }
+        String leading = leadingFormatting(value);
+        if (leading.isEmpty()) {
+            return template;
+        }
+        int pos = index;
+        while (pos >= 2 && isLegacyCodeAt(template, pos - 2)) {
+            pos -= 2;
+        }
+        if (pos <= 0) {
+            return template;
+        }
+        char before = template.charAt(pos - 1);
+        if (before != '[' && before != '(' && before != '<' && before != '{') {
+            return template;
+        }
+        int insertAt = pos - 1;
+        return template.substring(0, insertAt) + leading + template.substring(insertAt);
+    }
+
+    private static String leadingFormatting(String value) {
+        int i = 0;
+        while (i + 1 < value.length() && (value.charAt(i) == SECTION || value.charAt(i) == AMPERSAND)
+                && ChatFormatting.getByCode(value.charAt(i + 1)) != null) {
+            i += 2;
+        }
+        return value.substring(0, i);
+    }
+
+    private static boolean isLegacyCodeAt(String text, int index) {
+        if (index < 0 || index + 1 >= text.length()) {
+            return false;
+        }
+        char c = text.charAt(index);
+        return (c == SECTION || c == AMPERSAND) && ChatFormatting.getByCode(text.charAt(index + 1)) != null;
+    }
+
+    /**
      * Sostituisce i placeholder {@code {player}}, {@code {rank}}, {@code {server}},
      * {@code {seconds}}, {@code {count}} presenti in {@code values} in un solo passaggio;
      * i placeholder senza valore restano letterali e i valori inseriti non vengono

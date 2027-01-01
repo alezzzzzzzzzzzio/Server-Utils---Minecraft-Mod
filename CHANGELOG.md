@@ -3,6 +3,23 @@
 Mod NeoForge server-only per ArcLight 1.21.11 (Minecraft 1.21.11, NeoForge 21.11.42, Java 21).
 Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverutils-<version>.jar`.
 
+## [0.29.1] - 2027-01-01 - Prefisso: la parentesi aperta prende il colore del displayName del gruppo
+
+### Aggiunto / Modificato
+- **Colore della parentesi aperta del prefisso** (`prefix/TextParser`, `prefix/PrefixManager`; logica condivisa identica su NeoForge e Fabric):
+  - `TextParser.hoistLeadingStyle(template, placeholder, value)`: se il valore di `{rank}` (o `{addon}`) inizia con codici di formattazione legacy (`&9`, `§2`, `&l&9`, ...) e il placeholder è preceduto, ignorando eventuali codici di formato, da una parentesi aperta (`[`, `(`, `<`, `{`), copia quei codici subito prima della parentesi.
+  - `PrefixManager.buildPrefixText` usa l'helper su `{rank}` con `resolveRank(player)` e `buildAddonPrefixText` lo usa su `{addon}` con `group.displayName()`: con `prefix.format = "§6[{rank}] §f"` e `displayName = "&9Helper"` il prefisso diventa `§6§9[&9Helper] §f`, quindi `[Helper]` è tutto blu (parentesi aperta compresa) invece di avere `[` color oro dal formato; con `displayName = "&2SURVIVOR"` `[SURVIVOR]` è tutto verde scuro. Con `displayName = "Admin"` (nessun codice iniziale) il comportamento resta quello del formato (`[Admin]` oro).
+  - Vale anche per i gruppi secondari (`prefix.addonFormat`, es. `§b[{addon}] §f` con `displayName = "&eVIP"` → `[VIP]` giallo) e per gli override `/utils prefix set` che contengono `{rank}`. Se il placeholder non è preceduto da una parentesi aperta o il valore non inizia con codici legacy, il template non cambia.
+- **Documentazione e sito**: aggiornati `README.md`, `CHANGELOG.md`, `fabric/README.md`, `fabric/CHANGELOG.md`, `docs/README.md`, `docs/CONFIGURAZIONE.md`, `docs/ARCHITETTURA_TECNICA.md` §35, `docs/VERIFICHE_TECNICHE.md` §42, `docs/RISCHI_E_TEST.md` checklist 0.29.1, `docs/PIANO_E_PIPELINE.md` Fase 37, `docs/PORTING_FABRIC.md` §5.17, `docs/BRIEF_AGENTE_SITO_WEB.md`, sito `website/` a 0.29.1.
+- **Build**: `serverutils-0.29.1-neoforge.jar` (614.730 byte, SHA-256 `80e5469ebbd6d0182887497817f49c9598621ef2413736fa66bf195228ffa343`), `serverutils-0.29.1-fabric.jar` (1.026.517 byte, SHA-256 `1421e2e566fe06fa84e964e6d1781c2b286c8084cfdf6f221a92027e86927c0c`, `fabricloader >=0.20.1`) e variante `serverutils-0.29.1-fabric-loader0.19.2.jar` (1.026.516 byte, SHA-256 `84c040c424f6d00285687e56a6d08da16eefb66b59b851e0dd42def6d4638b4c`, `fabricloader >=0.19.2`).
+
+### Test (0.29.1)
+- **NeoForge 0.29.0 → 0.29.1 (server dev + client reale)**: con `prefix.format = "§6[{rank}] §f"` creato il gruppo `helper` con `displayName = "&9Helper"` e assegnato a `Dev` (`/utils group set Dev helper`); nella tab list il prefisso mostra `[Helper]` con la **parentesi aperta blu** insieme a `Helper` e alla parentesi chiusa (verificato su screenshot crop: pixel `#5454FC` anche sul `[`), invece dell'oro del formato; il gruppo aggiuntivo `vip` continua a mostrare `[VIP]` ciano dal formato. Config e playerdata di sviluppo ripristinati.
+- **Fabric 1.21.11**: build `serverutils-0.29.1-fabric.jar`; `TextParser` e `PrefixManager` hanno la stessa logica di hoisting (unica differenza loader già nota in `PrefixManager`); nessun errore di compilazione.
+- **Variante Fabric Loader 0.19.2**: build `serverutils-fabric-loader0.19.2-0.29.1.jar`; stessa logica condivisa.
+- **Aggiornamento reale 0.29.0 → 0.29.1 (nuovo helper)**: dopo la pubblicazione, server Fabric Loader 0.19.2 con `serverutils-0.29.0-fabric-loader0.19.2.jar`: `/utils update` via RCON → download/verifica `serverutils-0.29.1-fabric-loader0.19.2.jar`, helper distaccato WMI (`launch-update.ps1`/`apply-update.ps1`) → `stop` → sostituzione jar e rimozione marcatore → riavvio `serverwelcome 0.29.1`; dettagli in `docs/VERIFICHE_TECNICHE.md` §42.
+- **Verifica post-release v0.29.1 (6/6 PASS)**: harness `PostRelease291` con `UpdateCore` e API GitHub reale dopo la pubblicazione della release `v0.29.1`.
+
 ## [0.29.0] - 2027-01-01 - Permessi wildcard e comandi vanilla nei gruppi, aggiornamento automatico affidabile su Windows
 
 ### Aggiunto / Modificato

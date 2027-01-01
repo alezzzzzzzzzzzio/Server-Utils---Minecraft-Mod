@@ -4,6 +4,20 @@ Mod Fabric server-only per Minecraft 1.21.11 (Fabric Loader 0.20.1, Fabric API 0
 Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverutils-<version>.jar`.
 Port della versione NeoForge (progetto nella radice del repository): stesso mod id `serverwelcome`, stessa versione, stessi comandi/messaggi/config/GUI/suoni/dati.
 
+## [0.29.1] - 2027-01-01 - Prefisso: la parentesi aperta prende il colore del displayName del gruppo
+
+### Aggiunto / Modificato
+- **Parità con NeoForge 0.29.1**: `prefix/TextParser.java` identico (nuovo `hoistLeadingStyle(template, placeholder, value)`), `prefix/PrefixManager.java` aggiornato negli stessi punti di `buildPrefixText`/`buildAddonPrefixText` (restano solo le differenze di loader note per gli eventi del prefisso).
+- **Fix colore parentesi aperta**: se `{rank}` (o `{addon}`) inizia con codici legacy (`&9`, `§2`, `&l&9`, ...) e il placeholder è preceduto da una parentesi aperta (`[`, `(`, `<`, `{`), i codici vengono copiati prima della parentesi: con `§6[{rank}] §f` e `&9Helper` si ottiene `§6§9[&9Helper] §f` → `[Helper]` tutto blu; con `&2SURVIVOR` `[SURVIVOR]` tutto verde scuro; con `&eVIP` come addon `[VIP]` giallo. Senza codici iniziali nel displayName il formato resta invariato (`[Admin]` oro); nessun cambio se il placeholder non è preceduto da parentesi aperta.
+- **Documentazione e sito**: `README.md`, `CHANGELOG.md`, `fabric/README.md`, `fabric/CHANGELOG.md`, `docs/README.md`, `docs/CONFIGURAZIONE.md`, `docs/ARCHITETTURA_TECNICA.md` §35, `docs/VERIFICHE_TECNICHE.md` §42, `docs/RISCHI_E_TEST.md` checklist 0.29.1, `docs/PIANO_E_PIPELINE.md` Fase 37, `docs/PORTING_FABRIC.md` §5.17, `docs/BRIEF_AGENTE_SITO_WEB.md`, sito `website/` a 0.29.1.
+- **Build**: `serverutils-0.29.1-neoforge.jar` (614.730 byte, SHA-256 `80e5469ebbd6d0182887497817f49c9598621ef2413736fa66bf195228ffa343`), `serverutils-0.29.1-fabric.jar` (1.026.517 byte, SHA-256 `1421e2e566fe06fa84e964e6d1781c2b286c8084cfdf6f221a92027e86927c0c`, `fabricloader >=0.20.1`) e variante `serverutils-0.29.1-fabric-loader0.19.2.jar` (1.026.516 byte, SHA-256 `84c040c424f6d00285687e56a6d08da16eefb66b59b851e0dd42def6d4638b4c`, `fabricloader >=0.19.2`).
+
+### Test (0.29.1)
+- **NeoForge 0.29.0 → 0.29.1 (server dev + client reale)**: gruppo `helper` con `displayName = "&9Helper"`, `prefix.format = "§6[{rank}] §f"`, `Dev` spostato in `helper`: in tab list `[Helper]` con parentesi aperta blu insieme al nome e alla parentesi chiusa (screenshot crop, pixel `#5454FC` sul `[`); `vip` aggiuntivo `[VIP]` ciano dal formato; config e playerdata ripristinati.
+- **Fabric 1.21.11 / variante Loader 0.19.2**: build `serverutils-0.29.1-fabric.jar` e `serverutils-fabric-loader0.19.2-0.29.1.jar`; stessa logica condivisa di `TextParser`/`PrefixManager`.
+- **Aggiornamento reale 0.29.0 → 0.29.1 (nuovo helper)**: server Fabric Loader 0.19.2 con `serverutils-0.29.0-fabric-loader0.19.2.jar`, `/utils update` via RCON, helper distaccato WMI, arresto, sostituzione jar con `serverutils-0.29.1-fabric-loader0.19.2.jar` e riavvio `serverwelcome 0.29.1`; dettagli in `docs/VERIFICHE_TECNICHE.md` §42.
+- **Verifica post-release v0.29.1 (6/6 PASS)**: harness `PostRelease291` con `UpdateCore` e API GitHub reale dopo la pubblicazione della release `v0.29.1`.
+
 ## [0.29.0] - 2027-01-01 - Permessi wildcard e comandi vanilla nei gruppi, aggiornamento automatico affidabile su Windows
 
 ### Aggiunto / Modificato

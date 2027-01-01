@@ -1006,3 +1006,14 @@ Dalla 0.19.0 lo schema globale di §21.1-§21.3 (intervallo e suono unici per tu
 - **Compatibilità**: chi arriva da 0.27.0/0.28.0 ha il vecchio codice in esecuzione (helper figlio diretto e `cleanupOnStart` che cancellava il marcatore), quindi per passare a 0.29.0 serve una volta l'installazione manuale del nuovo jar (o sostituire in `mods/` il jar con quello pronto in `config/serverwelcome-update/`); dalla 0.29.0 in poi `/utils update` usa helper distaccato e ripresa all'avvio.
 - **Test**: `VERIFICHE_TECNICHE.md` §42; rischi e checklist in `RISCHI_E_TEST.md` rischio 27 e checklist 0.29.0.
 
+## 35. Prefisso: colore della parentesi aperta con displayName colorato (0.29.1, NeoForge + Fabric)
+
+- **Problema**: con `prefix.format = "§6[{rank}] §f"` e un gruppo con `displayName = "&9Helper"` il prefisso risultava `§6[&9Helper] §f`: la parentesi aperta `[` restava oro (colore del formato) mentre `Helper` e la parentesi chiusa `]` prendevano il blu del `displayName`; lo stesso per `&2SURVIVOR` (parentesi aperta oro, resto verde) e per gli addon (`§b[{addon}] §f` con `&eVIP`).
+- **Soluzione** (`prefix/TextParser`, identico su NeoForge e Fabric): nuovo `hoistLeadingStyle(String template, String placeholder, String value)`:
+  - estrae da `value` i codici legacy iniziali validi (`leadingFormatting`: coppie `§`/`&` + codice riconosciuto da `ChatFormatting.getByCode`, es. `&9`, `§2`, `&l&9`);
+  - trova il placeholder (`{rank}` o `{addon}`) e risale indietro saltando eventuali codici di formato immediatamente precedenti (`isLegacyCodeAt`); se il carattere visibile precedente è una parentesi aperta (`[`, `(`, `<`, `{`) inserisce i codici iniziali subito prima di quella parentesi;
+  - restituisce il template invariato se non ci sono codici iniziali, se il placeholder manca o se il carattere precedente non è una parentesi aperta.
+- **Integrazione** (`prefix/PrefixManager`, due copie con le sole differenze loader già note): `buildPrefixText` chiama `hoistLeadingStyle(effectiveTemplate(player), "{rank}", rank)` prima di `applyPlaceholders` (quindi vale per `prefix.format` e per gli override `/utils prefix set` che contengono `{rank}`); `buildAddonPrefixText` chiama `hoistLeadingStyle(format, "{addon}", addon)` prima di sostituire `{addon}` (quindi vale per `prefix.addonFormat`). Il `rank`/`addon` originale resta nel testo, così il colore prosegue su nome e parentesi chiusa; il formato dopo `]` (es. `§f`) resta invariato.
+- **Esempi**: `§6[{rank}] §f` + `&9Helper` → `§6§9[&9Helper] §f` → `[Helper]` tutto blu; + `&2SURVIVOR` → `[SURVIVOR]` verde scuro; + `Admin` → `§6[Admin] §f` (oro, invariato); `§b[{addon}] §f` + `&eVIP` → `§b&e[{addon}] §f` → `[VIP]` giallo; `&7[&6{rank}&7] &f` + `&9Helper` → `§7&9[&6&9Helper&7] §f` (parentesi aperta blu, chiusa grigia dal formato).
+- **Test**: `VERIFICHE_TECNICHE.md` §42; rischi e checklist in `RISCHI_E_TEST.md` checklist 0.29.1.
+

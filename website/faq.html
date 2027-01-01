@@ -29,7 +29,7 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.29.0</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.29.1</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
@@ -66,6 +66,11 @@
       <div class="qa">
         <h3>Come si scrivono i colori?</h3>
         <p>Nei comandi in chat si usano i codici con <code>&amp;</code>, ad esempio <code>/utils prefix set Dev &amp;6[Capo] &amp;f</code>. Nei file TOML sono validi sia <code>&amp;</code> sia il codice sezione <code>§</code>. Entrambe le forme vengono convertite dai parser della mod.</p>
+      </div>
+
+      <div class="qa">
+        <h3>Perché la parentesi aperta del prefisso non prende il colore del gruppo?</h3>
+        <p>Fino alla 0.29.0 la parentesi aperta prendeva il colore di <code>prefix.format</code> (es. oro con <code>§6[{rank}] §f</code>), mentre il nome del gruppo e la parentesi chiusa prendevano il colore del <code>displayName</code> (es. <code>&amp;9Helper</code>): si vedeva <code>[Helper]</code> con <code>[</code> oro e il resto blu. Dalla 0.29.1 <code>TextParser.hoistLeadingStyle</code> copia i codici colore iniziali del <code>displayName</code> prima della parentesi aperta: <code>&amp;9Helper</code> → <code>[Helper]</code> tutto blu, <code>&amp;2SURVIVOR</code> → <code>[SURVIVOR]</code> verde scuro, <code>&amp;eVIP</code> come gruppo aggiuntivo → <code>[VIP]</code> giallo; con <code>Admin</code> (nessun colore iniziale) il formato resta <code>[Admin]</code> oro. Vale anche per gli override <code>/utils prefix set</code> con <code>{rank}</code>.</p>
       </div>
 
       <div class="qa">
@@ -142,7 +147,7 @@
         <h3>Il server non avvia la mod. Cosa verifico?</h3>
         <ol>
           <li>NeoForge 21.11.42 con Minecraft 1.21.11 e Java 21 JDK (oppure Fabric Loader ≥ 0.20.1 + Fabric API 0.141.7+1.21.11).</li>
-          <li>Il JAR <code>serverutils-0.29.0-neoforge.jar</code> (o <code>serverutils-0.29.0-fabric.jar</code>, oppure la variante <code>serverutils-0.29.0-fabric-loader0.19.2.jar</code>) nella cartella <code>mods/</code> del server dedicato, non in quella del client.</li>
+          <li>Il JAR <code>serverutils-0.29.1-neoforge.jar</code> (o <code>serverutils-0.29.1-fabric.jar</code>, oppure la variante <code>serverutils-0.29.1-fabric-loader0.19.2.jar</code>) nella cartella <code>mods/</code> del server dedicato, non in quella del client.</li>
           <li>Eventuali avvisi di validazione della configurazione nel log: <code>ServerWelcomeConfig.validate</code> segnala gruppo predefinito mancante o secondario, formati non validi e valori incoerenti tra case e cooldown TPA.</li>
           <li>Conflitti di mod ID: l'ID interno è <code>serverwelcome</code>, mentre il nome dell'artefatto è <code>serverutils</code>.</li>
         </ol>
@@ -157,7 +162,7 @@
           <li>Su Fabric la variante per Fabric Loader 0.19.2 è compilata con <code>fabricloader &gt;=0.19.2</code>; il jar standard richiede Loader ≥ 0.20.1. Nella 0.25.1 la variante 0.19.2 è stata testata a runtime su un server dedicato reale con Fabric Loader 0.19.2 + Fabric API 0.141.7+1.21.11 e client reale (Login: 16/16 moduli, blocco, premium, lockout, timeout, modulo off/on, reset); nella 0.26.0 è stata testata allo stesso modo con Custom Heads (17/17 moduli, menu <code>/customheads</code>, click scheda/testa → <code>player_head</code> con texture, <code>give</code>, modulo off/on, reload); nella 0.26.1 è stata ritestata con il catalogo predefinito di 28 teste (creazione default, 5 categorie a schermo, 28/28 teste verificate via NBT); nella 0.28.0 è stata avviata su server dedicato reale con Fabric Loader 0.19.2 + Fabric API 0.141.7+1.21.11 (17/17 moduli, <code>Done</code>) e testata via RCON sui nuovi comandi <code>kit description</code>/<code>kit icon</code> e su <code>utils help</code>.</li>
           <li>Custom Heads: dalla 0.26.1 il file nasce con 5 categorie e 28 teste predefinite con texture abbinate al nome (i file 0.26.0 senza teste vengono migrati al primo avvio; un file 0.26.1 svuotato dall'admin resta vuoto). Le teste sono <code>player_head</code> vanilla con profilo <code>textures</code>: i client devono poter raggiungere l'URL della skin (es. <code>textures.minecraft.net</code>). Il menu richiede il permesso <code>serverwelcome.customheads.use</code> (non concesso automaticamente a chi ha solo <code>serverwelcome.admin</code>). Massimo 9 categorie e 28 teste per pagina, niente ricerca. Ogni testa ha nome (colori <code>&amp;</code>/<code>§</code>, rifiutati i nomi di soli codici colore) e texture validati e costruita dal proprio record; non testato con più player simultanei su menu diversi.</li>
           <li>Login: il modulo è attivo di default dopo l'aggiornamento (i player devono registrarsi al primo accesso; disattivabile con <code>/utils module disable login</code>). La verifica Mojang riuscita con un account premium reale non è stata testata nell'ambiente di sviluppo (testato il rifiuto di un client cracked con username premium); su server offline un nome non ancora registrato può essere registrato dal primo che lo usa.</li>
-          <li><code>/utils update</code> funziona dalla 0.25.0 in poi: la 0.25.0 va installata una volta a mano se si arriva dalla 0.24.0; da 0.27.0/0.28.0 a 0.29.0 serve una volta l'installazione manuale per il fix dell'helper Windows. Richiede HTTPS verso GitHub (senza token: 60 richieste/ora per IP); in ambiente di sviluppo l'installazione non è disponibile (<code>update check</code> sì). Su Windows con riavvio automatico istantaneo attendere qualche secondo tra stop e start perché lo script completi lo scambio; non c'è rollback automatico (reinstallare la versione precedente da Releases in caso di problemi).</li>
+          <li><code>/utils update</code> funziona dalla 0.25.0 in poi: la 0.25.0 va installata una volta a mano se si arriva dalla 0.24.0; da 0.27.0/0.28.0 a 0.29.x serve una volta l'installazione manuale per il fix dell'helper Windows; dalla 0.29.0 in poi l'aggiornamento automatico funziona (verificato con 0.29.0 → 0.29.1). Richiede HTTPS verso GitHub (senza token: 60 richieste/ora per IP); in ambiente di sviluppo l'installazione non è disponibile (<code>update check</code> sì). Su Windows con riavvio automatico istantaneo attendere qualche secondo tra stop e start perché lo script completi lo scambio; non c'è rollback automatico (reinstallare la versione precedente da Releases in caso di problemi).</li>
           <li>ClearLag rimuove i drop a terra nei mondi gestiti: non tocca blocchi, inventari o player. Per non perdere oggetti rari usare esclusioni, <code>minAgeSeconds</code> e filtro mondi, tenere attivo l'avviso e non affiancarlo a un altro sistema di pulizia drop.</li>
           <li>La mod è solo lato server: non va installata sul client.</li>
           <li><code>README.txt</code> sul copyright (© 2026 alezzzzzzzzzzzio / Server Utils, All Rights Reserved) è incluso in entrambi i jar; il progetto non è affiliato a Mojang/Microsoft/NeoForge/Fabric.</li>
@@ -169,7 +174,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.29.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.29.1 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

@@ -250,3 +250,11 @@ La versione 0.16.0 aggiunge il modulo `broadcast` (messaggi automatici periodici
 - **Aggiornamento reale**: server Fabric Loader 0.19.2 con jar 0.28.0 → `/utils update` via RCON → helper all'arresto → riavvio `serverwelcome 0.29.0` con pulizia `apply-update.ps1`; su server 0.29.0 reale con pending simulato 0.30.0, `resumePending` avvia il helper distaccato (`WMI <pid>`) e all'arresto il jar pronto viene installato con marcatore rimosso; `PostRelease290` 6/6 PASS con release `v0.29.0` (id `506631186`).
 - **Dettagli**: `VERIFICHE_TECNICHE.md` §42, `RISCHI_E_TEST.md` rischi 26-27 + checklist 0.29.0, `CHANGELOG.md` dei due progetti [0.29.0], `ARCHITETTURA_TECNICA.md` §33-§34.
 
+### 5.17 Aggiornamento 0.29.1 - Prefisso: colore della parentesi aperta con displayName colorato
+
+- **Condivisi e identici**: `prefix/TextParser.java` identico a NeoForge (nuovo `hoistLeadingStyle(template, placeholder, value)`, helper privati `leadingFormatting`/`isLegacyCodeAt`).
+- **Differenze loader**: `prefix/PrefixManager.java` mantiene le sole differenze già note negli eventi del prefisso; `buildPrefixText` e `buildAddonPrefixText` chiamano `TextParser.hoistLeadingStyle` con la stessa logica di NeoForge (`{rank}` con `resolveRank`, `{addon}` con `group.displayName()`), quindi il fix vale anche su Fabric e variante Loader 0.19.2.
+- **Comportamento**: con `prefix.format = "§6[{rank}] §f"` e `displayName = "&9Helper"` il prefisso diventa `§6§9[&9Helper] §f` → `[Helper]` tutto blu, parentesi aperta compresa; `&2SURVIVOR` → `[SURVIVOR]` verde scuro; `Admin` → `[Admin]` oro invariato; `prefix.addonFormat = "§b[{addon}] §f"` con `&eVIP` → `[VIP]` giallo.
+- **Test**: NeoForge dev + client reale (screenshot crop `[Helper]` con `[` `#5454FC`); build Fabric 1.21.11 `serverutils-0.29.1-fabric.jar` (1.026.517 byte, SHA-256 `1421e2e5...`) e variante `serverutils-0.29.1-fabric-loader0.19.2.jar` (1.026.516 byte, SHA-256 `84c040c4...`); aggiornamento reale 0.29.0 → 0.29.1 su server Fabric Loader 0.19.2 con il nuovo helper distaccato e `PostRelease291` 6/6 PASS.
+- **Dettagli**: `VERIFICHE_TECNICHE.md` §43, `RISCHI_E_TEST.md` checklist 0.29.1, `CHANGELOG.md` dei due progetti [0.29.1], `ARCHITETTURA_TECNICA.md` §35.
+

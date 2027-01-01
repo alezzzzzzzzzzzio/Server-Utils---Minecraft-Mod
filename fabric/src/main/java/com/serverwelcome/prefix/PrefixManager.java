@@ -295,8 +295,9 @@ public final class PrefixManager {
 
     /** Testo del prefisso con placeholder risolti (codici colore non ancora interpretati). */
     public static String buildPrefixText(ServerPlayer player) {
-        String main = TextParser.applyPlaceholders(effectiveTemplate(player), player.getGameProfile().name(),
-                resolveRank(player));
+        String rank = resolveRank(player);
+        String template = TextParser.hoistLeadingStyle(effectiveTemplate(player), "{rank}", rank);
+        String main = TextParser.applyPlaceholders(template, player.getGameProfile().name(), rank);
         return main + buildAddonPrefixText(player);
     }
 
@@ -319,7 +320,9 @@ public final class PrefixManager {
         String rank = resolveRank(player);
         StringBuilder out = new StringBuilder();
         for (Group group : InternalGroups.storedAddonGroups(player)) {
-            String template = format.replace("{addon}", group.displayName());
+            String addon = group.displayName();
+            String template = TextParser.hoistLeadingStyle(format, "{addon}", addon)
+                    .replace("{addon}", addon);
             out.append(TextParser.applyPlaceholders(template, playerName, rank));
         }
         return out.toString();

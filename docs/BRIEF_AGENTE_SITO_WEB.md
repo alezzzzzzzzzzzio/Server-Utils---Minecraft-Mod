@@ -2,7 +2,7 @@
 
 > **A cosa serve questo file**: è la fonte unica e autosufficiente per un agente (LLM o sviluppatore) che deve scrivere o aggiornare il **sito web** di Server Utils. Contiene identità, numeri di versione, funzionalità, configurazione, comandi, permessi, esempi di setup su un server, stato del sito attuale e regole da rispettare. I dettagli ancora più tecnici sono nei documenti collegati in fondo.
 >
-> **Versione di riferimento**: **0.29.0** (01/01/2027). Se il progetto è più avanti, aggiornare versione, nomi dei jar e changelog con i dati della release più recente.
+> **Versione di riferimento**: **0.29.1** (01/01/2027). Se il progetto è più avanti, aggiornare versione, nomi dei jar e changelog con i dati della release più recente.
 
 ---
 
@@ -13,9 +13,9 @@
 | Nome | **Server Utils** |
 | Mod id interno | `serverwelcome` (storico, invariato) |
 | Comando principale | `/utils` (alias `/serverutils`, `/serverwelcome`) |
-| Versione corrente | **0.29.0** (01/01/2027) |
+| Versione corrente | **0.29.1** (01/01/2027) |
 | Piattaforme | **NeoForge 21.11.42** (pensato per **ArcLight 1.21.11** e server ibridi) e **Fabric** (Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11) |
-| Variante Fabric extra | `serverutils-0.29.0-fabric-loader0.19.2.jar` per **Fabric Loader 0.19.2** (`fabricloader >=0.19.2`) |
+| Variante Fabric extra | `serverutils-0.29.1-fabric-loader0.19.2.jar` per **Fabric Loader 0.19.2** (`fabricloader >=0.19.2`) |
 | Minecraft | **1.21.11** |
 | Java | **21** (per compilare Fabric, Gradle gira con JVM 25) |
 | Tipo di mod | **Solo lato server** (`dist = DEDICATED_SERVER` su NeoForge, `environment = "server"` su Fabric): i giocatori non installano nulla sul client |
@@ -23,18 +23,18 @@
 | Messaggi ai player | Italiano / inglese in base alla lingua del client; log del server sempre in italiano |
 | Repository GitHub | https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod |
 | Sito (GitHub Pages) | https://alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod/ |
-| Release | https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest (tag `v0.29.0`) |
+| Release | https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest (tag `v0.29.1`) |
 | Pagina changelog | `CHANGELOG.md` (NeoForge) e `fabric/CHANGELOG.md` (Fabric) nel repository |
 
-### Asset della release 0.29.0
+### Asset della release 0.29.1
 
 | Server | File | Dimensione | Requisiti |
 |---|---|---|---|
-| NeoForge / ArcLight | `serverutils-0.29.0-neoforge.jar` | 613.922 byte | Minecraft 1.21.11, NeoForge 21.11.42, Java 21 |
-| Fabric | `serverutils-0.29.0-fabric.jar` | 1.025.684 byte | Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21 |
-| Fabric (Loader 0.19.2) | `serverutils-0.29.0-fabric-loader0.19.2.jar` | 1.025.682 byte | Minecraft 1.21.11, Fabric Loader 0.19.2, Fabric API 0.141.7+1.21.11, Java 21 |
+| NeoForge / ArcLight | `serverutils-0.29.1-neoforge.jar` | 614.730 byte | Minecraft 1.21.11, NeoForge 21.11.42, Java 21 |
+| Fabric | `serverutils-0.29.1-fabric.jar` | 1.026.517 byte | Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21 |
+| Fabric (Loader 0.19.2) | `serverutils-0.29.1-fabric-loader0.19.2.jar` | 1.026.516 byte | Minecraft 1.21.11, Fabric Loader 0.19.2, Fabric API 0.141.7+1.21.11, Java 21 |
 
-Il jar va in `mods/` **sul server** (non sul client). I due jar Fabric hanno dimensione quasi identica (1.025.684 byte standard, 1.025.682 byte variante) e `fabric.mod.json` diverso (`fabricloader >=0.20.1` vs `>=0.19.2`). Dalla 0.25.0 in poi gli aggiornamenti si possono fare con `/utils update` + riavvio del server (la 0.28.0 si installa con `/utils update` da un server 0.25.0 o successivo); i moduli Login e Custom Heads sono attivi di default dopo l'aggiornamento (Login chiede la registrazione al primo accesso; dalla 0.26.1 Custom Heads nasce con 5 categorie e **28 teste predefinite con texture abbinate al nome** e i file 0.26.0 con le sole categorie predefinite vengono migrati automaticamente; l'admin può comunque aggiungere/modificare teste con `/utils heads`).
+Il jar va in `mods/` **sul server** (non sul client). I due jar Fabric hanno dimensione quasi identica (1.026.517 byte standard, 1.026.516 byte variante) e `fabric.mod.json` diverso (`fabricloader >=0.20.1` vs `>=0.19.2`). Dalla 0.25.0 in poi gli aggiornamenti si possono fare con `/utils update` + riavvio del server (la 0.28.0 si installa con `/utils update` da un server 0.25.0 o successivo); i moduli Login e Custom Heads sono attivi di default dopo l'aggiornamento (Login chiede la registrazione al primo accesso; dalla 0.26.1 Custom Heads nasce con 5 categorie e **28 teste predefinite con texture abbinate al nome** e i file 0.26.0 con le sole categorie predefinite vengono migrati automaticamente; l'admin può comunque aggiungere/modificare teste con `/utils heads`).
 
 ---
 
@@ -47,9 +47,9 @@ Il jar va in `mods/` **sul server** (non sul client). I due jar Fabric hanno dim
 5. Il primo admin (OP level 2 o gruppo interno `admin`) può configurare tutto da comando: gruppi e permessi, prefissi, restrizioni, economia, kit, negozio, warp/case/TPA, messaggi automatici, spawn, ClearLag, Custom Heads.
 
 Compilazione dal sorgente (per la pagina Download/Contribuire):
-- NeoForge (radice): `.\gradlew.bat build` → `build/libs/serverutils-0.29.0.jar` (JDK 21).
-- Fabric (`fabric/`): `.\gradlew.bat build` → `fabric/build/libs/serverutils-0.29.0.jar` (Gradle con JDK 25, toolchain Java 21).
-- Variante Fabric Loader 0.19.2: `.\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2` → `serverutils-fabric-loader0.19.2-0.29.0.jar`.
+- NeoForge (radice): `.\gradlew.bat build` → `build/libs/serverutils-0.29.1.jar` (JDK 21).
+- Fabric (`fabric/`): `.\gradlew.bat build` → `fabric/build/libs/serverutils-0.29.1.jar` (Gradle con JDK 25, toolchain Java 21).
+- Variante Fabric Loader 0.19.2: `.\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2` → `serverutils-fabric-loader0.19.2-0.29.1.jar`.
 
 ---
 
@@ -457,7 +457,7 @@ Comando principale **`/utils`** (alias `/serverutils`, `/serverwelcome`). `/util
 ### 7.2 Prefisso (`prefix`)
 
 - Due modalità: `scoreboard` (default; team vanilla `sw_<uuid>`, prefisso in tab list, nametag e chat) oppure `events` (eventi/mixin granulari: `applyToTabList`, `applyToDisplayName`, `applyToChat`; senza nametag sopra la testa; non attivare `applyToDisplayName` e `applyToChat` insieme).
-- `prefix.format` (default `§6[{rank}] §f`) con `{rank}` = displayName del gruppo principale e `{player}`; colori legacy `§`/`&`.
+- `prefix.format` (default `§6[{rank}] §f`) con `{rank}` = displayName del gruppo principale e `{player}`; colori legacy `§`/`&`. Dalla 0.29.1, se `{rank}` (o `{addon}`) inizia con codici legacy ed è preceduto da una parentesi aperta (`[`, `(`, `<`, `{`), quei codici vengono copiati prima della parentesi: `&9Helper` con `§6[{rank}] §f` → `[Helper]` tutto blu, `&2SURVIVOR` → `[SURVIVOR]` verde scuro, `Admin` → `[Admin]` oro invariato.
 - `prefix.addonFormat` (default `§b[{addon}] §f`) accoda le etichette dei gruppi secondari: es. Admin + VIP → `[Admin] [VIP] Dev`.
 - Override per giocatore: `/utils prefix set <player> <testo...>` e `/utils prefix clear <player>` (salvato in `serverwelcome:prefix`, attivo solo con `customOverridesEnabled = true`).
 - Nome visualizzato di un gruppo: `/utils group displayname <gruppo> <nome...>` oppure `displayName` in `serverwelcome-groups.toml` + `/utils reload`.
@@ -497,6 +497,7 @@ Comando principale **`/utils`** (alias `/serverutils`, `/serverwelcome`). `/util
 - **Novità 0.28.0 — kit personalizzabili**: la creazione resta invariata (`/utils kit create <id> [nome...]`); dopo la creazione l'admin imposta nome (`/utils kit displayname <id> <nome...>`), descrizione (`/utils kit description <id> <testo...>|clear`) e icona (`/utils kit icon <id>|clear`, oggetto nella mano principale del player). Nel negozio l'icona personalizzata sostituisce il primo oggetto del kit (componenti/NBT preservati, quantità 1), il titolo è il `displayName` e la descrizione, se presente, compare in cima alla lore (righe da `\n`/`\R`, colori legacy, grigio non corsivo, riga vuota separatrice prima di tipo/prezzo/stato/cooldown/numero oggetti). Campi TOML opzionali `description` e `icon`; i file 0.27.0 restano validi senza migrazione; gli altri comandi kit preservano descrizione e icona.
 - **Novità 0.28.0 — riscatto automatico al primo join**: con `/utils kit firstjoin <id> on|off` (campo `firstJoin`, default `false`) l'admin sceglie se un kit va riscattato automaticamente al primo join di ogni player. Non è un omaggio: la mod esegue un riscatto automatico una sola volta (oggetti in inventario o a terra se pieno, `permanent` marcato come sbloccato, suono di riscatto, messaggi IT/EN `Al primo join hai riscattato automaticamente il kit %s.` / `You automatically claimed the kit %s on your first join.`) e applica lo stesso cooldown del kit: il player non può riprenderlo finché il cooldown non è scaduto, poi riscatta/acquista normalmente (i `single` restano acquistabili singolarmente). Il primo join è gestito una sola volta con il flag `serverwelcome:kit_first_join` in `PlayerPersisted` (marcato anche senza kit); i player già inizializzati non ricevono riscatti retroattivi. Nel negozio i kit interessati mostrano la riga dorata `Riscatto automatico al primo join` / `Automatic claim on first join` e `/utils kit list` il tag `[riscatto automatico al primo join]`.
 - **Novità 0.29.0 — permessi wildcard e comandi vanilla nei gruppi**: `/utils group perm add|remove` accetta `*` (`worldedit.*`, `minecraft.command.*`, `serverwelcome.*`, `*`) e il match interno è glob case-sensitive (`InternalGroups.permissionMatches`). I comandi vanilla con requisito di livello (`/gamemode`, `/time`, `/tp`, `/give`, ...) possono essere concessi dal gruppo interno con `minecraft.command.<radice>` (es. `minecraft.command.gamemode`, `minecraft.command.time`, `minecraft.command.*`): `VanillaCommandPermissions` avvolge i requisiti `PermissionProviderCheck` all'avvio e verifica il chiamante reale (`PermissionManager.callerPlayer`, anti `/execute as`), mantenendo OP/console/RCON; l'albero comandi viene reinviato subito dopo le modifiche ai gruppi. I suggerimenti Tab includono `minecraft.command.*` e un nodo per ogni comando vanilla con requisito di livello. I gruppi interni restano visibili solo alla mod: `worldedit.*` è accettato/salvato ma per i plugin Bukkit serve bridge/forwarding o plugin permessi esterno.
+- **Novità 0.29.1 — colore della parentesi aperta del prefisso**: se il `displayName` di un gruppo inizia con codici legacy (`&9Helper`, `&2SURVIVOR`, `&l&9Helper`), `TextParser.hoistLeadingStyle` copia quei codici prima della parentesi aperta del formato (`prefix.format` per `{rank}`, `prefix.addonFormat` per `{addon}`, override `/utils prefix set` con `{rank}`): con `§6[{rank}] §f` e `&9Helper` si ottiene `[Helper]` tutto blu (parentesi aperta compresa); con `&2SURVIVOR` `[SURVIVOR]` tutto verde scuro; `&eVIP` addon → `[VIP]` giallo; senza codici iniziali il formato resta invariato (`[Admin]` oro). Se il placeholder non è preceduto da parentesi aperta (`[`, `(`, `<`, `{`) non cambia nulla.
 - **Novità 0.29.0 — aggiornamento automatico affidabile**: su Windows `launch-update.ps1` avvia il helper `apply-update.ps1` in modo distaccato (WMI `Win32_Process.Create`, fallback `Start-Process`), che sostituisce il jar all'arresto del server; se un aggiornamento resta in sospeso, `cleanupOnStart` conserva marcatore e jar pronto e `UpdateCore.resumePending` riavvia il helper all'avvio successivo; i file residui in `config/serverwelcome-update/` vengono rimossi quando non c'è pending. Da 0.27.0/0.28.0 a 0.29.0 serve una volta l'installazione manuale del nuovo jar.
 
 ### 7.6 Teleportazione (`teleportation` + `homes`, `warps`, `tpa`)
@@ -608,7 +609,7 @@ Chiavi nel playerdata (namespace `serverwelcome`), dentro `PlayerPersisted` su N
 - Cartella **`website/`** del repository: sito statico HTML/CSS/JS senza build, pubblicato da GitHub Pages tramite `.github/workflows/pages.yml` (deploy a ogni push su `main`).
 - Pagine: `index.html` (home), `features.html` (funzionalità), `modules.html` (moduli), `commands.html` (comandi), `configuration.html` (configurazione), `download.html` (download e changelog recente), `installation.html` (installazione), `faq.html` (domande frequenti), `assets/css/style.css`, `assets/js/main.js`, `server.js`, `.nojekyll`.
 - Stile: tema chiaro, `--accent: #234e70`, `--accent-hover: #1a3b55`, `--accent-soft: #f0f5f9`, `--ink: #1c2430`, sfondo `#fafbfc`, font di sistema; sidebar di navigazione con tutte le pagine, riquadro versione (`0.28.0`), footer con `Server Utils 0.28.0 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)` e `NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21`.
-- Nella sidebar di ogni pagina va mostrata la versione corrente (0.29.0) e le voci: Panoramica, Funzionalità, Moduli, Comandi, Configurazione, Installazione, Download, FAQ.
+- Nella sidebar di ogni pagina va mostrata la versione corrente (0.29.1) e le voci: Panoramica, Funzionalità, Moduli, Comandi, Configurazione, Installazione, Download, FAQ.
 - Link da usare: repository GitHub, release “latest” (`https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest`), sito Pages (`https://alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod/`).
 - **Cosa aggiornare a ogni nuova release**: numero di versione in tutte le pagine (sidebar, footer, download, tabella jar, esempi di build), nomi dei jar (`serverutils-<ver>-neoforge.jar`, `serverutils-<ver>-fabric.jar`, `serverutils-<ver>-fabric-loader0.19.2.jar`), dimensioni, sezione “Novità della <ver>” in `download.html`/`features.html`, elenco moduli (oggi 17), elenco comandi, FAQ.
 
@@ -661,10 +662,10 @@ Chiavi nel playerdata (namespace `serverwelcome`), dentro `PlayerPersisted` su N
 | `README.md` | Panoramica del progetto, funzionalità, struttura, build, requisiti |
 | `CHANGELOG.md` / `fabric/CHANGELOG.md` | Changelog dettagliato per versione (NeoForge / Fabric), con test eseguiti |
 | `docs/CONFIGURAZIONE.md` | Guida completa a configurazione, opzioni, comandi, esempi |
-| `docs/ARCHITETTURA_TECNICA.md` | Architettura e dettagli implementativi (sezioni 1-34, incluse §25 spawn, §26 PermissionAdvisor, §27 ClearLag, §28 aggiornamento automatico, §29 Login, §30 Custom Heads, §31 Login/kit/avviso admin, §32 kit personalizzabili/riscatto automatico al primo join, §33 permessi wildcard/comandi vanilla e §34 aggiornamento automatico affidabile) |
-| `docs/VERIFICHE_TECNICHE.md` | Verifiche e test eseguiti (sezione §42 per 0.29.0, §41 per 0.28.0, §40 per 0.27.0, §39 per 0.26.0 e 0.26.1) |
+| `docs/ARCHITETTURA_TECNICA.md` | Architettura e dettagli implementativi (sezioni 1-35, incluse §25 spawn, §26 PermissionAdvisor, §27 ClearLag, §28 aggiornamento automatico, §29 Login, §30 Custom Heads, §31 Login/kit/avviso admin, §32 kit personalizzabili/riscatto automatico al primo join, §33 permessi wildcard/comandi vanilla, §34 aggiornamento automatico affidabile e §35 prefisso/parentesi colorata) |
+| `docs/VERIFICHE_TECNICHE.md` | Verifiche e test eseguiti (sezione §43 per 0.29.1, §42 per 0.29.0, §41 per 0.28.0, §40 per 0.27.0, §39 per 0.26.0 e 0.26.1) |
 | `docs/RISCHI_E_TEST.md` | Rischi (rischio 27 aggiornamento automatico, 26 permessi wildcard/comandi vanilla, 25 kit personalizzabili/riscatto automatico al primo join, 24 avviso aggiornamenti/Login, 23 Custom Heads), compatibilità, piano di test e checklist |
-| `docs/PIANO_E_PIPELINE.md` | Fasi di sviluppo e pipeline operativa (Fase 36 per la 0.29.0, Fase 35 per la 0.28.0, Fase 34 per la 0.27.0, Fase 33-bis per la 0.26.1) |
+| `docs/PIANO_E_PIPELINE.md` | Fasi di sviluppo e pipeline operativa (Fase 37 per la 0.29.1, Fase 36 per la 0.29.0, Fase 35 per la 0.28.0, Fase 34 per la 0.27.0, Fase 33-bis per la 0.26.1) |
 | `docs/PORTING_FABRIC.md` | Parità NeoForge ↔ Fabric e differenze strutturali |
 | `docs/NEOFORGE.md` | Note su ambiente NeoForge/ArcLight |
 | `docs/README.md` | Indice della documentazione e stato per versione |
