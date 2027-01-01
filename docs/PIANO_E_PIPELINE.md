@@ -471,6 +471,14 @@ Mod NeoForge **server-only** per ArcLight 1.21.11 che gestisce:
 
 **Deliverable**: con un `displayName` di gruppo che inizia con codici colore legacy (es. `&9Helper`, `&2SURVIVOR`) la parentesi aperta del prefisso prende lo stesso colore del nome, sia per il gruppo principale (`{rank}`) sia per gli aggiuntivi (`{addon}`); senza colori iniziali il formato resta invariato.
 
+### Fase 38 - Permessi al respawn e bridge Fabric per WorldEdit (versione 0.29.2)
+
+- [x] **Respawn**: `perms/RespawnSync` (Fabric `COPY_FROM` + `AFTER_RESPAWN`; NeoForge `PlayerEvent.Clone` + `PlayerRespawnEvent`) copia esplicitamente i dati persistiti e riapplica prefisso e albero comandi; registrato in `ServerWelcomeMod`.
+- [x] **WorldEdit Fabric**: `perms/FabricPermissionBridge` registra `PermissionCheckEvent` di `fabric-permissions-api`, concede i permessi dei gruppi interni (esatti o wildcard `worldedit.*`, normalizzazione `:` → `.`) sul chiamante reale e lascia `DEFAULT` a LuckPerms/OP.
+- [x] **Build e docs**: 3 jar 0.29.2 (NeoForge 616.690, Fabric 1.030.245, variante 0.19.2 1.030.242 byte), documentazione e sito aggiornati a 0.29.2; test runtime lasciati all'utente su richiesta.
+
+**Deliverable**: dopo morte/respawn gruppo, permessi, prefisso e comandi restano attivi senza uscire/rientrare; su Fabric i permessi dei gruppi interni (es. `worldedit.*`) sono visibili anche a WorldEdit e ai mod basati su `fabric-permissions-api`.
+
 ## Ordine di priorità (se il tempo è limitato)
 
 1. Gruppi/permessi interni (valore alto, rischio basso).

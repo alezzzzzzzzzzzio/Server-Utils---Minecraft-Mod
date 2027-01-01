@@ -2,9 +2,9 @@
 
 Documentazione di progetto per **Server Utils** (mod id interno `serverwelcome`, nome storico poi rinominato), una **mod solo lato server** (i player non devono installare *questa* mod) pensata per un server ibrido **ArcLight** su **Minecraft 1.21.11**. Comando principale `/utils` (alias `/serverutils`, `/serverwelcome`).
 
-Sono disponibili due progetti con la stessa versione (**0.29.1**) e lo stesso comportamento di gioco, organizzati nello stesso repository GitHub:
+Sono disponibili due progetti con la stessa versione (**0.29.2**) e lo stesso comportamento di gioco, organizzati nello stesso repository GitHub:
 - radice del repository (ex `server-welcome-mod/`) — versione **NeoForge 21.11.42** (riferimento, per ArcLight), vedi `NEOFORGE.md`;
-- `fabric/` (ex `server-welcome-fabric/`) - versione **Fabric** (Loader 0.20.1, Fabric API 0.141.7+1.21.11), stesso mod id/versione/artefatto `serverutils-0.29.1.jar`; dettagli e differenze strutturali in `PORTING_FABRIC.md` e `fabric/README.md`.
+- `fabric/` (ex `server-welcome-fabric/`) - versione **Fabric** (Loader 0.20.1, Fabric API 0.141.7+1.21.11), stesso mod id/versione/artefatto `serverutils-0.29.2.jar`; dettagli e differenze strutturali in `PORTING_FABRIC.md` e `fabric/README.md`.
 
 > **Percorsi in questa documentazione**: i documenti storici citano `server-welcome-mod/` e `server-welcome-fabric/` come cartelle locali; nel repository GitHub il progetto NeoForge è nella **radice** e il progetto Fabric è in **`fabric/`** (i file di configurazione e i percorsi interni come `run/config/...` o `build/libs/...` restano invariati nelle rispettive cartelle). La documentazione è in `docs/`, il sito in `website/`.
 
@@ -53,7 +53,7 @@ Sono disponibili due progetti con la stessa versione (**0.29.1**) e lo stesso co
 - **Attenzione**: in 1.21.11 i letti sono 16 blocchi separati (`white_bed` … `black_bed`), non esiste `minecraft:bed`. In config si usa il tag `#minecraft:beds` (oppure wildcard `*_bed`).
 - Gli item frame sono **entità** (`minecraft:item_frame`, `minecraft:glow_item_frame`), non blocchi.
 
-## Struttura repository (stato 0.29.1 - Server Utils: Fase 6 + economia + kit con cooldown e formati durata + help/info + moduli + teleportazione + negozio + suoni + permessi multi-gruppo + player management + messaggi automatici per-broadcast con suono + ShortCommands + hardening sicurezza permessi + modulo spawn + suggerimenti permessi da plugin/mod + modulo ClearLag + aggiornamento automatico + modulo Login + modulo Custom Heads + spawn di login/blocco movimento + /kit e schede con teste + avviso aggiornamenti admin + kit personalizzabili con icona, nome e descrizione)
+## Struttura repository (stato 0.29.2 - Server Utils: Fase 6 + economia + kit con cooldown e formati durata + help/info + moduli + teleportazione + negozio + suoni + permessi multi-gruppo + player management + messaggi automatici per-broadcast con suono + ShortCommands + hardening sicurezza permessi + modulo spawn + suggerimenti permessi da plugin/mod + modulo ClearLag + aggiornamento automatico + modulo Login + modulo Custom Heads + spawn di login/blocco movimento + /kit e schede con teste + avviso aggiornamenti admin + kit personalizzabili con icona, nome e descrizione)
 
 ```
 server-welcome-mod/
@@ -154,14 +154,14 @@ server-welcome-mod/
 │     └─ CustomHeadsCommands.java           # /customheads [categoria] e /utils heads list|info|add|remove|rename|settexture|setcategory|give|reload, category list|add|rename|seticon|remove|move (0.26.0)
 ├─ run/                                     # server dev (ignorata da Git): eula, server.properties, config/
 ├─ run-client/                              # client dev (ignorata da Git), separata da run/
-├─ build/libs/serverutils-0.29.1.jar        # build/release 0.29.1 (include fix colore parentesi aperta del prefisso)
+├─ build/libs/serverutils-0.29.2.jar        # build/release 0.29.2 (permessi al respawn + bridge Fabric per WorldEdit)
 ├─ CHANGELOG.md
 └─ README.md
 ```
 
 Pianificati: estensione opzionale `optional-bridge-plugin/` (plugin Bukkit bridge, Fase 9).
 
-### Progetto Fabric (`server-welcome-fabric/`, 0.29.1)
+### Progetto Fabric (`server-welcome-fabric/`, 0.29.2)
 
 ```
 server-welcome-fabric/
@@ -178,7 +178,7 @@ server-welcome-fabric/
 │  ├─ mixin/ServerGamePacketListenerImplChatMixin.java   # events: corpo messaggio di chat
 │  └─ … (stessi package/classi di server-welcome-mod: config, module, join, dialog, economy, interaction, kit, sound, shop, teleport, perms, player, prefix, text, broadcast, command, login, customheads)
 ├─ run/ e run-client/                                    # ambienti dev Fabric (ignorati da Git)
-├─ build/libs/serverutils-0.29.1.jar                     # 1.026.517 byte, include META-INF/jars/{core,toml,fabric-permissions-api}
+├─ build/libs/serverutils-0.29.2.jar                     # 1.030.245 byte, include META-INF/jars/{core,toml,fabric-permissions-api}
 ├─ CHANGELOG.md
 └─ README.md
 ```
@@ -198,6 +198,7 @@ Differenze rispetto a NeoForge (solo strutturali): `fabric.mod.json`/`ModInitial
 ## Stato
 
 - Documentazione completa in questa root.
+- **0.29.2 — Permessi al respawn e bridge Fabric per WorldEdit (`fabric-permissions-api`)** (NeoForge + Fabric; `ARCHITETTURA_TECNICA.md` §36, `VERIFICHE_TECNICHE.md` §44, `RISCHI_E_TEST.md` checklist 0.29.2, `CONFIGURAZIONE.md`, `PORTING_FABRIC.md` §5.18, `CHANGELOG.md` [0.29.2] dei due progetti): `perms/RespawnSync` copia esplicitamente i dati persistiti (`serverwelcome:persisted` su Fabric, `PlayerPersisted` su NeoForge) e riapplica prefisso e albero comandi al respawn, così gruppo/permessi/prefisso non si perdono morendo; `perms/FabricPermissionBridge` registra `PermissionCheckEvent` di `fabric-permissions-api` e concede i permessi dei gruppi interni (es. `worldedit.*`) a WorldEdit Fabric e agli altri mod dell'API, con fallback `DEFAULT` per LuckPerms/OP. Build 0.29.2: NeoForge 616.690 byte, Fabric 1.030.245 byte, variante 0.19.2 1.030.242 byte. Test runtime lasciati all'utente su richiesta.
 - **0.29.1 — Prefisso: la parentesi aperta prende il colore del displayName del gruppo** (NeoForge + Fabric; `ARCHITETTURA_TECNICA.md` §35, `VERIFICHE_TECNICHE.md` §42, `RISCHI_E_TEST.md` checklist 0.29.1, `CONFIGURAZIONE.md`, `PORTING_FABRIC.md` §5.17, `CHANGELOG.md` [0.29.1] dei due progetti): `TextParser.hoistLeadingStyle` copia i codici legacy iniziali di `{rank}`/`{addon}` prima della parentesi aperta del formato (`&9Helper` con `§6[{rank}] §f` → `[Helper]` tutto blu; `&2SURVIVOR` → `[SURVIVOR]` verde scuro; `&eVIP` addon → `[VIP]` giallo); senza codici iniziali nel displayName il formato resta invariato (`[Admin]` oro). Build 0.29.1: NeoForge 614.730 byte, Fabric 1.026.517 byte, variante 0.19.2 1.026.516 byte.
 - **0.29.0 — Permessi wildcard e comandi vanilla nei gruppi, aggiornamento automatico affidabile su Windows** (NeoForge + Fabric; `ARCHITETTURA_TECNICA.md` §33-§34, `VERIFICHE_TECNICHE.md` §42, `RISCHI_E_TEST.md` rischi 26-27 + checklist, `CONFIGURAZIONE.md`, `PORTING_FABRIC.md` §5.16, `CHANGELOG.md` [0.29.0] dei due progetti): `/utils group perm add|remove` accetta `*` (`worldedit.*`, `minecraft.command.*`, `serverwelcome.*`, `*`) e `InternalGroups.has` fa match glob con `*`; i comandi vanilla con requisito di livello (`/gamemode`, `/time`, `/tp`, `/give`, ...) sono concedibili dal gruppo interno con `minecraft.command.<radice>` (controllo sul chiamante reale, OP/console/RCON invariati, albero comandi aggiornato subito, suggerimenti Tab con `minecraft.command.*` e i nodi disponibili); i gruppi interni restano visibili solo alla mod (per `worldedit.*` su Bukkit serve bridge/forwarding o plugin permessi esterno). Aggiornamento automatico: helper Windows distaccato via WMI (`launch-update.ps1`), `cleanupOnStart` conserva marcatore/jar pronto se il pending non è applicato e `resumePending` riavvia il helper, pulizia residui quando non c'è pending; da 0.27.0/0.28.0 a 0.29.0 serve una volta l'installazione manuale. Build 0.29.0: NeoForge 613.922 byte, Fabric 1.025.684 byte, variante 0.19.2 1.025.682 byte.
 - **0.28.0 — Kit personalizzabili (icona, nome, descrizione) e riscatto automatico al primo join** (NeoForge + Fabric; `ARCHITETTURA_TECNICA.md` §32, `VERIFICHE_TECNICHE.md` §41, `RISCHI_E_TEST.md` rischio 25 + checklist, `CONFIGURAZIONE.md`, `PORTING_FABRIC.md` §5.15, `CHANGELOG.md` [0.28.0] dei due progetti): `/utils kit description <id> <testo...>|clear` (max 256 caratteri, colori legacy `&`/`§`, `\n` per andare a capo), `/utils kit icon <id>|clear` (usa l'oggetto nella mano principale del player, ne preserva componenti/NBT e quantità 1), `/utils kit displayname <id> <nome...>` già esistente; nel negozio l'icona personalizzata sostituisce il primo oggetto del kit e la descrizione compare in cima alla lore (grigia, non corsiva, con riga vuota); `serverwelcome-kits.toml` ha i campi opzionali `description`, `icon` e `firstJoin` (file 0.27.0 compatibili senza migrazione); creazione kit invariata. **Riscatto automatico al primo join**: `/utils kit firstjoin <id> on|off` (campo `firstJoin = true|false`, default `false`), al primo join i kit scelti vengono riscattati automaticamente una sola volta con oggetti, sblocco `permanent`, suono, messaggi IT/EN e lo stesso cooldown del kit (dopo il cooldown si può riscattare di nuovo; `single` resta acquistabile); flag `serverwelcome:kit_first_join` in `PlayerPersisted`, nessun riscatto retroattivo per player già inizializzati, `JoinPipeline` chiama `KitManager.applyOnJoin` dopo l'economia se il modulo `kits` è attivo; tooltip negozio con `Riscatto automatico al primo join` e tag `[riscatto automatico al primo join]` in `/utils kit list`; build 0.28.0: NeoForge 605.820 byte, Fabric 1.017.594 byte, variante 0.19.2 1.017.592 byte.

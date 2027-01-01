@@ -29,7 +29,7 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.29.1</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.29.2</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
@@ -112,6 +112,7 @@ displayName = "Admin"
 type = "primary"
 permissions = ["serverwelcome.admin"]</code></pre>
       <p>Gestione da comando: <code>/utils group list|create|delete|set|add|remove|type|displayname|perm add|remove</code>. Dopo una modifica manuale eseguire <code>/utils reload</code>.</p>
+      <p><strong>WorldEdit e respawn (0.29.2):</strong> su Fabric <code>FabricPermissionBridge</code> espone i permessi dei gruppi interni tramite <code>fabric-permissions-api</code>, quindi <code>worldedit.*</code> (o nodi specifici come <code>worldedit.selection.pos</code>, <code>worldedit.region.set</code>) funziona con WorldEdit Fabric senza OP; su NeoForge/ArcLight con WorldEdit plugin Bukkit serve bridge/forwarding o plugin permessi esterno. <code>RespawnSync</code> copia i dati persistiti e riapplica prefisso/albero comandi dopo la morte, così gruppo, permessi e prefisso non si perdono fino al relog.</p>
       <p><strong>Colore della parentesi aperta (0.29.1):</strong> con <code>prefix.format = "§6[{rank}] §f"</code> e un gruppo con <code>displayName = "&amp;9Helper"</code> il prefisso diventa <code>§6§9[&amp;9Helper] §f</code> → <code>[Helper]</code> tutto blu, parentesi aperta compresa; <code>&amp;2SURVIVOR</code> → <code>[SURVIVOR]</code> verde scuro; <code>Admin</code> senza codici iniziali resta <code>[Admin]</code> oro. Vale anche per <code>prefix.addonFormat</code> (<code>{addon}</code>, es. <code>&amp;eVIP</code> → <code>[VIP]</code> giallo) e per gli override <code>/utils prefix set</code> con <code>{rank}</code>.</p>
       <h3>Permessi wildcard e comandi vanilla nei gruppi (0.29.0)</h3>
       <ul>
@@ -353,7 +354,7 @@ customheads = true</code></pre>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.29.1 - mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.29.2 - mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

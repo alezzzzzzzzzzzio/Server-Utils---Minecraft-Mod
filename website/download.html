@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Download — Server Utils</title>
-  <meta name="description" content="Scarica Server Utils 0.29.1 per Minecraft 1.21.11 / NeoForge 21.11.42 o Fabric.">
+  <meta name="description" content="Scarica Server Utils 0.29.2 per Minecraft 1.21.11 / NeoForge 21.11.42 o Fabric.">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -29,13 +29,13 @@
           <li><a href="download.html" class="active">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.29.1</strong> · 01/01/2027</div>
+      <div class="sidebar-meta"><strong>0.29.2</strong> · 01/01/2027</div>
     </aside>
 
     <main class="content">
       <div class="page-head">
         <h1>Download</h1>
-        <p>Versione 0.29.1 (01/01/2027) per Minecraft 1.21.11. Mod ID interno <code>serverwelcome</code>. Solo lato server: il JAR va in <code>mods/</code> sul server dedicato. Dalla 0.25.0 in poi gli aggiornamenti si possono fare con <code>/utils update</code> + riavvio del server; <strong>da 0.27.0/0.28.0 a 0.29.x serve una volta l'installazione manuale</strong> del nuovo jar (il vecchio helper Windows può non applicare il pending alla chiusura del server), dalla 0.29.0 in poi il nuovo helper è distaccato, riprende un pending all'avvio e <code>/utils update</code> funziona da solo (verificato con l'aggiornamento reale 0.29.0 → 0.29.1). La <strong>0.29.1</strong> corregge il prefisso: se il <code>displayName</code> di un gruppo inizia con colori legacy (es. <code>&amp;9Helper</code>, <code>&amp;2SURVIVOR</code>) anche la parentesi aperta prende lo stesso colore (<code>[Helper]</code> tutto blu invece di <code>[</code> oro dal formato). Restano incluse le novità 0.29.0 (permessi wildcard <code>worldedit.*</code>/<code>minecraft.command.*</code>/<code>*</code>, comandi vanilla nei gruppi <code>minecraft.command.gamemode</code>/<code>minecraft.command.time</code> con suggerimenti Tab) e 0.28.0 (kit personalizzabili e riscatto automatico al primo join).</p>
+        <p>Versione 0.29.2 (01/01/2027) per Minecraft 1.21.11. Mod ID interno <code>serverwelcome</code>. Solo lato server: il JAR va in <code>mods/</code> sul server dedicato. Dalla 0.25.0 in poi gli aggiornamenti si possono fare con <code>/utils update</code> + riavvio del server; <strong>da 0.27.0/0.28.0 a 0.29.x serve una volta l'installazione manuale</strong> del nuovo jar (il vecchio helper Windows può non applicare il pending alla chiusura del server), dalla 0.29.0 in poi il nuovo helper è distaccato, riprende un pending all'avvio e <code>/utils update</code> funziona da solo (verificato con l'aggiornamento reale 0.29.0 → 0.29.1). La <strong>0.29.2</strong> corregge due problemi: i <strong>permessi/gruppo/prefisso non si perdono più alla morte</strong> (copia esplicita dei dati al respawn e refresh di prefisso/albero comandi) e su Fabric un nuovo bridge <code>fabric-permissions-api</code> rende i permessi dei gruppi interni visibili a <strong>WorldEdit Fabric</strong> e agli altri mod dell'API (es. <code>worldedit.*</code> → <code>worldedit.selection.pos</code>, <code>worldedit.region.set</code>); su NeoForge/ArcLight con WorldEdit plugin Bukkit resta necessario bridge/forwarding o plugin permessi esterno. Restano incluse le novità 0.29.1 (colore della parentesi aperta del prefisso), 0.29.0 (permessi wildcard/comandi vanilla nei gruppi) e 0.28.0 (kit personalizzabili e riscatto automatico al primo join).</p>
       </div>
 
       <h2>Piattaforme</h2>
@@ -47,34 +47,34 @@
         </div>
         <div class="card">
           <h3>GitHub Releases</h3>
-          <p>Release più recente (tag <code>v0.29.1</code>) con tutti gli asset.</p>
+          <p>Release più recente (tag <code>v0.29.2</code>) con tutti gli asset.</p>
           <div class="card-cta"><a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest" class="btn btn-primary" target="_blank" rel="noopener">Apri la release</a></div>
         </div>
       </div>
 
-      <h2>Asset della release 0.29.1</h2>
+      <h2>Asset della release 0.29.2</h2>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Server</th><th>File</th><th>Dimensione</th><th>Requisiti</th></tr></thead>
           <tbody>
-            <tr><td>NeoForge / ArcLight</td><td><code>serverutils-0.29.1-neoforge.jar</code></td><td>614.730 byte</td><td>Minecraft 1.21.11, NeoForge 21.11.42, Java 21</td></tr>
-            <tr><td>Fabric</td><td><code>serverutils-0.29.1-fabric.jar</code></td><td>1.026.517 byte</td><td>Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
-            <tr><td>Fabric (Loader 0.19.2)</td><td><code>serverutils-0.29.1-fabric-loader0.19.2.jar</code></td><td>1.026.516 byte</td><td>Minecraft 1.21.11, Fabric Loader 0.19.2, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
+            <tr><td>NeoForge / ArcLight</td><td><code>serverutils-0.29.2-neoforge.jar</code></td><td>616.690 byte</td><td>Minecraft 1.21.11, NeoForge 21.11.42, Java 21</td></tr>
+            <tr><td>Fabric</td><td><code>serverutils-0.29.2-fabric.jar</code></td><td>1.030.245 byte</td><td>Minecraft 1.21.11, Fabric Loader ≥ 0.20.1, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
+            <tr><td>Fabric (Loader 0.19.2)</td><td><code>serverutils-0.29.2-fabric-loader0.19.2.jar</code></td><td>1.030.242 byte</td><td>Minecraft 1.21.11, Fabric Loader 0.19.2, Fabric API 0.141.7+1.21.11, Java 21</td></tr>
           </tbody>
         </table>
       </div>
-      <p>I due jar Fabric hanno dimensione quasi identica (1.026.517 byte standard, 1.026.516 byte variante) e <code>fabric.mod.json</code> diverso (<code>fabricloader &gt;=0.20.1</code> vs <code>&gt;=0.19.2</code>). Il jar va in <code>mods/</code> sul server, non sul client. La variante Loader 0.19.2 è compilata con lo stesso codice; l'aggiornamento reale 0.29.0 → 0.29.1 è stato eseguito su server Fabric Loader 0.19.2 con il nuovo helper distaccato. <br>SHA-256: NeoForge <code>80e5469ebbd6d0182887497817f49c9598621ef2413736fa66bf195228ffa343</code>; Fabric <code>1421e2e566fe06fa84e964e6d1781c2b286c8084cfdf6f221a92027e86927c0c</code>; variante Loader 0.19.2 <code>84c040c424f6d00285687e56a6d08da16eefb66b59b851e0dd42def6d4638b4c</code>. Da 0.27.0/0.28.0 a 0.29.x serve una volta l'installazione manuale del nuovo jar; dalla 0.29.0 in poi <code>/utils update</code> usa il nuovo helper distaccato.</p>
+      <p>I due jar Fabric hanno dimensione quasi identica (1.030.245 byte standard, 1.030.242 byte variante) e <code>fabric.mod.json</code> diverso (<code>fabricloader &gt;=0.20.1</code> vs <code>&gt;=0.19.2</code>). Il jar va in <code>mods/</code> sul server, non sul client. Build NeoForge/Fabric/variante 0.19.2 riuscite; i test runtime in gioco della 0.29.2 sono lasciati all'utente su sua richiesta. <br>SHA-256: NeoForge <code>307bb8260c692415bf5c98984dec3bb41688779de3e9911a332bbc6cb1beb55f</code>; Fabric <code>ae9bec0a6a981346c340efaf20ce0e08d69445081112367effb59b77f0c2b289</code>; variante Loader 0.19.2 <code>c658f5fb89bbc14989eb4f714d32f5b5918c9825d950077abc920c3b7b219f4f</code>. Da 0.27.0/0.28.0 a 0.29.x serve una volta l'installazione manuale del nuovo jar; dalla 0.29.0 in poi <code>/utils update</code> usa il nuovo helper distaccato.</p>
 
       <h2>Compilazione dal sorgente</h2>
       <pre><code># NeoForge (radice)
-.\gradlew.bat build                      # build/libs/serverutils-0.29.1.jar (JDK 21)
+.\gradlew.bat build                      # build/libs/serverutils-0.29.2.jar (JDK 21)
 
 # Fabric (cartella fabric/)
-.\gradlew.bat build                      # fabric/build/libs/serverutils-0.29.1.jar (Gradle con JDK 25, toolchain Java 21)
+.\gradlew.bat build                      # fabric/build/libs/serverutils-0.29.2.jar (Gradle con JDK 25, toolchain Java 21)
 
 # Variante Fabric Loader 0.19.2
 .\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2
-# → serverutils-fabric-loader0.19.2-0.29.1.jar</code></pre>
+# → serverutils-fabric-loader0.19.2-0.29.2.jar</code></pre>
 
       <h2>Dopo il download</h2>
       <ol>
@@ -128,7 +128,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.29.1 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.29.2 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

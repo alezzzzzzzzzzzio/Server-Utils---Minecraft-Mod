@@ -613,3 +613,13 @@ eoforge.mods.toml\/\abric.mod.json\, licenza \All Rights Reserved\/\All-Rights-
 - [x] Documentazione e sito aggiornati a 0.29.1.
 - [x] Aggiornamento reale 0.29.0 → 0.29.1 (nuovo helper distaccato) su server Fabric Loader 0.19.2 reale: RCON `utils update` → verifica `84c040c4...` → `script di aggiornamento avviato in modo distaccato (PID 19100)` / `WMI 19100` → `stop` → `Aggiornamento applicato` in `mods/` e marcatore rimosso → riavvio `serverwelcome 0.29.1` con pulizia `apply-update.ps1`/`launch-update.ps1`; `PostRelease291` 6/6 PASS con API GitHub reale (release `v0.29.1` id `506662953`, tag sul commit `4a40e47`, 3 asset, `releases/latest` = `v0.29.1`, Pages aggiornato a 0.29.1 su tutte le pagine); CI `Build` e `Deploy website` verdi.
 
+## Checklist 0.29.2 (NeoForge + Fabric)
+
+- [x] Respawn Fabric: `RespawnSync.register()` con `ServerPlayerEvents.COPY_FROM` (copia esplicita `serverwelcome:persisted`) e `AFTER_RESPAWN` (refresh prefisso + `refreshCommandTrees`); registrato in `ServerWelcomeMod.onInitialize`.
+- [x] Respawn NeoForge: `RespawnSync.onPlayerClone` (copia `PlayerPersisted` se assente) e `onPlayerRespawn` (refresh prefisso + albero comandi) registrati su `NeoForge.EVENT_BUS`.
+- [x] Bridge Fabric: `FabricPermissionBridge` registra `PermissionCheckEvent.EVENT`, risolve il chiamante reale, concede i permessi dei gruppi interni esatti o wildcard (`worldedit.*`, `minecraft.command.*`, `serverwelcome.*`) e normalizza `:` in `.`; `DEFAULT` per LuckPerms/OP.
+- [x] Build 0.29.2: NeoForge 616.690 byte (SHA-256 `307bb826...`), Fabric 1.030.245 byte (SHA-256 `ae9bec0a...`), variante 0.19.2 1.030.242 byte (SHA-256 `c658f5fb...`); `gradlew build` riuscito.
+- [~] Test runtime in gioco (morte/respawn e WorldEdit Fabric): lasciati all'utente su sua richiesta; da verificare sul server reale con il jar 0.29.2.
+- [~] Verifica post-release `PostRelease292`: dopo la pubblicazione.
+- [x] Documentazione e sito aggiornati a 0.29.2.
+

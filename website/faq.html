@@ -29,7 +29,7 @@
           <li><a href="download.html">Download</a></li>
         </ul>
       </nav>
-      <div class="sidebar-meta"><strong>0.29.1</strong> · NeoForge 21.11.42</div>
+      <div class="sidebar-meta"><strong>0.29.2</strong> · NeoForge 21.11.42</div>
     </aside>
 
     <main class="content">
@@ -68,6 +68,14 @@
         <p>Nei comandi in chat si usano i codici con <code>&amp;</code>, ad esempio <code>/utils prefix set Dev &amp;6[Capo] &amp;f</code>. Nei file TOML sono validi sia <code>&amp;</code> sia il codice sezione <code>§</code>. Entrambe le forme vengono convertite dai parser della mod.</p>
       </div>
 
+      <div class="qa">
+        <h3>Perché morendo perdo gruppo/permessi/prefisso e tornano solo uscendo e rientrando?</h3>
+        <p>Fino alla 0.29.1 il respawn poteva lasciare il nuovo <code>ServerPlayer</code> senza il compound persistito della mod (o senza prefisso/albero comandi aggiornati), quindi finché non si rientrava il gruppo interno risultava assente. Dalla 0.29.2 <code>perms/RespawnSync</code> copia esplicitamente i dati al respawn (Fabric <code>ServerPlayerEvents.COPY_FROM</code> su <code>serverwelcome:persisted</code> + <code>AFTER_RESPAWN</code>; NeoForge <code>PlayerEvent.Clone</code> + <code>PlayerRespawnEvent</code>) e riapplica prefisso e albero comandi: gruppo, permessi (anche <code>minecraft.command.*</code>) e prefisso restano attivi subito dopo la morte senza uscire e rientrare.</p>
+      </div>
+      <div class="qa">
+        <h3>Perché WorldEdit non riconosce il permesso worldedit.* aggiunto al gruppo?</h3>
+        <p>Su <strong>Fabric</strong> dalla 0.29.2 il bridge <code>perms/FabricPermissionBridge</code> registra <code>PermissionCheckEvent</code> di <code>fabric-permissions-api</code>: quando WorldEdit Fabric (o un altro mod che usa l'API) chiede un permesso, il bridge restituisce <code>TRUE</code> se il gruppo interno del player contiene il nodo esatto o con wildcard (es. <code>worldedit.*</code> copre <code>worldedit.selection.pos</code>, <code>worldedit.region.set</code>, ...), con normalizzazione <code>worldedit:region.set</code> → <code>worldedit.region.set</code>; se il gruppo interno non lo contiene risponde <code>DEFAULT</code> e valgono LuckPerms/OP. Su <strong>NeoForge/ArcLight con WorldEdit come plugin Bukkit</strong> i gruppi interni restano visibili solo a Server Utils: serve un bridge/forwarding o un plugin permessi esterno (in alternativa assegna il permesso direttamente in WorldEdit/LuckPerms).</p>
+      </div>
       <div class="qa">
         <h3>Perché la parentesi aperta del prefisso non prende il colore del gruppo?</h3>
         <p>Fino alla 0.29.0 la parentesi aperta prendeva il colore di <code>prefix.format</code> (es. oro con <code>§6[{rank}] §f</code>), mentre il nome del gruppo e la parentesi chiusa prendevano il colore del <code>displayName</code> (es. <code>&amp;9Helper</code>): si vedeva <code>[Helper]</code> con <code>[</code> oro e il resto blu. Dalla 0.29.1 <code>TextParser.hoistLeadingStyle</code> copia i codici colore iniziali del <code>displayName</code> prima della parentesi aperta: <code>&amp;9Helper</code> → <code>[Helper]</code> tutto blu, <code>&amp;2SURVIVOR</code> → <code>[SURVIVOR]</code> verde scuro, <code>&amp;eVIP</code> come gruppo aggiuntivo → <code>[VIP]</code> giallo; con <code>Admin</code> (nessun colore iniziale) il formato resta <code>[Admin]</code> oro. Vale anche per gli override <code>/utils prefix set</code> con <code>{rank}</code>.</p>
@@ -147,7 +155,7 @@
         <h3>Il server non avvia la mod. Cosa verifico?</h3>
         <ol>
           <li>NeoForge 21.11.42 con Minecraft 1.21.11 e Java 21 JDK (oppure Fabric Loader ≥ 0.20.1 + Fabric API 0.141.7+1.21.11).</li>
-          <li>Il JAR <code>serverutils-0.29.1-neoforge.jar</code> (o <code>serverutils-0.29.1-fabric.jar</code>, oppure la variante <code>serverutils-0.29.1-fabric-loader0.19.2.jar</code>) nella cartella <code>mods/</code> del server dedicato, non in quella del client.</li>
+          <li>Il JAR <code>serverutils-0.29.2-neoforge.jar</code> (o <code>serverutils-0.29.2-fabric.jar</code>, oppure la variante <code>serverutils-0.29.2-fabric-loader0.19.2.jar</code>) nella cartella <code>mods/</code> del server dedicato, non in quella del client.</li>
           <li>Eventuali avvisi di validazione della configurazione nel log: <code>ServerWelcomeConfig.validate</code> segnala gruppo predefinito mancante o secondario, formati non validi e valori incoerenti tra case e cooldown TPA.</li>
           <li>Conflitti di mod ID: l'ID interno è <code>serverwelcome</code>, mentre il nome dell'artefatto è <code>serverutils</code>.</li>
         </ol>
@@ -174,7 +182,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.29.1 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.29.2 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

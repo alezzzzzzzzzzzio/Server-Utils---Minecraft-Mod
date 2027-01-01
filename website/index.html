@@ -13,7 +13,7 @@
     <a href="index.html" class="brand"><span class="brand-mark">SW</span> Server Utils</a>
     <div class="header-actions">
       <a href="download.html" class="btn">Download</a>
-      <a href="download.html" class="btn btn-primary">v0.29.1</a>
+      <a href="download.html" class="btn btn-primary">v0.29.2</a>
     </div>
   </header>
 
@@ -33,7 +33,7 @@
         </ul>
       </nav>
       <div class="sidebar-meta">
-        <strong>0.29.1</strong> · 01/01/2027<br>
+        <strong>0.29.2</strong> · 01/01/2027<br>
         NeoForge 21.11.42 · Fabric 0.20.1+<br>
         Java 21
       </div>
@@ -56,7 +56,7 @@
         <div class="card"><h3>Economia</h3><p>Saldo persistente, ricompense per tempo di gioco e uccisioni, gestione tramite comandi.</p></div>
         <div class="card"><h3>Kit</h3><p>Kit creati dall'inventario, poi personalizzabili con <strong>icona</strong> (oggetto in mano), <strong>nome</strong> e <strong>descrizione</strong> mostrati nel negozio; tipi gratuito, permanente e singolo, con cooldown. Dalla 0.28.0 ogni kit può essere <strong>riscattato automaticamente al primo join</strong> (<code>/utils kit firstjoin &lt;id&gt; on|off</code>) con lo stesso cooldown. <code>/kit</code> apre la sezione Kit.</p></div>
         <div class="card"><h3>Teleportazione</h3><p>Home personali, warp globali e richieste TPA con ritardi, cooldown e annullamento su movimento o danno.</p></div>
-        <div class="card"><h3>Prefissi e gruppi</h3><p>Gruppi interni senza LuckPerms, prefissi per gruppo o giocatore, modalità scoreboard o eventi. Dalla 0.29.0 i permessi accettano wildcard <code>*</code> (es. <code>worldedit.*</code>) e i gruppi possono concedere i comandi vanilla con <code>minecraft.command.&lt;comando&gt;</code> (es. <code>minecraft.command.gamemode</code>, <code>minecraft.command.time</code>). Dalla 0.29.1 se il <code>displayName</code> del gruppo inizia con un colore legacy (es. <code>&amp;9Helper</code>) anche la parentesi aperta del prefisso prende lo stesso colore.</p></div>
+        <div class="card"><h3>Prefissi e gruppi</h3><p>Gruppi interni senza LuckPerms, prefissi per gruppo o giocatore, modalità scoreboard o eventi. Dalla 0.29.0 i permessi accettano wildcard <code>*</code> (es. <code>worldedit.*</code>) e i gruppi possono concedere i comandi vanilla con <code>minecraft.command.&lt;comando&gt;</code> (es. <code>minecraft.command.gamemode</code>, <code>minecraft.command.time</code>). Dalla 0.29.1 se il <code>displayName</code> del gruppo inizia con un colore legacy (es. <code>&amp;9Helper</code>) anche la parentesi aperta del prefisso prende lo stesso colore. Dalla 0.29.2 i permessi restano attivi dopo la morte/respawn e su Fabric un bridge <code>fabric-permissions-api</code> li rende visibili anche a WorldEdit Fabric.</p></div>
         <div class="card"><h3>Restrizioni</h3><p>Blocco configurabile di interazioni in sopravvivenza su blocchi ed entità, con permesso di bypass.</p></div>
         <div class="card"><h3>Negozio</h3><p>Interfaccia a schede per kit, case e TPA. Acquisti validati interamente lato server.</p></div>
         <div class="card"><h3>Suoni</h3><p>Feedback sonoro con suoni vanilla, attivabile e regolabile nel volume.</p></div>
@@ -85,10 +85,10 @@
 
       <h2>Avvio rapido</h2>
       <pre><code># NeoForge (radice)
-.\gradlew.bat build            # build/libs/serverutils-0.29.1.jar
+.\gradlew.bat build            # build/libs/serverutils-0.29.2.jar
 
 # Fabric (cartella fabric/)
-.\gradlew.bat build            # fabric/build/libs/serverutils-0.29.1.jar
+.\gradlew.bat build            # fabric/build/libs/serverutils-0.29.2.jar
 # variante Loader 0.19.2:
 .\gradlew.bat build -Ploader_version=0.19.2 -Ploader_version_min=0.19.2 -Partifact_suffix=-fabric-loader0.19.2</code></pre>
       <p>Il jar va in <code>mods/</code> sul server. La mod è implementata nel pacchetto <code>com.serverwelcome</code> con mod ID interno <code>serverwelcome</code>. Il comando principale è <code>/utils</code> (alias <code>/serverutils</code> e <code>/serverwelcome</code>); <code>/utils info</code> e <code>/utils help</code> sono pubblici, gli altri sottocomandi richiedono <code>serverwelcome.admin</code> o OP level 2.</p>
@@ -115,7 +115,7 @@
       <h2>Link</h2>
       <ul>
         <li>Repository GitHub: <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod" target="_blank" rel="noopener">alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod</a></li>
-        <li>Release più recente: <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest" target="_blank" rel="noopener">v0.29.1</a></li>
+        <li>Release più recente: <a href="https://github.com/alezzzzzzzzzzzio/Server-Utils---Minecraft-Mod/releases/latest" target="_blank" rel="noopener">v0.29.2</a></li>
         <li>Sito GitHub Pages: <a href="https://alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod/" target="_blank" rel="noopener">alezzzzzzzzzzzio.github.io/Server-Utils---Minecraft-Mod/</a></li>
         <li>Modrinth: <a href="https://modrinth.com/mod/server-utilities-minecraft-lightweight-mod" target="_blank" rel="noopener">server-utilities-minecraft-lightweight-mod</a></li>
       </ul>
@@ -124,7 +124,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Server Utils 0.29.1 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
+      <span>Server Utils 0.29.2 — mod server-side per Minecraft 1.21.11 (mod id serverwelcome)</span>
       <span>NeoForge 21.11.42 · Fabric Loader 0.20.1+ · Java 21</span>
     </div>
   </footer>

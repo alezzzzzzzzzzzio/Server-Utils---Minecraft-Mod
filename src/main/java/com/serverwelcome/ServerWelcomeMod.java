@@ -13,6 +13,7 @@ import com.serverwelcome.kit.KitManager;
 import com.serverwelcome.login.LoginManager;
 import com.serverwelcome.perms.PermissionAdvisor;
 import com.serverwelcome.perms.PermissionNodes;
+import com.serverwelcome.perms.RespawnSync;
 import com.serverwelcome.perms.VanillaCommandPermissions;
 import com.serverwelcome.player.PlayerManager;
 import com.serverwelcome.prefix.PrefixManager;
@@ -91,6 +92,9 @@ public class ServerWelcomeMod {
         NeoForge.EVENT_BUS.addListener(PermissionAdvisor::onServerStarted);
         // Permessi dei comandi vanilla (minecraft.command.<comando>) gestiti dai gruppi interni.
         NeoForge.EVENT_BUS.addListener(VanillaCommandPermissions::onServerStarted);
+        // Respawn: copia difensiva dei dati gruppo e refresh di prefisso/albero comandi.
+        NeoForge.EVENT_BUS.addListener(RespawnSync::onPlayerClone);
+        NeoForge.EVENT_BUS.addListener(RespawnSync::onPlayerRespawn);
         // Aggiornamenti: avviso automatico (una volta per avvio) ai soli admin, in inglese.
         NeoForge.EVENT_BUS.addListener(UpdateNotifier::onPlayerLoggedInEvent);
 

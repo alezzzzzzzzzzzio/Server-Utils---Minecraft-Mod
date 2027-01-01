@@ -10,8 +10,10 @@ import com.serverwelcome.interaction.InteractionManager;
 import com.serverwelcome.join.JoinScheduler;
 import com.serverwelcome.kit.KitManager;
 import com.serverwelcome.login.LoginManager;
+import com.serverwelcome.perms.FabricPermissionBridge;
 import com.serverwelcome.perms.PermissionAdvisor;
 import com.serverwelcome.perms.PermissionNodes;
+import com.serverwelcome.perms.RespawnSync;
 import com.serverwelcome.perms.VanillaCommandPermissions;
 import com.serverwelcome.player.PlayerManager;
 import com.serverwelcome.prefix.PrefixManager;
@@ -52,6 +54,10 @@ public class ServerWelcomeMod implements ModInitializer {
         // Registra l'allegato persistente dei player PRIMA di qualsiasi caricamento playerdata
         // (altrimenti Fabric Data Attachment non riconosce l'id e scarta i dati salvati).
         com.serverwelcome.perms.InternalGroups.register();
+        // Bridge fabric-permissions-api: i permessi dei gruppi interni (es. worldedit.*) valgono anche per WorldEdit e gli altri mod che usano l'API.
+        FabricPermissionBridge.register();
+        // Respawn: copia esplicita dei dati gruppo, refresh prefisso e albero comandi.
+        RespawnSync.register();
 
         // Config principale (serverwelcome-common.toml), moduli, gruppi e warp.
         ConfigManager.initialize();

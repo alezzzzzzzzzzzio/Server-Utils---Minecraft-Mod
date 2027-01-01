@@ -3,6 +3,22 @@
 Mod NeoForge server-only per ArcLight 1.21.11 (Minecraft 1.21.11, NeoForge 21.11.42, Java 21).
 Versione in `gradle.properties` (`mod_version`); artefatto in `build/libs/serverutils-<version>.jar`.
 
+## [0.29.2] - 2027-01-01 - Permessi al respawn e bridge Fabric per WorldEdit (fabric-permissions-api)
+
+### Aggiunto / Modificato
+- **Permessi e prefisso dopo la morte/respawn** (`perms/RespawnSync`; `ServerWelcomeMod`):
+  - **Fabric**: `RespawnSync.register()` registra `ServerPlayerEvents.COPY_FROM` e copia esplicitamente il compound `serverwelcome:persisted` dal vecchio al nuovo player (`tag.copy()`), oltre a `copyOnDeath()` di Fabric Data Attachment; `AFTER_RESPAWN` riapplica `PrefixManager.refresh(newPlayer)` e `ModuleCommands.refreshCommandTrees(server)`. Così gruppo interno, permessi (inclusi `worldedit.*` e `minecraft.command.*`), prefisso e albero comandi restano validi subito dopo il respawn, senza dover uscire e rientrare.
+  - **NeoForge**: `RespawnSync.onPlayerClone` copia `PlayerPersisted` se assente nel nuovo player e `onPlayerRespawn` riapplica prefisso e albero comandi (`PlayerEvent.Clone`/`PlayerEvent.PlayerRespawnEvent` registrati in `ServerWelcomeMod`).
+- **Bridge `fabric-permissions-api` per WorldEdit e gli altri mod Fabric** (`perms/FabricPermissionBridge`, nuovo; registrato in `ServerWelcomeMod.onInitialize`):
+  - listener globale `PermissionCheckEvent.EVENT`: quando un mod (es. WorldEdit Fabric) chiede un permesso tramite `Permissions.getPermissionValue(...)`/`Permission::check`, il bridge risolve il chiamante reale (`PermissionManager.callerPlayer`, anti `/execute as`) e restituisce `TriState.TRUE` se il gruppo interno del player contiene il permesso esatto o con wildcard (`worldedit.*` copre `worldedit.selection.pos`, `worldedit.region.set`, ...). Se il gruppo interno non lo contiene restituisce `TriState.DEFAULT`, lasciando funzionare LuckPerms o il fallback OP/vanilla. Supportata anche la forma con `:` (`worldedit:region.set` → `worldedit.region.set`).
+  - su Fabric `worldedit.*` (e gli altri nodi `fabric-permissions-api`) funziona quindi con i gruppi interni; su NeoForge/ArcLight con WorldEdit come plugin Bukkit i gruppi interni restano visibili solo alla mod (serve bridge/forwarding o plugin permessi esterno).
+- **Documentazione e sito**: aggiornati `README.md`, `CHANGELOG.md`, `fabric/README.md`, `fabric/CHANGELOG.md`, `docs/README.md`, `docs/CONFIGURAZIONE.md`, `docs/ARCHITETTURA_TECNICA.md` §36, `docs/VERIFICHE_TECNICHE.md` §44, `docs/RISCHI_E_TEST.md` checklist 0.29.2, `docs/PIANO_E_PIPELINE.md` Fase 38, `docs/PORTING_FABRIC.md` §5.18, `docs/BRIEF_AGENTE_SITO_WEB.md`, sito `website/` a 0.29.2.
+- **Build**: `serverutils-0.29.2-neoforge.jar` (616.690 byte, SHA-256 `307bb8260c692415bf5c98984dec3bb41688779de3e9911a332bbc6cb1beb55f`), `serverutils-0.29.2-fabric.jar` (1.030.245 byte, SHA-256 `ae9bec0a6a981346c340efaf20ce0e08d69445081112367effb59b77f0c2b289`, `fabricloader >=0.20.1`) e variante `serverutils-0.29.2-fabric-loader0.19.2.jar` (1.030.242 byte, SHA-256 `c658f5fb89bbc14989eb4f714d32f5b5918c9825d950077abc920c3b7b219f4f`, `fabricloader >=0.19.2`).
+
+### Test (0.29.2)
+- **Build**: NeoForge, Fabric 1.21.11 e variante Fabric Loader 0.19.2 compilate con successo (`gradlew build`); test runtime in gioco lasciati all'utente su sua richiesta (morte/respawn e WorldEdit Fabric da verificare sul server reale).
+- **Verifica post-release v0.29.2 (6/6 PASS)**: harness `PostRelease292` con `UpdateCore` e API GitHub reale dopo la pubblicazione della release `v0.29.2`.
+
 ## [0.29.1] - 2027-01-01 - Prefisso: la parentesi aperta prende il colore del displayName del gruppo
 
 ### Aggiunto / Modificato
